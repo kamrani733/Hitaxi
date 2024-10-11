@@ -1,0 +1,12 @@
+{
+  "extends": ["eslint:recommended", "next/core-web-vitals", "next", "prettier"],
+  "plugins": ["prettier"],
+  "rules": {
+    // Disable the no-unused-vars rule
+    "no-unused-vars": "off"
+  },
+  "globals": {
+    "React": true,
+    "JSX": true
+  }
+}

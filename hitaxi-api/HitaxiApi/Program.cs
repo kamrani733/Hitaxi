@@ -1,0 +1,196 @@
+using HitaxiApi.Data;
+using HitaxiApi.Models;
+using HitaxiApi.Services;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+
+internal class Program
+{
+    private static void ConfigureAuthentication(IServiceCollection services, IConfiguration configuration)
+    {
+
+        /**
+         * Configure Identity with Role
+         */
+        services.AddIdentity<User, IdentityRole>()
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+        /**
+         * Add Google authentication
+         */
+        services.AddAuthentication(options =>
+        {
+            options.DefaultScheme = Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
+        })
+            .AddCookie()
+            .AddGoogle(googleOptions =>
+            {
+                googleOptions.ClientId = configuration["Authentication:Google:ClientId"] ?? "";
+                googleOptions.ClientSecret = configuration["Authentication:Google:ClientSecret"] ?? "";
+            });
+
+        /**
+         * Configure cookie settings
+         */
+        services.Configure<IdentityOptions>(options =>
+        {
+            options.Password.RequireDigit = true;
+            options.Password.RequiredLength = 8;
+            options.Password.RequireNonAlphanumeric = true;
+            options.Password.RequireUppercase = true;
+            options.Password.RequireLowercase = false;
+
+            options.User.RequireUniqueEmail = true;
+        });
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SameSite = SameSiteMode.None;
+            options.ExpireTimeSpan = TimeSpan.FromHours(1);
+            options.LoginPath = "/login";
+            options.SlidingExpiration = true;
+        });
+    }
+
+    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
+    {
+        /**
+         * Load Settings
+         */
+        services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
+
+        /**
+         * Add Database Context from SQL Server
+         */
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(connectionString));
+
+        /**
+         * Configure Authentication
+         */
+        ConfigureAuthentication(services, configuration);
+
+        /**
+         * Add CORS Service
+         */
+        services.AddCors(options =>
+        {
+            /*
+            options.AddPolicy("AllowAllOrigins",
+                builder =>
+                {
+                    builder.AllowAnyOrigin()
+                           .AllowAnyHeader()
+                           .AllowAnyMethod();
+                });
+            */
+
+            options.AddPolicy("AllowSpecificOrigins",
+                policy =>
+                {
+                    policy.WithOrigins("http://localhost:3000")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials();
+                });
+        });
+
+        /**
+         * Add Singletone services, which are the same through application
+         */
+
+
+        /**
+         * Add Scoped services, which are unique to request
+         */
+
+        /**
+         * Extra stuff
+         */
+        services.AddControllers();
+        services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen();
+    }
+
+    private static void ConfigureMiddlewares(WebApplication app)
+    {
+        /**
+         * Enable Swagger
+         */
+        app.UseSwagger();
+        app.UseSwaggerUI();
+
+        /**
+         * Enable Static files middleware
+         */
+        var staticFilesPath = Path.Combine(Directory.GetCurrentDirectory(), "Public");
+        if (!Directory.Exists(staticFilesPath))
+        {
+            Directory.CreateDirectory(staticFilesPath);
+        }
+
+        app.UseFileServer(new FileServerOptions
+        {
+            FileProvider = new PhysicalFileProvider(staticFilesPath),
+            RequestPath = "/public",
+            EnableDefaultFiles = true
+        });
+
+        /**
+         * Add CORS Middleware
+         */
+        app.UseCors("AllowSpecificOrigins");
+        app.UseHttpsRedirection();
+        app.UseAuthorization();
+
+        /**
+         * Authentication and authorization
+         */
+        app.UseAuthentication();
+        app.UseAuthorization();
+    }
+
+    private static async Task Main(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+
+        /**
+         * Configure Services
+         */
+        ConfigureServices(builder.Services, builder.Configuration);
+
+        /**
+         * Build application instance
+         */
+        var app = builder.Build();
+        if (app.Environment.IsDevelopment())
+        {
+
+        }
+
+        /**
+         * Seed Initial Data
+         */
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var userManager = services.GetRequiredService<UserManager<User>>();
+            var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+            await SeedData.Initialize(services, userManager, app.Configuration["AppSettings:DefaultPassword"]);
+        }
+
+        /**
+         * Configure middlewares
+         */
+        ConfigureMiddlewares(app);
+
+        app.MapControllers();
+        app.Run();
+    }
+}
