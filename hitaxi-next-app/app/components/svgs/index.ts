@@ -6,3 +6,5 @@ export { default as LocationIcon } from '@/public/svg/location-icon.svg';
 export { default as CurrentLocation } from '@/public/svg/current-location-icon.svg';
 export { default as MockMap } from '@/public/svg/map.svg';
 export { default as TaxiIcon } from '@/public/svg/taxi-logo.svg';
+export { default as SearchIcon } from '@/public/svg/search-icon.svg';
+export { default as SliderIcon } from '@/public/svg/slider-icon.svg';
