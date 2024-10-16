@@ -9,7 +9,7 @@ type Props = {
   onChange: (value: string) => void;
   onFocus: () => void;
   onBlur: () => void;
-  onSubmit: () => void; // Add this line
+  onSubmit: () => void; // Handle search submission
   errors?: string;
 };
 
@@ -19,7 +19,7 @@ export default function SearchInput({
   onChange,
   onFocus,
   onBlur,
-  onSubmit, // Add this line
+  onSubmit, // Submit handler for search
   errors,
 }: Props): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export default function SearchInput({
       className="w-full mx-auto max-w-screen-sm"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(); // Call onSubmit prop here
+        onSubmit(); // Trigger the search when form is submitted (Enter or button click)
       }}
     >
       <label
@@ -43,7 +43,10 @@ export default function SearchInput({
         className="mb-2 text-sm font-medium dark:text-light1 sr-only"
       ></label>
       <div className="relative">
-        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+        <span
+          className="absolute inset-y-0 left-3 flex items-center cursor-pointer"
+          onClick={onSubmit} // Handle SearchIcon click to submit
+        >
           <SearchIcon className="text-primary w-6 h-6" />
         </span>
 
