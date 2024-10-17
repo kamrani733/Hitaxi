@@ -24,7 +24,7 @@ export default function Notif() {
   return (
     <div className="max-w-screen-sm w-full flex flex-col gap-y-4">
       <BackNav headerName="Notification" onClick={handleBack} />
-      <ul className="flex-grow overflow-auto flex flex-col gap-4 mt-16 p-8">
+      <ul className="flex-grow overflow-auto flex flex-col gap-4 mt-16 p-4">
         {sortedNotifications.map((notificationGroup) => (
           <li key={notificationGroup.id}>
             <NotificationItem
