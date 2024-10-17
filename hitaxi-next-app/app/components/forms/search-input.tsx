@@ -35,7 +35,7 @@ export default function SearchInput({
       className="w-full mx-auto max-w-screen-sm"
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(); // Trigger the search when form is submitted (Enter or button click)
+        onSubmit();
       }}
     >
       <label
@@ -43,12 +43,12 @@ export default function SearchInput({
         className="mb-2 text-sm font-medium dark:text-light1 sr-only"
       ></label>
       <div className="relative">
-        <span
+        <button
           className="absolute inset-y-0 left-3 flex items-center cursor-pointer"
           onClick={onSubmit} // Handle SearchIcon click to submit
         >
           <SearchIcon className="text-primary w-6 h-6" />
-        </span>
+        </button>
 
         <input
           ref={inputRef}

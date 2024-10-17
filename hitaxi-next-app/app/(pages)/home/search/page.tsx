@@ -6,12 +6,14 @@ import 'react-simple-keyboard/build/css/index.css';
 import SearchInput from '@/app/components/forms/search-input';
 import AddressItem from '@/app/components/items/AddressItem';
 import searchData from '@/public/mock_data/recent_search.json';
-import { useRouter } from 'next/navigation';
+import NoSearchMatch from '@/app/components/status/NoSearchMatch';
+import SearchResultBar from '@/app/components/layout/SearchResultBar';
+
 const defaultLayout = [
   '1 2 3 4 5 6 7 8 9',
   'q w e r t y u i o p x',
-  '{lock} a s d f g h j k l {enter}',
-  'z x c v b n m , . / {space} 123',
+  '{lock} a s d f g h j k l',
+  'z x c v b n m , . / {space}',
 ];
 
 interface AddressItemProps {
@@ -27,6 +29,7 @@ export default function Search() {
   const [filteredAddresses, setFilteredAddresses] = useState<
     AddressItemProps[]
   >([]);
+  const [finishSearch, setFinishSearch] = useState(false);
   const [showList, setShowList] = useState(false);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [typingTimeout, setTypingTimeout] = useState<null | ReturnType<
@@ -44,13 +47,11 @@ export default function Search() {
     setAddressList(savedAddresses.length > 0 ? savedAddresses : searchData);
   }, []);
 
-  // Focus behavior
   const handleFocus = () => {
     setShowList(true);
     setShowKeyboard(true);
   };
 
-  // Blur behavior with timeout to hide the list and keyboard
   const handleBlur = () => {
     if (!searchValue) {
       setShowList(false);
@@ -58,11 +59,10 @@ export default function Search() {
     }
   };
 
-  // Handle address click to set the search value
-
-  // Debounced search input to trigger filtering only after user stops typing
   const onChange = (input: string) => {
     setSearchValue(input);
+    setFinishSearch(false);
+    setShowKeyboard(true);
     if (typingTimeout) clearTimeout(typingTimeout);
     setTypingTimeout(
       setTimeout(() => {
@@ -71,7 +71,6 @@ export default function Search() {
     );
   };
 
-  // Filter addresses based on search input
   const filterAddresses = (input: string) => {
     if (!input) {
       setFilteredAddresses([]);
@@ -87,22 +86,28 @@ export default function Search() {
     setNoMatch(filtered.length === 0);
   };
 
-  // Handle virtual keyboard key presses
   const onKeyPress = (button: string) => {
-    if (button === '{enter}') {
-      handleSearch();
-    } else if (button === '{bksp}') {
+    if (button === '{bksp}') {
       setSearchValue((prev) => prev.slice(0, -1));
     } else {
       setSearchValue((prev) => prev + button);
     }
   };
 
-  const handleSearch = () => {
-    const filtered = searchData.filter((address) =>
-      address.name.toLowerCase().includes(searchValue.toLowerCase())
-    );
-    setFilteredAddresses(filtered);
+  const handleFinishSearch = () => {
+    setFinishSearch(true);
+    setShowKeyboard(false);
+  };
+
+  // Function to clear search history
+  const clearSearchHistory = () => {
+    localStorage.removeItem('addresses'); // Clear addresses from local storage
+    setAddressList([]); // Clear state
+    setFilteredAddresses([]); // Clear filtered results
+    setSearchValue(''); // Reset search input
+    setNoMatch(false); // Reset no match state
+    setShowList(false); // Hide search result list
+    console.log('Search history cleared');
   };
 
   return (
@@ -113,41 +118,48 @@ export default function Search() {
         onFocus={handleFocus}
         onBlur={handleBlur}
         placeholder="Search address"
-        onSubmit={handleSearch} // This will handle the search on submit or click
+        onSubmit={handleFinishSearch}
+      />
+      <SearchResultBar
+        searchedItem={searchValue}
+        finishedSearch={finishSearch}
+        lenghtFounded={filteredAddresses.length}
+        clearSearchHistory={clearSearchHistory} // Pass clearSearchHistory to SearchResultBar
       />
 
       {noMatch ? (
-        <div className="mt-4 text-center">
-          <p>{`"${searchValue}" was not available.`}</p>
+        <div className="max-w-screen-sm mt-4 text-center">
+          <NoSearchMatch />
         </div>
       ) : (
-        showList &&
-        filteredAddresses.length > 0 && (
-          <ul className="max-w-screen-sm w-full gap-y-4 mt-2 max-h-[calc(100vh-5rem-200px)] overflow-y-auto bg-transparent rounded-md shadow-lg">
-            {filteredAddresses.map((address) => (
-              <AddressItem
-                key={address.id}
-                id={address.id}
-                name={address.name}
-                description={address.description}
-                distance={address.distance}
-              />
-            ))}
-          </ul>
-        )
-      )}
-
-      {showKeyboard && (
-        <div className="h-1/3 overflow-x-auto w-full keyboard-container">
-          <div className="keyboard-wrapper">
-            <Keyboard
-              theme={'hg-theme-default myTheme1'}
-              layout={{ default: defaultLayout }}
-              onChange={onChange}
-              onKeyPress={onKeyPress}
-            />
-          </div>
-        </div>
+        <>
+          {showList && (
+            <ul className="max-w-screen-sm w-full gap-y-4 mt-2 max-h-[calc(100vh-5rem-200px)] overflow-y-auto bg-transparent rounded-md shadow-lg">
+              {filteredAddresses.map((address) => (
+                <AddressItem
+                  key={address.id}
+                  id={address.id}
+                  name={address.name}
+                  description={address.description}
+                  distance={address.distance}
+                  finishedSearch={finishSearch}
+                />
+              ))}
+            </ul>
+          )}
+          {showKeyboard && (
+            <div className="h-1/3 overflow-x-auto w-full keyboard-container">
+              <div className="keyboard-wrapper">
+                <Keyboard
+                  theme={'hg-theme-default myTheme1'}
+                  layout={{ default: defaultLayout }}
+                  onChange={onChange}
+                  onKeyPress={onKeyPress}
+                />
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

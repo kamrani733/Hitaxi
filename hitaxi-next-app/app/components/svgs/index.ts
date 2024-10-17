@@ -8,3 +8,4 @@ export { default as MockMap } from '@/public/svg/map.svg';
 export { default as TaxiIcon } from '@/public/svg/taxi-logo.svg';
 export { default as SearchIcon } from '@/public/svg/search-icon.svg';
 export { default as SliderIcon } from '@/public/svg/slider-icon.svg';
+export { default as SearchNotFound } from '@/public/svg/Dark_search result not found.svg';
