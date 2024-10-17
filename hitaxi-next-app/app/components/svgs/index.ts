@@ -9,3 +9,8 @@ export { default as TaxiIcon } from '@/public/svg/taxi-logo.svg';
 export { default as SearchIcon } from '@/public/svg/search-icon.svg';
 export { default as SliderIcon } from '@/public/svg/slider-icon.svg';
 export { default as SearchNotFound } from '@/public/svg/Dark_search result not found.svg';
+export { default as LocationDetail } from '@/public/svg/Dark_location details.svg';
+export { default as SpecialOffer } from '@/public/svg/special offers details.svg';
+export { default as ChatIcon } from '@/public/svg/comment_icon.svg';
+export { default as BackIcon } from '@/public/svg/arrow-left-icon.svg';
+export { default as ArrowIcon } from '@/public/svg/up-right-arrow.svg';
