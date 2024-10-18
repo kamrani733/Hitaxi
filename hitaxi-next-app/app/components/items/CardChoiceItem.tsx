@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import Image from 'next/image';
+import { useState } from "react";
 
 type Props = {
   nameId: string;
@@ -19,7 +18,7 @@ export default function WalletItem({
         htmlFor={nameId}
         className="flex flex-row justify-between cursor-pointer select-none items-center"
       >
-        <Image src={avatarUrl} className="flex" alt="avatar" />
+        <img src={avatarUrl} alt="avatar" className="flex"/>
         <div className="flex-auto pl-4">{name}</div>
         <div className="relative flex">
           <input
@@ -35,7 +34,7 @@ export default function WalletItem({
           >
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                isChecked && 'bg-yellow-500 dark:bg-yellow-500'
+                isChecked && "bg-yellow-500 dark:bg-yellow-500"
               }`}
             ></span>
           </div>

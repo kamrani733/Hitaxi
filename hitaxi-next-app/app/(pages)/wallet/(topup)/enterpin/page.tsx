@@ -1,7 +1,7 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import { useState, ChangeEvent } from 'react';
+import { useState, useEffect, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Modal from '@/app/components/modals/topupmodal';
@@ -9,7 +9,17 @@ import LoaderIcon from '@/public/svg/loader.svg';
 
 export default function TopUpWallet(): JSX.Element {
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    if (isModalOpen) {
+      document.body.classList.add('no-scroll');
+    } else {
+      document.body.classList.remove('no-scroll');
+    }
+  }, [isModalOpen]);
+
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -83,10 +93,12 @@ export default function TopUpWallet(): JSX.Element {
 
   const openCongratulationsModal = () => {
     setIsCongratulationsModalOpen(true);
+    setIsModalOpen(!isModalOpen);
   };
 
   const closeCongratulationsModal = () => {
     setIsCongratulationsModalOpen(false);
+    setIsModalOpen(!isModalOpen);
   };
 
   return (
@@ -147,7 +159,6 @@ export default function TopUpWallet(): JSX.Element {
           <div className="flex flex-row items-center">
             {[1, 2, 3].map((num) => (
               <button
-                key={num}
                 className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
                 onClick={(): void => enterNumber(num)}
               >
@@ -158,7 +169,6 @@ export default function TopUpWallet(): JSX.Element {
           <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
             {[4, 5, 6].map((num) => (
               <button
-                key={num}
                 className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
                 onClick={(): void => enterNumber(num)}
               >
@@ -169,7 +179,6 @@ export default function TopUpWallet(): JSX.Element {
           <div className="flex flex-row items-center">
             {[7, 8, 9].map((num) => (
               <button
-                key={num}
                 className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
                 onClick={(): void => enterNumber(num)}
               >

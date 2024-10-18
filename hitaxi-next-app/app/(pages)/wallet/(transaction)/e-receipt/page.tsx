@@ -1,20 +1,18 @@
-'use client';
+"use client";
 
-import Barcode from 'react-barcode';
-import Navbar from '@/app/components/layout/navbar';
-import Image from 'next/image';
-
-import ReceiptOption from '@/app/components/menu/receiptoption';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import ReceiptData from '@/app/data/e-receipt.json';
-import StarIcon from '@/public/svg/star-icon.svg';
-import CopyIcon from '@/public/svg/copy-icon.svg';
-import ArrowLeftIcon from '@/public/svg/arrow-left.svg';
-import TaxiIcon from '@/public/img/favicon.png';
-import SearchIcon from '@/public/svg/search-icon.svg';
-import MoreCircleIcon from '@/public/svg/more-circle-icon.svg';
+import Barcode from "react-barcode";
+import Navbar from "@/app/components/layout/navbar";
+import ReceiptOption from "@/app/components/menu/receiptoption";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
+import ReceiptData from "@/app/data/e-receipt.json";
+import StarIcon from "@/public/svg/star-icon.svg";
+import CopyIcon from "@/public/svg/copy-icon.svg";
+import ArrowLeftIcon from "@/public/svg/arrow-left.svg";
+import TaxiIcon from "@/public/img/favicon.png";
+import SearchIcon from "@/public/svg/search-icon.svg";
+import MoreCircleIcon from "@/public/svg/more-circle-icon.svg";
 
 export default function Receipt(): JSX.Element {
   const router = useRouter();
@@ -27,9 +25,9 @@ export default function Receipt(): JSX.Element {
     setIsDropdownOpen(!isDropdownOpen);
   };
   // format number to US dollar
-  let USDollar = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
+  let USDollar = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
   });
   return (
     <div className="relative p-6 w-full flex flex-col flex-grow flex-auto justify-between">
@@ -42,11 +40,7 @@ export default function Receipt(): JSX.Element {
             <p className="font-urbanist font-bold text-xl">E-Receipt</p>
           </div>
           <div className="flex items-center space-x-4">
-            <button
-              type="button"
-              className="cursor-pointer"
-              onClick={toggleDropdown}
-            >
+            <button type="button" className="cursor-pointer" onClick={toggleDropdown}>
               <MoreCircleIcon className="h-6 w-6" />
             </button>
           </div>
@@ -68,8 +62,7 @@ export default function Receipt(): JSX.Element {
       </div>
       <div className="flex flex-row justify-between items-center p-6 bg-[#1F222A] rounded-2xl mt-5 space-x-4">
         <div className="flex flex-row">
-          <Image
-            alt="receipt avatar"
+          <img
             src={receipt.avatarUrl}
             width={50}
             height={50}

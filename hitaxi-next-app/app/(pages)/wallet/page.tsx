@@ -1,12 +1,11 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import Navbar from "@/app/components/layout/navbar";
-import Image from "next/image";
-import CreditCardIcon from "@/public/svg/credit-card.svg";
-import BottomBar from "@/app/components/layout/bottombar";
-import TransactionData from "@/app/data/walle-history.json";
-import TransactionItem from "@/app/components/items/TransactionItem";
+import { useRouter } from 'next/navigation';
+import Navbar from '@/app/components/layout/navbar';
+import Image from 'next/image';
+import BottomBar from '@/app/components/layout/bottombar';
+import TransactionData from '@/app/data/walle-history.json';
+import TransactionItem from '@/app/components/items/TransactionItem';
 
 export default function Wallet(): JSX.Element {
   const router = useRouter();
@@ -19,20 +18,30 @@ export default function Wallet(): JSX.Element {
         moreOptionEnable={true}
       />
       <div className="flex justify-center my-5">
-        <div className="relative">
-          <CreditCardIcon className="bg-gradient-to-r from-[#FEBB1B] to-[#FFC740] rounded-3xl" />
+        <div className="relative flex">
+          <Image
+            alt="topupbutton"
+            src={'/svg/credit-card.svg'}
+            width={350}
+            height={150}
+            layout="responsive"
+            className="bg-gradient-to-r from-[#FEBB1B] to-[#FFC740] rounded-3xl"
+          />
           <button
-            className="absolute z-10 bottom-7 right-7"
+            className="absolute z-10 flex-grow bottom-5 right-5 md:bottom-7 md:right-7"
             onClick={() => {
-              router.push("wallet/amount");
+              router.push('wallet/amount');
             }}
           >
-            <Image
-              alt="topupbutton"
-              src={"/img/topupicon.png"}
-              width={118}
-              height={38}
-            />
+            <div className="w-24 h-auto md:w-20">
+              <Image
+                alt="topupbutton"
+                src={'/img/topupicon.png'}
+                width={135}
+                height={45}
+                className="w-full h-auto"
+              />
+            </div>
           </button>
         </div>
       </div>
