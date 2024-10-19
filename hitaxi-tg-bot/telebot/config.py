@@ -1,3 +1,5 @@
+""" Import modules """
+
 import os
 from dotenv import load_dotenv
 
@@ -10,7 +12,7 @@ TELEGRAM_USER_NAME = os.getenv("TELEGRAM_USER_NAME")
 WEBAPP_URL = os.getenv("WEBAPP_URL")
 
 config = {
-    'TELEGRAM_TOKEN': TELEGRAM_TOKEN,
-    'TELEGRAM_USER_NAME': TELEGRAM_USER_NAME,
-    'WEBAPP_URL': WEBAPP_URL
+    "TELEGRAM_TOKEN": TELEGRAM_TOKEN,
+    "TELEGRAM_USER_NAME": TELEGRAM_USER_NAME,
+    "WEBAPP_URL": WEBAPP_URL,
 }
