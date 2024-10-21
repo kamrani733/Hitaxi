@@ -18,7 +18,7 @@ export default function TopUpWallet(): JSX.Element {
     setTopupAmount(amount);
   }
   return (
-    <div className="relative p-6 w-full flex flex-col flex-grow">
+    <div className="relative p-4 w-full h-[calc(100vh-10rem)] flex flex-col flex-grow">
       <Navbar title="Top Up E-Wallet" hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
       <div className="flex justify-center my-3">Enter the amount of top up</div>
       <div className="flex my-6 font-bold items-center justify-center text-4xl p-8 border-2 border-yellow-500 rounded-2xl">
