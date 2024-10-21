@@ -10,7 +10,7 @@ import TransactionItem from '@/app/components/items/TransactionItem';
 export default function Wallet(): JSX.Element {
   const router = useRouter();
   return (
-    <div className="relative p-6 w-full flex flex-col flex-grow">
+    <div className="relative p-6 w-full flex flex-col flex-grow h-screen">
       <Navbar
         title="Wallet"
         hasChildNode={false}
