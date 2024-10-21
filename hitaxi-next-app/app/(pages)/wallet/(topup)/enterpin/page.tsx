@@ -102,14 +102,14 @@ export default function TopUpWallet(): JSX.Element {
   };
 
   return (
-    <div className="relative p-6 w-full flex flex-col flex-auto justify-between">
+    <div className="relative p-6 w-full flex flex-col flex-auto justify-between h-[calc(100vh-10rem)] overflow-y-auto">
       <Navbar
         title="Top Up E-Wallet"
         hasChildNode={true}
         searchEnable={true}
         moreOptionEnable={true}
       />
-      <div className="flex flex-col py-20">
+      <div className="flex flex-col py-10 h-1/3">
         <div className="flex justify-center mb-20">
           Enter your PIN to confirm top up
         </div>
@@ -148,13 +148,14 @@ export default function TopUpWallet(): JSX.Element {
           </button>
         </div>
       </Modal>
-      <div className="flex flex-col">
-        <button
+      <button
           className="primary-btn my-8"
           onClick={() => openCongratulationsModal()}
         >
           Continue
         </button>
+      <div className="flex flex-col h-1/3">
+        
         <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
           <div className="flex flex-row items-center">
             {[1, 2, 3].map((num) => (

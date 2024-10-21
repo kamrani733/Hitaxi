@@ -24,7 +24,7 @@ export default function TopUpWallet(): JSX.Element {
       <div className="flex my-6 font-bold items-center justify-center text-4xl p-8 border-2 border-yellow-500 rounded-2xl">
         ${topupAmount}
       </div>
-      <div className="flex flex-col flex-auto space-y-5">
+      <div className="flex flex-col flex-auto space-y-5 h-1/3">
         <div className="flex flex-row items-center space-x-3">
           <button
             className="basis-1/3 border-2 border-yellow-500 rounded-3xl p-2 hover:bg-gray-700"
@@ -88,22 +88,22 @@ export default function TopUpWallet(): JSX.Element {
       </div>
       <button className="primary-btn my-12"
       onClick={() => router.push('./method')}>Continue</button>
-      <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
+      <div className="flex flex-col bg-gray-800 rounded-2xl mb-5 h-1/3">
         <div className="flex flex-row items-center">
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl rounded-tl-2xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl rounded-tl-2xl"
             onClick={(): void => rightAddNumber(1)}
           >
             1
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(2)}
           >
             2
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl rounded-tr-2xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl rounded-tr-2xl"
             onClick={(): void => rightAddNumber(3)}
           >
             3
@@ -111,19 +111,19 @@ export default function TopUpWallet(): JSX.Element {
         </div>
         <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(4)}
           >
             4
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(5)}
           >
             5
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(6)}
           >
             6
@@ -131,19 +131,19 @@ export default function TopUpWallet(): JSX.Element {
         </div>
         <div className="flex flex-row items-center">
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(7)}
           >
             7
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(8)}
           >
             8
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(9)}
           >
             9
@@ -151,17 +151,17 @@ export default function TopUpWallet(): JSX.Element {
         </div>
         <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl rounded-bl-2xl">
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl rounded-bl-2xl">
             *
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
             onClick={(): void => rightAddNumber(0)}
           >
             0
           </button>
           <button
-            className="basis-1/3 p-6 hover:bg-gray-700 text-xl flex justify-center items-center rounded-br-2xl"
+            className="basis-1/3 p-4 hover:bg-gray-700 text-xl flex justify-center items-center rounded-br-2xl"
             onClick={(): void => leftDeleteNumber()}
           >
             <svg
