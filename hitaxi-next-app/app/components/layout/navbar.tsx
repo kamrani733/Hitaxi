@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useRouter } from "next/navigation";
-import ArrowLeftIcon from "@/public/svg/arrow-left.svg";
-import TaxiIcon from "@/public/img/favicon.png";
-import SearchIcon from "@/public/svg/search-icon.svg";
-import MoreCircleIcon from "@/public/svg/more-circle-icon.svg";
-import Image from "next/image";
+import { useRouter } from 'next/navigation';
+import ArrowLeftIcon from '@/public/svg/arrow-left.svg';
+import TaxiIcon from '@/public/img/favicon.png';
+import SearchIcon from '@/public/svg/search-icon.svg';
+import MoreCircleIcon from '@/public/svg/more-circle-icon.svg';
+import Image from 'next/image';
 
 type Props = {
   title?: string;
@@ -25,7 +25,7 @@ export default function Navbar({
   const router = useRouter();
 
   return (
-    <div className="flex justify-between py-5 space-x-3 items-center">
+    <div className="flex justify-between py-4 space-x-3 items-center">
       <div className="flex space-x-5 items-center">
         <button type="button" onClick={() => router.back()}>
           {hasChildNode ? (
@@ -66,7 +66,7 @@ export default function Navbar({
             </svg>
           </button>
         ) : (
-          ""
+          ''
         )}
 
         {searchEnable ? (
@@ -74,7 +74,7 @@ export default function Navbar({
             <SearchIcon className="h-6 w-6" />
           </button>
         ) : (
-          ""
+          ''
         )}
 
         {moreOptionEnable ? (
@@ -82,7 +82,7 @@ export default function Navbar({
             <MoreCircleIcon className="h-6 w-6" />
           </button>
         ) : (
-          ""
+          ''
         )}
       </div>
     </div>
