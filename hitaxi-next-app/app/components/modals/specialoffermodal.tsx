@@ -23,9 +23,9 @@ export default function SpecialOfferModal({
   if (!isOpen || !offer) return null;
 
   return (
-    <div className="fixed inset-0 bg-dark1 bg-opacity-80 h-screen max-w-screen-sm flex justify-between flex-col-reverse z-50">
-      <div className="bg-dark2 p-6 shadow-lg mb-10 rounded-2xl h-5/6 w-full flex flex-col justify-between items-center">
-        <div className="flex items-center mb-4 flex-col">
+    <div className=" fixed  bg-dark1 bg-opacity-80 h-screen max-w-screen-sm flex justify-between flex-col-reverse z-50">
+      <div className="bg-dark2 p-6 shadow-lg rounded-2xl h-5/6 w-full flex flex-col justify-between items-center">
+        <div className="flex items-center mb-8 flex-col">
           <h3 className="text-lg font-bold">Special Offers </h3>
           <hr className="w-full my-3 h-[1px] bg-gray-600" />
           <Image

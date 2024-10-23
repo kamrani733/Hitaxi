@@ -38,7 +38,7 @@ export default function SpecialOffer() {
   };
 
   return (
-    <div className="max-w-screen-sm w-full flex flex-col gap-y-4">
+    <div className="max-w-screen-sm w-full flex flex-col gap-y-4 items-center">
       <BackNav headerName="Special Offers" onClick={handleBack} />
       <ul className="flex-grow overflow-auto flex flex-col gap-4 mt-16 p-4">
         {offers.map((offerGroup) => (
