@@ -46,10 +46,13 @@ export default function SpecialOffer() {
             key={offerGroup.id}
             onClick={() => handleOpenModal(offerGroup.offers)}
           >
-            <SpecialOfferItem offer={offerGroup.offers} />
+            <div>
+              <SpecialOfferItem offer={offerGroup.offers} />
+            </div>
           </li>
         ))}
       </ul>
+
       <SpecialOfferModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}

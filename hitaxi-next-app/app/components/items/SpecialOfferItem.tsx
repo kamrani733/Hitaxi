@@ -13,7 +13,7 @@ type NotificationProp = {
 
 export default function SpecialOfferItem({ offer }: NotificationProp) {
   return (
-    <li className="notification-item rounded-lg flex items-center dark:bg-dark2 p-4 pl-3">
+    <div className="notification-item rounded-lg flex items-center dark:bg-dark2 p-4 pl-3">
       <Image
         src={offer.icon}
         alt={`${offer.title} icon`}
@@ -25,6 +25,6 @@ export default function SpecialOfferItem({ offer }: NotificationProp) {
         <h3 className="text-sm mb-1">{offer.title}</h3>
         <p className="text-sml text-dark6">{offer.description}</p>
       </div>
-    </li>
+    </div>
   );
 }

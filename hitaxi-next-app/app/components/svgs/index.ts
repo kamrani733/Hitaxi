@@ -14,3 +14,4 @@ export { default as SpecialOffer } from '@/public/svg/special offers details.svg
 export { default as ChatIcon } from '@/public/svg/comment_icon.svg';
 export { default as BackIcon } from '@/public/svg/arrow-left-icon.svg';
 export { default as ArrowIcon } from '@/public/svg/up-right-arrow.svg';
+export { default as CopyIcon } from '@/public/svg/copy-yellow-icon.svg';
