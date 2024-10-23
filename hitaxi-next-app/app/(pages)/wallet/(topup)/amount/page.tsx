@@ -26,9 +26,7 @@ export default function TopUpWallet(): JSX.Element {
         searchEnable={true}
         moreOptionEnable={true}
       />
-      <div className="flex justify-center mt-2 mb-1">
-        Enter the amount of top up
-      </div>
+      <div className="flex justify-center mt-2">Enter the amount of top up</div>
       <div className="flex mt-[1.25rem] mb-4 font-bold items-center justify-center text-4xl p-5 border-2 border-yellow-500 rounded-2xl">
         ${topupAmount}
       </div>
@@ -97,14 +95,14 @@ export default function TopUpWallet(): JSX.Element {
           </div>
         </div>
         <button
-          className="primary-btn my-7"
+          className="primary-btn my-[1.25rem]"
           onClick={() => router.push('./method')}
         >
           Continue
         </button>
       </div>
       <div className="flex flex-col flex-2/3 space-y-4">
-        <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
+        <div className="flex flex-col bg-gray-800 rounded-2xl mb-4">
           <div className="flex flex-row items-center">
             <button
               className="basis-1/3  px-4 py-3 hover:bg-gray-700 text-xl rounded-tl-2xl"
