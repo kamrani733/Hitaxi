@@ -189,17 +189,17 @@ export default function TopUpWallet(): JSX.Element {
             ))}
           </div>
           <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
-            <button className="basis-1/3 p-6 hover:bg-gray-700 text-xl rounded-bl-2xl">
+            <button className="basis-1/3 p-4 hover:bg-gray-700 text-xl rounded-bl-2xl">
               *
             </button>
             <button
-              className="basis-1/3 p-6 hover:bg-gray-700 text-xl"
+              className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
               onClick={(): void => enterNumber(0)}
             >
               0
             </button>
             <button
-              className="basis-1/3 p-6 hover:bg-gray-700 text-xl flex justify-center items-center rounded-br-2xl"
+              className="basis-1/3 p-4 hover:bg-gray-700 text-xl flex justify-center items-center rounded-br-2xl"
               onClick={(): void => deleteNumber()}
             >
               <svg
