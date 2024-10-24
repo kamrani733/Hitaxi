@@ -1,4 +1,4 @@
-name: Build and deploy Test Bot to Azure Web App
+name: Build and deploy Test App
 
 env:
   AZURE_WEBAPP_NAME: hitaxi-test-app
