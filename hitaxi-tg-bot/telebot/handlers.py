@@ -18,8 +18,8 @@ from telebot.config import config
 
 # Start command handler
 async def on_start(
-    update: Update, context: CallbackContext
-) -> None:  # pylint: disable=unused-argument
+    update: Update, context: CallbackContext  # pylint: disable=unused-argument
+) -> None:
     """Start command handler"""
     # Create a custom keyboard
     keyboard = [
@@ -43,8 +43,8 @@ async def on_start(
 
 # Help command handler
 async def on_help(
-    update: Update, context: CallbackContext
-) -> None:  # pylint: disable=unused-argument
+    update: Update, context: CallbackContext  # pylint: disable=unused-argument
+) -> None:
     """Help command handler"""
     # Send the message with the inline keyboard
     await update.message.reply_text(
@@ -68,8 +68,8 @@ async def on_help(
 
 # Callback query handler
 async def callback(
-    update: Update, context: CallbackContext
-) -> None:  # pylint: disable=unused-argument
+    update: Update, context: CallbackContext  # pylint: disable=unused-argument
+) -> None:
     """Callback query handler"""
     query = update.callback_query
     await query.answer()
@@ -82,8 +82,8 @@ async def callback(
 
 # Unknown command handler
 async def unknown(
-    update: Update, context: CallbackContext
-) -> None:  # pylint: disable=unused-argument
+    update: Update, context: CallbackContext  # pylint: disable=unused-argument
+) -> None:
     """Unknown command handler"""
     await update.message.reply_text("Sorry, I didn't understand that command.")
 
