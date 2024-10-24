@@ -15,6 +15,7 @@ build/
 venv/
 env/
 botenv/
+antenv/
 # If you use a different name for your virtual environment, add it here.
 
 # IDEs and Editors
