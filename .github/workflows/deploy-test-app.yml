@@ -1,0 +1,87 @@
+name: Build and deploy Test Bot to Azure Web App
+
+env:
+  AZURE_WEBAPP_NAME: hitaxi-test-app
+  WORKING_DIRECTORY: './hitaxi-next-app'
+  NODE_VERSION: '20.x'
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Change Directory
+        working-directory: ${{env.WORKING_DIRECTORY}}
+        run: echo "Switched to hitaxi-next-app directory"
+
+      - name: Install dependencies
+        run: |
+          npm install
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Run lint
+        run: |
+          npm run lint
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Run format check
+        run: |
+          cd hitaxi-next-app
+          npm run format
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Build
+        run: |
+          npm run build
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Test
+        run: |
+          npm run test --if-present
+        working-directory: ${{env.WORKING_DIRECTORY}}
+      
+      - name: Upload artifact for deployment job
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-app
+          path: ${{env.WORKING_DIRECTORY}}
+
+  deploy:
+    permissions:
+      contents: none
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: 'Test'
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v3
+        with:
+          name: node-app
+          path: ${{env.WORKING_DIRECTORY}}
+
+      - name: 'Deploy to Azure Web App'
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_APP_PUBLISH_PROFILE }}
+          package: ${{env.WORKING_DIRECTORY}}
