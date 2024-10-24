@@ -14,6 +14,7 @@ def main():
 
 @app.route("/")
 def app_root():
+    """Root route"""
     return "Welcome HiTaxi Telegram bot!"
 
 
