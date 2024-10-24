@@ -57,8 +57,8 @@ jobs:
           name: node-app
           path: |
             ${{env.WORKING_DIRECTORY}}
-            !node_modules
-            !.next
+            !${{env.WORKING_DIRECTORY}}/node_modules
+            !${{env.WORKING_DIRECTORY}}/.next
 
   deploy:
     permissions:
