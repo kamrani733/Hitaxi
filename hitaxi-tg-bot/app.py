@@ -1,6 +1,9 @@
 """ Import modules """
 
+from flask import Flask
 from telebot.taxibot import init_bot
+
+app = Flask(__name__)
 
 
 # Main function
@@ -9,5 +12,11 @@ def main():
     init_bot()
 
 
+@app.route("/")
+def app_root():
+    return "Welcome HiTaxi Telegram bot!"
+
+
 if __name__ == "__main__":
     main()
+    app.run()
