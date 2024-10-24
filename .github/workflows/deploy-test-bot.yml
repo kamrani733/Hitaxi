@@ -40,14 +40,14 @@ jobs:
         run: pip install -r requirements.txt
         working-directory: ${{WORKING_DIRECTORY}}
 
-      - name: Run pylint
-        run: |
-          pylint ./*.py telebot
-        working-directory: ${{WORKING_DIRECTORY}}
-          
       - name: Check code formatting with black
         run: |
           black --check .
+        working-directory: ${{WORKING_DIRECTORY}}
+        
+      - name: Run pylint
+        run: |
+          pylint ./*.py telebot
         working-directory: ${{WORKING_DIRECTORY}}
 
       - name: Upload artifact for deployment jobs
