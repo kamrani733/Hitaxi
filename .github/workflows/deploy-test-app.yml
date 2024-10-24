@@ -17,6 +17,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
     steps:
       - uses: actions/checkout@v4
       
@@ -27,35 +31,26 @@ jobs:
           cache: 'npm'
           cache-dependency-path: ${{ env.WORKING_DIRECTORY }}/package-lock.json
 
-      - name: Change Directory
-        working-directory: ${{env.WORKING_DIRECTORY}}
-        run: echo "Switched to hitaxi-next-app directory"
-
       - name: Install dependencies
         run: |
           npm install
-        working-directory: ${{env.WORKING_DIRECTORY}}
+        working-directory: 
 
       - name: Run lint
         run: |
           npm run lint
-        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Run format check
         run: |
-          cd hitaxi-next-app
           npm run format
-        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Build
         run: |
           npm run build
-        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Test
         run: |
           npm run test --if-present
-        working-directory: ${{env.WORKING_DIRECTORY}}
       
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
