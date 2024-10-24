@@ -55,7 +55,7 @@ jobs:
         with:
           name: python-app
           path: |
-            ${{env.WORKING_DIRECTORY}}/**
+            ${{env.WORKING_DIRECTORY}}
             !${{env.WORKING_DIRECTORY}}/venv/
 
   deploy:
@@ -72,7 +72,7 @@ jobs:
         uses: actions/download-artifact@v3
         with:
           name: python-app
-          path: .
+          path: ${{env.WORKING_DIRECTORY}}
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
@@ -80,3 +80,4 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_BOT_PUBLISH_PROFILE }}
+          package: ${{env.WORKING_DIRECTORY}}
