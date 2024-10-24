@@ -17,7 +17,9 @@ from telebot.config import config
 
 
 # Start command handler
-async def on_start(update: Update) -> None:
+async def on_start(
+    update: Update, context: CallbackContext
+) -> None:  # pylint: disable=unused-argument
     """Start command handler"""
     # Create a custom keyboard
     keyboard = [
@@ -40,7 +42,9 @@ async def on_start(update: Update) -> None:
 
 
 # Help command handler
-async def on_help(update: Update) -> None:
+async def on_help(
+    update: Update, context: CallbackContext
+) -> None:  # pylint: disable=unused-argument
     """Help command handler"""
     # Send the message with the inline keyboard
     await update.message.reply_text(
@@ -63,7 +67,9 @@ async def on_help(update: Update) -> None:
 
 
 # Callback query handler
-async def callback(update: Update) -> None:
+async def callback(
+    update: Update, context: CallbackContext
+) -> None:  # pylint: disable=unused-argument
     """Callback query handler"""
     query = update.callback_query
     await query.answer()
@@ -75,7 +81,9 @@ async def callback(update: Update) -> None:
 
 
 # Unknown command handler
-async def unknown(update: Update) -> None:
+async def unknown(
+    update: Update, context: CallbackContext
+) -> None:  # pylint: disable=unused-argument
     """Unknown command handler"""
     await update.message.reply_text("Sorry, I didn't understand that command.")
 
