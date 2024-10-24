@@ -23,40 +23,40 @@ jobs:
       - name: Set up Python version
         uses: actions/setup-python@v3.0.0
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: ${{env.PYTHON_VERSION}}
           cache: 'pip'
       
       - name: Change Directory
-        working-directory: ${{WORKING_DIRECTORY}}
+        working-directory: ${{env.WORKING_DIRECTORY}}
         run: echo "Switched to hitaxi-tg-bot directory"
 
       - name: Create and start virtual environment
         run: |
           python -m venv venv
           source venv/bin/activate
-        working-directory: ${{WORKING_DIRECTORY}}
+        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Install dependencies
         run: pip install -r requirements.txt
-        working-directory: ${{WORKING_DIRECTORY}}
+        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Run pylint
         run: |
           pylint ./*.py telebot
-        working-directory: ${{WORKING_DIRECTORY}}
+        working-directory: ${{env.WORKING_DIRECTORY}}
           
       - name: Check code formatting with black
         run: |
           black --check .
-        working-directory: ${{WORKING_DIRECTORY}}
+        working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Upload artifact for deployment jobs
         uses: actions/upload-artifact@v3
         with:
           name: python-app
           path: |
-            ./${{WORKING_DIRECTORY}}
-            !./${{WORKING_DIRECTORY}}/venv/
+            ./${{env.WORKING_DIRECTORY}}
+            !./${{env.WORKING_DIRECTORY}}/venv/
 
   deploy:
     permissions:
