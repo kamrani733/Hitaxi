@@ -36,8 +36,8 @@ jobs:
 
       - name: Create and start virtual environment
         run: |
-          python -m venv venv
-          source venv/bin/activate
+          python -m venv antenv
+          source antenv/bin/activate
         working-directory: ${{env.WORKING_DIRECTORY}}
 
       - name: Install dependencies
