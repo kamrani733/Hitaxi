@@ -55,7 +55,7 @@ jobs:
         with:
           name: python-app
           path: |
-            ${{env.WORKING_DIRECTORY}}
+            ${{env.WORKING_DIRECTORY}}/**
             !${{env.WORKING_DIRECTORY}}/venv/
 
   deploy:
