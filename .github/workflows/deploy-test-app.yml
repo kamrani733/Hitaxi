@@ -46,8 +46,6 @@ jobs:
       - name: Build
         run: |
           npm run build
-          mv ./.next/static ./.next/standalone/.next
-          mv ./public ./.next/standalone
 
       - name: Test
         run: |
@@ -57,7 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: ${{env.WORKING_DIRECTORY}}/.next/standalone
+          path: ${{env.WORKING_DIRECTORY}}
 
   deploy:
     permissions:
@@ -73,7 +71,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: node-app
-          path: ${{env.WORKING_DIRECTORY}}/.next/standalone
+          path: ${{env.WORKING_DIRECTORY}}
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
@@ -81,4 +79,4 @@ jobs:
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           publish-profile: ${{ secrets.AZURE_APP_PUBLISH_PROFILE }}
-          package: ${{env.WORKING_DIRECTORY}}/.next/standalone
+          package: ${{env.WORKING_DIRECTORY}}
