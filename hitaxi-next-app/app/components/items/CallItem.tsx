@@ -19,7 +19,7 @@ export default function CallItem({
             <div className="font-bold">{name}</div>
             <div className="inline-block align-middle">
 
-                <img src={`
+                <Image src={`
                     ${type === 'Incoming' ? '/svg/up-square-icon.svg' : ''}
                     ${type === 'Outgoing' ? '/svg/down-square-icon.svg' : ''}
                     ${type === 'Missed' ? '/svg/close-square-icon.svg' : ''}
@@ -30,7 +30,7 @@ export default function CallItem({
         </div>
         <div>
           {/* Call type icon */}
-          <img src="/svg/call-icon.svg" alt="Call Icon" className='stroke-yellow-400' />
+          <Image src="/svg/call-icon.svg" alt="Call Icon" className='stroke-yellow-400' />
         </div>
       </div>
     );

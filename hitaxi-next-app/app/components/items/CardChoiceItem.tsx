@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import Image from "next/image";
 type Props = {
   nameId: string;
   name: string;
@@ -18,7 +18,7 @@ export default function WalletItem({
         htmlFor={nameId}
         className="flex flex-row justify-between cursor-pointer select-none items-center"
       >
-        <img src={avatarUrl} alt="avatar" className="flex"/>
+        <Image src={avatarUrl} alt="avatar" className="flex"/>
         <div className="flex-auto pl-4">{name}</div>
         <div className="relative flex">
           <input

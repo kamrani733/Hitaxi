@@ -13,6 +13,7 @@ import ArrowLeftIcon from "@/public/svg/arrow-left.svg";
 import TaxiIcon from "@/public/img/favicon.png";
 import SearchIcon from "@/public/svg/search-icon.svg";
 import MoreCircleIcon from "@/public/svg/more-circle-icon.svg";
+import Image from "next/image";
 
 export default function Receipt(): JSX.Element {
   const router = useRouter();
@@ -62,7 +63,8 @@ export default function Receipt(): JSX.Element {
       </div>
       <div className="flex flex-row justify-between items-center p-6 bg-[#1F222A] rounded-2xl mt-5 space-x-4">
         <div className="flex flex-row">
-          <img
+          <Image
+            alt = "receipt Avatar"
             src={receipt.avatarUrl}
             width={50}
             height={50}

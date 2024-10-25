@@ -19,6 +19,7 @@ export default function TopUpWallet(): JSX.Element {
     setTopupAmount(amount);
   };
   return (
+    <div>
     <div className="relative p-4 w-full flex flex-col flex-grow mb-2">
       <Navbar
         title="Top Up E-Wallet"
@@ -178,7 +179,7 @@ export default function TopUpWallet(): JSX.Element {
               viewBox="0 0 29 28"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-            >
+            />
               10
             </button>
             <button
