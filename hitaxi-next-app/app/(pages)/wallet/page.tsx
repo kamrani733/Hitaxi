@@ -49,7 +49,9 @@ export default function Wallet(): JSX.Element {
         </div>
         <div className="flex flex-row justify-between items-center">
           <span className="font-bold">Transaction History</span>
-          <span className="font-semibold text-yellow-400">See All</span>
+          <span className="font-semibold text-yellow-400 cursor-pointer" onClick={() => {
+                router.push('wallet/history');
+              }}>See All</span>
         </div>
         {TransactionData.map((transaction) => (
           <TransactionItem
