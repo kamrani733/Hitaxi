@@ -12,7 +12,7 @@ import BottomBar from "@/app/components/layout/bottombar";
 export default function Chat(): JSX.Element {
     
     return (
-        <div className="max-h-full max-w-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
+        <div className="max-h-full max-w-screen-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
             <Navbar title="Inbox" hasChildNode={false}  searchEnable={true} moreOptionEnable={true}/>
 
             <HorizontalBar initialRoute={'chat'}/>

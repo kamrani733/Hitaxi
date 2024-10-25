@@ -42,7 +42,7 @@ export default function SideNav({
 
   return (
     <div
-      className="fixed bottom-0 max-w-sm  gap-2 flex flex-col w-full rounded-3xl bg-black z-30 transition-all duration-300"
+      className="fixed bottom-0 max-w-screen-sm  gap-2 flex flex-col w-full rounded-3xl bg-black z-30 transition-all duration-300"
       style={{ height: isExpanded ? '10rem' : defaultHeight(showToggle) }} // Toggle height based on state
     >
       {showToggle && (

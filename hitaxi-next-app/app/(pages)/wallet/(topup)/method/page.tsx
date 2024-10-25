@@ -28,7 +28,7 @@ export default function TopUpWalletMethod(): JSX.Element {
   const router = useRouter();
   return (
     <div className="flex flex-col ">
-      <div className="relative mb-16 w-full p-5 flex flex-col flex-grow flex-auto justify-between">
+      <div className="relative mb-16 max-w-screen-sm p-5 flex flex-col flex-grow flex-auto justify-between">
         <Navbar
           title="Top Up E-Wallet"
           hasChildNode={true}

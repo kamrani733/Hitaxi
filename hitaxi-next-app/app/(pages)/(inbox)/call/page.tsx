@@ -13,7 +13,7 @@ import SideNav from '@/app/components/navbars/SideNav';
 
 export default function Call(): JSX.Element {
   return (
-    <div className="max-w-sm flex flex-col flex-grow h-screen ">
+    <div className="max-w-screen-sm flex flex-col flex-grow h-screen ">
       <div className="max-h-full overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
         <Navbar
           title="Inbox"
