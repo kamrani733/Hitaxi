@@ -13,7 +13,7 @@ export default function WalletItem({
 }: Props): JSX.Element {
   const [isChecked, setIsChecked] = useState<boolean>(false);
   return (
-    <div className="p-6 bg-gray-800 rounded-2xl my-6">
+    <div className="p-4 bg-gray-800 rounded-2xl my-4">
       <label
         htmlFor={nameId}
         className="flex flex-row justify-between cursor-pointer select-none items-center"
@@ -34,7 +34,7 @@ export default function WalletItem({
           >
             <span
               className={`h-2.5 w-2.5 rounded-full ${
-                isChecked && "bg-yellow-500 dark:bg-yellow-500"
+                isChecked && 'bg-yellow-500 dark:bg-yellow-500'
               }`}
             ></span>
           </div>
