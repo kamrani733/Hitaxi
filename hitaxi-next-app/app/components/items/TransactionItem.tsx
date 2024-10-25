@@ -42,7 +42,7 @@ export default function TransactionItem({
         <div className="font-semibold">${amount}</div>
         <div className="inline-block align-middle">
           <span className="mr-2 inline-block text-gray-400">{type}</span>
-          <Image
+          <img
             src={`${type === "taxi" ? "/svg/up-square-icon-red.svg" : ""}
                   ${type === "topup" ? "/svg/down-square-icon.svg" : ""}
                 `}
