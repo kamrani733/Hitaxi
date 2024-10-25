@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/router';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useState, useEffect, useRef } from 'react';
 
 import Navbar from '@/app/components/layout/navbar';
 import chatData from '@/app/data/chats.json';
@@ -25,6 +25,13 @@ export default function ChatDetail(): JSX.Element {
       setUploadedImage(imageUrl);
     }
   };
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [newMessage]); // Run when messages change
 
   // Handle input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,6 +48,7 @@ export default function ChatDetail(): JSX.Element {
   const incomingMessages = chat.messages.filter(
     (incomingchat) => incomingchat.type === 'incoming'
   );
+  const messagesEndRef = useRef(null);
   return (
     <div>
       <Navbar
@@ -99,7 +107,7 @@ export default function ChatDetail(): JSX.Element {
           )}
         </div>
       </div>
-      <div className="absolute bottom-5 w-full right-1">
+      <div className="relative bottom-5 w-full right-1">
         <div className=" flex justify-between">
           <div className="relative w-full items-center">
             <input
@@ -130,6 +138,7 @@ export default function ChatDetail(): JSX.Element {
           </div>
         </div>
       </div>
+      <div ref={messagesEndRef} />
     </div>
   );
 }
