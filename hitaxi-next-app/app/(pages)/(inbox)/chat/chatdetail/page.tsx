@@ -84,7 +84,7 @@ export default function ChatDetail(): JSX.Element {
 
         {uploadedImage && (
           <div className="flex justify-end mb-4">
-            <Image
+            <img
               src={uploadedImage}
               alt="Uploaded"
               className="w-32 h-32 object-cover rounded-3xl"

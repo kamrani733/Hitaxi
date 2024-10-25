@@ -11,7 +11,7 @@ import SideNav from '@/app/components/navbars/SideNav';
 export default function Wallet(): JSX.Element {
   const router = useRouter();
   return (
-    <div className="w-full max-w-sm flex flex-col flex-grow h-screen">
+    <div className="max-w-sm flex flex-col flex-grow h-screen">
       <div className="relative p-6 w-full flex flex-col flex-grow h-screen">
         <Navbar
           title="Wallet"
@@ -62,9 +62,7 @@ export default function Wallet(): JSX.Element {
             amount={transaction.amount}
           />
         ))}
-        {/* <div className="z-10">
-          <BottomBar selectedButton="wallet" />
-        </div> */}
+        
       </div>
 
       <SideNav showLocationInput={false} showToggle={false} />

@@ -54,7 +54,7 @@ export default function TopUpWalletMethod(): JSX.Element {
           Add New Card
         </button>
       </div>
-      <div className="fixed px-4 bottom-0 w-full">
+      <div className="fixed max-w-sm px-4 bottom-0 w-full">
         <div className="flex rounded-2xl py-3 border-t-[1px] border-gray-500">
           <button
             className="primary-btn my-2 w-full"

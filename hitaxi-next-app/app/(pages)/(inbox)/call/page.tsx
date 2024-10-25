@@ -13,8 +13,8 @@ import SideNav from '@/app/components/navbars/SideNav';
 
 export default function Call(): JSX.Element {
   return (
-    <div className="w-full max-w-sm flex flex-col flex-grow h-screen">
-      <div className="max-h-full p-6 overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
+    <div className="max-w-sm flex flex-col flex-grow h-screen ">
+      <div className="max-h-full overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
         <Navbar
           title="Inbox"
           hasChildNode={false}
@@ -32,7 +32,7 @@ export default function Call(): JSX.Element {
             imageUrl={call.avatarUrl}
           />
         ))}
-        <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-1/4 right-10" />
+        <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-1/4 right-1/3" />
       </div>
       <SideNav showLocationInput={false} showToggle={false} />
     </div>

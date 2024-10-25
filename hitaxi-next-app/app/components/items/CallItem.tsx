@@ -30,7 +30,7 @@ export default function CallItem({
         </div>
         <div>
           {/* Call type icon */}
-          <Image src="/svg/call-icon.svg" alt="Call Icon" className='stroke-yellow-400' />
+          <img src="/svg/call-icon.svg" alt="Call Icon" className='stroke-yellow-400' />
         </div>
       </div>
     );

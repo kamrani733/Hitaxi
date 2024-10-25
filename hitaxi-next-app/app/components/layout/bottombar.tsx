@@ -21,7 +21,7 @@ type Props = {
 export default function BottomBar({ selectedButton }: Props): JSX.Element {
   const router = useRouter();
   return (
-    <div className="absolute bottom-0 items-center pl-2 w-full right-1 bg-[#181A20]">
+    <div className="items-center pl-2 max-w-full right-1 bg-[#181A20]">
       <div className="flex flex-row">
         <div className="flex basis-1/5 items-center justify-center p-2">
           <button
