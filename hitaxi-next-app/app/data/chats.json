@@ -7,22 +7,22 @@
       {
         "type": "outgoing",
         "content": "Hi Harry, good morning 😊",
-        "time": "10:00"
+        "time": "06:50"
       },
       {
         "type": "outgoing",
         "content": "I have booked your taxi now. Can you pick me up right away? 🙄",
-        "time": "10:00"
+        "time": "06:50"
       },
       {
         "type": "incoming",
         "content": "Yes, I'm currently rushing to your location.",
-        "time": "10:00"
+        "time": "06:50"
       },
       {
         "type": "incoming",
         "content": "Can you take a photo of the location around you? So that I can easily find you 😅😆",
-        "time": "10:00"
+        "time": "06:50"
       }
     ],
     "lastMessageTime": "13:29",

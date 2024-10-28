@@ -1,8 +1,12 @@
-name: HiTaxi Flow
+name: HiTaxi Frontend Flow
 
 on:
   push:
+    paths:
+      - 'hitaxi-next-app/**' # Trigger only for changes in the frontend folder
   pull_request:
+    paths:
+      - 'hitaxi-next-app/**' # Trigger for PRs affecting the frontend folder
 
 jobs:
   build:
@@ -19,10 +23,16 @@ jobs:
           node-version: '20.9.0' # Stable LTS version
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          cd hitaxi-next-app
+          npm install
 
       - name: Run lint
-        run: npm run lint
+        run: |
+          cd hitaxi-next-app
+          npm run lint
 
       - name: Run format check
-        run: npm run format
+        run: |
+          cd hitaxi-next-app
+          npm run format

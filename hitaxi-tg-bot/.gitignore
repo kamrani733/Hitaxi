@@ -1,0 +1,46 @@
+# Python
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.pdb
+*.egg-info/
+*.egg
+dist/
+build/
+*.sqlite3
+*.db
+
+# Virtual Environment
+venv/
+env/
+botenv/
+antenv/
+# If you use a different name for your virtual environment, add it here.
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Logs
+*.log
+
+# Flask specific
+instance/
+.env
+
+# MySQL
+*.sql
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Environment variable files
+.env
+*.env

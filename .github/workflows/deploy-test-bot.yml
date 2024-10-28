@@ -1,0 +1,63 @@
+name: Build and deploy Test Bot
+
+env:
+  AZURE_WEBAPP_NAME: hitaxi-test-bot
+  PYTHON_VERSION: '3.12'
+  WORKING_DIRECTORY: './hitaxi-tg-bot'
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: 'Test'
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
+      
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python version
+        uses: actions/setup-python@v3.0.0
+        with:
+          python-version: ${{env.PYTHON_VERSION}}
+          cache: 'pip'
+      
+      - name: Change Directory
+        working-directory: ${{env.WORKING_DIRECTORY}}
+        run: echo "Switched to hitaxi-tg-bot directory"
+
+      - name: Create and start virtual environment
+        run: |
+          python -m venv antenv
+          source antenv/bin/activate
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: Check code formatting with black
+        run: |
+          black --check .
+        working-directory: ${{env.WORKING_DIRECTORY}}
+        
+      - name: Run pylint
+        run: |
+          pylint ./*.py telebot
+        working-directory: ${{env.WORKING_DIRECTORY}}
+
+      - name: 'Deploy to Azure Web App'
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v2
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_BOT_PUBLISH_PROFILE }}
+          package: ${{env.WORKING_DIRECTORY}}
