@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/router';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useState, useEffect, useRef } from 'react';
 
 import Navbar from '@/app/components/layout/navbar';
 import chatData from '@/app/data/chats.json';
@@ -16,6 +16,10 @@ import AddImageIcon from '@/public/svg/image-add-icon.svg';
 export default function ChatDetail(): JSX.Element {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
+  
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const chat = chatData.find((chat) => chat.id === 1);
+  const [messages, setMessages] = useState(chat.messages);
 
   // Function to handle image upload
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -25,22 +29,41 @@ export default function ChatDetail(): JSX.Element {
       setUploadedImage(imageUrl);
     }
   };
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [newMessage]); // Run when messages change
 
   // Handle input change
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNewMessage(e.target.value);
   };
 
-  const chat = chatData.find((chat) => chat.id === 1);
-  if (!chat) {
-    return <div>Chat not found</div>;
-  }
-  const outgoingMessages = chat.messages.filter(
-    (outgoingchat) => outgoingchat.type === 'outgoing'
-  );
-  const incomingMessages = chat.messages.filter(
-    (incomingchat) => incomingchat.type === 'incoming'
-  );
+  const handleInputKeyPress = (e : React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && newMessage.trim()) {
+      const newOutgoingMessage = {
+        type: 'outgoing',
+        content: newMessage.trim(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+  
+      // Update the chat messages array here
+      setMessages([...messages, newOutgoingMessage]);
+  
+      // Clear the input field
+      setNewMessage('');
+    }
+  };
+  const sortedMessages = [...messages].sort((a, b) => {
+    // Assuming time is a string in HH:MM format
+    const timeA = a.time.split(':').map(Number);
+    const timeB = b.time.split(':').map(Number);
+    return timeA[0] - timeB[0] || timeA[1] - timeB[1];
+  });
+
   return (
     <div>
       <Navbar
@@ -54,52 +77,36 @@ export default function ChatDetail(): JSX.Element {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        {outgoingMessages.length > 0 ? (
-          outgoingMessages.map((chat, index) => {
-            return (
+        {sortedMessages.length > 0 ? (
+          sortedMessages.map((chat, index) => {
+            return chat.type === 'outgoing' ? (
               <div key={index} className="flex justify-end">
-                <OutgoingChatItem message={chat.content} created_at={'10:00'} />
+                <OutgoingChatItem message={chat.content} created_at={chat.time} />
+              </div>
+            ) : (
+              <div key={index} className="flex justify-start">
+                <IncomingChatItem message={chat.content} created_at={chat.time} />
               </div>
             );
           })
         ) : (
-          <span> no outgoing message</span>
+          <span>No messages</span>
         )}
-        <div className="my-5">
-          {incomingMessages.length > 0 ? (
-            incomingMessages.map((chat, index) => {
-              return (
-                <div key={index} className="flex justify-start">
-                  <IncomingChatItem
-                    message={chat.content}
-                    created_at={'10:00'}
-                  />
-                </div>
-              );
-            })
-          ) : (
-            <span> no incoming message</span>
-          )}
-        </div>
 
         {uploadedImage && (
           <div className="flex justify-end mb-4">
-            <Image
-              src={uploadedImage}
-              alt="Uploaded"
-              className="w-32 h-32 object-cover rounded-3xl"
-            />
+            <Image src={uploadedImage} alt="Uploaded" width={140} height={140} className="w-32 h-32 object-cover rounded-3xl" />
           </div>
         )}
         <div className="flex justify-end my-8">
-          {newMessage ? (
+          {/* {newMessage ? (
             <OutgoingChatItem message={newMessage} created_at={'10:00'} />
           ) : (
             ''
-          )}
+          )} */}
         </div>
       </div>
-      <div className="absolute bottom-5 w-full right-1">
+      <div className="relative bottom-5 w-full right-1">
         <div className=" flex justify-between">
           <div className="relative w-full items-center">
             <input
@@ -108,6 +115,7 @@ export default function ChatDetail(): JSX.Element {
               id="message"
               value={newMessage}
               onChange={handleInputChange}
+              onKeyDown={handleInputKeyPress}
               placeholder="Message..."
               className="px-5 pr-12 py-5 h-[56px] rounded-xl bg-[#1F222A] text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:bg-[#FEBB1B14]"
             />
@@ -130,6 +138,7 @@ export default function ChatDetail(): JSX.Element {
           </div>
         </div>
       </div>
+      <div ref={messagesEndRef} />
     </div>
   );
 }

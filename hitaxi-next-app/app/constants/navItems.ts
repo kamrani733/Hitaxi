@@ -10,7 +10,7 @@ import { IoIosPaper } from 'react-icons/io';
 export const NAV_ITEMS = [
   { name: 'Home', icon: faHouse, path: '/home' },
   { name: 'Booking', icon: IoIosPaper, path: '/booking' },
-  { name: 'Inbox', icon: faCommentDots, path: '/messages' },
+  { name: 'Inbox', icon: faCommentDots, path: '/call' },
   { name: 'Wallet', icon: faWallet, path: '/wallet' },
   { name: 'Profile', icon: faUser, path: '/profile' },
 ];
