@@ -32,7 +32,7 @@ export default function Call(): JSX.Element {
             imageUrl={call.avatarUrl}
           />
         ))}
-        <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-1/4 right-10" />
+        <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" />
       </div>
       <SideNav showLocationInput={false} showToggle={false} />
     </div>

@@ -45,15 +45,22 @@ const router = useRouter();
         <div className="font-semibold">${amount}</div>
         <div className="inline-block align-middle">
           <span className="mr-2 inline-block text-gray-400">{type}</span>
-          <img
-            src={`${type === "taxi" ? "/svg/up-square-icon-red.svg" : ""}
-                  ${type === "topup" ? "/svg/down-square-icon.svg" : ""}
-                `}
+          {type === "taxi" && 
+            <Image 
+            src="/svg/up-square-icon-red.svg"
             alt="Call Icon"
             width={16}
             height={16}
             className="stroke-yellow-400 inline-block"
-          />
+          />}
+          {type === "topup" && 
+            <Image 
+            src="/svg/down-square-icon.svg"
+            alt="Call Icon"
+            width={16}
+            height={16}
+            className="stroke-yellow-400 inline-block"
+          />}
         </div>
       </div>
     </button>

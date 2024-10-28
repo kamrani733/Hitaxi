@@ -18,19 +18,24 @@ export default function CallItem({
           <div>
             <div className="font-bold">{name}</div>
             <div className="inline-block align-middle">
-
-                <img src={`
-                    ${type === 'Incoming' ? '/svg/up-square-icon.svg' : ''}
-                    ${type === 'Outgoing' ? '/svg/down-square-icon.svg' : ''}
-                    ${type === 'Missed' ? '/svg/close-square-icon.svg' : ''}
-                    `} alt="Call Icon" width={16} height={16} className='stroke-yellow-400 inline-block' />
+                   
+            {type === 'Incoming' && (
+                <Image src={'/svg/up-square-icon.svg'} alt="Incoming Call Icon" width={16} height={16} className='stroke-yellow-400 inline-block' />
+            )}
+            {type === 'Outgoing' && (
+                <Image src={'/svg/down-square-icon.svg'} alt="Outgoing Call Icon" width={16} height={16} className='stroke-yellow-400 inline-block' />
+            )}
+            {type === 'Missed' && (
+                <Image src={'/svg/close-square-icon.svg'} alt="Missed Call Icon" width={16} height={16} className='stroke-yellow-400 inline-block' />
+            )}
+                            
                 <span className="ml-2 inline-block text-gray-400">{type} | {date}</span>
             </div>
           </div>
         </div>
         <div>
           {/* Call type icon */}
-          <img src="/svg/call-icon.svg" alt="Call Icon" className='stroke-yellow-400' />
+          <Image src="/svg/call-icon.svg" alt="Call Icon" width={30} height={30} className='stroke-yellow-400' />
         </div>
       </div>
     );
