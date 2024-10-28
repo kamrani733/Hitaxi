@@ -31,7 +31,7 @@ export default function Chat(): JSX.Element {
                     );
                 })}
             <AddButton
-                className="duration-500 ease-in-out cursor-pointer absolute bottom-1/4 right-1/3"
+                className="duration-500 ease-in-out cursor-pointer absolute bottom-1/4 right-10"
             />
             <div className="fixed bottom-0">
                 <SideNav showLocationInput={false} showToggle={false} />
