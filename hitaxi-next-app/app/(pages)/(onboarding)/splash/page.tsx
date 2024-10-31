@@ -24,8 +24,8 @@ export default function Splash() {
           src="/svg/taxi-logo.svg"
           className="animate-scale-up"
           alt="taxi-logo"
-          width={200}
-          height={300}
+          width={500}
+          height={600}
         />
       </div>
       <div className="flex justify-center w-full">
