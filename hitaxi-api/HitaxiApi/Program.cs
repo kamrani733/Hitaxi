@@ -69,7 +69,7 @@ internal class Program
          */
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(connectionString));
+            options.UseMySql(connectionString, new MySqlServerVersion("8.0.40")));
 
         /**
          * Configure Authentication
