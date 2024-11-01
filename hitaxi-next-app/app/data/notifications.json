@@ -1,0 +1,53 @@
+[
+  {
+    "time": "2024-11-01T10:15:30Z",
+    "data": [
+      {
+        "id": 0,
+        "title": "30% Special Discount!",
+        "describe": "Special promotion only valid today",
+        "icon": "discount"
+      },
+      {
+        "id": 1,
+        "title": "Top Up E-Wallet Successful!",
+        "describe": "You have to top up your e-wallet",
+        "icon": "wallet"
+      }
+    ]
+  },
+  {
+    "time": "2024-10-31T10:15:30Z",
+    "data": [
+      {
+        "id": 3,
+        "title": "New Services Available!",
+        "describe": "Now you can track drivers in real time",
+        "icon": "location"
+      }
+    ]
+  },
+  {
+    "time": "2024-10-30T10:15:30Z",
+    "data": [
+      {
+        "id": 4,
+        "title": "Payment Successful!",
+        "describe": "You have made a taxi payment",
+        "icon": "money"
+      },
+      {
+        "id": 5,
+        "title": "Credit Card Connected!",
+        "describe": "Credit Card has been linked!",
+        "icon": "credit-card"
+      },
+      {
+        "id": 5,
+        "title": "Credit Card Connected!",
+        "describe": "Credit Card has been linked!",
+        "icon": "credit-card"
+      }
+    ]
+  }
+]
