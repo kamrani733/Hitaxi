@@ -13,6 +13,7 @@ type Props = {
   searchEnable?: boolean;
   moreOptionEnable?: boolean;
   callEnable?: boolean;
+  titleClassName?: string;
 };
 
 export default function Navbar({
@@ -21,6 +22,7 @@ export default function Navbar({
   searchEnable,
   moreOptionEnable,
   callEnable,
+  titleClassName,
 }: Props): JSX.Element {
   const router = useRouter();
 
@@ -41,7 +43,9 @@ export default function Navbar({
             />
           )}
         </button>
-        <p className="font-urbanist font-bold text-xl">{title}</p>
+        <p className={`font-urbanist font-bold text-xl ${titleClassName}`}>
+          {title}
+        </p>
       </div>
       <div className="flex items-center space-x-4">
         {callEnable ? (
