@@ -1,0 +1,19 @@
+<svg width="186" height="180" viewBox="0 0 186 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="95.5" cy="90.5" r="70.5" fill="url(#paint0_linear_3413_6641)"/>
+<circle cx="178.467" cy="27.5" r="7.5" fill="#FED676"/>
+<circle cx="20.0332" cy="10" r="10" fill="#FED676"/>
+<circle cx="10.0332" cy="133" r="5" fill="#FED676"/>
+<circle cx="165.533" cy="160.5" r="2.5" fill="#FED676"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M69.5 71.3178C69.5 66.7179 73.3439 63 77.9934 63C82.6561 63 86.5 66.7179 86.5 71.3178C86.5 73.6357 85.657 75.7876 84.2695 77.6116C82.7388 79.6235 80.8522 81.3765 78.7285 82.7524C78.2425 83.0704 77.8039 83.0944 77.2704 82.7524C75.1347 81.3765 73.2481 79.6235 71.7305 77.6116C70.342 75.7876 69.5 73.6357 69.5 71.3178ZM75.1942 71.5768C75.1942 73.1177 76.4517 74.3297 77.9934 74.3297C79.5362 74.3297 80.8058 73.1177 80.8058 71.5768C80.8058 70.0478 79.5362 68.7768 77.9934 68.7768C76.4517 68.7768 75.1942 70.0478 75.1942 71.5768Z" fill="#35383F"/>
+<circle cx="106.533" cy="4.5" r="2.5" fill="#FED676"/>
+<circle cx="62.5332" cy="176.5" r="3.5" fill="#FED676"/>
+<circle cx="122.033" cy="171" r="1" fill="#FED676"/>
+<circle cx="170.533" cy="110.5" r="2.5" fill="#FED676"/>
+<circle cx="1.0332" cy="75" r="1" fill="#FED676"/>
+<defs>
+<linearGradient id="paint0_linear_3413_6641" x1="166" y1="161" x2="-1.77734" y2="112.355" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FEBB1B"/>
+<stop offset="1" stop-color="#FFC740"/>
+</linearGradient>
+</defs>
+</svg>
