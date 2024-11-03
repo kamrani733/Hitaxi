@@ -9,7 +9,7 @@ env:
   PYTHON_VERSION: '3.12'
 
 on:
-  pull:
+  push:
     branches: [ "main" ]
   workflow_dispatch:
 
@@ -27,7 +27,7 @@ jobs:
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USERNAME }}
-          password: ${{ secrets.PASSWORD }}
+          password: ${{ secrets.VM_PASSWORD }}
           script: |
             echo "Running scripts on remote Windows VM"
             # Place your commands here
