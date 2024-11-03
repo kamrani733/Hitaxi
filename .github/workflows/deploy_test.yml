@@ -26,8 +26,8 @@ jobs:
           script: |
             powershell.exe -Command "& {
               Write-Output 'Running scripts on remote Windows VM'
-              Set-Location ${{ env.VM_DIRECTORY }}
-              nssm stop hitaxi-test-bot
+              Set-Location '${{ env.VM_DIRECTORY }}'
+              nssm stop 'hitaxi-test-bot'
               Stop-Website -Name 'hitaxi-test-api'
               Stop-Website -Name 'hitaxi-test-app'
               
@@ -38,7 +38,7 @@ jobs:
           
               Write-Output 'Git pulled'
           
-              Set-Location hitaxi-next-app
+              Set-Location 'hitaxi-next-app'
               npm install
               if ($LastExitCode -ne 0) { throw 'npm install failed' }
               Write-Output 'npm installed'
@@ -46,11 +46,11 @@ jobs:
               if ($LastExitCode -ne 0) { throw 'Build failed' }
               Write-Output 'built next app'
           
-              Set-Location ..\hitaxi-api\HitaxiApi
-              dotnet publish -c Release -p:EnvironmentName=Development -o bin\publish
+              Set-Location '..\hitaxi-api\HitaxiApi'
+              dotnet publish -c Release -p:EnvironmentName=Development -o 'bin\publish'
               if ($LastExitCode -ne 0) { throw 'Dotnet publish failed' }
           
-              nssm start hitaxi-test-bot
+              nssm start 'hitaxi-test-bot'
               Start-Website -Name 'hitaxi-test-api'
               Start-Website -Name 'hitaxi-test-app'
           
