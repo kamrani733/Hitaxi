@@ -37,14 +37,14 @@ export default function Signup(): JSX.Element {
 
   const handleRegister = async (values: any) => {
     try {
-      const user = await register(values.email, values.password, rememberMe);
-      saveUserToLocalStorage(user);
+      //const user = await register(values.email, values.password, rememberMe);
+     // saveUserToLocalStorage(user);
 
       setSuccess('Successfully registered');
       setError(null);
 
       // Redirect to Profile page
-      router.push('/profilesetup');
+      router.push(`/profilesetup?email=${encodeURIComponent(values.email)}`);
     } catch (error: any) {
       setError(error.message || 'Registration Failed');
       setSuccess(null);
