@@ -1,13 +1,8 @@
 name: Deploy Api, Bot, and App To the Test
 
 env:
-  API_WORKING_DIRECTORY: './hitaxi-api'
-  BOT_WORKING_DIRECTORY: './hitaxi-tg-bot'
-  APP_WORKING_DIRECTORY: './hitaxi-next-app'
-  DOTNET_VERSION: '8'
-  NODE_VERSION: '20.x'
-  PYTHON_VERSION: '3.12'
-
+  VM_DIRECTORY: 'C:\hitaxi\test\hitaxi'
+  
 on:
   push:
     branches: [ "main" ]
@@ -30,4 +25,24 @@ jobs:
           password: ${{ secrets.VM_PASSWORD }}
           script: |
             echo "Running scripts on remote Windows VM"
-            # Place your commands here
+            cd ${{ env.VM_DIRECTORY }}
+            nssm stop hitaxi-test-bot
+            Stop-Website -Name "hitaxi-test-api"
+            Stop-Website -Name "hitaxi-test-app"
+
+            git checkout main
+            git pull
+
+            cd hitaxi-next-app
+            npm install
+            npm run build
+            
+            cd ..
+            cd hitaxi-api\HitaxiApi
+            dotnet publish -c Release -p:EnvironmentName=Development -o bin\publish
+            
+            nssm start hitaxi-test-api
+            Start-Website -Name "hitaxi-test-api"
+            Start-Website -Name "hitaxi-test-app"
+            
+            echo "Successfully deployed to test"
