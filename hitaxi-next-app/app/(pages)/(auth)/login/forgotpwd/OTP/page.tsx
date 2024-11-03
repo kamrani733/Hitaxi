@@ -82,10 +82,6 @@ export default function SinginWithPwd(): JSX.Element {
 
   const [selectedButton, setSelectedButton] = useState(null);
 
-  const handleButtonClick = (buttonId) => {
-    setSelectedButton(buttonId); // Update selected button
-  };
-
   return (
     <div className="w-full flex flex-col flex-grow">
       <Navbar title={'Forgot Password'} hasChildNode={true} />

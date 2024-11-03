@@ -55,7 +55,7 @@ export default function SinginWithPwd(): JSX.Element {
 
   const [selectedButton, setSelectedButton] = useState(null);
 
-  const handleButtonClick = (buttonId) => {
+  const handleButtonClick = (buttonId : any) => {
     setSelectedButton(buttonId); // Update selected button
   };
 
