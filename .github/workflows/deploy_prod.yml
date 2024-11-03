@@ -1,4 +1,4 @@
-name: Deploy Api, Bot, and App To the Prod
+name: Deploy to Prod
   
 on:
   push:
