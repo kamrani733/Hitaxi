@@ -26,7 +26,8 @@ def run_commands(ssh, commands):
     """Run multiple commands in the same SSH session."""
     for command in commands:
         print(f"Executing command: {command}")
-        stdin, stdout, stderr = ssh.exec_command(command)
+        full_command = f"powershell.exe -ExecutionPolicy Bypass -NoProfile -Command \"{command}\""
+        stdin, stdout, stderr = ssh.exec_command(full_command)
         while not stdout.channel.exit_status_ready():  # Wait for the command to complete
             if stdout.channel.recv_ready():
                 alldata = stdout.channel.recv(1024).decode()
