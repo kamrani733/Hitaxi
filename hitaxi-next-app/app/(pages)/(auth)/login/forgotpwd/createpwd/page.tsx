@@ -1,0 +1,147 @@
+'use client';
+
+import { use, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import Navbar from '@/app/components/layout/navbar';
+import Image from 'next/image';
+import PasswordInput from '@/app/components/forms/password-input';
+import Modal from '@/app/components/modals/modal';
+import LoaderIcon from '@/public/svg/loader.svg';
+
+export default function CreatePassword(): JSX.Element {
+  const router = useRouter();
+
+  const [rememberMe, setRememberMe] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  const [selectedButton, setSelectedButton] = useState(null);
+
+  const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] =
+    useState<boolean>(false);
+
+  const openCongratulationsModal = () => {
+    setIsCongratulationsModalOpen(true);
+  };
+
+  const closeCongratulationsModal = () => {
+    setIsCongratulationsModalOpen(false);
+  };
+
+  const formik = useFormik({
+    initialValues: {
+      password1: '',
+      password2: '',
+    },
+    validationSchema: Yup.object().shape({
+      password1: Yup.string()
+        .min(8, 'Must be 8 characters or more')
+        .required('Required'),
+      password2: Yup.string()
+        .min(8, 'Must be 8 characters or more')
+        .oneOf([Yup.ref('password1')], 'Passwords must match')
+        .required('Required'),
+    }),
+    onSubmit: (values) => {
+      setError(null);
+      setSuccess(null);
+      // If passwords match, open the congratulations modal
+      if (values.password1 === values.password2) {
+        setSuccess('Your password has been created successfully!');
+        openCongratulationsModal();
+      } else {
+        setError('Passwords do not match.');
+      }
+    },
+  });
+
+  const handleLogin = async (values: any) => {};
+
+  const handleRememberMeChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setRememberMe(event.target.checked);
+  };
+
+  return (
+    <div className="w-full flex flex-col flex-grow justify-between">
+      <Navbar title={'Create New Password'} hasChildNode={true} />
+      <div className="flex flex-col items-center space-y-5 sm:space-y-10 m-6 sm:py-6 max-w-screen-sm">
+        <Image
+          alt="Forgot_PWD"
+          src="/img/create_pwd.png"
+          height={250}
+          width={275}
+        />
+      </div>
+      <div className="flex flex-col items-start my-3">
+        Create Your New Password
+      </div>
+
+      <form
+        className="flex flex-col items-center justify-center space-y-5"
+        onSubmit={formik.handleSubmit}
+      >
+        <PasswordInput
+          key={1}
+          className="w-full"
+          name="password1"
+          value={formik.values.password1}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          errors={formik.errors.password1}
+        />
+
+        <PasswordInput
+          key={2}
+          className="w-full"
+          name="password2"
+          value={formik.values.password2}
+          onChange={formik.handleChange}
+          onBlur={formik.handleBlur}
+          errors={formik.errors.password2}
+        />
+
+        <div className="flex items-center space-x-2">
+          <input
+            id="rememberMe"
+            type="checkbox"
+            checked={rememberMe}
+            onChange={handleRememberMeChange}
+            className="leading-tight border-primary accent-primary bg-transparent border-1 rounded-lg w-6 h-6"
+          />
+          <label htmlFor="rememberMe" className="text-sm text-gray-500">
+            Remember me
+          </label>
+        </div>
+
+        <div className="flex flex-row items-center justify-center w-full">
+          <div className="flex flex-col w-full">
+            <button type="submit" className="primary-btn">
+              Continue
+            </button>
+          </div>
+        </div>
+
+        {error && <div className="text-red-500">{error}</div>}
+        {success && <div className="text-green-500">{success}</div>}
+      </form>
+
+      <Modal
+        isOpen={isCongratulationsModalOpen}
+        onClose={closeCongratulationsModal}
+        title="Congratulations!"
+      >
+        <div className="flex flex-col items-center justify-center space-y-8">
+          <p className="font-urbanist text-base text-center">
+            Your account is ready to use. You will be redirected to the Home
+            page in a few seconds..
+          </p>
+          <LoaderIcon className="animate-spin" />
+        </div>
+      </Modal>
+    </div>
+  );
+}
