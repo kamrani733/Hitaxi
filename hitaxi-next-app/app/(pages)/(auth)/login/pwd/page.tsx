@@ -96,7 +96,7 @@ export default function SinginWithPwd(): JSX.Element {
             </button>
           </div>
 
-          <Link className="ml-2 text-primary" href="/signup">
+          <Link className="ml-2 text-primary" href="./forgotpwd/methods">
             {' '}
             Forgot the password?{' '}
           </Link>
