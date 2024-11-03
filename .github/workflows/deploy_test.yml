@@ -1,4 +1,4 @@
-name: Deploy Api, Bot, and App To the Test'
+name: Deploy Api, Bot, and App To the Test
   
 on:
   push:
