@@ -1,7 +1,4 @@
-name: Deploy Api, Bot, and App To the Test
-
-env:
-  VM_DIRECTORY: 'C:\hitaxi\test\hitaxi'
+name: Deploy Api, Bot, and App To the Test'
   
 on:
   push:
@@ -14,41 +11,24 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    
     steps:
       - uses: actions/checkout@v4
-
-      - name: Executing remote SSH commands
-        uses: appleboy/ssh-action@master
-        with:
-          host: ${{ secrets.VM_HOST }}
-          username: ${{ secrets.VM_USERNAME }}
-          password: ${{ secrets.VM_PASSWORD }}
-          script: |
-            echo "Running scripts on remote Windows VM"
-            cd ${{ env.VM_DIRECTORY }}
-            nssm stop hitaxi-test-bot
-            powershell.exe -Command "Stop-Website -Name 'hitaxi-test-api'"
-            powershell.exe -Command "Stop-Website -Name 'hitaxi-test-app'"
-
-            echo "Stopped services"
-
-            git checkout main
-            git pull
-
-            echo "Git pulled"
-
-            cd hitaxi-next-app
-            npm install
-            echo "npm installed"
-            npm run build
-            echo "built next app"
-
-            cd ..
-            cd hitaxi-api\HitaxiApi
-            dotnet publish -c Release -p:EnvironmentName=Development -o bin\publish
-
-            nssm start hitaxi-test-bot
-            powershell.exe -Command "Start-Website -Name 'hitaxi-test-api'"
-            powershell.exe -Command "Start-Website -Name 'hitaxi-test-app'"
-
-            echo "Successfully deployed to test"
+      - name: Install Python and Required Packages
+        run: |
+          # Install the required packages for WinRM
+          sudo apt-get update
+          sudo apt-get install -y python3-pip
+          pip3 install pywinrm
+          pip3 install paramiko scp
+          
+      - name: Run Deployment Script
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USERNAME: ${{ secrets.VM_USERNAME }}
+          VM_PASSWORD: ${{ secrets.VM_PASSWORD }}
+          VM_DIRECTORY: C:\hitaxi\test\hitaxi
+          API_NAME: hitaxi-test-api
+          APP_NAME: hitaxi-test-app
+          BOT_NAME: hitaxi-test-bot
+        run: python3 ./deploy.py
