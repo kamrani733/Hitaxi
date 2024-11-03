@@ -30,12 +30,18 @@ jobs:
             powershell.exe -Command "Stop-Website -Name 'hitaxi-test-api'"
             powershell.exe -Command "Stop-Website -Name 'hitaxi-test-app'"
 
+            echo "Stopped services"
+
             git checkout main
             git pull
 
+            echo "Git pulled"
+
             cd hitaxi-next-app
             npm install
+            echo "npm installed"
             npm run build
+            echo "built next app"
 
             cd ..
             cd hitaxi-api\HitaxiApi
