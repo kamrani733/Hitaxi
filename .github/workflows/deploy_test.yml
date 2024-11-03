@@ -24,33 +24,35 @@ jobs:
           username: ${{ secrets.VM_USERNAME }}
           password: ${{ secrets.VM_PASSWORD }}
           script: |
-            echo "Running scripts on remote Windows VM"
-            echo "before cd"
-            cd ${{ env.VM_DIRECTORY }}
-            echo "after cd"
-            nssm stop hitaxi-test-bot
-            powershell.exe -Command "Stop-Website -Name 'hitaxi-test-api'"
-            powershell.exe -Command "Stop-Website -Name 'hitaxi-test-app'"
-
-            echo "Stopped services"
-
-            git checkout main
-            git pull
-
-            echo "Git pulled"
-
-            cd hitaxi-next-app
-            npm install
-            echo "npm installed"
-            npm run build
-            echo "built next app"
-
-            cd ..
-            cd hitaxi-api\HitaxiApi
-            dotnet publish -c Release -p:EnvironmentName=Development -o bin\publish
-
-            nssm start hitaxi-test-bot
-            powershell.exe -Command "Start-Website -Name 'hitaxi-test-api'"
-            powershell.exe -Command "Start-Website -Name 'hitaxi-test-app'"
-
-            echo "Successfully deployed to test"
+            powershell.exe -Command "& {
+              Write-Output 'Running scripts on remote Windows VM'
+              Set-Location ${{ env.VM_DIRECTORY }}
+              nssm stop hitaxi-test-bot
+              Stop-Website -Name 'hitaxi-test-api'
+              Stop-Website -Name 'hitaxi-test-app'
+              
+              Write-Output 'Stopped services'
+          
+              git checkout main
+              git pull
+          
+              Write-Output 'Git pulled'
+          
+              Set-Location hitaxi-next-app
+              npm install
+              if ($LastExitCode -ne 0) { throw 'npm install failed' }
+              Write-Output 'npm installed'
+              npm run build
+              if ($LastExitCode -ne 0) { throw 'Build failed' }
+              Write-Output 'built next app'
+          
+              Set-Location ..\hitaxi-api\HitaxiApi
+              dotnet publish -c Release -p:EnvironmentName=Development -o bin\publish
+              if ($LastExitCode -ne 0) { throw 'Dotnet publish failed' }
+          
+              nssm start hitaxi-test-bot
+              Start-Website -Name 'hitaxi-test-api'
+              Start-Website -Name 'hitaxi-test-app'
+          
+              Write-Output 'Successfully deployed to test'
+            }"
