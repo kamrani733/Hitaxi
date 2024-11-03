@@ -25,7 +25,9 @@ jobs:
           password: ${{ secrets.VM_PASSWORD }}
           script: |
             echo "Running scripts on remote Windows VM"
+            echo "before cd"
             cd ${{ env.VM_DIRECTORY }}
+            echo "after cd"
             nssm stop hitaxi-test-bot
             powershell.exe -Command "Stop-Website -Name 'hitaxi-test-api'"
             powershell.exe -Command "Stop-Website -Name 'hitaxi-test-app'"
