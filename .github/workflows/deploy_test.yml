@@ -1,0 +1,34 @@
+name: Deploy Api, Bot, and App To the Test
+
+env:
+  API_WORKING_DIRECTORY: './hitaxi-api'
+  BOT_WORKING_DIRECTORY: './hitaxi-tg-bot'
+  APP_WORKING_DIRECTORY: './hitaxi-next-app'
+  DOTNET_VERSION: '8'
+  NODE_VERSION: '20.x'
+  PYTHON_VERSION: '3.12'
+
+on:
+  pull:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Executing remote SSH commands
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USERNAME }}
+          password: ${{ secrets.PASSWORD }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            echo "Running scripts on remote Windows VM"
+            # Place your commands here
