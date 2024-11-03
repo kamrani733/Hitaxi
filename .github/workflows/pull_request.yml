@@ -1,4 +1,4 @@
-name: Build Api, Bot, and Bot
+name: Build
 
 env:
   API_WORKING_DIRECTORY: './hitaxi-api'
