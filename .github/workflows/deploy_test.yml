@@ -28,7 +28,6 @@ jobs:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USERNAME }}
           password: ${{ secrets.PASSWORD }}
-          key: ${{ secrets.VM_SSH_KEY }}
           script: |
             echo "Running scripts on remote Windows VM"
             # Place your commands here
