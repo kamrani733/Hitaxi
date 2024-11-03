@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import FacbookIcon from '@/public/svg/facebook-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
@@ -19,7 +19,7 @@ import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Navbar from '@/app/components/layout/navbar';
 
-export default function ProfileSetup(): JSX.Element {
+const ProfileSetup = (): JSX.Element => {
   const router = useRouter();
   const searchParams = useSearchParams(); // Get search params
   const email = searchParams.get('email');
@@ -132,4 +132,15 @@ export default function ProfileSetup(): JSX.Element {
       </div>
     </div>
   );
-}
+};
+
+// Wrap ProfileSetup in a Suspense component
+const Page = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <ProfileSetup />
+    </Suspense>
+  );
+};
+
+export default Page;
