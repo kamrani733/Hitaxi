@@ -52,6 +52,22 @@ const config: Config = {
       boxShadow: {
         custom: '4px 8px 24px 0px rgba(254, 187, 27, 0.25)',
       },
+      animation: {
+        'scale-up': 'scale-up 0.4s ease-in-out',
+        'opacity-show': 'opacity-show 1s ease-in-out',
+      },
+      keyframes: {
+        'scale-up': {
+          '0%': { transform: 'scale(0.8)', opacity: '0' },
+          '80%': { transform: 'scale(1.1)', opacity: '0.8' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        'opacity-show': {
+          '0%': { transform: 'scale(1)', opacity: '0' },
+          '80%': { transform: 'scale(1)', opacity: '0.8' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+      },
     },
   },
   darkMode: 'selector',
