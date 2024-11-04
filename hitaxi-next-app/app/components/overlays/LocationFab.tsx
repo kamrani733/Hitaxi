@@ -5,11 +5,17 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocation } from '@fortawesome/free-solid-svg-icons';
 
-export default function LocationFab() {
+interface LocationFabProps {
+  onLocationClick: () => void; // Add a prop for the click handler
+}
+
+export default function LocationFab({ onLocationClick }: LocationFabProps) {
   return (
     <div className="px-9">
-      {/* Adjusted z-index and bottom positioning */}
-      <button className="bg-primary rounded-full shadow-lg px-2 py-1">
+      <button
+        className="bg-primary rounded-full shadow-lg px-2 py-1"
+        onClick={onLocationClick} // Call the handler on button click
+      >
         <FontAwesomeIcon icon={faLocation} className="text-dark9" />
       </button>
     </div>

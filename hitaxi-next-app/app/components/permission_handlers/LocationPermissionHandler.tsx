@@ -24,7 +24,6 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
         permissionStatus.onchange = () =>
           handlePermissionStatus(permissionStatus);
       } else {
-        console.log('Permissions API not supported; assuming denied');
         setModalOpen(true);
       }
     };
@@ -39,7 +38,6 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
     };
 
     const handleEnableLocation = () => {
-      console.log('Enable Location button clicked'); // Debugging log
       navigator.geolocation.getCurrentPosition(
         (position) => {
           console.log('Location obtained:', position.coords);
@@ -51,7 +49,6 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           setBannerVisible(false); // Hide banner on successful location retrieval
         },
         (error) => {
-          console.error('Error getting GPS location:', error);
           if (error.code === 1) {
             setBannerVisible(true); // Show banner if blocked
           }
