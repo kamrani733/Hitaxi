@@ -1,0 +1,34 @@
+name: Deploy to Prod
+  
+on:
+  push:
+    branches: [ "prod" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python and Required Packages
+        run: |
+          # Install the required packages for WinRM
+          sudo apt-get update
+          sudo apt-get install -y python3-pip
+          pip3 install pywinrm
+          pip3 install paramiko scp
+          
+      - name: Run Deployment Script
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USERNAME: ${{ secrets.VM_USERNAME }}
+          VM_PASSWORD: ${{ secrets.VM_PASSWORD }}
+          VM_DIRECTORY: C:\hitaxi\prod\hitaxi
+          API_NAME: hitaxi-api
+          APP_NAME: hitaxi-app
+          BOT_NAME: hitaxi-bot
+        run: python3 ./deploy.py

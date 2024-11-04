@@ -19,7 +19,7 @@ export default function ChatDetail(): JSX.Element {
   
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const chat = chatData.find((chat) => chat.id === 1);
-  const [messages, setMessages] = useState(chat.messages);
+  const [messages, setMessages] = useState(chat?.messages);
 
   // Function to handle image upload
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
@@ -51,13 +51,13 @@ export default function ChatDetail(): JSX.Element {
       };
   
       // Update the chat messages array here
-      setMessages([...messages, newOutgoingMessage]);
+      messages && setMessages([...messages, newOutgoingMessage]);
   
       // Clear the input field
       setNewMessage('');
     }
   };
-  const sortedMessages = [...messages].sort((a, b) => {
+  const sortedMessages = messages && [...messages].sort((a, b) => {
     // Assuming time is a string in HH:MM format
     const timeA = a.time.split(':').map(Number);
     const timeB = b.time.split(':').map(Number);
@@ -77,8 +77,8 @@ export default function ChatDetail(): JSX.Element {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        {sortedMessages.length > 0 ? (
-          sortedMessages.map((chat, index) => {
+        {sortedMessages &&sortedMessages.length > 0 ? (
+          sortedMessages?.map((chat, index) => {
             return chat.type === 'outgoing' ? (
               <div key={index} className="flex justify-end">
                 <OutgoingChatItem message={chat.content} created_at={chat.time} />

@@ -1,0 +1,114 @@
+name: Build
+
+env:
+  API_WORKING_DIRECTORY: './hitaxi-api'
+  BOT_WORKING_DIRECTORY: './hitaxi-tg-bot'
+  APP_WORKING_DIRECTORY: './hitaxi-next-app'
+  DOTNET_VERSION: '8'
+  NODE_VERSION: '20.x'
+  PYTHON_VERSION: '3.12'
+
+on:
+  pull_request:
+    branches: [ "main", "prod" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build_api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{env.API_WORKING_DIRECTORY}}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET Core
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Set up dependency caching for faster builds
+        uses: actions/cache@v3
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Build with dotnet
+        run: dotnet build --configuration Release
+
+  build_app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{env.APP_WORKING_DIRECTORY}}
+
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: ${{ env.APP_WORKING_DIRECTORY }}/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Run lint
+        run: |
+          npm run lint
+
+      - name: Run format check
+        run: |
+          npm run format
+
+      - name: Build
+        run: |
+          npm run build
+
+      - name: Test
+        run: |
+          npm run test --if-present
+
+  build_bot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python version
+        uses: actions/setup-python@v3.0.0
+        with:
+          python-version: ${{env.PYTHON_VERSION}}
+          cache: 'pip'
+      
+      - name: Change Directory
+        working-directory: ${{env.BOT_WORKING_DIRECTORY}}
+        run: echo "Switched to hitaxi-tg-bot directory"
+
+      - name: Create and start virtual environment
+        run: |
+          python -m venv antenv
+          source antenv/bin/activate
+        working-directory: ${{env.BOT_WORKING_DIRECTORY}}
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+        working-directory: ${{env.BOT_WORKING_DIRECTORY}}
+
+      - name: Check code formatting with black
+        run: |
+          black --check .
+        working-directory: ${{env.BOT_WORKING_DIRECTORY}}
+        
+      - name: Run pylint
+        run: |
+          pylint ./*.py telebot
+        working-directory: ${{env.BOT_WORKING_DIRECTORY}}
