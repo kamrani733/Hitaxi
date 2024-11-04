@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import { Loader } from '@googlemaps/js-api-loader';
 import { UserLocationIcon } from '@/app/constants/styles';
 
@@ -9,76 +9,72 @@ interface GoogleMapProps {
 
 const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
   const mapInstance = useRef<google.maps.Map | null>(null);
-  const mapId = process.env.NEXT_PUBLIC_MAPS_API_ID;
-  if (!mapId) {
-    console.error(
-      'No valid Map ID provided. Please check your environment variables.'
+
+  const initializeMap = useCallback(async () => {
+    const mapId = process.env.NEXT_PUBLIC_MAPS_API_ID;
+    if (!mapId) {
+      console.error(
+        'No valid Map ID provided. Please check your environment variables.'
+      );
+      return;
+    }
+
+    const mapOptions = {
+      zoom: 14,
+      disableDefaultUI: true,
+      center: location,
+      mapTypeId: 'roadmap',
+      streetViewControl: false,
+      mapTypeControl: false,
+      zoomControl: false,
+      fullscreenControl: false,
+    };
+
+    // Use the correct library to import the AdvancedMarkerElement
+    const markerLibrary = await window.google.maps.importLibrary('marker');
+    const map = new window.google.maps.Map(
+      document.getElementById('map') as HTMLElement,
+      { ...mapOptions, mapId }
     );
-  }
+    mapInstance.current = map;
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const currentLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+
+          map.setCenter(currentLocation);
+          const markerElement = document.createElement('div');
+          markerElement.innerHTML = UserLocationIcon;
+
+          // Now use the imported library to access AdvancedMarkerElement
+          const marker = new markerLibrary.AdvancedMarkerElement({
+            map: map,
+            position: currentLocation,
+            title: 'You are here!',
+            content: markerElement,
+          });
+        },
+        (error) => {
+          console.error('Error getting location:', error);
+          map.setCenter({ lat: 40.674, lng: -73.945 });
+        }
+      );
+    } else {
+      console.error('Geolocation API not supported');
+      map.setCenter({ lat: 40.674, lng: -73.945 });
+    }
+  }, [location]);
 
   useEffect(() => {
     const loader = new Loader({
       apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
       version: 'beta',
+      mapIds: [process.env.NEXT_PUBLIC_MAPS_API_ID as string],
     });
-
-    const initializeMap = async () => {
-      const mapId = process.env.NEXT_PUBLIC_MAPS_API_ID;
-      if (!mapId) {
-        console.error(
-          'No valid Map ID provided. Please check your environment variables.'
-        );
-        return;
-      }
-
-      const mapOptions = {
-        zoom: 14,
-        disableDefaultUI: true,
-        center: location,
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-      };
-
-      const { AdvancedMarkerElement } =
-        await window.google.maps.importLibrary('marker');
-      const map = new window.google.maps.Map(
-        document.getElementById('map') as HTMLElement,
-        { ...mapOptions, mapId }
-      );
-      mapInstance.current = map;
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const currentLocation = {
-              lat: position.coords.latitude,
-              lng: position.coords.longitude,
-            };
-
-            map.setCenter(currentLocation);
-            const markerElement = document.createElement('div');
-            markerElement.innerHTML = UserLocationIcon;
-
-            new AdvancedMarkerElement({
-              map: map,
-              position: currentLocation,
-              title: 'You are here!',
-              content: markerElement,
-            });
-          },
-          (error) => {
-            console.error('Error getting location:', error);
-            map.setCenter({ lat: 40.674, lng: -73.945 });
-          }
-        );
-      } else {
-        console.error('Geolocation API not supported');
-        map.setCenter({ lat: 40.674, lng: -73.945 });
-      }
-    };
 
     loader
       .load()
@@ -86,14 +82,14 @@ const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
         initializeMap();
       })
       .catch((e) => console.error('Error loading Google Maps API:', e));
-  }, [location]); // Include location to reinitialize the map when it changes
+  }, [initializeMap]);
 
   useEffect(() => {
     if (mapInstance.current) {
       mapInstance.current.setCenter(location);
       mapInstance.current.setZoom(14);
     }
-  }, [location, recenterView]); // Ensure the map re-centers and zooms on changes
+  }, [location, recenterView]);
 
   return <div id="map" className="h-screen w-full" />;
 };
