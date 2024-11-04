@@ -9,12 +9,17 @@ interface GoogleMapProps {
 
 const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
   const mapInstance = useRef<google.maps.Map | null>(null);
+  const mapId = process.env.NEXT_PUBLIC_MAPS_API_ID;
+  if (!mapId) {
+    console.error(
+      'No valid Map ID provided. Please check your environment variables.'
+    );
+  }
 
   useEffect(() => {
     const loader = new Loader({
       apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
       version: 'beta',
-      mapIds: process.env.NEXT_PUBLIC_MAPS_API_ID as string,
     });
 
     const initializeMap = async () => {
