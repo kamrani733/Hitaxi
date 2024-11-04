@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useFormik } from 'formik';
+import { useFormik, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
@@ -38,26 +38,35 @@ export default function CreatePassword(): JSX.Element {
     validationSchema: Yup.object().shape({
       password1: Yup.string()
         .min(8, 'Must be 8 characters or more')
-        .required('Required'),
+        .required('Password is Required'),
       password2: Yup.string()
         .min(8, 'Must be 8 characters or more')
         .oneOf([Yup.ref('password1')], 'Passwords must match')
-        .required('Required'),
+        .required('Password is Required'),
     }),
-    onSubmit: (values) => {
+    onSubmit: (values) => handleError(values),
+  });
+  const handleError = async (values: any) => {
+    try {
       setError(null);
       setSuccess(null);
-      // If passwords match, open the congratulations modal
+      const errors = await formik.validateForm();
+      
+      if (Object.keys(errors).length > 0) {
+        setError('Please fix the errors in the form before submitting.');
+        return;
+      }
       if (values.password1 === values.password2) {
         setSuccess('Your password has been created successfully!');
         openCongratulationsModal();
       } else {
         setError('Passwords do not match.');
       }
-    },
-  });
-
-  const handleLogin = async (values: any) => {};
+    } catch (error: any) {
+      setError(error.message || 'Failed');
+      setSuccess(null);
+    }
+  };
 
   const handleRememberMeChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -93,7 +102,8 @@ export default function CreatePassword(): JSX.Element {
           onBlur={formik.handleBlur}
           errors={formik.errors.password1}
         />
-
+         {formik.touched.password1 && formik.errors.password1 && (
+           <div className="text-red-500">{formik.errors.password1}</div>)}
         <PasswordInput
           key={2}
           className="w-full"
@@ -103,6 +113,9 @@ export default function CreatePassword(): JSX.Element {
           onBlur={formik.handleBlur}
           errors={formik.errors.password2}
         />
+         {formik.touched.password2 && formik.errors.password2 && (
+            <div className="text-red-500">{formik.errors.password2}</div>
+          )}
 
         <div className="flex items-center space-x-2 rounded-2xl">
           <input
