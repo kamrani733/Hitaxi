@@ -104,13 +104,13 @@ export default function CreatePassword(): JSX.Element {
           errors={formik.errors.password2}
         />
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 rounded-2xl">
           <input
             id="rememberMe"
             type="checkbox"
             checked={rememberMe}
             onChange={handleRememberMeChange}
-            className="leading-tight border-primary accent-primary bg-transparent border-1 rounded-lg w-6 h-6"
+            className="leading-tight border-primary accent-primary dark:text-white bg-transparent border-3 rounded w-4 h-4"
           />
           <label htmlFor="rememberMe" className="text-sm text-gray-500">
             Remember me

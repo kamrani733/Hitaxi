@@ -89,7 +89,7 @@ export default function SinginWithPwd(): JSX.Element {
               </div>
             </div>
             <div className='flex flex-col items-start justify-center p-2'>
-              <p className='text-sml'>via SMS</p>
+              <p className='text-sml text-[#E0E0E0]'>via SMS</p>
               + 1 111 *******9
             </div>
           </div>
@@ -107,7 +107,7 @@ export default function SinginWithPwd(): JSX.Element {
               </div>
             </div>
             <div className='flex flex-col items-start justify-center p-2'>
-              <p className='text-sml'>via Email</p>
+              <p className='text-sml text-[#E0E0E0]'>via Email</p>
               and ***ley@yourdomain.com
             </div>
           </div>
