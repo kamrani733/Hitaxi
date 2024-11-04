@@ -29,7 +29,7 @@ const ProfileSetup = (): JSX.Element => {
       nickName: '',
       dateOfBirth: '',
       phoneNumber: '',
-      gender: 'male',
+      gender: '',
       email: email || '',
       avatar: undefined,
     },
@@ -112,6 +112,7 @@ const ProfileSetup = (): JSX.Element => {
               <SelectInput
                 className="w-full"
                 name="gender"
+                placeholder="Gender"
                 value={formik.values.gender}
                 onChange={(value) => formik.setFieldValue('gender', value)}
                 errors={formik.errors.gender}
