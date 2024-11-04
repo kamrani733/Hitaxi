@@ -26,7 +26,7 @@ export default function DateInput({
             <input 
                 className="bg-transparent border-0 font-semibold text-sm font-urbanist flex-grow focus:outline-none block calendar-invert appearance-none"
                 type="date" 
-                placeholder="Select Date"
+                placeholder={placeholder}
                 onChange={onChange}
                 onBlur={onBlur}
                 name={name}

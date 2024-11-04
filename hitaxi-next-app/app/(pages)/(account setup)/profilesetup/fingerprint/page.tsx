@@ -3,9 +3,11 @@ import Navbar from '@/app/components/layout/navbar';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 import FingerprintIcon from '@/public/svg/fingerprint.svg'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 export default function CreatePIN(): JSX.Element {
+  const router=useRouter();
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -84,6 +86,16 @@ export default function CreatePIN(): JSX.Element {
     setIsCongratulationsModalOpen(false);
   };
 
+  useEffect(() => {
+    if (isCongratulationsModalOpen) {
+        const timer = setTimeout(() => {
+            router.push('/home');
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }
+}, [isCongratulationsModalOpen]);
+
   return (
     <div className="w-full flex flex-col flex-grow">
       <Navbar title={'Set Your Fingerprint'} hasChildNode={true} />
@@ -101,7 +113,7 @@ export default function CreatePIN(): JSX.Element {
             Please put your finger on the fingerprint scanner to get started.
           </div>
           <div className="flex flex-row space-x-4">
-            <button className="default-btn mt-8 mb-4">Skip</button>
+            <button className="default-btn mt-8 mb-4" onClick={() => openCongratulationsModal()}>Skip</button>
             <button className="primary-btn mt-8 mb-4" onClick={() => openCongratulationsModal()}>Continue</button>
           </div>
         </div>

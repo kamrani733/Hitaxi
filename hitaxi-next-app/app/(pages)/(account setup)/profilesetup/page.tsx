@@ -2,6 +2,10 @@
 
 import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import FacbookIcon from '@/public/svg/facebook-icon.svg';
+import GoogleIcon from '@/public/svg/google-icon.svg';
+import AppleIcon from '@/public/svg/apple-icon.svg';
+import Link from 'next/link';
 import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
