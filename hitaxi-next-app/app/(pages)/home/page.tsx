@@ -1,92 +1,47 @@
+// Home.tsx
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
 import SideNav from '@/app/components/navbars/SideNav';
 import GoogleMap from '@/app/components/maps/GoogleMap';
 import EnableLocationModal from '@/app/components/modals/enablelocation';
+import LocationPermissionHandler from '@/app/components/permission_handlers/LocationPermissionHandler';
+import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
 
-export default function Home() {
-  const [isModalOpen, setModalOpen] = useState(false);
-  const [location, setLocation] = useState(null);
-  const defaultLocation = { lat: 37.7749, lng: -122.4194 }; // Example default location (San Francisco)
-
-  useEffect(() => {
-    const checkLocationPermission = async () => {
-      if (navigator.permissions) {
-        const permissionStatus = await navigator.permissions.query({
-          name: 'geolocation',
-        });
-        console.log('Initial permission status:', permissionStatus.state);
-        handlePermissionStatus(permissionStatus);
-
-        // Listen for permission changes
-        permissionStatus.onchange = () => {
-          console.log('Permission status changed:', permissionStatus.state);
-          handlePermissionStatus(permissionStatus);
-        };
-      } else {
-        console.log('Permissions API not supported; assuming denied');
-        setModalOpen(true);
-      }
-    };
-
-    const handlePermissionStatus = (permissionStatus) => {
-      console.log('Handling permission status:', permissionStatus.state);
-      if (permissionStatus.state === 'granted') {
-        handleEnableLocation(); // Request location if granted
-      } else if (permissionStatus.state === 'prompt') {
-        console.log('Location access prompted');
-        setModalOpen(true);
-      } else {
-        console.log('Location access denied; using default location');
-        setLocation(defaultLocation); // Use default location
-      }
-    };
-
-    checkLocationPermission();
-  }, []);
-
-  const handleEnableLocation = () => {
-    console.log('Requesting current position...');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        console.log('Location obtained:', position.coords);
-        setLocation({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
-        setModalOpen(false); // Close modal after getting location
-      },
-      (error) => {
-        console.error('Error getting GPS location:', error);
-        console.log('Using default location due to error');
-        setLocation(defaultLocation); // Use default location on error
-        setModalOpen(false); // Close modal on error
-      },
-      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
-    );
-  };
+const Home: React.FC = () => {
+  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
+    null
+  );
+  const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
 
   const handleNotNow = () => {
     console.log('User chose not to enable location; using default location');
-    setLocation(defaultLocation);
+    setLocation({ lat: 37.7749, lng: -122.4194 }); // Default location
     setModalOpen(false); // Close modal
   };
 
-  console.log('Modal Open State:', isModalOpen); // Log modal open state
-
   return (
     <>
+      <LocationPermissionHandler
+        setLocation={setLocation}
+        setModalOpen={setModalOpen}
+        setBannerVisible={setBannerVisible}
+      />
+      <LocationErrorBanner
+        isBannerVisible={isBannerVisible}
+        setBannerVisible={setBannerVisible}
+      />
       {isModalOpen && (
         <EnableLocationModal
           isOpen={isModalOpen}
-          onEnableLocation={handleEnableLocation} // Call to request location access
+          onEnableLocation={() => handleNotNow()} // Call to request location access
           onNotNow={handleNotNow}
         />
       )}
-      <GoogleMap location={location || defaultLocation} />{' '}
+      <GoogleMap location={location || { lat: 37.7749, lng: -122.4194 }} />{' '}
       {/* Use default location if location is null */}
       <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
         <FloatingHeader />
@@ -102,4 +57,6 @@ export default function Home() {
       <SideNav showLocationInput={true} showToggle={true} />
     </>
   );
-}
+};
+
+export default Home;
