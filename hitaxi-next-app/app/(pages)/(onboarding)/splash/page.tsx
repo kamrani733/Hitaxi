@@ -13,7 +13,7 @@ export default function Splash() {
   useEffect(() => {
     const timer = setTimeout(() => {
       router.push('/welcome');
-    }, 123000);
+    }, 3000);
 
     return () => clearTimeout(timer);
   }, [router]);
@@ -21,13 +21,6 @@ export default function Splash() {
   return (
     <div className="flex flex-col items-center justify-center flex-grow p-10">
       <div className="flex mb-20">
-        {/* <Image
-          src="/svg/taxi-logo.svg"
-          className="animate-scale-up max-w-[300px] max-h-[300px]"
-          alt="taxi-logo"
-          width={300}
-          height={300}
-        /> */}
         <LogoSvg />
       </div>
       <div className="flex justify-center w-full">
