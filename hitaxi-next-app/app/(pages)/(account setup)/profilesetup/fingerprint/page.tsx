@@ -94,7 +94,7 @@ export default function CreatePIN(): JSX.Element {
 
         return () => clearTimeout(timer);
     }
-}, [isCongratulationsModalOpen]);
+}, [isCongratulationsModalOpen, router]);
 
   return (
     <div className="w-full flex flex-col flex-grow">
