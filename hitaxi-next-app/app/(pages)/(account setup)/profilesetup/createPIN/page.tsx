@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function CreatePIN(): JSX.Element {
-    const router = useRouter();
-    const [pin, setPin] = useState<string[]>(['', '', '', '']);
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const router = useRouter();
+  const [pin, setPin] = useState<string[]>(['', '', '', '']);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const [fieldName, fieldIndex] = name.split('-');
     let fieldIntIndex = parseInt(fieldIndex);
@@ -72,6 +72,12 @@ export default function CreatePIN(): JSX.Element {
     }
   };
 
+  const rows = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+  ];
+
   return (
     <div className="w-full flex flex-col flex-grow">
       <Navbar title={'Create New Pin'} hasChildNode={true} />
@@ -99,42 +105,30 @@ export default function CreatePIN(): JSX.Element {
           </div>
         </div>
         <div className="flex flex-col">
-          <button className="primary-btn mt-8 mb-4"  onClick={() =>router.push('./fingerprint')}>Continue</button>
+          <button
+            className="primary-btn mt-8 mb-4"
+            onClick={() => router.push('./fingerprint')}
+          >
+            Continue
+          </button>
           <div className="flex flex-col h-1/3">
             <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
-              <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
-                {[1, 2, 3].map((num) => (
-                  <button
-                    key={num}
-                    className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
-                    onClick={(): void => enterNumber(num)}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
-                {[4, 5, 6].map((num) => (
-                  <button
-                    key={num}
-                    className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
-                    onClick={(): void => enterNumber(num)}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
-                {[7, 8, 9].map((num) => (
-                  <button
-                    key={num}
-                    className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
-                    onClick={(): void => enterNumber(num)}
-                  >
-                    {num}
-                  </button>
-                ))}
-              </div>
+              {rows.map((row, rowIndex) => (
+                <div
+                  key={rowIndex}
+                  className="flex flex-row items-center bg-gray-800 rounded-2xl mb-2"
+                >
+                  {row.map((num) => (
+                    <button
+                      key={num}
+                      className="basis-1/3 p-4 hover:bg-gray-700 text-xl"
+                      onClick={(): void => enterNumber(num)}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              ))}
               <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
                 <button className="basis-1/3 p-4 hover:bg-gray-700 text-xl rounded-bl-2xl">
                   *
