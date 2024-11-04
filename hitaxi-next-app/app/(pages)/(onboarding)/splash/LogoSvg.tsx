@@ -1,6 +1,4 @@
 export default function LogoSvg() {
-  //let animationClass = 'scale-up 0.4s ease-in-out';
-
   function AnimationGenerator() {
     let maxDuration = 2;
     let minDuration = 0.1;
