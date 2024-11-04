@@ -16,3 +16,4 @@ export { default as BackIcon } from '@/public/svg/arrow-left-icon.svg';
 export { default as ArrowIcon } from '@/public/svg/up-right-arrow.svg';
 export { default as CopyIcon } from '@/public/svg/copy-yellow-icon.svg';
 export { default as EnableLocationIcon } from '@/public/svg/enable-location-icon.svg';
+export { default as UserLocationIcon } from '@/public/svg/user-location-icon.svg';

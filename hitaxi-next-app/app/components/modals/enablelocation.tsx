@@ -21,14 +21,14 @@ export default function EnableLocationModal({
           <h3 className="text-primary font-bold text-[24px]">
             Enable Location
           </h3>
-          <p className=" text-[16px] text-dark8 text-center">
+          <p className="text-[16px] text-dark8 text-center">
             We need access to your location to be
             <br /> able to use this service.
           </p>
           <div className="w-full flex flex-col gap-3">
             <button
               onClick={onEnableLocation}
-              className="bg-primary text-[16px] text-dark1 font-bold py-5 px-4  rounded-full w-full"
+              className="bg-primary text-[16px] text-dark1 font-bold py-5 px-4 rounded-full w-full"
             >
               Enable Location
             </button>
