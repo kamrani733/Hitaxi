@@ -31,8 +31,9 @@ const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
     };
 
     // Use the correct library to import the AdvancedMarkerElement
-    const { AdvancedMarkerElement } =
-      await window.google.maps.importLibrary('marker');
+    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
+      'marker'
+    )) as any;
 
     const map = new window.google.maps.Map(
       document.getElementById('map') as HTMLElement,
@@ -53,7 +54,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
           markerElement.innerHTML = UserLocationIcon;
 
           // Now use the imported library to access AdvancedMarkerElement
-          const marker = new AdvancedMarkerElement({
+          const maker = new AdvancedMarkerElement({
             map: map,
             position: currentLocation,
             title: 'You are here!',
@@ -74,7 +75,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
   useEffect(() => {
     const loader = new Loader({
       apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
-      version: 'beta',
+      version: 'weekly', // Set to 'weekly' to use the latest version
       mapIds: [process.env.NEXT_PUBLIC_MAPS_API_ID as string],
     });
 
