@@ -1,0 +1,42 @@
+[
+  {
+    "id": "0",
+    "offers": {
+      "icon": "/svg/rounded-dark-special offers.svg",
+      "title": "30% Special Discount",
+      "description": "Special promotion only valid today"
+    }
+  },
+  {
+    "id": "1",
+    "offers": {
+      "icon": "/svg/rounded-dark-special offers.svg",
+      "title": "30% Special Discount",
+      "description": "Special promotion only valid today"
+    }
+  },
+  {
+    "id": "2",
+    "offers": {
+      "icon": "/svg/rounded-dark-special offers.svg",
+      "title": "30% Special Discount",
+      "description": "Special promotion only valid today"
+    }
+  },
+  {
+    "id": "3",
+    "offers": {
+      "icon": "/svg/rounded-dark-special offers.svg",
+      "title": "30% Special Discount",
+      "description": "Special promotion only valid today"
+    }
+  },
+  {
+    "id": "4",
+    "offers": {
+      "icon": "/svg/rounded-dark-special offers.svg",
+      "title": "30% Special Discount",
+      "description": "Special promotion only valid today"
+    }
+  }
+]

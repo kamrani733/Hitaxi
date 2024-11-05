@@ -23,6 +23,7 @@ const config: Config = {
         sx: '0.48rem',
         smx: '0.6rem',
         sml: '0.65rem',
+        mds: '0.75rem',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
@@ -48,6 +49,7 @@ const config: Config = {
         light6: '#FDFDFD',
         light7: '#F5F7FA',
         light8: '#F9FAFB',
+        light9: '#FEBB1B14',
       },
       boxShadow: {
         custom: '4px 8px 24px 0px rgba(254, 187, 27, 0.25)',
