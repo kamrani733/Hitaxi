@@ -73,6 +73,16 @@ export default function CreatePassword(): JSX.Element {
   ) => {
     setRememberMe(event.target.checked);
   };
+  
+  useEffect(() => {
+    if (isCongratulationsModalOpen) {
+      const timer = setTimeout(() => {
+        router.push('/home');
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isCongratulationsModalOpen, router]);
 
   return (
     <div className="w-full flex flex-col flex-grow justify-between">
