@@ -7,7 +7,7 @@ export default function LogoSvg() {
       minDuration
     ).toFixed(2);
 
-    return `scale-up ${RandomDuration}s ease-in-out`;
+    return ` scale-up ${RandomDuration}s ease-in-out`;
   }
 
   return (
@@ -24,7 +24,7 @@ export default function LogoSvg() {
         cy="413"
         r="6"
         fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
+        style={{ animation: ' scale-up 1.69s ease-in-out' }}
       />
       <circle
         cx="57"
