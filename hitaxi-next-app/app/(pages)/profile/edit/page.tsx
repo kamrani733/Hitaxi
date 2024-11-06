@@ -1,3 +1,5 @@
+import CustomCalendar from '@/app/components/profile/CustomCalendar';
+
 export default function page() {
-  return <div>this is edit page</div>;
+  return <CustomCalendar />;
 }
