@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NextUIProvider } from '@nextui-org/react';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import '@fortawesome/fontawesome-svg-core/styles.css';
@@ -25,7 +26,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={className}>
         <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-          {children}
+          <NextUIProvider>{children}</NextUIProvider>
         </div>
       </body>
     </html>
