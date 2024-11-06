@@ -38,6 +38,7 @@ const ProfileSetup = (): JSX.Element => {
       nickName: Yup.string().required('Required'),
       phoneNumber: Yup.string().required('Required'),
       gender: Yup.string().required('Required'),
+      email: Yup.string().required('The field is Required')
     }),
     onSubmit: (values) => {
       console.log(values);
@@ -98,6 +99,7 @@ const ProfileSetup = (): JSX.Element => {
                 value={formik.values.email}
                 readOnly={true}
                 iconRight={true}
+                errors={formik.errors.email}
               />
 
               <PhoneInput

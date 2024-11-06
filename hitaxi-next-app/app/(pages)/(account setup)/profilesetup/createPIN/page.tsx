@@ -1,11 +1,32 @@
 'use client';
 import Navbar from '@/app/components/layout/navbar';
-import { useState } from 'react';
+import Modal from '@/app/components/modals/modal';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import LoaderIcon from '@/public/svg/loader.svg';
 
 export default function CreatePIN(): JSX.Element {
   const router = useRouter();
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
+  const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] =
+    useState<boolean>(false);
+
+  const openCongratulationsModal = () => {
+    setIsCongratulationsModalOpen(true);
+  };
+
+  const closeCongratulationsModal = () => {
+    setIsCongratulationsModalOpen(false);
+  };
+  useEffect(() => {
+    if (isCongratulationsModalOpen) {
+      const timer = setTimeout(() => {
+        router.push('/home');
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [isCongratulationsModalOpen, router]);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const [fieldName, fieldIndex] = name.split('-');
@@ -107,7 +128,7 @@ export default function CreatePIN(): JSX.Element {
         <div className="flex flex-col">
           <button
             className="primary-btn mt-8 mb-4"
-            onClick={() => router.push('./fingerprint')}
+            onClick={() => openCongratulationsModal()}
           >
             Continue
           </button>
@@ -177,6 +198,19 @@ export default function CreatePIN(): JSX.Element {
           </div>
         </div>
       </div>
+      <Modal
+        isOpen={isCongratulationsModalOpen}
+        onClose={closeCongratulationsModal}
+        title="Congratulations!"
+      >
+        <div className="flex flex-col items-center justify-center space-y-8">
+          <p className="font-urbanist text-base text-center">
+            Your account is ready to use. You will be redirected to the Home
+            page in a few seconds..
+          </p>
+          <LoaderIcon className="animate-spin" />
+        </div>
+      </Modal>
     </div>
   );
 }
