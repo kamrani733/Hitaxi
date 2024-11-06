@@ -49,6 +49,7 @@ def main():
             f"nssm stop '{bot_name}'",
             f"Stop-Website -Name '{api_name}'",
             f"Stop-Website -Name '{app_name}'",
+            f"Set-Location -Path '{vm_directory}'",
             "git checkout main",
             "git pull",
             f"Set-Location -Path '.\\hitaxi-next-app'",
