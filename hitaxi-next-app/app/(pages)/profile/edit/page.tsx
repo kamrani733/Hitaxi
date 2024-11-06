@@ -2,17 +2,23 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import CustomCalendar from '@/app/components/profile/CustomCalendar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarDate, DateValue } from '@nextui-org/calendar';
 import { parseDate } from '@internationalized/date';
+import { Select, SelectItem } from '@nextui-org/select';
+import { Selection } from '@nextui-org/react';
 
 //icons
 import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
+import MailIcon from '@/public/svg/setting/setting-mail.svg';
+import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
 
 export default function Page() {
   const [name, setName] = useState<string>('Andrew');
   const [lastName, setLastName] = useState<string>('Ainsley');
+  const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
+  const [country, setCountry] = useState<Selection>(new Set(['1']));
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
@@ -97,6 +103,38 @@ export default function Page() {
           </div>
         ) : null}
       </div>
+
+      <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px] flex justify-between">
+        <input
+          className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
+          type="text"
+          value={mail}
+          onChange={(e) => {
+            setMail(e.target.value);
+          }}
+        />
+        <MailIcon />
+      </div>
+
+      <Select
+        label=""
+        className="w-full"
+        style={{
+          backgroundColor: 'rgb(31 34 42 )',
+          borderRadius: '12px',
+          height: '56px',
+          outline: 'none',
+          paddingRight: '20px',
+          paddingLeft: '20px',
+        }}
+        classNames={{ selectorIcon: 'mr-2' }}
+        selectorIcon={<SelectorIcon />}
+        onSelectionChange={setCountry}
+        selectedKeys={country}
+      >
+        <SelectItem key={1}> United States </SelectItem>
+        <SelectItem key={2}> Country 2 </SelectItem>
+      </Select>
     </div>
   );
 }
