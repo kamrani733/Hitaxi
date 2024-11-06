@@ -19,6 +19,7 @@ export default function Page() {
   const [lastName, setLastName] = useState<string>('Ainsley');
   const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
   const [country, setCountry] = useState<Selection>(new Set(['1']));
+  const [gender, setGender] = useState<Selection>(new Set(['1']));
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
@@ -134,6 +135,26 @@ export default function Page() {
       >
         <SelectItem key={1}> United States </SelectItem>
         <SelectItem key={2}> Country 2 </SelectItem>
+      </Select>
+
+      <Select
+        label=""
+        className="w-full"
+        style={{
+          backgroundColor: 'rgb(31 34 42 )',
+          borderRadius: '12px',
+          height: '56px',
+          outline: 'none',
+          paddingRight: '20px',
+          paddingLeft: '20px',
+        }}
+        classNames={{ selectorIcon: 'mr-2' }}
+        selectorIcon={<SelectorIcon />}
+        onSelectionChange={setGender}
+        selectedKeys={gender}
+      >
+        <SelectItem key={1}> Male </SelectItem>
+        <SelectItem key={2}> Female </SelectItem>
       </Select>
     </div>
   );
