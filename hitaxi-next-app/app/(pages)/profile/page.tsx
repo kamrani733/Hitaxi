@@ -10,7 +10,7 @@ import { settingOptions } from '@/app/common/constants';
 
 export default function page() {
   return (
-    <>
+    <div className="mb-[90px]">
       <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
       <div className="flex flex-col gap-[20px]">
         <ImageSection
@@ -28,6 +28,6 @@ export default function page() {
       <div className="flex justify-center">
         <SideNav showLocationInput={false} showToggle={false} />
       </div>
-    </>
+    </div>
   );
 }

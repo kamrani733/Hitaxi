@@ -3,5 +3,5 @@ export default function WalletLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>): JSX.Element {
-  return <div className="px-5 pb-[90px]">{children}</div>;
+  return <div className="px-5">{children}</div>;
 }
