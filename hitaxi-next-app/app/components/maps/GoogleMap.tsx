@@ -20,7 +20,7 @@ const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
     }
 
     const mapOptions = {
-      zoom: 14,
+      zoom: 16,
       disableDefaultUI: true,
       center: location,
       mapTypeId: 'roadmap',
