@@ -1,0 +1,67 @@
+[
+  {
+    "date": "2024-10-17",
+    "id": "0",
+    "notifications": [
+      {
+        "icon": "/svg/rounded-dark-card-icon.svg",
+        "title": "30% Special Discount",
+        "description": "Special promotion only valid today"
+      },
+      {
+        "icon": "/svg/rounded-dark-wallet-icon.svg",
+        "title": "Top Up E-wallet Successful",
+        "description": "You have to tap up your e-walllet"
+      }
+    ]
+  },
+  {
+    "date": "2024-10-16",
+    "id": "1",
+    "notifications": [
+      {
+        "icon": "/svg/rounded-dark-cash-icon.svg",
+        "title": "30% Special Discount",
+        "description": "Special promotion only valid today"
+      }
+    ]
+  },
+  {
+    "date": "2024-10-15",
+    "id": "2",
+    "notifications": [
+      {
+        "icon": "/svg/rounded-dark-card-icon.svg",
+        "title": "30% Special Discount",
+        "description": "Special promotion only valid today"
+      },
+      {
+        "icon": "/svg/rounded-dark-wallet-icon.svg",
+        "title": "Top Up E-wallet Successful",
+        "description": "You have to tap up your e-wallet"
+      }
+    ]
+  },
+  {
+    "date": "2024-10-14",
+    "id": "3",
+    "notifications": [
+      {
+        "icon": "/svg/rounded-dark-off-icon.svg",
+        "title": "30% Special Discount",
+        "description": "Special promotion only valid today"
+      }
+    ]
+  },
+  {
+    "date": "2024-10-13",
+    "id": "4",
+    "notifications": [
+      {
+        "icon": "/svg/rounded-dark-location-icon.svg",
+        "title": "30% Special Discount",
+        "description": "Special promotion only valid today"
+      }
+    ]
+  }
+]

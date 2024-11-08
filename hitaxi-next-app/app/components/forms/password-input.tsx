@@ -39,7 +39,6 @@ type Props = {
                 <LockIcon />
                 <input 
                     className="bg-transparent font-semibold text-sm font-urbanist flex-grow focus:outline-none" 
-                    id="password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={handlePasswordChange}
