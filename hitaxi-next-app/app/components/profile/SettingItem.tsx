@@ -1,7 +1,6 @@
-import { useRouter } from 'next/router';
 import DynamicSvgImage from './DynamicSvgImage';
-import ToggleSwitch from './ToggleSwitch';
 import Link from 'next/link';
+import ThemeSwitch from './ToggleSwitch';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -16,7 +15,15 @@ type OptionObjType = {
 };
 
 export default function SettingItem({ OptionObj }: propTypes) {
-  const handleToggle = () => {};
+  const handleToggle = (newState: boolean) => {
+    if (newState) {
+      localStorage.setItem('theme', 'dark');
+      document.documentElement.classList.add('dark');
+    } else {
+      localStorage.setItem('theme', 'light');
+      document.documentElement.classList.remove('dark');
+    }
+  };
 
   return (
     <div
@@ -37,7 +44,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>English (US)</span> : null}
         {OptionObj.type === 'toggle' ? (
-          <ToggleSwitch initialState={true} onToggle={handleToggle} />
+          <ThemeSwitch initialState={true} onToggle={handleToggle} />
         ) : null}
         {OptionObj.hideArrowIcon ? null : (
           <DynamicSvgImage

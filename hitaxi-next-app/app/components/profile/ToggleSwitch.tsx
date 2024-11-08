@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface ToggleSwitchProps {
   initialState?: boolean;
   onToggle?: (state: boolean) => void;
 }
 
-const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
+const ThemeSwitch: React.FC<ToggleSwitchProps> = ({
   initialState = false,
   onToggle,
 }) => {
@@ -17,6 +17,8 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     if (onToggle) {
       onToggle(newState);
     }
+
+   
   };
 
   return (
@@ -35,4 +37,4 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   );
 };
 
-export default ToggleSwitch;
+export default ThemeSwitch;
