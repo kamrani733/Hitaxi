@@ -24,14 +24,19 @@ const Home: React.FC = () => {
     address: {
       name: '',
       description: '',
-      place_id: '',
+      id: '',
+      lat: 0,
+      lng: 0,
     },
   });
+
   const [destination, setDestination] = useState({
     address: {
       name: '',
       description: '',
-      place_id: '',
+      id: '',
+      lat: 0,
+      lng: 0,
     },
   });
 
@@ -57,6 +62,10 @@ const Home: React.FC = () => {
     console.log(isLocationInputVisible);
   };
 
+  const handleSubmit = (toAddress: any, fromAddress: any) => {
+    setFrom({ lat: fromAddress.lat, lng: fromAddress.lng });
+    setDestination({ lat: toAddress.lat, lng: toAddress.lng });
+  };
   return (
     <>
       <LocationPermissionHandler
@@ -97,8 +106,9 @@ const Home: React.FC = () => {
         isvisible={isLocationInputVisible}
       />
       <SelectAddress
-        from={setFrom}
-        destination={setDestination}
+        from={from}
+        destination={destination}
+        onSubmit={handleSubmit}
         toggleAddressInput={toggleAddressInput}
         isvisible={isLocationInputVisible}
       />
