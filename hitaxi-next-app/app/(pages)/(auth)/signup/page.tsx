@@ -26,12 +26,16 @@ export default function Signup(): JSX.Element {
     },
     validationSchema: Yup.object().shape({
       email: Yup.string().email('Invalid email').required('Required'),
-      password: Yup.string().min(8, 'Must be 8 characters or more').required('Required'),
+      password: Yup.string()
+        .min(8, 'Must be 8 characters or more')
+        .required('Required'),
     }),
     onSubmit: (values) => handleRegister(values),
   });
 
-  const handleRememberMeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRememberMeChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setRememberMe(event.target.checked);
   };
 
@@ -53,9 +57,14 @@ export default function Signup(): JSX.Element {
 
   return (
     <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
-      <h1 className="text-center text-5xl font-bold leading-tight">Create your Account</h1>
+      <h1 className="text-center text-5xl font-bold leading-tight">
+        Create your Account
+      </h1>
       <div className="flex flex-col flex-grow justify-between space-y-5 sm:space-y-10">
-        <form className="flex flex-col items-center justify-center space-y-5" onSubmit={formik.handleSubmit}>
+        <form
+          className="flex flex-col items-center justify-center space-y-5"
+          onSubmit={formik.handleSubmit}
+        >
           <EmailInput
             className="w-full"
             name="email"

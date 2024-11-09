@@ -9,7 +9,7 @@ import EnableLocationModal from '@/app/components/modals/enablelocation';
 import LocationPermissionHandler from '@/app/components/permission_handlers/LocationPermissionHandler';
 import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
 import LocationInput from '@/app/components/forms/locaion-input';
-import SelectAddress from '@/app/components/forms/SelectAddress';
+import SelectAddress from '@/app/components/forms/select-address';
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
@@ -20,6 +20,20 @@ const Home: React.FC = () => {
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
   const [isLocationInputVisible, setLocationInputVisible] =
     useState<boolean>(true);
+  const [from, setFrom] = useState({
+    address: {
+      name: '',
+      description: '',
+      place_id: '',
+    },
+  });
+  const [destination, setDestination] = useState({
+    address: {
+      name: '',
+      description: '',
+      place_id: '',
+    },
+  });
 
   const handleNotNow = () => {
     console.log('User chose not to enable location; using default location');
@@ -83,8 +97,8 @@ const Home: React.FC = () => {
         isvisible={isLocationInputVisible}
       />
       <SelectAddress
-        from={{}}
-        destination={{}}
+        from={setFrom}
+        destination={setDestination}
         toggleAddressInput={toggleAddressInput}
         isvisible={isLocationInputVisible}
       />
