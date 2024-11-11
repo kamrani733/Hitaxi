@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
 import AddressItem from '../items/AddressItem';
 
@@ -63,17 +63,22 @@ export default function SelectAddress({
       id: '',
     },
   });
+
   destination = finalValueTo;
   from = finalValueFrom;
+
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string }[]
   >([]);
 
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
+
   const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(
     null
   );
+
+  const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
@@ -92,6 +97,7 @@ export default function SelectAddress({
   ) => {
     const query = event.target.value;
     setInput(query);
+    setActiveInputType(type); // Set the active input type here
     if (debounceTimeout) {
       clearTimeout(debounceTimeout);
     }
@@ -123,40 +129,39 @@ export default function SelectAddress({
     setDebounceTimeout(newTimeout);
   };
 
-  const handleSelectAddress = async (
-    address: {
-      name: string;
-      description: string;
-      id: string;
-    },
-    type: 'from' | 'to'
-  ) => {
+  const handleSelectAddress = async (address: {
+    name: string;
+    description: string;
+    id: string;
+  }) => {
     const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(
       address.id
     );
     const lat = placeDetails?.geometry?.location.lat();
     const lng = placeDetails?.geometry?.location.lng();
 
-    if (type === 'from') {
+    if (activeInputType === 'from') {
       setFinalValueFrom({
         address: {
           name: address.name,
           description: address.description,
           id: address.id,
-          lat,
-          lng,
+          lat: lat,
+          lng: lng,
         },
       });
+      setInputValueFrom(address.name); // Update input value with the selected address name
     } else {
       setFinalValueTo({
         address: {
           name: address.name,
           description: address.description,
           id: address.id,
-          lat,
-          lng,
+          lat: lat,
+          lng: lng,
         },
       });
+      setInputValueTo(address.name); // Update input value with the selected address name
     }
 
     if (finalValueFrom && finalValueTo && onSubmit) {
@@ -212,6 +217,7 @@ export default function SelectAddress({
                 <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
                   <input
                     type="text"
+                    id="From"
                     className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
                     placeholder="From"
                     value={inputValueFrom}
@@ -223,6 +229,7 @@ export default function SelectAddress({
                 </div>
                 <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
                   <input
+                    id="To"
                     type="text"
                     className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
                     placeholder="To"
@@ -255,7 +262,7 @@ export default function SelectAddress({
                   description={address.description}
                   distance=""
                   finishedSearch={false}
-                  onClick={() => handleSelectAddress(address, 'from')}
+                  onClick={() => handleSelectAddress(address)}
                 />
               ))}
             </ul>

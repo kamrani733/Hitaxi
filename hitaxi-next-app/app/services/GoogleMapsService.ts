@@ -4,6 +4,7 @@ class GoogleMapsService {
   private static instance: GoogleMapsService;
   private googleMapsLoader: Loader;
   private isLoaded = false;
+  private placesService: google.maps.places.PlacesService | null = null;
 
   private constructor() {
     this.googleMapsLoader = new Loader({
@@ -32,6 +33,33 @@ class GoogleMapsService {
       }
     }
     return window.google;
+  }
+
+  public async getPlaceDetails(
+    placeId: string
+  ): Promise<google.maps.places.PlaceResult | null> {
+    if (!this.placesService) {
+      const google = await this.loadGoogleMaps();
+      if (!google) {
+        return Promise.reject('Google Maps API failed to load');
+      }
+      const mapElement = document.createElement('div');
+      this.placesService = new google.maps.places.PlacesService(mapElement);
+    }
+
+    return new Promise((resolve, reject) => {
+      if (this.placesService) {
+        this.placesService.getDetails({ placeId }, (place, status) => {
+          if (status === google.maps.places.PlacesServiceStatus.OK && place) {
+            resolve(place);
+          } else {
+            reject(`Failed to fetch details for placeId: ${placeId}`);
+          }
+        });
+      } else {
+        reject('PlacesService not initialized');
+      }
+    });
   }
 }
 
