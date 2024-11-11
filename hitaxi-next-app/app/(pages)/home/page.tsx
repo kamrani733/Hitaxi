@@ -9,7 +9,7 @@ import EnableLocationModal from '@/app/components/modals/enablelocation';
 import LocationPermissionHandler from '@/app/components/permission_handlers/LocationPermissionHandler';
 import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
 import LocationInput from '@/app/components/forms/locaion-input';
-import SelectAddress from '@/app/components/forms/select-address';
+import SelectAddressInput from '@/app/components/forms/select-address-input';
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
@@ -17,28 +17,12 @@ const Home: React.FC = () => {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
+  const [toAddress, setToAddress] = useState<any>(null);
+  const [fromAddress, setFromAddress] = useState<any>(null);
+
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
   const [isLocationInputVisible, setLocationInputVisible] =
     useState<boolean>(true);
-  const [from, setFrom] = useState({
-    address: {
-      name: '',
-      description: '',
-      id: '',
-      lat: 0,
-      lng: 0,
-    },
-  });
-
-  const [destination, setDestination] = useState({
-    address: {
-      name: '',
-      description: '',
-      id: '',
-      lat: 0,
-      lng: 0,
-    },
-  });
 
   const handleNotNow = () => {
     console.log('User chose not to enable location; using default location');
@@ -63,16 +47,10 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = (toAddress: any, fromAddress: any) => {
-    setFrom({
-      address: {
-        name: '',
-        lat: 0,
-        lng: 0,
-        description: '',
-        id: '',
-      },
-    });
-    setDestination({ lat: toAddress.lat, lng: toAddress.lng });
+    // Optionally store this data in the state
+    setLocationInputVisible(true);
+    setToAddress(toAddress);
+    setFromAddress(fromAddress);
   };
   return (
     <>
@@ -113,11 +91,8 @@ const Home: React.FC = () => {
         toggleAddressInput={toggleAddressInput}
         isvisible={isLocationInputVisible}
       />
-      <SelectAddress
-        from={from}
-        destination={destination}
+      <SelectAddressInput
         onSubmit={handleSubmit}
-        toggleAddressInput={toggleAddressInput}
         isvisible={isLocationInputVisible}
       />
 

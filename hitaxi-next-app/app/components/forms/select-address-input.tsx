@@ -1,6 +1,11 @@
+'use client';
+
 import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
 import AddressItem from '../items/AddressItem';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/app/lib/store';
+import { addAddress } from '@/app/lib/features/AddressSlice';
 
 import {
   ArrowRight,
@@ -10,8 +15,9 @@ import {
   FromIcon,
   SaveIcon,
 } from '../svgs';
+import { fas } from '@fortawesome/free-solid-svg-icons';
 
-type SelectAddressProps = {
+type SelectAddressInputProps = {
   onSubmit?: (
     destination: {
       lat: string;
@@ -28,44 +34,56 @@ type SelectAddressProps = {
       id: string;
     }
   ) => void;
-  toggleAddressInput: () => void;
   isvisible: boolean;
-  from: object;
-  destination: object;
 };
 
-export default function SelectAddress({
+export default function SelectAddressInput({
   onSubmit,
-  from,
   isvisible,
-  destination,
-  toggleAddressInput,
-}: SelectAddressProps) {
+}: SelectAddressInputProps) {
   const [inputValueFrom, setInputValueFrom] = useState('');
   const [inputValueTo, setInputValueTo] = useState('');
+  const addresses = useSelector(
+    (state: RootState) => state.recentAddress.value
+  );
 
-  const [finalValueTo, setFinalValueTo] = useState({
+  const [finalValueFrom, setFinalValueFrom] = useState<{
+    address: {
+      name: string;
+      lat: string;
+      lng: string;
+      description: string;
+      id: string;
+    };
+  }>({
     address: {
       name: '',
-      lat: 0,
-      lng: 0,
+      lat: '',
+      lng: '',
       description: '',
       id: '',
     },
   });
 
-  const [finalValueFrom, setFinalValueFrom] = useState({
+  const [finalValueTo, setFinalValueTo] = useState<{
+    address: {
+      name: string;
+      lat: string;
+      lng: string;
+      description: string;
+      id: string;
+    };
+  }>({
     address: {
       name: '',
-      lat: 0,
-      lng: 0,
+      lat: '',
+      lng: '',
       description: '',
       id: '',
     },
   });
 
-  destination = finalValueTo;
-  from = finalValueFrom;
+  const dispatch = useDispatch<AppDispatch>(); // Dispatch type
 
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string }[]
@@ -137,8 +155,8 @@ export default function SelectAddress({
     const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(
       address.id
     );
-    const lat = placeDetails?.geometry?.location.lat();
-    const lng = placeDetails?.geometry?.location.lng();
+    const lat = placeDetails?.geometry?.location?.lat() ?? 0;
+    const lng = placeDetails?.geometry?.location?.lng() ?? 0;
 
     if (activeInputType === 'from') {
       setFinalValueFrom({
@@ -146,8 +164,8 @@ export default function SelectAddress({
           name: address.name,
           description: address.description,
           id: address.id,
-          lat: lat,
-          lng: lng,
+          lat: lat.toString(),
+          lng: lng.toString(),
         },
       });
       setInputValueFrom(address.name); // Update input value with the selected address name
@@ -157,17 +175,40 @@ export default function SelectAddress({
           name: address.name,
           description: address.description,
           id: address.id,
-          lat: lat,
-          lng: lng,
+          lat: lat.toString(),
+          lng: lng.toString(),
         },
       });
       setInputValueTo(address.name); // Update input value with the selected address name
     }
+    dispatch(
+      addAddress({
+        name: address.name,
+        description: address.description,
+        id: address.id,
+        lat: lat,
+        lng: lng,
+      })
+    );
+  };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
     if (finalValueFrom && finalValueTo && onSubmit) {
       onSubmit(finalValueTo.address, finalValueFrom.address);
     }
   };
+  const isFormValid =
+    finalValueFrom.address.name &&
+    finalValueFrom.address.lat &&
+    finalValueFrom.address.lng &&
+    finalValueFrom.address.description &&
+    finalValueFrom.address.id &&
+    finalValueTo.address.name &&
+    finalValueTo.address.lat &&
+    finalValueTo.address.lng &&
+    finalValueTo.address.description &&
+    finalValueTo.address.id;
 
   return (
     <>
@@ -175,15 +216,8 @@ export default function SelectAddress({
         <div className="bg-dark1 w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
           <form
             className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmit && onSubmit(finalValueFrom, finalValueTo);
-            }}
+            onSubmit={handleSubmit} // Add handler here
           >
-            <div
-              className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
-              onClick={toggleAddressInput}
-            />
             <p className="text-center p-1">Select Address</p>
             <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
 
@@ -244,6 +278,7 @@ export default function SelectAddress({
             </div>
             <hr className="w-full my-3 h-[0.5px] bg-gray-900 text-gray-600" />
 
+            {/* Saved places */}
             <div className="flex items-center justify-between">
               <div className="flex ml-1 justify-start items-center gap-x-5">
                 <SaveIcon />
@@ -253,7 +288,8 @@ export default function SelectAddress({
             </div>
             <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
 
-            <ul className="max-w-screen-sm w-full gap-y-4 mt-2 h-40 overflow-y-auto bg-transparent rounded-md shadow-lg">
+            {/* Show search result */}
+            <ul className="max-w-screen-sm w-full gap-y-4 h-40 overflow-y-auto bg-transparent rounded-md shadow-lg">
               {foundedAddresses.map((address) => (
                 <AddressItem
                   key={address.id}
@@ -266,6 +302,19 @@ export default function SelectAddress({
                 />
               ))}
             </ul>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              className={`mt-4 py-2 rounded-md ${
+                isFormValid
+                  ? 'bg-primary text-white'
+                  : 'bg-gray-400 text-gray-600'
+              }`}
+              disabled={!isFormValid}
+            >
+              Submit
+            </button>
           </form>
         </div>
       )}
