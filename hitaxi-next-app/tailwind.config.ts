@@ -56,6 +56,7 @@ const config: Config = {
       },
       boxShadow: {
         custom: '4px 8px 24px 0px rgba(254, 187, 27, 0.25)',
+        customLight: '0px 4px 60px 0px #04060F0D',
       },
       animation: {
         'opacity-show': 'opacity-show 1s ease-in-out',

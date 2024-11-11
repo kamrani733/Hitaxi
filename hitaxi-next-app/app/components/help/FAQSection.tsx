@@ -53,10 +53,10 @@ export default function FAQSection() {
         </CheckboxGroup>
       </div>
 
-      <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px] flex justify-between gap-[10px]">
+      <div className="w-full h-[56px] dark:bg-dark2 bg-[#F5F5F5] rounded-[12px] px-[20px] py-[18px] flex justify-between gap-[10px]">
         <SearchIcon className="" />
         <input
-          className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent text-[#757575]"
+          className="h-full w-full outline-none text-[14px] flex items-center bg-transparent text-[#757575] "
           type="text"
           placeholder="search"
           value={search}

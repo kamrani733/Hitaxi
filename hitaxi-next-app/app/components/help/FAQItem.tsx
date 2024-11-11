@@ -45,7 +45,7 @@ export default function FAQItem({
 
   return (
     <div
-      className={`w-full rounded-[20px] px-[24px] overflow-hidden bg-dark2 transition-all py-[24px]`}
+      className={`w-full rounded-[20px] px-[24px] overflow-hidden shadow-customLight dark:shadow-none dark:bg-dark2 bg-[#FFFFFF] transition-all py-[24px]`}
     >
       <div
         onClick={CloseHandler}
@@ -70,9 +70,9 @@ export default function FAQItem({
         className={`w-full overflow-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-[24px]'} `}
       >
         <span
-          className={`w-full h-0 border border-[#35383F] block rounded-full ${isClose && 'hidden'}`}
+          className={`w-full h-0 border dark:border-[#35383F] border-[#EEEEEE] block rounded-full ${isClose && 'hidden'}`}
         ></span>
-        <p className="text-[#F5F5F5] text-[14px] leading-[20px] font-[500] mt-[16px] ">
+        <p className="dark:text-[#F5F5F5] text-[14px] leading-[20px] font-[500] mt-[16px] text-[#424242]">
           {Answer}
         </p>
       </div>
