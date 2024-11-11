@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -34,6 +34,7 @@ const Home: React.FC = () => {
     if (location) {
       setLocation(location);
       setRecenterView(!recenterView);
+      setFromAddress(location);
     } else {
       const defaultLocation = { lat: 37.7749, lng: -122.4194 };
       setLocation(defaultLocation);
@@ -43,7 +44,9 @@ const Home: React.FC = () => {
 
   const toggleAddressInput = () => {
     setLocationInputVisible((prev) => !prev);
-    console.log(isLocationInputVisible);
+    if (location) {
+      setFromAddress(location);
+    }
   };
 
   const handleSubmit = (toAddress: any, fromAddress: any) => {
@@ -52,6 +55,7 @@ const Home: React.FC = () => {
     setToAddress(toAddress);
     setFromAddress(fromAddress);
   };
+
   return (
     <>
       <LocationPermissionHandler
@@ -91,10 +95,14 @@ const Home: React.FC = () => {
         toggleAddressInput={toggleAddressInput}
         isvisible={isLocationInputVisible}
       />
-      <SelectAddressInput
-        onSubmit={handleSubmit}
-        isvisible={isLocationInputVisible}
-      />
+
+      {!isLocationInputVisible && (
+        <SelectAddressInput
+          toggleAddressInput={toggleAddressInput}
+          fromAddressdefault={fromAddress}
+          onSubmit={handleSubmit}
+        />
+      )}
 
       <SideNav />
     </>

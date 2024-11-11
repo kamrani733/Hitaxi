@@ -16,6 +16,7 @@ import {
   SaveIcon,
 } from '../svgs';
 import { fas } from '@fortawesome/free-solid-svg-icons';
+import { object } from 'yup';
 
 type SelectAddressInputProps = {
   onSubmit?: (
@@ -34,19 +35,17 @@ type SelectAddressInputProps = {
       id: string;
     }
   ) => void;
-  isvisible: boolean;
+  fromAddressdefault: object;
+  toggleAddressInput: () => void;
 };
 
 export default function SelectAddressInput({
   onSubmit,
-  isvisible,
+  fromAddressdefault,
+  toggleAddressInput,
 }: SelectAddressInputProps) {
   const [inputValueFrom, setInputValueFrom] = useState('');
   const [inputValueTo, setInputValueTo] = useState('');
-  const addresses = useSelector(
-    (state: RootState) => state.recentAddress.value
-  );
-
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
       name: string;
@@ -84,6 +83,21 @@ export default function SelectAddressInput({
   });
 
   const dispatch = useDispatch<AppDispatch>(); // Dispatch type
+  // Set the 'from' address if a default value is provided
+  useEffect(() => {
+    if (fromAddressdefault) {
+      setFinalValueFrom({
+        address: {
+          name: 'Current Location',
+          description: 'Current Location',
+          id: 'Current Location',
+          lat: fromAddressdefault.lat.toString(),
+          lng: fromAddressdefault.lng.toString(),
+        },
+      });
+      setInputValueFrom('Current Location');
+    }
+  }, [fromAddressdefault]); // Only trigger this when 'fromAddressdefault' changes
 
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string }[]
@@ -105,6 +119,7 @@ export default function SelectAddressInput({
         setAutocompleteService(new google.maps.places.AutocompleteService());
       }
     };
+
     initializeAutocomplete();
   }, []);
 
@@ -198,6 +213,7 @@ export default function SelectAddressInput({
       onSubmit(finalValueTo.address, finalValueFrom.address);
     }
   };
+
   const isFormValid =
     finalValueFrom.address.name &&
     finalValueFrom.address.lat &&
@@ -212,112 +228,113 @@ export default function SelectAddressInput({
 
   return (
     <>
-      {!isvisible && (
-        <div className="bg-dark1 w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
-          <form
-            className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
-            onSubmit={handleSubmit} // Add handler here
-          >
-            <p className="text-center p-1">Select Address</p>
-            <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
+      <div className="bg-dark1 w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
+        <form
+          className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
+          onSubmit={handleSubmit} // Add handler here
+        >
+          <div
+            className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
+            onClick={toggleAddressInput}
+          />
+          <p className="text-center p-1">Select Address</p>
+          <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
 
-            <div className="flex self-start justify-start items-start w-full pb-2">
-              <div className="flex flex-col items-center gap-2 mt-1">
-                <FromIcon />
-                <span>
-                  <div
-                    className="text-[0.15rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
-                    |
-                  </div>
-                  <div
-                    className="text-[0.25rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
-                    |
-                  </div>
-                  <div
-                    className="text-[0.15rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
-                    |
-                  </div>
-                </span>
-                <LocationYellow />
-              </div>
-
-              <div className="flex flex-col gap-y-4 w-full ml-4">
-                <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-                  <input
-                    type="text"
-                    id="From"
-                    className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                    placeholder="From"
-                    value={inputValueFrom}
-                    onChange={(e) =>
-                      handleInputChange(e, setInputValueFrom, 'from')
-                    }
-                  />
-                  <LocationPointerGray />
+          {/* Input forms */}
+          <div className="flex self-start justify-start items-start w-full pb-2">
+            <div className="flex flex-col items-center gap-2 mt-1">
+              <FromIcon />
+              <span>
+                <div
+                  className="text-[0.15rem] text-dark7"
+                  style={{ lineHeight: '0.4rem', margin: '0' }}
+                >
+                  |
                 </div>
-                <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-                  <input
-                    id="To"
-                    type="text"
-                    className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                    placeholder="To"
-                    value={inputValueTo}
-                    onChange={(e) =>
-                      handleInputChange(e, setInputValueTo, 'to')
-                    }
-                  />
-                  <LocationGray />
+                <div
+                  className="text-[0.25rem] text-dark7"
+                  style={{ lineHeight: '0.4rem', margin: '0' }}
+                >
+                  |
                 </div>
-              </div>
+                <div
+                  className="text-[0.15rem] text-dark7"
+                  style={{ lineHeight: '0.4rem', margin: '0' }}
+                >
+                  |
+                </div>
+              </span>
+              <LocationYellow />
             </div>
-            <hr className="w-full my-3 h-[0.5px] bg-gray-900 text-gray-600" />
 
-            {/* Saved places */}
-            <div className="flex items-center justify-between">
-              <div className="flex ml-1 justify-start items-center gap-x-5">
-                <SaveIcon />
-                <h4>Saved places</h4>
-              </div>
-              <ArrowRight />
-            </div>
-            <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
-
-            {/* Show search result */}
-            <ul className="max-w-screen-sm w-full gap-y-4 h-40 overflow-y-auto bg-transparent rounded-md shadow-lg">
-              {foundedAddresses.map((address) => (
-                <AddressItem
-                  key={address.id}
-                  id={address.id}
-                  name={address.name}
-                  description={address.description}
-                  distance=""
-                  finishedSearch={false}
-                  onClick={() => handleSelectAddress(address)}
+            <div className="flex flex-col gap-y-4 w-full ml-4">
+              <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+                <input
+                  type="text"
+                  id="From"
+                  className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+                  placeholder="From"
+                  value={inputValueFrom}
+                  onChange={(e) =>
+                    handleInputChange(e, setInputValueFrom, 'from')
+                  }
                 />
-              ))}
-            </ul>
+                <LocationPointerGray />
+              </div>
+              <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+                <input
+                  id="To"
+                  type="text"
+                  className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+                  placeholder="To"
+                  value={inputValueTo}
+                  onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
+                />
+                <LocationGray />
+              </div>
+            </div>
+          </div>
+          <hr className="w-full my-3 h-[0.5px] bg-gray-900 text-gray-600" />
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              className={`mt-4 py-2 rounded-md ${
-                isFormValid
-                  ? 'bg-primary text-white'
-                  : 'bg-gray-400 text-gray-600'
-              }`}
-              disabled={!isFormValid}
-            >
-              Submit
-            </button>
-          </form>
-        </div>
-      )}
+          {/* Saved places */}
+          <div className="flex items-center justify-between">
+            <div className="flex ml-1 justify-start items-center gap-x-5">
+              <SaveIcon />
+              <h4>Saved places</h4>
+            </div>
+            <ArrowRight />
+          </div>
+          <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
+
+          {/* Show search result */}
+          <ul className="max-w-screen-sm w-full gap-y-4 h-40 overflow-y-auto bg-transparent rounded-md shadow-lg">
+            {foundedAddresses.map((address) => (
+              <AddressItem
+                key={address.id}
+                id={address.id}
+                name={address.name}
+                description={address.description}
+                distance=""
+                finishedSearch={false}
+                onClick={() => handleSelectAddress(address)}
+              />
+            ))}
+          </ul>
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className={`py-2 rounded-md ${
+              isFormValid
+                ? 'bg-primary text-white'
+                : 'bg-gray-400 text-gray-600'
+            }`}
+            disabled={!isFormValid}
+          >
+            Submit
+          </button>
+        </form>
+      </div>
     </>
   );
 }
