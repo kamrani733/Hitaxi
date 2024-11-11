@@ -63,7 +63,15 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = (toAddress: any, fromAddress: any) => {
-    setFrom({ lat: fromAddress.lat, lng: fromAddress.lng });
+    setFrom({
+      address: {
+        name: '',
+        lat: 0,
+        lng: 0,
+        description: '',
+        id: '',
+      },
+    });
     setDestination({ lat: toAddress.lat, lng: toAddress.lng });
   };
   return (
