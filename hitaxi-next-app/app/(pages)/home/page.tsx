@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -17,6 +17,8 @@ const Home: React.FC = () => {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
+  const googleMapRef = useRef(null); // Define the ref for GoogleMap
+
   const [toAddress, setToAddress] = useState<any>(null);
   const [fromAddress, setFromAddress] = useState<any>(null);
 
@@ -50,10 +52,13 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = (toAddress: any, fromAddress: any) => {
-    // Optionally store this data in the state
     setLocationInputVisible(true);
     setToAddress(toAddress);
     setFromAddress(fromAddress);
+
+    if (googleMapRef.current && googleMapRef.current.setMarkers) {
+      googleMapRef.current.setMarkers(fromAddress, toAddress);
+    }
   };
 
   return (
@@ -77,6 +82,7 @@ const Home: React.FC = () => {
       <GoogleMap
         recenterView={recenterView}
         location={location || { lat: 37.7749, lng: -122.4194 }}
+        ref={googleMapRef} // Pass the ref here
       />
 
       <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
