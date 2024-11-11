@@ -5,15 +5,24 @@ import { useEffect, useState } from 'react';
 import { CustomCheckbox } from './CustomCheckbox';
 import { useRouter } from 'next/navigation';
 
+// data:
 const FilterOptions = [
   { label: 'General', value: 'general' },
   { label: 'Account', value: 'account' },
   { label: 'Service', value: 'service' },
   { label: 'payment', value: 'payment' },
 ];
+import Data from '@/app/data/FAQs.json';
+
+// icons
+import SearchIcon from '@/public/svg/help/search.svg';
+
+// components
+import FAQItem from './FAQItem';
 
 export default function FAQSection() {
   const [groupSelected, setGroupSelected] = useState<string[]>([]);
+  const [search, setSearch] = useState<string>();
   const router = useRouter();
 
   useEffect(() => {
@@ -28,7 +37,7 @@ export default function FAQSection() {
   }, [router, groupSelected]);
 
   return (
-    <div className="flex flex-col gap-1 w-full mt-[10px]">
+    <div className="flex flex-col gap-[24px] w-full mt-[20px] mb-[50px]">
       <div className="overflow-scroll scrollbar-hide">
         <CheckboxGroup
           className={`w-[550px] h-[50px]`}
@@ -44,9 +53,27 @@ export default function FAQSection() {
         </CheckboxGroup>
       </div>
 
-      <p className="mt-4 ml-1 text-default-500">
-        Selected: {groupSelected.join(', ')}
-      </p>
+      <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px] flex justify-between gap-[10px]">
+        <SearchIcon className="" />
+        <input
+          className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent text-[#757575]"
+          type="text"
+          placeholder="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+          }}
+        />
+      </div>
+
+      {Data.map((item) => (
+        <FAQItem
+          key={item.id}
+          Question={item.Question}
+          Answer={item.Answer}
+          Type={item.type}
+        />
+      ))}
     </div>
   );
 }
