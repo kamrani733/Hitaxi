@@ -1,8 +1,9 @@
 'use client';
 
 import { CheckboxGroup } from '@nextui-org/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CustomCheckbox } from './CustomCheckbox';
+import { useRouter } from 'next/navigation';
 
 const FilterOptions = [
   { label: 'General', value: 'general' },
@@ -13,6 +14,18 @@ const FilterOptions = [
 
 export default function FAQSection() {
   const [groupSelected, setGroupSelected] = useState<string[]>([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    let currentQuery = new URLSearchParams(window.location.search);
+    if (groupSelected.length > 0) {
+      currentQuery.set('filter', groupSelected[groupSelected.length - 1]);
+      router.push(`?${currentQuery.toString()}`);
+    } else {
+      currentQuery.delete('filter');
+    }
+    router.push(`?${currentQuery.toString()}`);
+  }, [router, groupSelected]);
 
   return (
     <div className="flex flex-col gap-1 w-full mt-[10px]">
