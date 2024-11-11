@@ -1,6 +1,7 @@
 import DynamicSvgImage from './DynamicSvgImage';
 import Link from 'next/link';
 import ThemeSwitch from './ToggleSwitch';
+import { useEffect } from 'react';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -18,12 +19,16 @@ export default function SettingItem({ OptionObj }: propTypes) {
   const handleToggle = (newState: boolean) => {
     if (newState) {
       localStorage.setItem('theme', 'dark');
-      document.documentElement.classList.add('dark');
+      document.body.classList.add('dark');
     } else {
       localStorage.setItem('theme', 'light');
-      document.documentElement.classList.remove('dark');
+      document.body.classList.remove('dark');
     }
   };
+
+  useEffect(() => {}, []);
+
+  console.log(localStorage.getItem('theme'));
 
   return (
     <div
@@ -44,7 +49,10 @@ export default function SettingItem({ OptionObj }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>English (US)</span> : null}
         {OptionObj.type === 'toggle' ? (
-          <ThemeSwitch initialState={true} onToggle={handleToggle} />
+          <ThemeSwitch
+            initialState={localStorage.getItem('theme') === 'dark' && true}
+            onToggle={handleToggle}
+          />
         ) : null}
         {OptionObj.hideArrowIcon ? null : (
           <DynamicSvgImage
