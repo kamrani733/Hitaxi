@@ -32,15 +32,24 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
           // Check if markersRef.current is an array before proceeding
           if (Array.isArray(markersRef.current)) {
             // Remove existing markers if any
-            markersRef.current.forEach((marker) => {
-              if (marker.setMap) {
-                marker.setMap(null); // Only call setMap if marker is a valid instance
-              } else {
-                console.error('Invalid marker:', marker);
-              }
-            });
+            if (Array.isArray(markersRef.current)) {
+              markersRef.current.forEach((marker) => {
+                if (marker.setMap) {
+                  marker.setMap(null);
+                }
+              });
+              markersRef.current = [];
+            } else {
+              console.error(
+                'markersRef.current is not an array:',
+                markersRef.current
+              );
+            }
 
-            markersRef.current = []; // Reset markers array
+            // Ensure markersRef.current is initialized
+            if (!markersRef.current) {
+              markersRef.current = [];
+            }
           } else {
             console.error(
               'markersRef.current is not an array:',
@@ -169,7 +178,7 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
               title: 'You are here!',
               content: UserLocationIcon,
             });
-
+            console.log('current location', currentLocation);
             markersRef.current.push(userMarker);
           },
           (error) => {
