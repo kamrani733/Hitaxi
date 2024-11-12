@@ -1,28 +1,17 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
-import { useMap } from '@/app/contex/MapProvider.client'; // Use the context here
+import { useMap } from '@/app/contex/MapProvider.client'; // Access the context
 
 interface GoogleMapProps {
   location: { lat: number; lng: number };
   recenterView: boolean;
 }
 
-export interface GoogleMapRef {
-  setMarkers: (
-    fromAddress: { lat: number; lng: number } | null,
-    toAddress: { lat: number; lng: number } | null
-  ) => void;
-}
-
 const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
-  const { googleMapsService, mapInstance, setUserLocationMarker } = useMap(); // Access mapInstance and setMarker from context
-
+  const { googleMapsService, mapInstance, setUserLocationMarker } = useMap(); // Access map instance and methods from context
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const markersRef = useRef<google.maps.Marker[]>([]);
   const [showRouteModal, setShowRouteModal] = useState(false);
-  const [toAddress, setToAddress] = useState<any>(null);
-  const [fromAddress, setFromAddress] = useState<any>(null);
-  const [distanceInKm, setdistanceInKm] = useState(0);
+  const [distanceInKm, setDistanceInKm] = useState(0);
 
   const initializeMap = useCallback(async () => {
     if (!googleMapsService) return;
@@ -46,18 +35,13 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       mapContainerRef.current as HTMLElement,
       mapOptions
     );
-
     mapInstance.current = map;
-    setUserLocationMarker();
-  }, [googleMapsService, location, setUserLocationMarker]);
+    setUserLocationMarker(); // Set user location marker
+  }, [googleMapsService, location, mapInstance, setUserLocationMarker]);
 
   useEffect(() => {
     initializeMap();
   }, [initializeMap]);
-
-  const countinueToOrderHandler = () => {
-    setShowRouteModal(false);
-  };
 
   useEffect(() => {
     if (mapInstance.current) {
@@ -71,10 +55,23 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       <div id="map" ref={mapContainerRef} className="h-screen w-full">
         {showRouteModal && (
           <RouteModal
-            onSubmit={countinueToOrderHandler}
-            fromAddress={fromAddress}
-            toAddress={toAddress}
             distanceInKm={distanceInKm}
+            fromAddress={{
+              name: '',
+              description: '',
+              lat: '',
+              lng: '',
+              id: '',
+            }}
+            toAddress={function (): {
+              name: string;
+              description: string;
+              lat: string;
+              lng: string;
+              id: string;
+            } {
+              throw new Error('Function not implemented.');
+            }}
           />
         )}
       </div>

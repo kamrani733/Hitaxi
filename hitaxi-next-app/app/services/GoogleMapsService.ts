@@ -5,9 +5,6 @@ class GoogleMapsService {
   private googleMapsLoader: Loader;
   private isLoaded = false;
   private placesService: google.maps.places.PlacesService | null = null;
-  private directionsService: google.maps.DirectionsService | null = null;
-  private directionsRenderer: google.maps.DirectionsRenderer | null = null;
-
   private constructor() {
     this.googleMapsLoader = new Loader({
       apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
