@@ -10,14 +10,16 @@ import LocationPermissionHandler from '@/app/components/permission_handlers/Loca
 import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
+import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
-  const googleMapRef = useRef(null); // Define the ref for GoogleMap
 
   const [toAddress, setToAddress] = useState<any>(null);
   const [fromAddress, setFromAddress] = useState<any>(null);
@@ -51,13 +53,19 @@ const Home: React.FC = () => {
     }
   };
 
-  const handleSubmit = (toAddress: any, fromAddress: any) => {
+  const handleSubmit = async (toAddress: any, fromAddress: any) => {
     setLocationInputVisible(true);
     setToAddress(toAddress);
     setFromAddress(fromAddress);
 
-    if (googleMapRef.current && googleMapRef.current.setMarkers) {
-      googleMapRef.current.setMarkers(fromAddress, toAddress);
+    if (googleMapsService) {
+      if (setRouteMarker) {
+        await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
+      } else {
+        console.error('setMarker function is not available');
+      }
+    } else {
+      console.error('Google Maps Service is not initialized');
     }
   };
 
@@ -82,7 +90,6 @@ const Home: React.FC = () => {
       <GoogleMap
         recenterView={recenterView}
         location={location || { lat: 37.7749, lng: -122.4194 }}
-        ref={googleMapRef} // Pass the ref here
       />
 
       <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">

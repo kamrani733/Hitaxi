@@ -5,10 +5,12 @@ import AddressItemList from '../maps/AddressItemList';
 import { useDispatch } from 'react-redux';
 import { addAddress } from '@/app/lib/features/AddressSlice';
 import {
+  ArrowRight,
   FromIcon,
   LocationGray,
   LocationPointerGray,
   LocationYellow,
+  SaveIcon,
 } from '../svgs';
 
 type SelectAddressInputProps = {
@@ -238,7 +240,7 @@ const SelectAddressInput = ({
     finalValueTo.address.id;
 
   return (
-    <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
+    <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
       <form
         className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
         onSubmit={handleSubmit}
@@ -305,6 +307,16 @@ const SelectAddressInput = ({
           </div>
         </div>
         <hr className="w-full my-1 h-[0.5px] bg-gray-900 text-gray-600" />
+
+        {/* Saved places */}
+        <div className="flex items-center justify-between">
+          <div className="flex ml-1 justify-start items-center gap-x-5">
+            <SaveIcon />
+            <h4>Saved places</h4>
+          </div>
+          <ArrowRight />
+        </div>
+        <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
 
         {/* Address suggestions */}
         <AddressItemList

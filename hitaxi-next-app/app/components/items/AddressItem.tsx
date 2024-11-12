@@ -30,7 +30,7 @@ export default function AddressItem({
     if (currentPath === '/home') {
       onClick(name, description, id);
       // If current path is '/home', store the clicked address in variables
-    } else if (currentPath == '/home/search/') {
+    } else if (currentPath == '/home/search') {
       // If current path is '/home/address/', perform the usual navigation
       router.push(`/home/address/${id}`);
     }
