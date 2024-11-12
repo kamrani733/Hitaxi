@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "title": "Home",
+    "description": "364 Stillwater Ave. Attleboro, MA 02703"
+  },
+  {
+    "id": 2,
+    "title": "Office",
+    "description": "73 Virginia Rd. Cuyahoga Falls, OH 44221"
+  },
+  {
+    "id": 3,
+    "title": "Mall Plaza",
+    "description": "55 Summerhouse Dr. Apopka, FL 32703"
+  },
+  {
+    "id": 4,
+    "title": "Grand City Park",
+    "description": "26 State St. Daphne, AL 36526"
+  },
+  {
+    "id": 5,
+    "title": "Town Square",
+    "description": "20 Applegate St. Hoboken, NJ 07030"
+  },
+  {
+    "id": 6,
+    "title": "Bank",
+    "description": "917 W. Pine Street Easton, PA 18042"
+  }
+]
