@@ -11,10 +11,18 @@ import LocationErrorBanner from '@/app/components/permission_handlers/LocationEr
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
+import { useSearchParams } from 'next/navigation';
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+  const searchParams = useSearchParams();
+  const lat = searchParams.get('lat');
+  const lng = searchParams.get('lng');
+  const name = searchParams.get('name');
+
+  console.log('Location from query:', { lat, lng, name });
+  console.log('Location from query:', { lat, lng, name });
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(

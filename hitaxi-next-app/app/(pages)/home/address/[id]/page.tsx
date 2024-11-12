@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
 import BottomButtonBar from '@/app/components/layout/bottombuttonbar';
@@ -56,25 +56,22 @@ export default function AddressPage() {
         title: 'You are here!',
         content: destinationLocationIcon,
       });
-      const labelMarkerIcon = {
-        url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
-          <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
-            <rect x="35" y="10" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
-            <text x="40" y="25" font-size="13" fill="black">${location.name}</text>
-          </svg>
-        `)}`,
-        scaledSize: new google.maps.Size(200, 50), // Adjusted to match your desired size
-        anchor: new google.maps.Point(75, 85), // This positions the label above the marker
-      };
+      const labelMarkerIcon = document.createElement('div');
 
-      // Add the marker with the custom icon
-      new google.maps.Marker({
+      labelMarkerIcon.innerHTML = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
+        <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
+        <text x="73" y="35" font-size="13" fill="black">${location.name}</text>
+      </svg>
+    `;
+      labelMarkerIcon.style.transform = 'translateY(-70%)'; // Adjust this value to move the label higher or lower
+
+      new AdvancedMarkerElement({
         position: { lat: location.lat, lng: location.lng },
         map: mapInstance.current,
-        icon: labelMarkerIcon,
         title: location.name,
+        content: labelMarkerIcon,
       });
-      // Add a label beside the marker
     };
 
     if (location) {
@@ -108,7 +105,17 @@ export default function AddressPage() {
   };
 
   const getDirection = () => {
-    console.log('Get direction logic here');
+    if (location) {
+      // Construct the query string manually
+      const queryParams = new URLSearchParams({
+        lat: location.lat.toString(),
+        lng: location.lng.toString(),
+        name: location.name,
+      }).toString();
+
+      // Push the route with query parameters as part of the URL
+      router.push(`/home?${queryParams}`);
+    }
   };
 
   return (
