@@ -27,10 +27,12 @@ export default function AddressItem({
   // Function to handle click event and navigate to another page with the id
   const handleNavigate = () => {
     const currentPath = window.location.pathname;
-
-    if (currentPath === '/home/search') {
-      router.push(`/home/address/${id}`);
+    if (currentPath === '/home') {
+      onClick(name, description, id);
       // If current path is '/home', store the clicked address in variables
+    } else if (currentPath == '/home/search/') {
+      // If current path is '/home/address/', perform the usual navigation
+      router.push(`/home/address/${id}`);
     }
   };
 

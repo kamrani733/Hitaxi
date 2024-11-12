@@ -1,23 +1,15 @@
-'use client';
-
 import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
-import AddressItem from '../items/AddressItem';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '@/app/lib/store';
+import AddressInput from '../items/AddressInput';
+import AddressItemList from '../maps/AddressItemList';
+import { useDispatch } from 'react-redux';
 import { addAddress } from '@/app/lib/features/AddressSlice';
-import AddressPrediction from '../maps/AddressPrediction';
-import DistanceCalculator from '../maps/DistanceCalculator';
 import {
-  ArrowRight,
-  LocationYellow,
-  LocationPointerGray,
-  LocationGray,
   FromIcon,
-  SaveIcon,
+  LocationGray,
+  LocationPointerGray,
+  LocationYellow,
 } from '../svgs';
-import { fas } from '@fortawesome/free-solid-svg-icons';
-import { object } from 'yup';
 
 type SelectAddressInputProps = {
   onSubmit?: (
@@ -36,15 +28,15 @@ type SelectAddressInputProps = {
       id: string;
     }
   ) => void;
-  fromAddressdefault: object;
+  fromAddressdefault: { lat: number; lng: number };
   toggleAddressInput: () => void;
 };
 
-export default function SelectAddressInput({
+const SelectAddressInput = ({
   onSubmit,
   fromAddressdefault,
   toggleAddressInput,
-}: SelectAddressInputProps) {
+}: SelectAddressInputProps) => {
   const [inputValueFrom, setInputValueFrom] = useState('');
   const [inputValueTo, setInputValueTo] = useState('');
   const [finalValueFrom, setFinalValueFrom] = useState<{
@@ -56,13 +48,7 @@ export default function SelectAddressInput({
       id: string;
     };
   }>({
-    address: {
-      name: '',
-      lat: '',
-      lng: '',
-      description: '',
-      id: '',
-    },
+    address: { name: '', lat: '', lng: '', description: '', id: '' },
   });
 
   const [finalValueTo, setFinalValueTo] = useState<{
@@ -74,17 +60,15 @@ export default function SelectAddressInput({
       id: string;
     };
   }>({
-    address: {
-      name: '',
-      lat: '',
-      lng: '',
-      description: '',
-      id: '',
-    },
+    address: { name: '', lat: '', lng: '', description: '', id: '' },
   });
 
-  const dispatch = useDispatch<AppDispatch>(); // Dispatch type
-  // Set the 'from' address if a default value is provided
+  const [foundedAddresses, setFoundedAddresses] = useState<
+    { id: string; name: string; description: string }[]
+  >([]);
+
+  const dispatch = useDispatch();
+
   useEffect(() => {
     if (fromAddressdefault) {
       setFinalValueFrom({
@@ -98,19 +82,13 @@ export default function SelectAddressInput({
       });
       setInputValueFrom('Current Location');
     }
-  }, [fromAddressdefault]); // Only trigger this when 'fromAddressdefault' changes
-
-  const [foundedAddresses, setFoundedAddresses] = useState<
-    { id: string; name: string; description: string }[]
-  >([]);
+  }, [fromAddressdefault]);
 
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
-
   const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(
     null
   );
-
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
   useEffect(() => {
@@ -131,27 +109,59 @@ export default function SelectAddressInput({
   ) => {
     const query = event.target.value;
     setInput(query);
-    setActiveInputType(type); // Set the active input type here
+    setActiveInputType(type);
     if (debounceTimeout) {
       clearTimeout(debounceTimeout);
     }
 
-    const newTimeout = setTimeout(() => {
+    const newTimeout = setTimeout(async () => {
       if (autocompleteService) {
         autocompleteService.getPlacePredictions(
           { input: query },
-          (predictions, status) => {
+          async (predictions, status) => {
             if (
               status === google.maps.places.PlacesServiceStatus.OK &&
               predictions
             ) {
-              setFoundedAddresses(
-                predictions.map((prediction) => ({
-                  id: prediction.place_id,
-                  name: prediction.structured_formatting.main_text,
-                  description: prediction.structured_formatting.secondary_text,
-                }))
-              );
+              try {
+                const placesWithDistances = await Promise.all(
+                  predictions.map(async (prediction) => {
+                    try {
+                      const place =
+                        await GoogleMapsService.getInstance().getPlaceDetails(
+                          prediction.place_id
+                        );
+
+                      // Now we have the lat/lng
+                      const lat = place.geometry?.location.lat();
+                      const lng = place.geometry?.location.lng();
+
+                      // If lat/lng is available, calculate distance
+                      if (lat && lng) {
+                        const distance =
+                          await GoogleMapsService.getInstance().calculateDistance(
+                            fromAddressdefault,
+                            { lat, lng }
+                          );
+
+                        return {
+                          id: prediction.place_id,
+                          name: prediction.structured_formatting.main_text,
+                          description:
+                            prediction.structured_formatting.secondary_text,
+                          distance: (distance.distance / 1000).toFixed(2),
+                        };
+                      }
+                    } catch (error) {
+                      console.error('Error fetching place details:', error);
+                    }
+                    return null;
+                  })
+                );
+                setFoundedAddresses(placesWithDistances);
+              } catch (error) {
+                console.error('Error fetching place details:', error);
+              }
             } else {
               setFoundedAddresses([]);
             }
@@ -184,7 +194,7 @@ export default function SelectAddressInput({
           lng: lng.toString(),
         },
       });
-      setInputValueFrom(address.name); // Update input value with the selected address name
+      setInputValueFrom(address.name);
     } else {
       setFinalValueTo({
         address: {
@@ -195,15 +205,15 @@ export default function SelectAddressInput({
           lng: lng.toString(),
         },
       });
-      setInputValueTo(address.name); // Update input value with the selected address name
+      setInputValueTo(address.name);
     }
     dispatch(
       addAddress({
         name: address.name,
         description: address.description,
         id: address.id,
-        lat: lat,
-        lng: lng,
+        lat,
+        lng,
       })
     );
   };
@@ -228,114 +238,91 @@ export default function SelectAddressInput({
     finalValueTo.address.id;
 
   return (
-    <>
-      <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
-        <form
-          className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
-          onSubmit={handleSubmit} // Add handler here
-        >
-          <div
-            className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
-            onClick={toggleAddressInput}
-          />
-          <p className="text-center p-1">Select Address</p>
-          <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
+    <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
+      <form
+        className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
+        onSubmit={handleSubmit}
+      >
+        <div
+          className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
+          onClick={toggleAddressInput}
+        />
+        <p className="text-center p-1">Select Address</p>
+        <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
 
-          {/* Input forms */}
-          <div className="flex self-start justify-start items-start w-full pb-2">
-            <div className="flex flex-col items-center gap-2 mt-1">
-              <FromIcon />
-              <span>
-                <div
-                  className="text-[0.15rem] text-dark7"
-                  style={{ lineHeight: '0.4rem', margin: '0' }}
-                >
-                  |
-                </div>
-                <div
-                  className="text-[0.25rem] text-dark7"
-                  style={{ lineHeight: '0.4rem', margin: '0' }}
-                >
-                  |
-                </div>
-                <div
-                  className="text-[0.15rem] text-dark7"
-                  style={{ lineHeight: '0.4rem', margin: '0' }}
-                >
-                  |
-                </div>
-              </span>
-              <LocationYellow />
-            </div>
-
-            <div className="flex flex-col gap-y-4 w-full ml-4">
-              <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-                <input
-                  type="text"
-                  id="From"
-                  className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                  placeholder="From"
-                  value={inputValueFrom}
-                  onChange={(e) =>
-                    handleInputChange(e, setInputValueFrom, 'from')
-                  }
-                />
-                <LocationPointerGray />
+        {/* Input fields */}
+        <div className="flex self-start justify-start items-start w-full pb-2">
+          <div className="flex flex-col items-center gap-2 mt-1">
+            <FromIcon />
+            <span>
+              <div
+                className="text-[0.15rem] text-dark7"
+                style={{ lineHeight: '0.4rem', margin: '0' }}
+              >
+                |
               </div>
-              <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-                <input
-                  id="To"
-                  type="text"
-                  className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                  placeholder="To"
-                  value={inputValueTo}
-                  onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
-                />
-                <LocationGray />
+              <div
+                className="text-[0.25rem] text-dark7"
+                style={{ lineHeight: '0.4rem', margin: '0' }}
+              >
+                |
               </div>
-            </div>
+              <div
+                className="text-[0.15rem] text-dark7"
+                style={{ lineHeight: '0.4rem', margin: '0' }}
+              >
+                |
+              </div>
+            </span>
+            <LocationYellow />
           </div>
-          <hr className="w-full my-3 h-[0.5px] bg-gray-900 text-gray-600" />
 
-          {/* Saved places */}
-          <div className="flex items-center justify-between">
-            <div className="flex ml-1 justify-start items-center gap-x-5">
-              <SaveIcon />
-              <h4>Saved places</h4>
-            </div>
-            <ArrowRight />
-          </div>
-          <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
-
-          {/* Show search result */}
-          <ul className="max-w-screen-sm w-full gap-y-4 h-40 overflow-y-auto bg-transparent rounded-md shadow-lg">
-            {foundedAddresses.map((address) => (
-              <AddressItem
-                key={address.id}
-                id={address.id}
-                name={address.name}
-                description={address.description}
-                distance=""
-                finishedSearch={false}
-                onClick={() => handleSelectAddress(address)}
+          <div className="flex flex-col gap-y-4 w-full ml-4">
+            <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+              <input
+                type="text"
+                id="From"
+                className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+                placeholder="From"
+                value={inputValueFrom}
+                onChange={(e) =>
+                  handleInputChange(e, setInputValueFrom, 'from')
+                }
               />
-            ))}
-          </ul>
+              <LocationPointerGray />
+            </div>
+            <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+              <input
+                id="To"
+                type="text"
+                className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+                placeholder="To"
+                value={inputValueTo}
+                onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
+              />
+              <LocationGray />
+            </div>
+          </div>
+        </div>
+        <hr className="w-full my-1 h-[0.5px] bg-gray-900 text-gray-600" />
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            className={`py-2 rounded-md ${
-              isFormValid
-                ? 'bg-primary text-white'
-                : 'bg-gray-400 text-gray-600'
-            }`}
-            disabled={!isFormValid}
-          >
-            Submit
-          </button>
-        </form>
-      </div>
-    </>
+        {/* Address suggestions */}
+        <AddressItemList
+          addresses={foundedAddresses}
+          onSelect={handleSelectAddress}
+        />
+
+        {/* Form controls */}
+        <button
+          type="submit"
+          disabled={!isFormValid}
+          className={`p-3 ${isFormValid ? 'dark:bg-primary text-light1' : 'bg-dark7 text-light4'} rounded-md`}
+        >
+          Continue
+        </button>
+      </form>
+    </div>
   );
-}
+};
+
+export default SelectAddressInput;
