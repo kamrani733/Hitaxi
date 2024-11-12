@@ -1,7 +1,8 @@
 import DynamicSvgImage from './DynamicSvgImage';
 import Link from 'next/link';
 import ThemeSwitch from './ToggleSwitch';
-import { useEffect } from 'react';
+
+//icons
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -26,10 +27,6 @@ export default function SettingItem({ OptionObj }: propTypes) {
     }
   };
 
-  useEffect(() => {}, []);
-
-  console.log(localStorage.getItem('theme'));
-
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
@@ -38,6 +35,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
         <DynamicSvgImage
           src={`svg/setting/${OptionObj.icon}`}
           alt="Example SVG"
+          className=""
           width={24}
           height={24}
         />

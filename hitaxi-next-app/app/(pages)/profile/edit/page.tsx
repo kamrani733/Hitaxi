@@ -50,12 +50,16 @@ export default function Page() {
     ).toDateString();
   };
 
+  const SelectorIconCustom = () => {
+    return <SelectorIcon className="dark:fill-white fill-black" />;
+  };
+
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
         <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
 
-        <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -66,7 +70,7 @@ export default function Page() {
           />
         </div>
 
-        <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -77,22 +81,22 @@ export default function Page() {
           />
         </div>
 
-        <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative">
-          <span
-            className="hover:scale-105 transition-all cursor-pointer"
-            onClick={showCalendar}
-          >
+        <div
+          onClick={showCalendar}
+          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
+        >
+          <span className="hover:scale-105 transition-all cursor-pointer">
             {!selectedDate ? 'Wed Nov 06 2024' : renderSelectedDate()}
           </span>
 
           {isShowCalendar ? (
             <CloseIcon
-              className="hover:scale-105 transition-all cursor-pointer"
+              className="hover:scale-105 transition-all cursor-pointer dark:stroke-white stroke-black"
               onClick={showCalendar}
             />
           ) : (
             <CalendarIcon
-              className="hover:scale-105 transition-all cursor-pointer"
+              className="hover:scale-105 transition-all cursor-pointe dark:stroke-white stroke-black"
               onClick={showCalendar}
             />
           )}
@@ -107,7 +111,7 @@ export default function Page() {
           ) : null}
         </div>
 
-        <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px] flex justify-between">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] flex justify-between">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -116,14 +120,13 @@ export default function Page() {
               setMail(e.target.value);
             }}
           />
-          <MailIcon />
+          <MailIcon className="dark:stroke-white stroke-black" />
         </div>
 
         <Select
           label=""
           className="w-full"
           style={{
-            backgroundColor: 'rgb(31 34 42 )',
             borderRadius: '12px',
             height: '56px',
             outline: 'none',
@@ -131,7 +134,7 @@ export default function Page() {
             paddingLeft: '20px',
           }}
           classNames={{ selectorIcon: 'mr-2' }}
-          selectorIcon={<SelectorIcon />}
+          selectorIcon={<SelectorIconCustom />}
           onSelectionChange={setCountry}
           selectedKeys={country}
         >
@@ -141,7 +144,7 @@ export default function Page() {
           <SelectItem key={4}> Country 4 </SelectItem>
         </Select>
 
-        <div className="w-full h-[56px] bg-dark2 rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -156,7 +159,6 @@ export default function Page() {
           label=""
           className="w-full"
           style={{
-            backgroundColor: 'rgb(31 34 42 )',
             borderRadius: '12px',
             height: '56px',
             outline: 'none',
@@ -164,7 +166,7 @@ export default function Page() {
             paddingLeft: '20px',
           }}
           classNames={{ selectorIcon: 'mr-2' }}
-          selectorIcon={<SelectorIcon />}
+          selectorIcon={<SelectorIconCustom />}
           onSelectionChange={setGender}
           selectedKeys={gender}
         >
