@@ -17,6 +17,7 @@ export default function AddressPage() {
     lng: number;
     name: string;
   } | null>(null);
+
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -40,6 +41,40 @@ export default function AddressPage() {
 
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
+
+      const { AdvancedMarkerElement } =
+        await google.maps.importLibrary('marker');
+
+      // Create the destination icon
+      const destinationLocationIcon = document.createElement('img');
+      destinationLocationIcon.src = '/svg/destination-icon.svg';
+
+      // Add the marker
+      new AdvancedMarkerElement({
+        map: mapInstance.current,
+        position: { lat: location.lat, lng: location.lng },
+        title: 'You are here!',
+        content: destinationLocationIcon,
+      });
+      const labelMarkerIcon = {
+        url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
+            <rect x="35" y="10" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
+            <text x="40" y="25" font-size="13" fill="black">${location.name}</text>
+          </svg>
+        `)}`,
+        scaledSize: new google.maps.Size(200, 50), // Adjusted to match your desired size
+        anchor: new google.maps.Point(75, 85), // This positions the label above the marker
+      };
+
+      // Add the marker with the custom icon
+      new google.maps.Marker({
+        position: { lat: location.lat, lng: location.lng },
+        map: mapInstance.current,
+        icon: labelMarkerIcon,
+        title: location.name,
+      });
+      // Add a label beside the marker
     };
 
     if (location) {
@@ -49,9 +84,8 @@ export default function AddressPage() {
 
   useEffect(() => {
     const fetchPlaceDetails = async () => {
-      if (!googleMapsService) {
-        return;
-      }
+      if (!googleMapsService) return;
+
       try {
         const placeDetails = await googleMapsService.getPlaceDetails(params.id);
         const lat = placeDetails?.geometry?.location?.lat() ?? 0;
@@ -59,7 +93,6 @@ export default function AddressPage() {
         const name = placeDetails?.name ?? '';
 
         setLocation({ lat, lng, name });
-        console.log({ lat, lng, name });
       } catch (error) {
         console.error('Error fetching place details:', error);
       }
@@ -69,12 +102,6 @@ export default function AddressPage() {
       fetchPlaceDetails();
     }
   }, [params.id, googleMapsService]);
-
-  useEffect(() => {
-    if (location && mapInstance.current) {
-      mapInstance.current.setCenter(location);
-    }
-  }, [location, mapInstance]);
 
   const handleBack = () => {
     router.push('/home');
@@ -87,11 +114,7 @@ export default function AddressPage() {
   return (
     <div className="max-w-screen-sm w-full flex h-screen flex-col">
       <BackNav headerName="Location Details" onClick={handleBack} />
-      <div
-        ref={mapContainerRef}
-        className="max-w-screen-sm"
-        style={{ width: '100%', height: '100vh', position: 'relative' }}
-      />
+      <div ref={mapContainerRef} className="max-w-screen-sm w-full h-screen" />
       <BottomButtonBar onClick={getDirection} buttonText="Get Direction" />
     </div>
   );
