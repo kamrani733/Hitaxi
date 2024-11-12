@@ -1,6 +1,6 @@
 ﻿namespace HitaxiApi.DTOs.Auth
 {
-    public class RegisterModel
+    public class RegisterRequest
     {
         public string Email { get; set; }
 

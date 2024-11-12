@@ -1,5 +1,5 @@
-﻿using HitaxiApi.DTOs;
-using HitaxiApi.DTOs.Auth;
+﻿using HitaxiApi.DTOs.Auth;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -22,7 +22,7 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] RegisterModel model)
+        public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -36,7 +36,7 @@ namespace HitaxiApi.Controllers
                 await _signInManager.SignInAsync(user, isPersistent: false);
 
                 var newUser = await _userManager.GetUserAsync(User);
-                return Ok(UserDto.MapToDto(newUser));
+                return Ok(UserResponse.MapToDto(newUser));
             }
 
             foreach (var error in result.Errors)
@@ -47,16 +47,16 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginModel model)
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(request.Email, request.Password, request.RememberMe, lockoutOnFailure: false);
             if (result.Succeeded)
             {
                 var user = await _userManager.GetUserAsync(User);
-                return Ok(UserDto.MapToDto(user));
+                return Ok(UserResponse.MapToDto(user));
             }
             if (result.IsLockedOut)
             {
@@ -92,7 +92,7 @@ namespace HitaxiApi.Controllers
                 return NotFound();
             }
 
-            return Ok(UserDto.MapToDto(user));
+            return Ok(UserResponse.MapToDto(user));
         }
     }
 }
