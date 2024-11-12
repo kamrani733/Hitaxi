@@ -1,13 +1,14 @@
 'use client';
-
 import React, { useEffect, useState } from 'react';
 import Keyboard from 'react-simple-keyboard';
 import 'react-simple-keyboard/build/css/index.css';
 import SearchInput from '@/app/components/forms/search-input';
+import AddressPrediction from '@/app/components/maps/AddressPrediction';
 import AddressItem from '@/app/components/items/AddressItem';
 import searchData from '@/public/mock_data/recent_search.json';
 import NoSearchMatch from '@/app/components/status/NoSearchMatch';
 import SearchResultBar from '@/app/components/layout/SearchResultBar';
+import GoogleMapsService from '@/app/services/GoogleMapsService';
 
 const defaultLayout = [
   '1 2 3 4 5 6 7 8 9',
@@ -16,8 +17,16 @@ const defaultLayout = [
   'z x c v b n m , . / {space}',
 ];
 
+type location = {
+  id: string;
+  name: string;
+  description: string;
+  lat: number;
+  lang: number;
+};
+
 interface AddressItemProps {
-  id: string; // or number, depending on your use case
+  id: string;
   name: string;
   description: string;
   distance: string;
@@ -36,15 +45,16 @@ export default function Search() {
     typeof setTimeout
   >>(null);
   const [noMatch, setNoMatch] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState<location | null>(null);
 
   useEffect(() => {
-    const savedAddresses = JSON.parse(
-      localStorage.getItem('addresses') || '[]'
-    );
-    if (savedAddresses.length === 0) {
-      localStorage.setItem('addresses', JSON.stringify(searchData));
-    }
-    setAddressList(savedAddresses.length > 0 ? savedAddresses : searchData);
+    // Get the current location
+    GoogleMapsService.getInstance()
+      .getCurrentLocation()
+      .then((location) => {
+        setCurrentLocation(location);
+      })
+      .catch((err) => console.error('Error fetching current location:', err));
   }, []);
 
   const handleFocus = () => {
@@ -64,26 +74,6 @@ export default function Search() {
     setFinishSearch(false);
     setShowKeyboard(true);
     if (typingTimeout) clearTimeout(typingTimeout);
-    setTypingTimeout(
-      setTimeout(() => {
-        filterAddresses(input);
-      }, 300)
-    );
-  };
-
-  const filterAddresses = (input: string) => {
-    if (!input) {
-      setFilteredAddresses([]);
-      setNoMatch(false);
-      return;
-    }
-
-    const filtered = addressList.filter((address) =>
-      address.name.toLowerCase().includes(input.toLowerCase())
-    );
-
-    setFilteredAddresses(filtered);
-    setNoMatch(filtered.length === 0);
   };
 
   const onKeyPress = (button: string) => {
@@ -99,14 +89,9 @@ export default function Search() {
     setShowKeyboard(false);
   };
 
-  // Function to clear search history
   const clearSearchHistory = () => {
-    localStorage.removeItem('addresses'); // Clear addresses from local storage
-    setAddressList([]); // Clear state
-    setFilteredAddresses([]); // Clear filtered results
-    setSearchValue(''); // Reset search input
-    setNoMatch(false); // Reset no match state
-    setShowList(false); // Hide search result list
+    setSearchValue('');
+    setNoMatch(false);
     console.log('Search history cleared');
   };
 
@@ -124,7 +109,7 @@ export default function Search() {
         searchedItem={searchValue}
         finishedSearch={finishSearch}
         lenghtFounded={filteredAddresses.length}
-        clearSearchHistory={clearSearchHistory} // Pass clearSearchHistory to SearchResultBar
+        clearSearchHistory={clearSearchHistory}
       />
 
       {noMatch ? (
@@ -133,20 +118,12 @@ export default function Search() {
         </div>
       ) : (
         <>
-          {showList && (
-            <ul className="max-w-screen-sm w-full gap-y-4 mt-2 max-h-[calc(100vh-5rem-200px)] overflow-y-auto bg-transparent rounded-md shadow-lg">
-              {filteredAddresses.map((address) => (
-                <AddressItem
-                  key={address.id}
-                  id={address.id}
-                  name={address.name}
-                  description={address.description}
-                  distance={address.distance}
-                  finishedSearch={finishSearch}
-                />
-              ))}
-            </ul>
-          )}
+          <AddressPrediction
+            query={searchValue}
+            currentLocation={currentLocation}
+            clearHistory={clearSearchHistory}
+          />
+
           {showKeyboard && (
             <div className="h-1/3 overflow-x-auto w-full keyboard-container">
               <div className="keyboard-wrapper">

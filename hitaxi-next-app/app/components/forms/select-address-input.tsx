@@ -6,7 +6,8 @@ import AddressItem from '../items/AddressItem';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/app/lib/store';
 import { addAddress } from '@/app/lib/features/AddressSlice';
-
+import AddressPrediction from '../maps/AddressPrediction';
+import DistanceCalculator from '../maps/DistanceCalculator';
 import {
   ArrowRight,
   LocationYellow,
@@ -228,7 +229,7 @@ export default function SelectAddressInput({
 
   return (
     <>
-      <div className="bg-dark1 w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
+      <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-50 items-center content-center">
         <form
           className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
           onSubmit={handleSubmit} // Add handler here

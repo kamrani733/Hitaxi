@@ -5,12 +5,14 @@ class GoogleMapsService {
   private googleMapsLoader: Loader;
   private isLoaded = false;
   private placesService: google.maps.places.PlacesService | null = null;
+  private directionsService: google.maps.DirectionsService | null = null;
+  private directionsRenderer: google.maps.DirectionsRenderer | null = null;
 
   private constructor() {
     this.googleMapsLoader = new Loader({
       apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
       version: 'weekly',
-      libraries: ['places'],
+      libraries: ['places', 'geometry'], // Add 'geometry' here
       mapIds: [process.env.NEXT_PUBLIC_MAPS_API_ID as string],
     });
   }
@@ -22,6 +24,7 @@ class GoogleMapsService {
     return GoogleMapsService.instance;
   }
 
+  // Loads the Google Maps API if it hasn't been loaded already
   public async loadGoogleMaps(): Promise<typeof google | null> {
     if (!this.isLoaded) {
       try {
@@ -35,6 +38,7 @@ class GoogleMapsService {
     return window.google;
   }
 
+  // Fetch details of a place given a placeId (returns detailed info about the place)
   public async getPlaceDetails(
     placeId: string
   ): Promise<google.maps.places.PlaceResult | null> {
@@ -58,6 +62,52 @@ class GoogleMapsService {
         });
       } else {
         reject('PlacesService not initialized');
+      }
+    });
+  }
+
+  // Calculate distance and time between two points
+  public async getCurrentLocation() {
+    return new Promise<{ lat: number; lng: number }>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) =>
+          resolve({
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          }),
+        (error) => reject(error)
+      );
+    });
+  }
+
+  // Calculate distance between two points
+  public calculateDistance(
+    start: { lat: number; lng: number },
+    end: { lat: number; lng: number }
+  ): Promise<{ distance: string }> {
+    return new Promise(async (resolve, reject) => {
+      const google = await this.loadGoogleMaps();
+
+      // Validate lat/lng before creating LatLng objects
+      if (!start.lat || !start.lng || !end.lat || !end.lng) {
+        reject('Invalid lat/lng values');
+        return;
+      }
+
+      const startLatLng = new google.maps.LatLng(start.lat, start.lng); // Fixed startLatLng
+      const endLatLng = new google.maps.LatLng(end.lat, end.lng); // Fixed endLatLng
+
+      // Log the LatLng values to check
+
+      try {
+        const distance = google.maps.geometry.spherical.computeDistanceBetween(
+          startLatLng,
+          endLatLng
+        );
+        resolve({ distance: distance.toFixed(2) });
+      } catch (error) {
+        console.error('Error calculating distance:', error);
+        reject('Error calculating distance');
       }
     });
   }

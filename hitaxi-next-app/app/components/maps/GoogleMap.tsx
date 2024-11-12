@@ -4,9 +4,10 @@ import React, {
   useCallback,
   useImperativeHandle,
   forwardRef,
+  useState,
 } from 'react';
-import { UserLocationIcon } from '@/app/constants/styles';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
+import RouteModal from '../modals/routemodal';
 
 interface GoogleMapProps {
   location: { lat: number; lng: number };
@@ -25,31 +26,27 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
     const mapInstance = useRef<google.maps.Map | null>(null);
     const mapContainerRef = useRef<HTMLDivElement | null>(null);
     const markersRef = useRef<google.maps.Marker[]>([]);
+    const [showRouteModal, setShowRouteModal] = useState(false);
+    const [toAddress, setToAddress] = useState<any>(null);
+    const [fromAddress, setFromAddress] = useState<any>(null);
+    const [distanceInKm, setdistanceInKm] = useState(0);
+    const [duration, setDuration] = useState(0);
 
     useImperativeHandle(ref, () => ({
       setMarkers: async (fromAddress, toAddress) => {
         if (mapInstance.current) {
           // Check if markersRef.current is an array before proceeding
+          if (!Array.isArray(markersRef.current)) {
+            markersRef.current = [];
+          }
+          // Remove existing markers if any
           if (Array.isArray(markersRef.current)) {
-            // Remove existing markers if any
-            if (Array.isArray(markersRef.current)) {
-              markersRef.current.forEach((marker) => {
-                if (marker.setMap) {
-                  marker.setMap(null);
-                }
-              });
-              markersRef.current = [];
-            } else {
-              console.error(
-                'markersRef.current is not an array:',
-                markersRef.current
-              );
-            }
-
-            // Ensure markersRef.current is initialized
-            if (!markersRef.current) {
-              markersRef.current = [];
-            }
+            markersRef.current.forEach((marker) => {
+              if (marker.setMap) {
+                marker.setMap(null);
+              }
+            });
+            markersRef.current = [];
           } else {
             console.error(
               'markersRef.current is not an array:',
@@ -66,6 +63,9 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
               toAddress.lat,
               toAddress.lng
             );
+            setToAddress(toAddress);
+            setFromAddress(fromAddress);
+            setShowRouteModal(true);
 
             // Create a polyline connecting both markers
             // Use DirectionsService to get the route
@@ -82,7 +82,6 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
             });
 
             directionsRenderer.setMap(mapInstance.current);
-
             directionsService.route(
               {
                 origin: fromLatLng,
@@ -92,6 +91,19 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
               (result, status) => {
                 if (status === google.maps.DirectionsStatus.OK) {
                   directionsRenderer.setDirections(result);
+                  const route = result.routes[0];
+                  if (route && route.legs[0]) {
+                    const distanceInMeters = route.legs[0].distance.value; // Distance in meters
+                    setdistanceInKm(distanceInMeters / 1000); // Convert to kilometers
+                    // Get the estimated duration in seconds
+                    const durationInSeconds = route.legs[0].duration.value;
+                    const durationInMinutes = Math.round(
+                      durationInSeconds / 60
+                    ); // Convert to minutes
+                    setDuration(durationInMinutes);
+                  } else {
+                    console.error('No valid route found.');
+                  }
                 } else {
                   console.error('Directions request failed due to ' + status);
                 }
@@ -178,7 +190,6 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
               title: 'You are here!',
               content: UserLocationIcon,
             });
-            console.log('current location', currentLocation);
             markersRef.current.push(userMarker);
           },
           (error) => {
@@ -196,6 +207,10 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
       initializeMap();
     }, [initializeMap]);
 
+    const countinueToOrderHandler = () => {
+      setShowRouteModal(false);
+    };
+
     useEffect(() => {
       if (mapInstance.current) {
         mapInstance.current.setCenter(location);
@@ -203,7 +218,20 @@ const GoogleMap = forwardRef<GoogleMapRef, GoogleMapProps>(
       }
     }, [location, recenterView]);
 
-    return <div id="map" ref={mapContainerRef} className="h-screen w-full" />;
+    return (
+      <>
+        <div id="map" ref={mapContainerRef} className="h-screen w-full">
+          {showRouteModal && (
+            <RouteModal
+              onSubmit={countinueToOrderHandler}
+              fromAddress={fromAddress}
+              toAddress={toAddress}
+              distanceInKm={distanceInKm}
+            />
+          )}
+        </div>
+      </>
+    );
   }
 );
 

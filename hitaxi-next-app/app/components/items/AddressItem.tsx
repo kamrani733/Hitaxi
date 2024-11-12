@@ -28,12 +28,9 @@ export default function AddressItem({
   const handleNavigate = () => {
     const currentPath = window.location.pathname;
 
-    if (currentPath === '/home') {
-      onClick(name, description, id);
-      // If current path is '/home', store the clicked address in variables
-    } else if (currentPath.startsWith('/home/address/')) {
-      // If current path is '/home/address/', perform the usual navigation
+    if (currentPath === '/home/search') {
       router.push(`/home/address/${id}`);
+      // If current path is '/home', store the clicked address in variables
     }
   };
 

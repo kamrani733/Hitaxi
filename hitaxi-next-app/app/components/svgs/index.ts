@@ -22,3 +22,6 @@ export { default as LocationYellow } from '@/public/svg/location-yellow-icon.svg
 export { default as LocationGray } from '@/public/svg/location-gray-icon.svg';
 export { default as FromIcon } from '@/public/svg/from-yellow-icon.svg';
 export { default as SaveIcon } from '@/public/svg/save-icon.svg';
+export { default as EditIcon } from '@/public/svg/edit-icon-yellow.svg';
+export { default as DestinationIcon } from '@/public/svg/destination-icon.svg';
+export { default as OriginIcon } from '@/public/svg/origin-icon.svg';
