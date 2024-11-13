@@ -21,6 +21,31 @@ class GoogleMapsService {
     return GoogleMapsService.instance;
   }
 
+  public async getPlaceDetailsByLatLng(
+    lat: number,
+    lng: number
+  ): Promise<google.maps.GeocoderResult[] | null> {
+    const google = await this.loadGoogleMaps();
+    if (!google) {
+      console.error('Google Maps API failed to load.');
+      return null;
+    }
+
+    return new Promise((resolve, reject) => {
+      const geocoder = new google.maps.Geocoder();
+      const latLng = new google.maps.LatLng(lat, lng);
+
+      geocoder.geocode({ location: latLng }, (results, status) => {
+        if (status === google.maps.GeocoderStatus.OK && results) {
+          resolve(results);
+        } else {
+          reject(
+            `Failed to fetch place details for coordinates: ${lat}, ${lng}`
+          );
+        }
+      });
+    });
+  }
   // Loads the Google Maps API if it hasn't been loaded already
   public async loadGoogleMaps(): Promise<typeof google | null> {
     if (!this.isLoaded) {

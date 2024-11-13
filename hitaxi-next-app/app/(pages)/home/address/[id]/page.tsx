@@ -16,6 +16,8 @@ export default function AddressPage() {
     lat: number;
     lng: number;
     name: string;
+    id: string;
+    description: string;
   } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -88,8 +90,9 @@ export default function AddressPage() {
         const lat = placeDetails?.geometry?.location?.lat() ?? 0;
         const lng = placeDetails?.geometry?.location?.lng() ?? 0;
         const name = placeDetails?.name ?? '';
-
-        setLocation({ lat, lng, name });
+        const id = placeDetails?.place_id ?? '';
+        const description = placeDetails?.formatted_address ?? '';
+        setLocation({ lat, lng, name, id, description });
       } catch (error) {
         console.error('Error fetching place details:', error);
       }
@@ -111,6 +114,8 @@ export default function AddressPage() {
         lat: location.lat.toString(),
         lng: location.lng.toString(),
         name: location.name,
+        id: location.id,
+        description: location.description,
       }).toString();
 
       // Push the route with query parameters as part of the URL

@@ -4,7 +4,10 @@ import { useMap } from '@/app/contex/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
 
 interface GoogleMapProps {
-  location: { lat: number; lng: number };
+  location: {
+    lat: number;
+    lng: number;
+  }; // Adding `id` as an optional field
   recenterView: boolean;
 }
 
@@ -13,6 +16,15 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const paramLat = searchParams.get('lat');
   const paramLng = searchParams.get('lng');
   const paramName = searchParams.get('name');
+  const paramId = searchParams.get('id');
+  const paramDescription = searchParams.get('description');
+  const [currentLocation, setCurrentLocation] = useState({
+    lat: 0,
+    lng: 0,
+    id: '',
+    description: '',
+  });
+
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
 
@@ -25,25 +37,25 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const handleRedirectLocation = useCallback(async () => {
     if (isMapInitialized) {
-      setShowRouteModal(true);
-      console.log('aslkj');
-      if (googleMapsService && paramLat && paramLng) {
-        const destination = {
-          lat: parseFloat(paramLat),
-          lng: parseFloat(paramLng),
-        };
-        console.log('hk');
-        await setRouteMarker(location, destination);
+      if (paramLat) {
+        setShowRouteModal(true);
+        if (googleMapsService && paramLat && paramLng) {
+          const destination = {
+            lat: parseFloat(paramLat),
+            lng: parseFloat(paramLng),
+          };
+          const distance = await googleMapsService.calculateDistance(
+            destination,
+            currentLocation
+          );
+          if (distance) {
+            setDistanceInKm((distance.distance / 1000).toFixed(2));
+          }
+          await setRouteMarker(location, destination);
+        }
       }
     }
-  }, [
-    googleMapsService,
-    location,
-    paramLat,
-    paramLng,
-    setRouteMarker,
-    isMapInitialized,
-  ]);
+  }, [googleMapsService, setRouteMarker, location, paramLat, isMapInitialized]);
 
   useEffect(() => {
     handleRedirectLocation();
@@ -54,7 +66,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const initializeMap = useCallback(async () => {
     if (!googleMapsService || isMapInitialized) return;
-    console.log('kjk');
+    if (!paramName) setShowRouteModal(false);
     const google = await googleMapsService.loadGoogleMaps();
     if (!google) return;
 
@@ -69,14 +81,17 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       fullscreenControl: false,
       mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
     };
-
+    // fetch detail of current location
+    if (location && googleMapsService) {
+      fetchPlaceDetails();
+    }
     const map = new google.maps.Map(
       mapContainerRef.current as HTMLElement,
       mapOptions
     );
     mapInstance.current = map;
     setIsMapInitialized(true);
-    console.log(showRouteModal);
+
     if (!paramLat) setUserLocationMarker();
   }, [googleMapsService, location, setUserLocationMarker, isMapInitialized]);
 
@@ -91,25 +106,55 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     }
   }, [location, mapInstance, recenterView]);
 
+  const fetchPlaceDetails = async () => {
+    if (googleMapsService) {
+      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
+        location.lat,
+        location.lng
+      );
+      if (
+        placeDetails &&
+        placeDetails.length > 0 &&
+        placeDetails[0].formatted_address
+      ) {
+        const address = placeDetails[0]?.formatted_address; // Safe access
+        const placeId = placeDetails[0]?.place_id;
+        const name = placeDetails[0]?.name;
+        setCurrentLocation({
+          ...location,
+          id: placeId,
+          description: address,
+        });
+      } else {
+        console.error('No results found for the given coordinates');
+      }
+    }
+  };
+
+  const toggleAddresshandle = () => {
+    setShowRouteModal(false);
+  };
+
   return (
     <>
       <div id="map" ref={mapContainerRef} className="h-screen w-full">
         {showRouteModal && (
           <RouteModal
+            toggleAddressInput={toggleAddresshandle}
             distanceInKm={distanceInKm}
             fromAddress={{
-              name: '',
-              description: '',
-              lat: location.lat,
-              lng: location.lng,
-              id: '0',
+              name: currentLocation.description.split(',')[0],
+              description: currentLocation.description,
+              lat: currentLocation.lat,
+              lng: currentLocation.lng,
+              id: currentLocation.id,
             }}
             toAddress={{
-              name: paramName || '',
-              description: '',
+              name: paramName,
+              description: paramDescription,
               lat: paramLat,
               lng: paramLng,
-              id: '',
+              id: paramId,
             }}
           />
         )}

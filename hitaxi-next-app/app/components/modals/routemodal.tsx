@@ -17,8 +17,9 @@ type Address = {
 type RouteModalProps = {
   onSubmit?: () => void;
   fromAddress: Address;
-  toAddress: () => Address;
+  toAddress: Address;
   distanceInKm: number;
+  toggleAddressInput: () => void;
 };
 
 export default function RouteModal({
@@ -26,10 +27,12 @@ export default function RouteModal({
   fromAddress,
   toAddress,
   distanceInKm,
+  toggleAddressInput,
 }: RouteModalProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit && onSubmit();
+    console.log('select car');
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -38,13 +41,15 @@ export default function RouteModal({
         className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 z-100"
         onSubmit={handleSubmit}
       >
-        <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" />
+        <div
+          className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
+          onClick={toggleAddressInput}
+        />{' '}
         <div className="w-full p-2 pt-4 flex justify-between items-center">
           <p className="text-left">Distance</p>
           <p className="dark:text-dark7 pr-2">{distanceInKm} km</p>
         </div>
         <hr className="w-full my-2 h-[0.5px] bg-gray-800" />
-
         {/* Input forms */}
         <div className="flex self-start justify-start items-start w-full pb-2">
           <div className="flex flex-col items-center gap-1">
@@ -72,7 +77,7 @@ export default function RouteModal({
             <DestinationIcon />
           </div>
 
-          <div className="flex flex-col w-full gap-4 ml-4 text-sm mt-[-0.3rem]">
+          <div className="flex flex-col w-full gap-8 ml-4 text-sm mt-[-0.3rem]">
             <div className="flex items-center p-3 justify-between rounded-md w-full">
               <div className="flex flex-col">
                 <h3 className="font-bold">{fromAddress.name}</h3>
@@ -90,7 +95,6 @@ export default function RouteModal({
             </div>
           </div>
         </div>
-
         {/* Submit Button */}
         <button
           type="submit"

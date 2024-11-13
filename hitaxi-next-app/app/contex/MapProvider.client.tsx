@@ -52,7 +52,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     toAddress: { lat: number; lng: number }
   ) => {
     if (!mapInstance.current || !googleMapsService) return;
-    console.log('ersars');
     // Remove previous markers
     clearMarkers();
 
