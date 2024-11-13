@@ -31,7 +31,6 @@ export default function RouteModal({
     e.preventDefault();
     onSubmit && onSubmit();
   };
-  console.log(fromAddress, toAddress);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {' '}

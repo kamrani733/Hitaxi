@@ -18,10 +18,32 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
   const [distanceInKm, setDistanceInKm] = useState(0);
+  const [userLocation, setUserLocation] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null); // Store current user location
 
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = [];
+  };
+
+  const getCurrentLocation = async () => {
+    if (googleMapsService) {
+      try {
+        GoogleMapsService.getInstance()
+          .getCurrentLocation()
+          .then((location) => {
+            setUserLocation(location);
+          })
+          .catch((err) =>
+            console.error('Error fetching current location:', err)
+          );
+        return location;
+      } catch (error) {
+        console.error('Error getting current location:', error);
+      }
+    }
   };
 
   // Function to set route markers
@@ -30,7 +52,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     toAddress: { lat: number; lng: number }
   ) => {
     if (!mapInstance.current || !googleMapsService) return;
-
+    console.log('ersars');
     // Remove previous markers
     clearMarkers();
 
@@ -123,7 +145,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
           content: UserLocationIcon,
         });
         clearMarkers();
-
         markersRef.current.push(userMarker);
       });
     }
@@ -151,9 +172,8 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         setRouteMarker,
         mapInstance,
         setUserLocationMarker,
-        markersRef,
+        getCurrentLocation,
         distanceInKm,
-        clearMarkers,
       }}
     >
       {children}

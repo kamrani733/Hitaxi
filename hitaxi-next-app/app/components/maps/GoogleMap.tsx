@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
-import { useMap } from '@/app/contex/MapProvider.client'; // Access the context
+import { useMap } from '@/app/contex/MapProvider.client';
+import { useSearchParams } from 'next/navigation';
 
 interface GoogleMapProps {
   location: { lat: number; lng: number };
@@ -8,14 +9,52 @@ interface GoogleMapProps {
 }
 
 const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
-  const { googleMapsService, mapInstance, setUserLocationMarker } = useMap(); // Access map instance and methods from context
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const searchParams = useSearchParams();
+  const paramLat = searchParams.get('lat');
+  const paramLng = searchParams.get('lng');
+  const paramName = searchParams.get('name');
   const [showRouteModal, setShowRouteModal] = useState(false);
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
+
+  const {
+    googleMapsService,
+    mapInstance,
+    setRouteMarker,
+    setUserLocationMarker,
+  } = useMap();
+
+  const handleRedirectLocation = useCallback(async () => {
+    if (isMapInitialized) {
+      setShowRouteModal(true);
+      console.log('aslkj');
+      if (googleMapsService && paramLat && paramLng) {
+        const destination = {
+          lat: parseFloat(paramLat),
+          lng: parseFloat(paramLng),
+        };
+        console.log('hk');
+        await setRouteMarker(location, destination);
+      }
+    }
+  }, [
+    googleMapsService,
+    location,
+    paramLat,
+    paramLng,
+    setRouteMarker,
+    isMapInitialized,
+  ]);
+
+  useEffect(() => {
+    handleRedirectLocation();
+  }, [paramName, handleRedirectLocation]);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [distanceInKm, setDistanceInKm] = useState(0);
 
   const initializeMap = useCallback(async () => {
-    if (!googleMapsService) return;
-
+    if (!googleMapsService || isMapInitialized) return;
+    console.log('kjk');
     const google = await googleMapsService.loadGoogleMaps();
     if (!google) return;
 
@@ -36,8 +75,10 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       mapOptions
     );
     mapInstance.current = map;
-    setUserLocationMarker(); // Set user location marker
-  }, [setUserLocationMarker]);
+    setIsMapInitialized(true);
+    console.log(showRouteModal);
+    if (!paramLat) setUserLocationMarker();
+  }, [googleMapsService, location, setUserLocationMarker, isMapInitialized]);
 
   useEffect(() => {
     initializeMap();
@@ -48,7 +89,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       mapInstance.current.setCenter(location);
       mapInstance.current.setZoom(14);
     }
-  }, [location, recenterView]);
+  }, [location, mapInstance, recenterView]);
 
   return (
     <>
@@ -59,18 +100,16 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
             fromAddress={{
               name: '',
               description: '',
-              lat: '',
-              lng: '',
-              id: '',
+              lat: location.lat,
+              lng: location.lng,
+              id: '0',
             }}
-            toAddress={function (): {
-              name: string;
-              description: string;
-              lat: string;
-              lng: string;
-              id: string;
-            } {
-              throw new Error('Function not implemented.');
+            toAddress={{
+              name: paramName || '',
+              description: '',
+              lat: paramLat,
+              lng: paramLng,
+              id: '',
             }}
           />
         )}
