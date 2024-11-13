@@ -37,7 +37,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     );
     mapInstance.current = map;
     setUserLocationMarker(); // Set user location marker
-  }, [googleMapsService, location, mapInstance, setUserLocationMarker]);
+  }, [setUserLocationMarker]);
 
   useEffect(() => {
     initializeMap();
