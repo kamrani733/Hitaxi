@@ -1,6 +1,9 @@
+'use client';
+
 import DynamicSvgImage from './DynamicSvgImage';
 import Link from 'next/link';
 import ThemeSwitch from './ToggleSwitch';
+import { useEffect, useState } from 'react';
 
 //icons
 
@@ -47,10 +50,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>English (US)</span> : null}
         {OptionObj.type === 'toggle' ? (
-          <ThemeSwitch
-            initialState={localStorage.getItem('theme') === 'dark' && true}
-            onToggle={handleToggle}
-          />
+          <ThemeSwitch onToggle={handleToggle} />
         ) : null}
         {OptionObj.hideArrowIcon ? null : (
           <DynamicSvgImage
