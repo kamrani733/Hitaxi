@@ -20,13 +20,21 @@ export const settingOptions = [
     href: '/profile/edit',
   },
   { label: 'Address', icon: 'profile-address.svg' },
-  { label: 'Notification', icon: 'profile-notification.svg' },
+  {
+    label: 'Notification',
+    icon: 'profile-notification.svg',
+    href: '/profile/notification',
+  },
   { label: 'Payment', icon: 'profile-payment.svg' },
   { label: 'Security', icon: 'profile-security.svg' },
   { label: 'Language', icon: 'profile-language.svg', type: 'select' },
   { label: 'Dark Mode', icon: 'profile-dark.svg', type: 'toggle' },
   { label: 'Privacy Policy', icon: 'profile-privacy.svg' },
-  { label: 'Help Center', icon: 'profile-help.svg' },
+  {
+    label: 'Help Center',
+    icon: 'profile-help.svg',
+    href: '/help-center',
+  },
   { label: 'Invite Friends', icon: 'profile-invite.svg' },
   {
     label: 'Logout',

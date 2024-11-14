@@ -57,6 +57,7 @@ export default function Signup(): JSX.Element {
   };
 
   return (
+
     <div className="w-full flex flex-col flex-grow">
      
       <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
