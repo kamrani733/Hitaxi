@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import BottomButtonBar from '@/app/components/layout/bottombuttonbar';
 import BackNav from '@/app/components/navbars/BackNav';
 import { useMap } from '@/app/contex/MapProvider.client';
+import { mapOptions } from '@/app/constants/styles';
 
 export default function AddressPage() {
   const params = useParams<{ id: string }>();
@@ -28,18 +29,6 @@ export default function AddressPage() {
 
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
-
-      const mapOptions = {
-        zoom: 16,
-        disableDefaultUI: true,
-        center: location,
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-      };
 
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;

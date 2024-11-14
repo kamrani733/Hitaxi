@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
 import { useMap } from '@/app/contex/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
+import { mapOptions } from '@/app/constants/styles';
 
 interface GoogleMapProps {
   location: {
@@ -89,17 +90,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     const google = await googleMapsService.loadGoogleMaps();
     if (!google) return;
 
-    const mapOptions = {
-      zoom: 16,
-      disableDefaultUI: true,
-      center: location,
-      mapTypeId: 'roadmap',
-      streetViewControl: false,
-      mapTypeControl: false,
-      zoomControl: false,
-      fullscreenControl: false,
-      mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-    };
     // fetch detail of current location
     if (location && googleMapsService) {
       fetchPlaceDetails();
