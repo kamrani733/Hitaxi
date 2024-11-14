@@ -40,7 +40,6 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
     const handleEnableLocation = () => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          console.log('Location obtained:', position.coords);
           setLocation({
             lat: position.coords.latitude,
             lng: position.coords.longitude,

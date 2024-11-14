@@ -1,100 +1,172 @@
-import React, { useEffect, useRef, useCallback } from 'react';
-import { Loader } from '@googlemaps/js-api-loader';
-import { UserLocationIcon } from '@/app/constants/styles';
+import React, { useEffect, useRef, useCallback, useState } from 'react';
+import RouteModal from '../modals/routemodal';
+import { useMap } from '@/app/contex/MapProvider.client';
+import { useSearchParams } from 'next/navigation';
 
 interface GoogleMapProps {
-  location: { lat: number; lng: number };
+  location: {
+    lat: number;
+    lng: number;
+  };
   recenterView: boolean;
 }
 
-const GoogleMap: React.FC<GoogleMapProps> = ({ location, recenterView }) => {
-  const mapInstance = useRef<google.maps.Map | null>(null);
+const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
+  const [isClient, setIsClient] = useState(false);
+  const searchParams = useSearchParams();
+  const paramLat = isClient ? searchParams.get('lat') : null;
+  const paramLng = isClient ? searchParams.get('lng') : null;
+  const paramName = isClient ? searchParams.get('name') : null;
+  const paramId = isClient ? searchParams.get('id') : null;
+  const paramDescription = isClient ? searchParams.get('description') : null;
+  const [currentLocation, setCurrentLocation] = useState({
+    lat: 0,
+    lng: 0,
+    id: '',
+    description: '',
+  });
 
-  const initializeMap = useCallback(async () => {
-    const mapId = process.env.NEXT_PUBLIC_MAPS_API_ID;
-    if (!mapId) {
-      console.error(
-        'No valid Map ID provided. Please check your environment variables.'
-      );
-      return;
-    }
+  useEffect(() => {
+    setIsClient(true); // Ensure client-side only logic
+  }, []);
 
-    const mapOptions = {
-      zoom: 16,
-      disableDefaultUI: true,
-      center: location,
-      mapTypeId: 'roadmap',
-      streetViewControl: false,
-      mapTypeControl: false,
-      zoomControl: false,
-      fullscreenControl: false,
-    };
+  const [showRouteModal, setShowRouteModal] = useState(false);
+  const [clearMap, setClearMap] = useState(false);
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
 
-    // Use the correct library to import the AdvancedMarkerElement
-    const { AdvancedMarkerElement } = (await google.maps.importLibrary(
-      'marker'
-    )) as any;
+  const { googleMapsService, mapInstance, setRouteMarker } = useMap();
 
-    const map = new window.google.maps.Map(
-      document.getElementById('map') as HTMLElement,
-      { ...mapOptions, mapId }
-    );
-    mapInstance.current = map;
+  const handleRedirectLocation = useCallback(
+    async () => {
+      if (clearMap || !isMapInitialized || !googleMapsService) return;
 
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const currentLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
+      if (paramLat && paramLng && setRouteMarker) {
+        setShowRouteModal(true);
+        setClearMap(false);
+        const destination = {
+          lat: parseFloat(paramLat),
+          lng: parseFloat(paramLng),
+        };
+        const distance = await googleMapsService.calculateDistance(
+          destination,
+          currentLocation
+        );
 
-          map.setCenter(currentLocation);
-          const markerElement = document.createElement('div');
-          markerElement.innerHTML = UserLocationIcon;
-
-          // Now use the imported library to access AdvancedMarkerElement
-          const maker = new AdvancedMarkerElement({
-            map: map,
-            position: currentLocation,
-            title: 'You are here!',
-            content: markerElement,
-          });
-        },
-        (error) => {
-          console.error('Error getting location:', error);
-          map.setCenter({ lat: 40.674, lng: -73.945 });
+        if (distance && typeof distance.distance === 'number') {
+          const distanceInKm = parseFloat(
+            (distance.distance / 1000).toFixed(2)
+          );
+          setDistanceInKm(distanceInKm);
         }
+        if (setRouteMarker) {
+          await setRouteMarker(location, destination);
+        }
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      clearMap,
+      isMapInitialized,
+      paramLat,
+      setRouteMarker,
+      googleMapsService,
+      currentLocation,
+    ]
+  );
+
+  useEffect(() => {
+    handleRedirectLocation();
+  }, [paramName, handleRedirectLocation]);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [distanceInKm, setDistanceInKm] = useState(0);
+
+  const initializeMap = async () => {
+    if (googleMapsService && !isMapInitialized) {
+      const google = await googleMapsService.loadGoogleMaps();
+      if (!google) return;
+
+      if (location && googleMapsService) {
+        fetchPlaceDetails();
+      }
+
+      const mapOptions = {
+        zoom: 16,
+        disableDefaultUI: true,
+        center: location,
+        mapTypeId: 'roadmap',
+        streetViewControl: false,
+        mapTypeControl: false,
+        zoomControl: false,
+        fullscreenControl: false,
+        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+      };
+
+      const map = new google.maps.Map(
+        mapContainerRef.current as HTMLElement,
+        mapOptions
       );
-    } else {
-      console.error('Geolocation API not supported');
-      map.setCenter({ lat: 40.674, lng: -73.945 });
+      mapInstance.current = map;
+      setIsMapInitialized(true); // Set the map as initialized
     }
-  }, [location]);
+  };
 
   useEffect(() => {
-    const loader = new Loader({
-      apiKey: process.env.NEXT_PUBLIC_MAPS_API_KEY as string,
-      version: 'weekly', // Set to 'weekly' to use the latest version
-      mapIds: [process.env.NEXT_PUBLIC_MAPS_API_ID as string],
-    });
-
-    loader
-      .load()
-      .then(() => {
-        initializeMap();
-      })
-      .catch((e) => console.error('Error loading Google Maps API:', e));
-  }, [initializeMap]);
-
-  useEffect(() => {
-    if (mapInstance.current) {
-      mapInstance.current.setCenter(location);
-      mapInstance.current.setZoom(14);
+    if (isClient && !isMapInitialized) {
+      initializeMap(); // Initialize the map only once
     }
-  }, [location, recenterView]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClient, isMapInitialized, googleMapsService, location]);
 
-  return <div id="map" className="h-screen w-full" />;
+  const fetchPlaceDetails = async () => {
+    if (googleMapsService) {
+      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
+        location.lat,
+        location.lng
+      );
+      if (placeDetails?.length > 0) {
+        const { formatted_address, place_id, name } = placeDetails[0];
+        setCurrentLocation({
+          ...location,
+          id: place_id,
+          description: formatted_address,
+        });
+      }
+    }
+  };
+
+  const toggleAddresshandle = () => {
+    setShowRouteModal(false);
+    setClearMap(true);
+  };
+
+  return (
+    <>
+      <div id="map" ref={mapContainerRef} className="h-screen w-full">
+        {showRouteModal && (
+          <RouteModal
+            toggleAddressInput={toggleAddresshandle}
+            distanceInKm={distanceInKm}
+            fromAddress={{
+              name: currentLocation.description.split(',')[0],
+              description: currentLocation.description,
+              lat: currentLocation.lat.toString(),
+              lng: currentLocation.lng.toString(),
+              id: currentLocation.id,
+            }}
+            toAddress={{
+              name: paramName ?? '',
+              description: paramDescription ?? '',
+              lat: paramLat ?? '',
+              lng: paramLng ?? '',
+              id: paramId ?? '',
+            }}
+          />
+        )}
+      </div>
+    </>
+  );
 };
 
+GoogleMap.displayName = 'GoogleMap';
 export default GoogleMap;

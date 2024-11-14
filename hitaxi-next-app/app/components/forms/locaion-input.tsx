@@ -1,5 +1,3 @@
-// LocationForm.tsx
-
 'use client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
@@ -7,9 +5,15 @@ import { useState } from 'react';
 
 type Props = {
   onSubmit?: (destination: string) => void;
+  toggleAddressInput: () => void; // Corrected type
+  isvisible: boolean;
 };
 
-export default function LocationInput({ onSubmit }: Props) {
+export default function LocationInput({
+  onSubmit,
+  toggleAddressInput,
+  isvisible,
+}: Props) {
   const [destination, setDestination] = useState('');
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -24,20 +28,30 @@ export default function LocationInput({ onSubmit }: Props) {
   };
 
   return (
-    <form
-      className="flex items-center rounded-md justify-between mx-4 bg-gray-900 px-4 py-1"
-      onSubmit={handleSubmit}
-    >
-      <input
-        type="text"
-        className=" text-white bg-transparent flex rounded-l-md w-full bg-none text-xs focus:outline-none"
-        placeholder="Where would you go?"
-        value={destination}
-        onChange={handleInputChange}
-      />
-      <button type="submit" className=" text-gray-400 p-2 rounded-r-xl">
-        <FontAwesomeIcon icon={faLocationDot} />
-      </button>
-    </form>
+    <>
+      {isvisible && (
+        <form
+          className="max-w-screen-sm w-full gap-2 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md  dark:bg-dark2 px-4 py-1 z-100"
+          onSubmit={handleSubmit}
+        >
+          <div
+            className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
+            onClick={toggleAddressInput} // Toggle visibility on click
+          />
+          <div className="flex justify-between items-center">
+            <input
+              type="text"
+              className="text-white bg-transparent flex rounded-l-md w-full text-xs focus:outline-none"
+              placeholder="Where would you go?"
+              value={destination}
+              onChange={handleInputChange}
+            />
+            <button type="submit" className="text-gray-400 p-2 rounded-r-xl">
+              <FontAwesomeIcon icon={faLocationDot} />
+            </button>
+          </div>
+        </form>
+      )}
+    </>
   );
 }
