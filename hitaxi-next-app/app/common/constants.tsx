@@ -19,7 +19,7 @@ export const settingOptions = [
     icon: 'profile-edit.svg',
     href: '/profile/edit',
   },
-  { label: 'Address', icon: 'profile-address.svg' },
+  { label: 'Address', icon: 'profile-address.svg', href: '/address' },
   {
     label: 'Notification',
     icon: 'profile-notification.svg',
