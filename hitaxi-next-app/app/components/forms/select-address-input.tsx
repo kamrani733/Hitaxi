@@ -264,9 +264,9 @@ const SelectAddressInput = ({
     finalValueTo.address.id;
 
   return (
-    <div className="bg-dark1 fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
+    <div className="dark:bg-dark1 bg-light fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
       <form
-        className="max-w-screen-sm gap-4 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
+        className="max-w-screen-sm gap-4 w-full bg-light5 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
         onSubmit={handleSubmit}
       >
         <div
@@ -274,7 +274,7 @@ const SelectAddressInput = ({
           onClick={toggleAddressInput}
         />
         <p className="text-center p-1">Select Address</p>
-        <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
+        <hr className="w-full my-3 h-[0.5px] bg-gray-800 " />
 
         {/* Input fields */}
         <AddreessSelectInput
@@ -306,7 +306,7 @@ const SelectAddressInput = ({
         <button
           type="submit"
           disabled={!isFormValid}
-          className={`p-3 ${isFormValid ? 'dark:bg-primary text-light1' : 'bg-dark7 text-light4'} rounded-md`}
+          className={`p-3 ${isFormValid ? 'bg-primary text-light1' : 'bg-dark7 text-light4'} rounded-md`}
         >
           Continue
         </button>

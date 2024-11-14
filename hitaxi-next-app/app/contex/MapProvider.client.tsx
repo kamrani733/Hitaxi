@@ -122,7 +122,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const setUserLocationMarker = async () => {
-    console.log('dklsd');
     if (!mapInstance.current || !googleMapsService) return;
 
     if (navigator.geolocation) {
