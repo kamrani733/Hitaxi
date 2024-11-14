@@ -1,14 +1,22 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ClockIcon, CurrentLocation, LocationIcon } from '../svgs';
+import { ClockIcon, LocationIcon } from '../svgs';
 import { IconWithBorder } from '../svgs/Icons';
+import React, { useState } from 'react';
+
 type Props = {
   id: string; // Add id as a prop
   name: string;
-  distance: string;
+  distance: number;
   description: string;
   finishedSearch: boolean;
+  onClick: (
+    name: string,
+    description: string,
+    id: string,
+    distance: number
+  ) => void; // Corrected onClick signature
 };
 
 export default function AddressItem({
@@ -17,12 +25,20 @@ export default function AddressItem({
   distance,
   description,
   finishedSearch,
+  onClick, // Accept the onClick function as a prop
 }: Props): JSX.Element {
   const router = useRouter();
 
   // Function to handle click event and navigate to another page with the id
   const handleNavigate = () => {
-    router.push(`/home/address/${id}`);
+    const currentPath = window.location.pathname;
+    if (currentPath === '/home') {
+      onClick(name, description, id, distance);
+      // If current path is '/home', store the clicked address in variables
+    } else if (currentPath == '/home/search') {
+      // If current path is '/home/address/', perform the usual navigation
+      router.push(`/home/address/${id}`);
+    }
   };
 
   return (

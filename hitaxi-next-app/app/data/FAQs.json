@@ -1,0 +1,56 @@
+[
+  {
+    "id": 0,
+    "type": "General",
+    "Question": "What is Taxio?",
+    "Answer": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  },
+  {
+    "id": 1,
+    "type": "General",
+    "Question": "How to use Taxio?",
+    "Answer": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  },
+  {
+    "id": 3,
+    "type": "Service",
+    "Question": "How do I cancel a taxi booking?",
+    "Answer": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+  },
+  {
+    "id": 4,
+    "type": "General",
+    "Question": "Is Taxio free to use?",
+    "Answer": "Lorem ipsum dolor sit amet"
+  },
+  {
+    "id": 5,
+    "type": "General",
+    "Question": "How to add promo on Taxio?",
+    "Answer": "Lorem ipsum dolor sit ametLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididuntLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt"
+  },
+  {
+    "id": 6,
+    "type": "Payment",
+    "Question": "Why did my payment did’nt working?",
+    "Answer": "Lorem ipsum dolor sit ametLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consec"
+  },
+  {
+    "id": 7,
+    "type": "Payment",
+    "Question": "Why are the taxi service prices different?",
+    "Answer": "Lorem ipsum dolor sit ametLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consec"
+  },
+  {
+    "id": 8,
+    "type": "Payment",
+    "Question": "Why I can't add a new payment method?",
+    "Answer": "Lorem ipsum dolor sit ametLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consec"
+  },
+  {
+    "id": 9,
+    "type": "Payment",
+    "Question": "Why didn't I get the e-receipt after payment?",
+    "Answer": "Lorem ipsum dolor sit ametLorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.Lorem ipsum dolor sit amet, consec"
+  }
+]
