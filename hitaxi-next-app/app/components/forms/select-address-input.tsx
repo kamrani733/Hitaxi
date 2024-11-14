@@ -12,6 +12,7 @@ import {
   LocationYellow,
   SaveIcon,
 } from '../svgs';
+import { useMap } from '@/app/contex/MapProvider.client';
 
 type SelectAddressInputProps = {
   onSubmit?: (
@@ -68,9 +69,19 @@ const SelectAddressInput = ({
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string }[]
   >([]);
+  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+
+  // Get google map service
+  const [autocompleteService, setAutocompleteService] =
+    useState<google.maps.places.AutocompleteService | null>(null);
+  const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(
+    null
+  );
+  const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
   const dispatch = useDispatch();
 
+  // Set by default teh address coms from home
   useEffect(() => {
     if (fromAddressdefault) {
       setFinalValueFrom({
@@ -86,23 +97,16 @@ const SelectAddressInput = ({
     }
   }, [fromAddressdefault]);
 
-  const [autocompleteService, setAutocompleteService] =
-    useState<google.maps.places.AutocompleteService | null>(null);
-  const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(
-    null
-  );
-  const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
-
   useEffect(() => {
     const initializeAutocomplete = async () => {
-      const google = await GoogleMapsService.getInstance().loadGoogleMaps();
+      const google = await googleMapsService.getInstance().loadGoogleMaps();
       if (google && google.maps.places) {
         setAutocompleteService(new google.maps.places.AutocompleteService());
       }
     };
 
     initializeAutocomplete();
-  }, []);
+  }, [googleMapsService]);
 
   const handleInputChange = (
     event: React.ChangeEvent<HTMLInputElement>,

@@ -14,7 +14,7 @@ import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as 
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
-  const { googleMapsService, setRouteMarker, getCurrentLocation } = useMap(); // Access the GoogleMapsService from context
+  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(

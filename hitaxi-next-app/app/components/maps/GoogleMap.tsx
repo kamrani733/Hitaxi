@@ -26,6 +26,8 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   });
 
   const [showRouteModal, setShowRouteModal] = useState(false);
+  const [clearMap, setClearMap] = useState(false);
+
   const [isMapInitialized, setIsMapInitialized] = useState(false);
 
   const {
@@ -36,10 +38,12 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   } = useMap();
 
   const handleRedirectLocation = useCallback(async () => {
+    if (clearMap) return;
     if (isMapInitialized) {
       if (paramLat) {
         setShowRouteModal(true);
-        if (googleMapsService && paramLat && paramLng) {
+        setClearMap(false);
+        if (googleMapsService && paramLat && paramLng && setRouteMarker) {
           const destination = {
             lat: parseFloat(paramLat),
             lng: parseFloat(paramLng),
@@ -48,6 +52,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
             destination,
             currentLocation
           );
+
           if (distance) {
             setDistanceInKm((distance.distance / 1000).toFixed(2));
           }
@@ -55,7 +60,15 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         }
       }
     }
-  }, [googleMapsService, setRouteMarker, location, paramLat, isMapInitialized]);
+  }, [
+    isMapInitialized,
+    googleMapsService,
+    paramLng,
+    setRouteMarker,
+    currentLocation,
+    showRouteModal,
+    location,
+  ]);
 
   useEffect(() => {
     handleRedirectLocation();
@@ -133,6 +146,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const toggleAddresshandle = () => {
     setShowRouteModal(false);
+    setClearMap(true);
   };
 
   return (

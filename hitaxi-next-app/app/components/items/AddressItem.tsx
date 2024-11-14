@@ -8,10 +8,15 @@ import React, { useState } from 'react';
 type Props = {
   id: string; // Add id as a prop
   name: string;
-  distance: string;
+  distance: number;
   description: string;
   finishedSearch: boolean;
-  onClick: (name: string, description: string, id: string) => void; // Corrected onClick signature
+  onClick: (
+    name: string,
+    description: string,
+    id: string,
+    distance: number
+  ) => void; // Corrected onClick signature
 };
 
 export default function AddressItem({
@@ -28,7 +33,7 @@ export default function AddressItem({
   const handleNavigate = () => {
     const currentPath = window.location.pathname;
     if (currentPath === '/home') {
-      onClick(name, description, id);
+      onClick(name, description, id, distance);
       // If current path is '/home', store the clicked address in variables
     } else if (currentPath == '/home/search') {
       // If current path is '/home/address/', perform the usual navigation
