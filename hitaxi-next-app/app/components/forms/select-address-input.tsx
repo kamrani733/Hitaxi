@@ -12,6 +12,7 @@ import {
   LocationYellow,
   SaveIcon,
 } from '../svgs';
+import AddreessSelectInput from './address-select-input';
 
 type SelectAddressInputProps = {
   onSubmit?: (
@@ -271,59 +272,13 @@ const SelectAddressInput = ({
         <hr className="w-full my-3 h-[0.5px] bg-gray-800" />
 
         {/* Input fields */}
-        <div className="flex self-start justify-start items-start w-full pb-2">
-          <div className="flex flex-col items-center gap-2 mt-1">
-            <FromIcon />
-            <span>
-              <div
-                className="text-[0.15rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
-                |
-              </div>
-              <div
-                className="text-[0.25rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
-                |
-              </div>
-              <div
-                className="text-[0.15rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
-                |
-              </div>
-            </span>
-            <LocationYellow />
-          </div>
-
-          <div className="flex flex-col gap-y-4 w-full ml-4">
-            <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-              <input
-                type="text"
-                id="From"
-                className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                placeholder="From"
-                value={inputValueFrom}
-                onChange={(e) =>
-                  handleInputChange(e, setInputValueFrom, 'from')
-                }
-              />
-              <LocationPointerGray />
-            </div>
-            <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
-              <input
-                id="To"
-                type="text"
-                className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
-                placeholder="To"
-                value={inputValueTo}
-                onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
-              />
-              <LocationGray />
-            </div>
-          </div>
-        </div>
+        <AddreessSelectInput
+          inputValueFrom={inputValueFrom}
+          inputValueTo={inputValueTo}
+          setInputValueFrom={setInputValueFrom}
+          setInputValueTo={setInputValueTo}
+          handleInputChange={handleInputChange}
+        />
         <hr className="w-full my-1 h-[0.5px] bg-gray-900 text-gray-600" />
 
         {/* Saved places */}
