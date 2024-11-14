@@ -30,7 +30,11 @@ export const settingOptions = [
   { label: 'Language', icon: 'profile-language.svg', type: 'select' },
   { label: 'Dark Mode', icon: 'profile-dark.svg', type: 'toggle' },
   { label: 'Privacy Policy', icon: 'profile-privacy.svg' },
-  { label: 'Help Center', icon: 'profile-help.svg' },
+  {
+    label: 'Help Center',
+    icon: 'profile-help.svg',
+    href: '/help-center',
+  },
   { label: 'Invite Friends', icon: 'profile-invite.svg' },
   {
     label: 'Logout',
