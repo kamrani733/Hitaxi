@@ -37,6 +37,7 @@ export default function RootLayout({
           </MapProvider>
         </body>
       </StoreProvider>
+
     </html>
   );
 }
