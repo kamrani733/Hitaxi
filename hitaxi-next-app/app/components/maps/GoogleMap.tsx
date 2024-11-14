@@ -65,12 +65,14 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       }
     }
   }, [
+    clearMap,
     isMapInitialized,
+    paramLat,
     googleMapsService,
     paramLng,
     setRouteMarker,
     currentLocation,
-    showRouteModal,
+    clearMarkers,
     location,
   ]);
 
@@ -110,6 +112,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     setIsMapInitialized(true);
 
     if (!paramLat) setUserLocationMarker();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleMapsService, location, setUserLocationMarker, isMapInitialized]);
 
   useEffect(() => {

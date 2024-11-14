@@ -107,30 +107,37 @@ class GoogleMapsService {
     start: { lat: number; lng: number },
     end: { lat: number; lng: number }
   ): Promise<{ distance: string }> {
-    return new Promise(async (resolve, reject) => {
-      const google = await this.loadGoogleMaps();
+    return new Promise((resolve, reject) => {
+      this.loadGoogleMaps()
+        .then((google) => {
+          if (!google) {
+            reject('Google Maps failed to load');
+            return;
+          }
+          // Validate lat/lng before creating LatLng objects
+          if (!start.lat || !start.lng || !end.lat || !end.lng) {
+            reject('Invalid lat/lng values');
+            return;
+          }
 
-      // Validate lat/lng before creating LatLng objects
-      if (!start.lat || !start.lng || !end.lat || !end.lng) {
-        reject('Invalid lat/lng values');
-        return;
-      }
+          const startLatLng = new google.maps.LatLng(start.lat, start.lng);
+          const endLatLng = new google.maps.LatLng(end.lat, end.lng);
 
-      const startLatLng = new google.maps.LatLng(start.lat, start.lng); // Fixed startLatLng
-      const endLatLng = new google.maps.LatLng(end.lat, end.lng); // Fixed endLatLng
-
-      // Log the LatLng values to check
-
-      try {
-        const distance = google.maps.geometry.spherical.computeDistanceBetween(
-          startLatLng,
-          endLatLng
-        );
-        resolve({ distance: distance.toFixed(2) });
-      } catch (error) {
-        console.error('Error calculating distance:', error);
-        reject('Error calculating distance');
-      }
+          try {
+            const distance =
+              google.maps.geometry.spherical.computeDistanceBetween(
+                startLatLng,
+                endLatLng
+              );
+            resolve({ distance: distance.toFixed(2) });
+          } catch (error) {
+            console.error('Error calculating distance:', error);
+            reject('Error calculating distance');
+          }
+        })
+        .catch((error) => {
+          reject('Error loading Google Maps');
+        });
     });
   }
 }

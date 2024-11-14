@@ -72,9 +72,8 @@ const SelectAddressInput = ({
   // Get google map service
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
-  const [debounceTimeout, setDebounceTimeout] = useState<NodeJS.Timeout | null>(
-    null
-  );
+  const [debounceTimeout, setDebounceTimeout] = useState<number | null>(null);
+
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
   const dispatch = useDispatch();

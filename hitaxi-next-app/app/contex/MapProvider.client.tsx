@@ -60,7 +60,8 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const fromLatLng = new google.maps.LatLng(fromAddress.lat, fromAddress.lng);
     const toLatLng = new google.maps.LatLng(toAddress.lat, toAddress.lng);
-    const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+    const { AdvancedMarkerElement }: any =
+      await google.maps.importLibrary('marker');
 
     const originLocationIcon = document.createElement('img');
     originLocationIcon.src = '/svg/origin-icon.svg';
@@ -132,7 +133,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
         mapInstance.current?.setCenter(currentLocation);
 
-        const { AdvancedMarkerElement } =
+        const { AdvancedMarkerElement }: any =
           await google.maps.importLibrary('marker');
         const UserLocationIcon = document.createElement('img');
         UserLocationIcon.src = '/svg/user-location-icon.svg';
