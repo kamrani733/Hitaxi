@@ -30,13 +30,13 @@ export default function RootLayout({
     <html lang="en">
       <StoreProvider>
         <body className={className}>
-          <MapProvider>
-            {/* Wrap the children with Redux Provider */}
-            <ThemeScript />
-            <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-              <NextUIProvider>{children}</NextUIProvider>
-            </div>
-          </MapProvider>
+          {/* Wrap the children with Redux Provider */}
+          <ThemeScript />
+          <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+            <NextUIProvider>
+              <MapProvider>{children}</MapProvider>
+            </NextUIProvider>
+          </div>
         </body>
       </StoreProvider>
     </html>

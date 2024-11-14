@@ -31,7 +31,7 @@ export default function LocationInput({
     <>
       {isvisible && (
         <form
-          className="max-w-screen-sm w-full gap-2 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md  dark:bg-dark2 px-4 py-1 z-100"
+          className="max-w-screen-sm w-full light:bg-light2 gap-2 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md  dark:text-light1 dark:bg-dark2 px-4 py-1 z-100"
           onSubmit={handleSubmit}
         >
           <div
