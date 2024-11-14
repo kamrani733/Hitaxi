@@ -1,10 +1,13 @@
+import { nextui } from '@nextui-org/theme';
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  plugins: [nextui()],
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './node_modules/@nextui-org/theme/dist/components/(button|calendar|checkbox|select|tabs|popover|ripple|spinner|listbox|divider|scroll-shadow).js',
   ],
   theme: {
     extend: {
@@ -53,6 +56,7 @@ const config: Config = {
       },
       boxShadow: {
         custom: '4px 8px 24px 0px rgba(254, 187, 27, 0.25)',
+        customLight: '0px 4px 60px 0px #04060F0D',
       },
       animation: {
         'opacity-show': 'opacity-show 1s ease-in-out',

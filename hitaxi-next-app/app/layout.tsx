@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NextUIProvider } from '@nextui-org/react';
 import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
@@ -31,7 +32,7 @@ export default function RootLayout({
           <MapProvider>
             {/* Wrap the children with Redux Provider */}
             <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-              {children}
+              <NextUIProvider>{children}</NextUIProvider>
             </div>
           </MapProvider>
         </body>
