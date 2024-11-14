@@ -35,6 +35,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     mapInstance,
     setRouteMarker,
     setUserLocationMarker,
+    clearMarkers,
   } = useMap();
 
   const handleRedirectLocation = useCallback(async () => {
@@ -56,7 +57,10 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
           if (distance) {
             setDistanceInKm((distance.distance / 1000).toFixed(2));
           }
-          await setRouteMarker(location, destination);
+          if (setRouteMarker) {
+            clearMarkers;
+            await setRouteMarker(location, destination);
+          }
         }
       }
     }

@@ -63,7 +63,7 @@ export default function AddressPage() {
       labelMarkerIcon.innerHTML = `
       <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
         <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
-        <text x="73" y="35" font-size="13" fill="black">${location.name}</text>
+        <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
       </svg>
     `;
       labelMarkerIcon.style.transform = 'translateY(-70%)'; // Adjust this value to move the label higher or lower

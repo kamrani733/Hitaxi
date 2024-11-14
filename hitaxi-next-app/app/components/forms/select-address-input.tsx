@@ -12,7 +12,6 @@ import {
   LocationYellow,
   SaveIcon,
 } from '../svgs';
-import { useMap } from '@/app/contex/MapProvider.client';
 
 type SelectAddressInputProps = {
   onSubmit?: (
@@ -69,7 +68,6 @@ const SelectAddressInput = ({
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string }[]
   >([]);
-  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
 
   // Get google map service
   const [autocompleteService, setAutocompleteService] =
@@ -99,14 +97,14 @@ const SelectAddressInput = ({
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
-      const google = await googleMapsService.getInstance().loadGoogleMaps();
+      const google = await GoogleMapsService.getInstance().loadGoogleMaps();
       if (google && google.maps.places) {
         setAutocompleteService(new google.maps.places.AutocompleteService());
       }
     };
 
     initializeAutocomplete();
-  }, [googleMapsService]);
+  }, []);
 
   const handleInputChange = (
     event: React.ChangeEvent<HTMLInputElement>,

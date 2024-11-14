@@ -11,6 +11,7 @@ import LocationErrorBanner from '@/app/components/permission_handlers/LocationEr
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
+import RouteModal from '@/app/components/modals/routemodal';
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
@@ -20,6 +21,7 @@ const Home: React.FC = () => {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
+  const [showRouteModalHome, setShowRouteModalHome] = useState(false);
 
   const [toAddress, setToAddress] = useState<any>(null);
   const [fromAddress, setFromAddress] = useState<any>(null);
@@ -57,10 +59,10 @@ const Home: React.FC = () => {
     setLocationInputVisible(true);
     setToAddress(toAddress);
     setFromAddress(fromAddress);
-
     if (googleMapsService) {
       if (setRouteMarker) {
         await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
+        setShowRouteModalHome(true);
       } else {
         console.error('setMarker function is not available');
       }
@@ -68,7 +70,9 @@ const Home: React.FC = () => {
       console.error('Google Maps Service is not initialized');
     }
   };
-
+  const toggleAddresshandleHome = () => {
+    setShowRouteModalHome(false);
+  };
   return (
     <>
       <LocationPermissionHandler
@@ -116,7 +120,26 @@ const Home: React.FC = () => {
           onSubmit={handleSubmit}
         />
       )}
-
+      {showRouteModalHome && (
+        <RouteModal
+          toggleAddressInput={toggleAddresshandleHome}
+          distanceInKm={toAddress.distance}
+          fromAddress={{
+            name: fromAddress.name,
+            description: fromAddress.description,
+            lat: fromAddress.lat,
+            lng: fromAddress.lng,
+            id: fromAddress.id,
+          }}
+          toAddress={{
+            name: toAddress.name,
+            description: toAddress.description,
+            lat: toAddress.lat,
+            lng: toAddress.lng,
+            id: toAddress.id,
+          }}
+        />
+      )}
       <SideNav />
     </>
   );
