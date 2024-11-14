@@ -1,0 +1,12 @@
+[
+  { "id": 0, "title": "General Notification", "status": true },
+  { "id": 1, "title": "General Notification", "status": true },
+  { "id": 2, "title": "Vibrate", "status": false },
+  { "id": 2, "title": "Special Offers", "status": true },
+  { "id": 4, "title": "Promo & Discount", "status": false },
+  { "id": 5, "title": "Payments", "status": true },
+  { "id": 6, "title": "Cashback", "status": false },
+  { "id": 7, "title": "App Updates", "status": true },
+  { "id": 8, "title": "New Tips Available", "status": false },
+  { "id": 9, "title": "New Service Available", "status": false }
+]
