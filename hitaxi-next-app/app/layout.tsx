@@ -1,13 +1,11 @@
-// File: app/layout.tsx
 import type { Metadata } from 'next';
 import { NextUIProvider } from '@nextui-org/react';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import '@fortawesome/fontawesome-svg-core/styles.css';
-import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/ThemeScript';
 
-config.autoAddCss = false;
+import '@fortawesome/fontawesome-svg-core/styles.css';
+// Prevent fontawesome from adding its CSS since we did it manually above:
+import { config } from '@fortawesome/fontawesome-svg-core';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -19,13 +17,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
+  const className = `${inter.className}`;
+  config.autoAddCss = false;
+
   return (
     <html lang="en">
-      <body className={inter.className}>
-        <ThemeScript />
+      <body className={className}>
+        {/* Wrap the children with Redux Provider */}
         <div className="max-w-screen-sm flex-grow flex flex-col w-full">
           <NextUIProvider>{children}</NextUIProvider>
         </div>
