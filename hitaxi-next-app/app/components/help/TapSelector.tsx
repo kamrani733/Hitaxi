@@ -4,6 +4,7 @@ import { Tabs, Tab } from '@nextui-org/react';
 import FAQSection from './FAQSection';
 import ContactUsSection from './ContactUsSection';
 
+
 export default function TabSelector() {
   return (
     <div className="flex w-full flex-col">
