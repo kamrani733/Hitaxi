@@ -66,13 +66,15 @@ const SelectAddressInput = ({
   });
 
   const [foundedAddresses, setFoundedAddresses] = useState<
-    { id: string; name: string; description: string }[]
+    { id: string; name: string; description: string; distance: number }[]
   >([]);
 
   // Get google map service
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
-  const [debounceTimeout, setDebounceTimeout] = useState<number | null>(null);
+  const [debounceTimeout, setDebounceTimeout] = useState<ReturnType<
+    typeof setTimeout
+  > | null>(null);
 
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
@@ -136,8 +138,8 @@ const SelectAddressInput = ({
                         );
 
                       // Now we have the lat/lng
-                      const lat = place.geometry?.location.lat();
-                      const lng = place.geometry?.location.lng();
+                      const lat = place?.geometry?.location?.lat();
+                      const lng = place?.geometry?.location?.lng();
 
                       // If lat/lng is available, calculate distance
                       if (lat && lng) {
@@ -152,7 +154,9 @@ const SelectAddressInput = ({
                           name: prediction.structured_formatting.main_text,
                           description:
                             prediction.structured_formatting.secondary_text,
-                          distance: (distance.distance / 1000).toFixed(2),
+                          distance: (
+                            parseFloat(distance.distance) / 1000
+                          ).toFixed(2),
                         };
                       }
                     } catch (error) {
@@ -161,7 +165,20 @@ const SelectAddressInput = ({
                     return null;
                   })
                 );
-                setFoundedAddresses(placesWithDistances);
+                const placesWithNumericDistance = placesWithDistances
+                  .map((place) => {
+                    if (place !== null) {
+                      return {
+                        ...place,
+                        distance: parseFloat(place.distance), // Convert 'distance' to number
+                      };
+                    }
+                    return null;
+                  })
+                  .filter((place) => place !== null); // Remove null values
+
+                // Update the state with the new array where 'distance' is a number
+                setFoundedAddresses(placesWithNumericDistance);
               } catch (error) {
                 console.error('Error fetching place details:', error);
               }
