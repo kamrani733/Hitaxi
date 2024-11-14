@@ -20,7 +20,11 @@ export const settingOptions = [
     href: '/profile/edit',
   },
   { label: 'Address', icon: 'profile-address.svg' },
-  { label: 'Notification', icon: 'profile-notification.svg' },
+  {
+    label: 'Notification',
+    icon: 'profile-notification.svg',
+    href: '/profile/notification',
+  },
   { label: 'Payment', icon: 'profile-payment.svg' },
   { label: 'Security', icon: 'profile-security.svg' },
   { label: 'Language', icon: 'profile-language.svg', type: 'select' },
