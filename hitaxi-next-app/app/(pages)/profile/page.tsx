@@ -26,7 +26,7 @@ export default function page() {
         </div>
       </div>
       <div className="flex justify-center">
-        <SideNav showLocationInput={false} showToggle={false} />
+        <SideNav />
       </div>
     </div>
   );

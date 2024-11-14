@@ -34,7 +34,7 @@ export default function Call(): JSX.Element {
         ))}
         <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" />
       </div>
-      <SideNav showLocationInput={false} showToggle={false} />
+      <SideNav />
     </div>
   );
 }

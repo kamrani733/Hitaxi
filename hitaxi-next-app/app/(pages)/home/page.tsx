@@ -1,6 +1,5 @@
-// Home.tsx
 'use client';
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Suspense } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -9,73 +8,142 @@ import GoogleMap from '@/app/components/maps/GoogleMap';
 import EnableLocationModal from '@/app/components/modals/enablelocation';
 import LocationPermissionHandler from '@/app/components/permission_handlers/LocationPermissionHandler';
 import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
-import { tree } from 'next/dist/build/templates/app-page';
+import LocationInput from '@/app/components/forms/locaion-input';
+import SelectAddressInput from '@/app/components/forms/select-address-input';
+import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
+import RouteModal from '@/app/components/modals/routemodal';
 
 const Home: React.FC = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
-  const [recenterView, setRecenterView] = useState<boolean>(false); // Set initial zoom level here
+  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
 
+  const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
     null
   );
+  const [showRouteModalHome, setShowRouteModalHome] = useState(false);
+
+  const [toAddress, setToAddress] = useState<any>(null);
+  const [fromAddress, setFromAddress] = useState<any>(null);
+
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
+  const [isLocationInputVisible, setLocationInputVisible] =
+    useState<boolean>(true);
 
   const handleNotNow = () => {
     console.log('User chose not to enable location; using default location');
-    setLocation({ lat: 37.7749, lng: -122.4194 }); // Default location
-    setModalOpen(false); // Close modal
+    setLocation({ lat: 37.7749, lng: -122.4194 });
+    setModalOpen(false);
   };
 
-  // Function to zoom to the current location
-  // Function to recenter the map on the current location
-  // Home.tsx
   const handleLocationClick = () => {
     if (location) {
-      // Update the location and zoom level when the FAB is clicked
-      setLocation(location); // Trigger re-centering
-      setRecenterView(!recenterView); // Reset or set your desired zoom level here
+      setLocation(location);
+      setRecenterView(!recenterView);
+      setFromAddress(location);
     } else {
-      const defaultLocation = { lat: 400.7749, lng: -122.4194 }; // Set to default if location is null
+      const defaultLocation = { lat: 37.7749, lng: -122.4194 };
       setLocation(defaultLocation);
-      setRecenterView(true); // Reset or set your desired zoom level here
+      setRecenterView(true);
     }
   };
 
+  const toggleAddressInput = () => {
+    setLocationInputVisible((prev) => !prev);
+    if (location) {
+      setFromAddress(location);
+    }
+  };
+
+  const handleSubmit = async (toAddress: any, fromAddress: any) => {
+    setLocationInputVisible(true);
+    setToAddress(toAddress);
+    setFromAddress(fromAddress);
+    if (googleMapsService) {
+      if (setRouteMarker) {
+        await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
+        setShowRouteModalHome(true);
+      } else {
+        console.error('setMarker function is not available');
+      }
+    } else {
+      console.error('Google Maps Service is not initialized');
+    }
+  };
+  const toggleAddresshandleHome = () => {
+    setShowRouteModalHome(false);
+  };
   return (
     <>
-      <LocationPermissionHandler
-        setLocation={setLocation}
-        setModalOpen={setModalOpen}
-        setBannerVisible={setBannerVisible}
-      />
-      <LocationErrorBanner
-        isBannerVisible={isBannerVisible}
-        setBannerVisible={setBannerVisible}
-      />
-      {isModalOpen && (
-        <EnableLocationModal
-          isOpen={isModalOpen}
-          onEnableLocation={() => handleNotNow()} // Call to request location access
-          onNotNow={handleNotNow}
+      <Suspense fallback={<div>Loading Map...</div>}>
+        <LocationPermissionHandler
+          setLocation={setLocation}
+          setModalOpen={setModalOpen}
+          setBannerVisible={setBannerVisible}
         />
-      )}
-      <GoogleMap
-        recenterView={recenterView} // Pass the zoom level state
-        location={location || { lat: 37.7749, lng: -122.4194 }} // Use default location if location is null
-      />
-      <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
-        <FloatingHeader />
-        <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
-          <div className="self-end">
-            <LocationFab onLocationClick={handleLocationClick} />{' '}
-            {/* Pass the click handler */}
-          </div>
-          <div className="self-start">
-            <SlidingFab />
+        <LocationErrorBanner
+          isBannerVisible={isBannerVisible}
+          setBannerVisible={setBannerVisible}
+        />
+        {isModalOpen && (
+          <EnableLocationModal
+            isOpen={isModalOpen}
+            onEnableLocation={() => handleNotNow()}
+            onNotNow={handleNotNow}
+          />
+        )}
+        <GoogleMap
+          recenterView={recenterView}
+          location={location || { lat: 37.7749, lng: -122.4194 }}
+        />
+
+        <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
+          <FloatingHeader />
+          <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
+            <div className="self-end">
+              <LocationFab onLocationClick={handleLocationClick} />
+            </div>
+            <div className="self-start">
+              <SlidingFab />
+            </div>
           </div>
         </div>
-      </div>
-      <SideNav showLocationInput={true} showToggle={true} />
+
+        <LocationInput
+          toggleAddressInput={toggleAddressInput}
+          isvisible={isLocationInputVisible}
+        />
+
+        {!isLocationInputVisible && (
+          <SelectAddressInput
+            toggleAddressInput={toggleAddressInput}
+            fromAddressdefault={fromAddress}
+            onSubmit={handleSubmit}
+          />
+        )}
+        {showRouteModalHome && (
+          <RouteModal
+            toggleAddressInput={toggleAddresshandleHome}
+            distanceInKm={toAddress.distance}
+            fromAddress={{
+              name: fromAddress.name,
+              description: fromAddress.description,
+              lat: fromAddress.lat,
+              lng: fromAddress.lng,
+              id: fromAddress.id,
+            }}
+            toAddress={{
+              name: toAddress.name,
+              description: toAddress.description,
+              lat: toAddress.lat,
+              lng: toAddress.lng,
+              id: toAddress.id,
+            }}
+          />
+        )}
+      </Suspense>
+
+      <SideNav />
     </>
   );
 };

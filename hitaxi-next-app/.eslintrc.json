@@ -8,6 +8,7 @@
   "globals": {
     "React": true,
     "JSX": true,
-    "google": true
+    "google": true,
+    "NodeJs": true
   }
 }
