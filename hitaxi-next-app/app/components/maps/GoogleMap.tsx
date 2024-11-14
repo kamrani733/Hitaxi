@@ -7,14 +7,12 @@ interface GoogleMapProps {
   location: {
     lat: number;
     lng: number;
-  }; // Adding `id` as an optional field
+  };
   recenterView: boolean;
 }
 
 const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
-  // Ensure we only use searchParams if on the client side
-  const [isClient, setIsClient] = useState(false); // Add state to track client-side render
-
+  const [isClient, setIsClient] = useState(false);
   const searchParams = useSearchParams();
   const paramLat = isClient ? searchParams.get('lat') : null;
   const paramLng = isClient ? searchParams.get('lng') : null;
@@ -29,65 +27,52 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   });
 
   useEffect(() => {
-    setIsClient(true); // Set to true once the component mounts on the client
+    setIsClient(true); // Ensure client-side only logic
   }, []);
+
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
-
   const [isMapInitialized, setIsMapInitialized] = useState(false);
 
-  const {
-    googleMapsService,
-    mapInstance,
-    setRouteMarker,
-    setUserLocationMarker,
-    clearMarkers,
-  } = useMap();
+  const { googleMapsService, mapInstance, setRouteMarker } = useMap();
 
-  const handleRedirectLocation = useCallback(async () => {
-    if (clearMap) return;
-    if (isMapInitialized) {
-      if (paramLat) {
+  const handleRedirectLocation = useCallback(
+    async () => {
+      if (clearMap || !isMapInitialized || !googleMapsService) return;
+
+      if (paramLat && paramLng && setRouteMarker) {
         setShowRouteModal(true);
         setClearMap(false);
-        if (googleMapsService && paramLat && paramLng && setRouteMarker) {
-          const destination = {
-            lat: parseFloat(paramLat),
-            lng: parseFloat(paramLng),
-          };
-          const distance = await googleMapsService.calculateDistance(
-            destination,
-            currentLocation
-          );
+        const destination = {
+          lat: parseFloat(paramLat),
+          lng: parseFloat(paramLng),
+        };
+        const distance = await googleMapsService.calculateDistance(
+          destination,
+          currentLocation
+        );
 
-          if (
-            distance &&
-            (typeof distance.distance === 'number' ||
-              typeof distance.distance === 'string')
-          ) {
-            const distanceInKm = parseFloat(
-              (distance.distance / 1000).toFixed(2)
-            );
-            setDistanceInKm(distanceInKm); // Update the state with the numeric value
-          }
-          if (setRouteMarker) {
-            clearMarkers;
-            await setRouteMarker(location, destination);
-          }
+        if (distance && typeof distance.distance === 'number') {
+          const distanceInKm = parseFloat(
+            (distance.distance / 1000).toFixed(2)
+          );
+          setDistanceInKm(distanceInKm);
+        }
+        if (setRouteMarker) {
+          await setRouteMarker(location, destination);
         }
       }
-    }
-  }, [
-    clearMap,
-    isMapInitialized,
-    paramLat,
-    googleMapsService,
-    paramLng,
-    setRouteMarker,
-    currentLocation,
-    clearMarkers,
-    location,
-  ]);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      clearMap,
+      isMapInitialized,
+      paramLat,
+      setRouteMarker,
+      googleMapsService,
+      currentLocation,
+    ]
+  );
 
   useEffect(() => {
     handleRedirectLocation();
@@ -96,49 +81,42 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [distanceInKm, setDistanceInKm] = useState(0);
 
-  const initializeMap = useCallback(async () => {
-    if (!googleMapsService || isMapInitialized) return;
-    if (!paramName) setShowRouteModal(false);
-    const google = await googleMapsService.loadGoogleMaps();
-    if (!google) return;
+  const initializeMap = async () => {
+    if (googleMapsService && !isMapInitialized) {
+      const google = await googleMapsService.loadGoogleMaps();
+      if (!google) return;
 
-    // fetch detail of current location
-    if (location && googleMapsService) {
-      fetchPlaceDetails();
+      if (location && googleMapsService) {
+        fetchPlaceDetails();
+      }
+
+      const mapOptions = {
+        zoom: 16,
+        disableDefaultUI: true,
+        center: location,
+        mapTypeId: 'roadmap',
+        streetViewControl: false,
+        mapTypeControl: false,
+        zoomControl: false,
+        fullscreenControl: false,
+        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+      };
+
+      const map = new google.maps.Map(
+        mapContainerRef.current as HTMLElement,
+        mapOptions
+      );
+      mapInstance.current = map;
+      setIsMapInitialized(true); // Set the map as initialized
     }
-    const mapOptions = {
-      zoom: 16,
-      disableDefaultUI: true,
-      center: location,
-      mapTypeId: 'roadmap',
-      streetViewControl: false,
-      mapTypeControl: false,
-      zoomControl: false,
-      fullscreenControl: false,
-      mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-    };
+  };
 
-    const map = new google.maps.Map(
-      mapContainerRef.current as HTMLElement,
-      mapOptions
-    );
-    mapInstance.current = map;
-    setIsMapInitialized(true);
-
-    if (!paramLat) setUserLocationMarker();
+  useEffect(() => {
+    if (isClient && !isMapInitialized) {
+      initializeMap(); // Initialize the map only once
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleMapsService, location, setUserLocationMarker, isMapInitialized]);
-
-  useEffect(() => {
-    initializeMap();
-  }, [initializeMap]);
-
-  useEffect(() => {
-    if (mapInstance.current) {
-      mapInstance.current.setCenter(location);
-      mapInstance.current.setZoom(14);
-    }
-  }, [location, mapInstance, recenterView]);
+  }, [isClient, isMapInitialized, googleMapsService, location]);
 
   const fetchPlaceDetails = async () => {
     if (googleMapsService) {
@@ -146,21 +124,13 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         location.lat,
         location.lng
       );
-      if (
-        placeDetails &&
-        placeDetails.length > 0 &&
-        placeDetails[0].formatted_address
-      ) {
-        const address = placeDetails[0]?.formatted_address; // Safe access
-        const placeId = placeDetails[0]?.place_id;
-        const name = placeDetails[0]?.name;
+      if (placeDetails?.length > 0) {
+        const { formatted_address, place_id, name } = placeDetails[0];
         setCurrentLocation({
           ...location,
-          id: placeId,
-          description: address,
+          id: place_id,
+          description: formatted_address,
         });
-      } else {
-        console.error('No results found for the given coordinates');
       }
     }
   };
@@ -199,5 +169,4 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 };
 
 GoogleMap.displayName = 'GoogleMap';
-
 export default GoogleMap;

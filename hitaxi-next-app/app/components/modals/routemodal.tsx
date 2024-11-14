@@ -32,7 +32,6 @@ export default function RouteModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit && onSubmit();
-    console.log('select car');
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -77,7 +76,7 @@ export default function RouteModal({
             <DestinationIcon />
           </div>
 
-          <div className="flex flex-col w-full gap-8 ml-4 text-sm mt-[-0.3rem]">
+          <div className="flex flex-col w-full gap-4 ml-4 text-sm mt-[-0.3rem]">
             <div className="flex items-center p-3 justify-between rounded-md w-full">
               <div className="flex flex-col">
                 <h3 className="font-bold">{fromAddress.name}</h3>
