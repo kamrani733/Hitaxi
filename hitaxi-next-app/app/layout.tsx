@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import StoreProvider from './StoreProvider';
 import './globals.css';
+import { MapProvider } from '@/app/contex/MapProvider.client';
+
 import '@fortawesome/fontawesome-svg-core/styles.css';
 // Prevent fontawesome from adding its CSS since we did it manually above:
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -23,11 +26,16 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <body className={className}>
-        <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-          {children}
-        </div>
-      </body>
+      <StoreProvider>
+        <body className={className}>
+          <MapProvider>
+            {/* Wrap the children with Redux Provider */}
+            <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+              {children}
+            </div>
+          </MapProvider>
+        </body>
+      </StoreProvider>
     </html>
   );
 }
