@@ -103,10 +103,10 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       (result, status) => {
         if (status === google.maps.DirectionsStatus.OK) {
           directionsRenderer.setDirections(result);
-          const route = result.routes[0];
+          const route = result?.routes[0];
           if (route && route.legs[0]) {
-            const distanceInMeters = route.legs[0].distance.value;
-            setDistanceInKm(distanceInMeters / 1000); // Convert to km
+            const distanceInMeters = route.legs[0].distance?.value;
+            if (distanceInMeters) setDistanceInKm(distanceInMeters / 1000); // Convert to km
           }
         } else {
           console.error('Directions request failed due to ' + status);

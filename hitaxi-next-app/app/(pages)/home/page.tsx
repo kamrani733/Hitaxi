@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Suspense } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -75,71 +75,74 @@ const Home: React.FC = () => {
   };
   return (
     <>
-      <LocationPermissionHandler
-        setLocation={setLocation}
-        setModalOpen={setModalOpen}
-        setBannerVisible={setBannerVisible}
-      />
-      <LocationErrorBanner
-        isBannerVisible={isBannerVisible}
-        setBannerVisible={setBannerVisible}
-      />
-      {isModalOpen && (
-        <EnableLocationModal
-          isOpen={isModalOpen}
-          onEnableLocation={() => handleNotNow()}
-          onNotNow={handleNotNow}
+      <Suspense fallback={<div>Loading Map...</div>}>
+        <LocationPermissionHandler
+          setLocation={setLocation}
+          setModalOpen={setModalOpen}
+          setBannerVisible={setBannerVisible}
         />
-      )}
-      <GoogleMap
-        recenterView={recenterView}
-        location={location || { lat: 37.7749, lng: -122.4194 }}
-      />
+        <LocationErrorBanner
+          isBannerVisible={isBannerVisible}
+          setBannerVisible={setBannerVisible}
+        />
+        {isModalOpen && (
+          <EnableLocationModal
+            isOpen={isModalOpen}
+            onEnableLocation={() => handleNotNow()}
+            onNotNow={handleNotNow}
+          />
+        )}
+        <GoogleMap
+          recenterView={recenterView}
+          location={location || { lat: 37.7749, lng: -122.4194 }}
+        />
 
-      <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
-        <FloatingHeader />
-        <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
-          <div className="self-end">
-            <LocationFab onLocationClick={handleLocationClick} />
-          </div>
-          <div className="self-start">
-            <SlidingFab />
+        <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
+          <FloatingHeader />
+          <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
+            <div className="self-end">
+              <LocationFab onLocationClick={handleLocationClick} />
+            </div>
+            <div className="self-start">
+              <SlidingFab />
+            </div>
           </div>
         </div>
-      </div>
 
-      <LocationInput
-        toggleAddressInput={toggleAddressInput}
-        isvisible={isLocationInputVisible}
-      />
-
-      {!isLocationInputVisible && (
-        <SelectAddressInput
+        <LocationInput
           toggleAddressInput={toggleAddressInput}
-          fromAddressdefault={fromAddress}
-          onSubmit={handleSubmit}
+          isvisible={isLocationInputVisible}
         />
-      )}
-      {showRouteModalHome && (
-        <RouteModal
-          toggleAddressInput={toggleAddresshandleHome}
-          distanceInKm={toAddress.distance}
-          fromAddress={{
-            name: fromAddress.name,
-            description: fromAddress.description,
-            lat: fromAddress.lat,
-            lng: fromAddress.lng,
-            id: fromAddress.id,
-          }}
-          toAddress={{
-            name: toAddress.name,
-            description: toAddress.description,
-            lat: toAddress.lat,
-            lng: toAddress.lng,
-            id: toAddress.id,
-          }}
-        />
-      )}
+
+        {!isLocationInputVisible && (
+          <SelectAddressInput
+            toggleAddressInput={toggleAddressInput}
+            fromAddressdefault={fromAddress}
+            onSubmit={handleSubmit}
+          />
+        )}
+        {showRouteModalHome && (
+          <RouteModal
+            toggleAddressInput={toggleAddresshandleHome}
+            distanceInKm={toAddress.distance}
+            fromAddress={{
+              name: fromAddress.name,
+              description: fromAddress.description,
+              lat: fromAddress.lat,
+              lng: fromAddress.lng,
+              id: fromAddress.id,
+            }}
+            toAddress={{
+              name: toAddress.name,
+              description: toAddress.description,
+              lat: toAddress.lat,
+              lng: toAddress.lng,
+              id: toAddress.id,
+            }}
+          />
+        )}
+      </Suspense>
+
       <SideNav />
     </>
   );

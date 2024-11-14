@@ -149,16 +149,21 @@ const SelectAddressInput = ({
                             fromAddressdefault,
                             { lat, lng }
                           );
-
-                        return {
-                          id: prediction.place_id,
-                          name: prediction.structured_formatting.main_text,
-                          description:
-                            prediction.structured_formatting.secondary_text,
-                          distance: (
-                            parseFloat(distance.distance) / 1000
-                          ).toFixed(2),
-                        };
+                        if (
+                          distance &&
+                          (typeof distance.distance === 'number' ||
+                            typeof distance.distance === 'string')
+                        ) {
+                          return {
+                            id: prediction.place_id,
+                            name: prediction.structured_formatting.main_text,
+                            description:
+                              prediction.structured_formatting.secondary_text,
+                            distance: (
+                              parseFloat(distance.distance) / 1000
+                            ).toFixed(2),
+                          };
+                        }
                       }
                     } catch (error) {
                       console.error('Error fetching place details:', error);

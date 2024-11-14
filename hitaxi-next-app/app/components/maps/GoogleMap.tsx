@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
 import { useMap } from '@/app/contex/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
-import { mapOptions } from '@/app/constants/styles';
 
 interface GoogleMapProps {
   location: {
@@ -13,12 +12,15 @@ interface GoogleMapProps {
 }
 
 const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
+  // Ensure we only use searchParams if on the client side
+  const [isClient, setIsClient] = useState(false); // Add state to track client-side render
+
   const searchParams = useSearchParams();
-  const paramLat = searchParams.get('lat');
-  const paramLng = searchParams.get('lng');
-  const paramName = searchParams.get('name');
-  const paramId = searchParams.get('id');
-  const paramDescription = searchParams.get('description');
+  const paramLat = isClient ? searchParams.get('lat') : null;
+  const paramLng = isClient ? searchParams.get('lng') : null;
+  const paramName = isClient ? searchParams.get('name') : null;
+  const paramId = isClient ? searchParams.get('id') : null;
+  const paramDescription = isClient ? searchParams.get('description') : null;
   const [currentLocation, setCurrentLocation] = useState({
     lat: 0,
     lng: 0,
@@ -26,6 +28,9 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     description: '',
   });
 
+  useEffect(() => {
+    setIsClient(true); // Set to true once the component mounts on the client
+  }, []);
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
 
@@ -55,8 +60,15 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
             currentLocation
           );
 
-          if (distance) {
-            setDistanceInKm((distance.distance / 1000).toFixed(2));
+          if (
+            distance &&
+            (typeof distance.distance === 'number' ||
+              typeof distance.distance === 'string')
+          ) {
+            const distanceInKm = parseFloat(
+              (distance.distance / 1000).toFixed(2)
+            );
+            setDistanceInKm(distanceInKm); // Update the state with the numeric value
           }
           if (setRouteMarker) {
             clearMarkers;
@@ -94,6 +106,18 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     if (location && googleMapsService) {
       fetchPlaceDetails();
     }
+    const mapOptions = {
+      zoom: 16,
+      disableDefaultUI: true,
+      center: location,
+      mapTypeId: 'roadmap',
+      streetViewControl: false,
+      mapTypeControl: false,
+      zoomControl: false,
+      fullscreenControl: false,
+      mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+    };
+
     const map = new google.maps.Map(
       mapContainerRef.current as HTMLElement,
       mapOptions
@@ -156,16 +180,16 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
             fromAddress={{
               name: currentLocation.description.split(',')[0],
               description: currentLocation.description,
-              lat: currentLocation.lat,
-              lng: currentLocation.lng,
+              lat: currentLocation.lat.toString(),
+              lng: currentLocation.lng.toString(),
               id: currentLocation.id,
             }}
             toAddress={{
-              name: paramName,
-              description: paramDescription,
-              lat: paramLat,
-              lng: paramLng,
-              id: paramId,
+              name: paramName ?? '',
+              description: paramDescription ?? '',
+              lat: paramLat ?? '',
+              lng: paramLng ?? '',
+              id: paramId ?? '',
             }}
           />
         )}

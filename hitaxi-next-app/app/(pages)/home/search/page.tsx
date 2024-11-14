@@ -4,8 +4,6 @@ import Keyboard from 'react-simple-keyboard';
 import 'react-simple-keyboard/build/css/index.css';
 import SearchInput from '@/app/components/forms/search-input';
 import AddressPrediction from '@/app/components/maps/AddressPrediction';
-import AddressItem from '@/app/components/items/AddressItem';
-import searchData from '@/public/mock_data/recent_search.json';
 import NoSearchMatch from '@/app/components/status/NoSearchMatch';
 import SearchResultBar from '@/app/components/layout/SearchResultBar';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
@@ -22,7 +20,7 @@ type location = {
   name: string;
   description: string;
   lat: number;
-  lang: number;
+  lng: number;
 };
 
 interface AddressItemProps {
@@ -34,7 +32,6 @@ interface AddressItemProps {
 
 export default function Search() {
   const [searchValue, setSearchValue] = useState('');
-  const [addressList, setAddressList] = useState(searchData);
   const [filteredAddresses, setFilteredAddresses] = useState<
     AddressItemProps[]
   >([]);
@@ -52,7 +49,14 @@ export default function Search() {
     GoogleMapsService.getInstance()
       .getCurrentLocation()
       .then((location) => {
-        setCurrentLocation(location);
+        const completeLocation = {
+          id: 'default-id', // You can generate or fetch a proper id
+          name: 'Current Location', // This can be a name or a description
+          description: 'This is your current location', // Provide some description
+          lat: location.lat, // Use the fetched lat value
+          lng: location.lng, // Use the fetched lng value
+        };
+        setCurrentLocation(completeLocation); // Now you're setting the full object
       })
       .catch((err) => console.error('Error fetching current location:', err));
   }, []);
@@ -122,6 +126,7 @@ export default function Search() {
             query={searchValue}
             currentLocation={currentLocation}
             clearHistory={clearSearchHistory}
+            finishedSearch={finishSearch}
           />
 
           {showKeyboard && (
