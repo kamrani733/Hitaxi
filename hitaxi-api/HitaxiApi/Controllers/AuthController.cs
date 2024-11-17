@@ -1,4 +1,5 @@
 ﻿using HitaxiApi.DTOs.Auth;
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
@@ -10,15 +11,18 @@ namespace HitaxiApi.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private readonly IConfiguration _configuration;
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
 
         public AuthController(
+            IConfiguration configuration,
             UserManager<User> userManager,
             SignInManager<User> signInManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _configuration = configuration;
         }
 
         [HttpPost("register")]
@@ -93,6 +97,72 @@ namespace HitaxiApi.Controllers
             }
 
             return Ok(UserResponse.MapToDto(user));
+        }
+
+        [HttpPost("telegram")]
+        public async Task<IActionResult> AuthenticateByTelegram([FromBody] TelegramAuthRequest request)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            if (String.IsNullOrEmpty(request.UserName))
+            {
+                return BadRequest("Telegram Id and Name should not be empty.");
+            }
+
+            var user = _userManager.Users.Where(user => user.TelegramId == request.Id).FirstOrDefault();
+            if (user != null)
+            {
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return Ok(UserResponse.MapToDto(user));
+            }
+            else
+            {
+                var newUser = new User
+                {
+                    TelegramId = request.Id,
+                    FirstName = request.FirstName,
+                    LastName = request.LastName,
+                    UserName = request.UserName,
+                    ProfileImageUrl = request.PhotoUrl,
+
+                    // Should be handled later, wrong email address to avoid invalid email error
+                    Email = $"{request.UserName}@example.com"
+                };
+
+                try
+                {
+                    var createResult = await _userManager.CreateAsync(newUser);
+                    if (!createResult.Succeeded)
+                    {
+                        foreach (var error in createResult.Errors)
+                        {
+                            Console.WriteLine($"Error: {error.Description}");
+                        }
+                        return BadRequest(createResult.Errors);
+                    }
+
+                    var roleResult = await _userManager.AddToRoleAsync(newUser, "User");
+                    if (!roleResult.Succeeded)
+                    {
+                        foreach (var error in roleResult.Errors)
+                        {
+                            Console.WriteLine($"Error: {error.Description}");
+                        }
+                        return BadRequest(roleResult.Errors);
+                    }
+
+                    await _signInManager.SignInAsync(newUser, false);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+
+                return Ok(UserResponse.MapToDto(newUser));
+            }
         }
     }
 }
