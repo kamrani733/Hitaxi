@@ -8,12 +8,13 @@ import SmsIcon from '@/public/svg/sms_inbox.svg';
 import MessageIcon from '@/public/svg/message_icon.svg';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { login, saveUserToLocalStorage } from '@/app/services/auth';
+import { useAuth } from '@/app/hooks/AuthProvider';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
+  const { loginByEmail } = useAuth();
 
   const contactMethods = [
     {
@@ -52,14 +53,13 @@ export default function SinginWithPwd(): JSX.Element {
 
   const handleLogin = async (values: any) => {
     try {
-      const user = await login(values.email, values.password, rememberMe);
-      saveUserToLocalStorage(user);
+      await loginByEmail(values.email, values.password, rememberMe);
 
       setSuccess('Successfully logged in');
       setError(null);
 
       // Redirect to Profile Setup page
-      router.push('/profilesetup');
+      router.push('/home');
     } catch (error: any) {
       setError(error.message || 'Login Failed');
       setSuccess(null);
