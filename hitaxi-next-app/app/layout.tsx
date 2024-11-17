@@ -9,6 +9,8 @@ import { MapProvider } from '@/app/contex/MapProvider.client';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import ThemeScript from './components/ThemeScript';
+import { TelegramProvider } from './hooks/TelegramProvider';
+import { AuthProvider } from './hooks/AuthProvider';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -29,15 +31,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <StoreProvider>
-        <body className={className}>
-          {/* Wrap the children with Redux Provider */}
-          <ThemeScript />
-          <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-            <NextUIProvider>
-              <MapProvider>{children}</MapProvider>
-            </NextUIProvider>
-          </div>
-        </body>
+        <TelegramProvider>
+            <AuthProvider>
+              <body className={className}>
+                <MapProvider>
+                  {/* Wrap the children with Redux Provider */}
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    <NextUIProvider>{children}</NextUIProvider>
+                  </div>
+                </MapProvider>
+              </body>
+          </AuthProvider>
+        </TelegramProvider>
       </StoreProvider>
     </html>
   );
