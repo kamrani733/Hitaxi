@@ -1,0 +1,63 @@
+'use client';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
+import { ITelegramUser, User } from '../common/types';
+import { loginUserByEmail, loginUserByTelegram, logoutUser, getUser } from '../services/auth';
+
+export interface AuthContextType {
+    user: User | null | undefined;
+    loginByEmail: (email: string, password: string, rememberMe: boolean) => Promise<void>;
+    loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
+    logout: () => void;
+    isAuthenticated: () => boolean;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+interface AuthProviderProps {
+    children: ReactNode;
+}
+
+export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
+    const [user, setUser] = useState<User | null>();
+
+    const loginByEmail = useCallback((email: string, password: string, rememberMe: boolean) => 
+        loginUserByEmail(email, password, rememberMe).then(user => {
+            setUser(user);
+        }), []);
+
+    const loginByTelegram = useCallback((user: ITelegramUser, hash: string) =>
+        loginUserByTelegram(user, hash).then(user => {
+            setUser(user);
+        }), []);
+
+    const logout = useCallback(() =>
+        logoutUser().then(() => {
+            setUser(null);
+        }), []);
+
+    const isAuthenticated = useCallback(() => {
+        return user !== null;
+    }, [user]);
+
+    
+    useEffect(() => {
+        const user = getUser();
+        if (user) {
+            setUser(user);
+        }
+    }, []);
+
+    return (
+        <AuthContext.Provider value={{ user, loginByEmail, loginByTelegram, logout, isAuthenticated }}>
+            {children}
+        </AuthContext.Provider>
+    );
+};
+
+export const useAuth = () => {
+    const context = useContext(AuthContext);
+    if (context === undefined) {
+        throw new Error('useAuth must be used within an AuthProvider');
+    }
+    return context;
+};

@@ -1,9 +1,9 @@
-import { UserType } from '../common/types';
+import { ITelegramUser, User } from '../common/types';
 import api from './api';
 
 export const LOCAL_STORAGE_USER_KEY = 'user';
 
-export async function register(email: string, password: string, rememberMe: boolean, isDriver: boolean = false): Promise<UserType> {
+export async function registerUserByEmail(email: string, password: string, rememberMe: boolean, isDriver: boolean = false): Promise<User> {
     try {
         const response = await api.post('/auth/register', {
             email,
@@ -14,11 +14,11 @@ export async function register(email: string, password: string, rememberMe: bool
     
         return response.data;
     } catch (error: any) {
-        throw new Error(error.response.data.message || "Register Failed");
+        throw new Error("Register Failed");
     }
 }
 
-export async function login(email: string, password: string, rememberMe: boolean): Promise<UserType> {
+export async function loginUserByEmail(email: string, password: string, rememberMe: boolean): Promise<User> {
     try {
         const response = await api.post('/auth/login', {
             email,
@@ -28,36 +28,48 @@ export async function login(email: string, password: string, rememberMe: boolean
     
         return response.data;
     } catch (error: any) {
-        throw new Error(error.response.data.message || "Login Failed");
+        throw new Error("Login Failed");
     }
 }
 
-export async function logout(): Promise<void> {
+export async function loginUserByTelegram(user: ITelegramUser, hash: string): Promise<User> {
+    try {
+        const response = await api.post('/auth/telegram', {
+            id: user.id,
+            firstName: user.first_name,
+            lastName: user.last_name,
+            userName: user.username,
+            languageCode: user.language_code,
+            allowsWriteToPm: user.allows_write_to_pm,
+            photoUrl: user.photo_url,
+            hash: hash,
+        });
+    
+        return response.data;
+    } catch (error: any) {
+        throw new Error("Login Failed");
+    }
+}
+
+export async function logoutUser(): Promise<void> {
     try {
         await api.post('/auth/logout');
     } catch (error: any) {
-        throw new Error(error.response.data.message || "Logout Failed");
+        throw new Error("Logout Failed");
     }
 }
 
-export async function getUser(): Promise<UserType> {
+export function getUser(): User | null {
     // First check local storage
     const storedUser = localStorage.getItem(LOCAL_STORAGE_USER_KEY);
-    
+
     if (storedUser) {
         return JSON.parse(storedUser);
     }
 
-    // If not in local storage, fetch from API
-    try {
-        const response = await api.get('/auth/user');
-        saveUserToLocalStorage(response.data);
-        return response.data;
-    } catch (error: any) {
-        throw new Error(error.response.data.message || "Get User Failed");
-    }
+    return null;
 }
 
-export function saveUserToLocalStorage(user: UserType): void {
+export function saveUserToLocalStorage(user: User): void {
     localStorage.setItem(LOCAL_STORAGE_USER_KEY, JSON.stringify(user));
 }
