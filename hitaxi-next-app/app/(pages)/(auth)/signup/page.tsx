@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { useState } from 'react';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
@@ -9,12 +9,12 @@ import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { register, saveUserToLocalStorage } from '@/app/services/auth';
+import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/app/components/layout/navbar';
 
 export default function Signup(): JSX.Element {
   const router = useRouter();
+  const { registerByEmail } = useAuth();
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,8 +42,7 @@ export default function Signup(): JSX.Element {
 
   const handleRegister = async (values: any) => {
     try {
-      const user = await register(values.email, values.password, rememberMe);
-      saveUserToLocalStorage(user);
+      await registerByEmail(values.email, values.password, rememberMe, false);
 
       setSuccess('Successfully registered');
       setError(null);

@@ -1,12 +1,13 @@
 'use client';
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { ITelegramUser, User } from '../common/types';
-import { loginUserByEmail, loginUserByTelegram, logoutUser, getUser } from '../services/auth';
+import { loginUserByEmail, loginUserByTelegram, logoutUser, registerUserByEmail, getUser } from '../services/auth';
 
 export interface AuthContextType {
     user: User | null | undefined;
     loginByEmail: (email: string, password: string, rememberMe: boolean) => Promise<void>;
     loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
+    registerByEmail: (email: string, password: string, rememberMe: boolean, isDriver: boolean) => Promise<void>;
     logout: () => void;
     isAuthenticated: () => boolean;
 }
@@ -39,6 +40,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return user !== null;
     }, [user]);
 
+    const registerByEmail = useCallback((email: string, password: string, rememberMe: boolean, isDriver: boolean = false) => 
+        registerUserByEmail(email, password, rememberMe, isDriver).then(user => {
+            setUser(user);
+        }), []);
     
     useEffect(() => {
         const user = getUser();
@@ -48,7 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ user, loginByEmail, loginByTelegram, logout, isAuthenticated }}>
+        <AuthContext.Provider value={{ user, loginByEmail, loginByTelegram, logout, registerByEmail, isAuthenticated }}>
             {children}
         </AuthContext.Provider>
     );
