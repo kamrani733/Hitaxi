@@ -1,4 +1,3 @@
-
 // icons:
 import EditProfileIcon from '@/public/svg/setting/profile-edit.svg';
 import AddressProfileIcon from '@/public/svg/setting/profile-address.svg';
@@ -15,7 +14,6 @@ import GoogleIcon from '@/public/svg/payment/google.svg';
 import AppleIcon from '@/public/svg/payment/apple.svg';
 import PaypalIcon from '@/public/svg/payment/paypal.svg';
 import MasterIcon from '@/public/svg/payment/master-card.svg';
-
 
 export const genderOptions = [
   {
@@ -53,6 +51,7 @@ export const settingOptions = [
   {
     label: 'Payment',
     icon: <PaymentProfileIcon className={iconsClassNames} />,
+    href: '/profile/payment',
   },
   {
     label: 'Security',
