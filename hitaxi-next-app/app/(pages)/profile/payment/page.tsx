@@ -1,34 +1,8 @@
 import Navbar from '@/app/components/layout/navbar';
 
-// icon:
-import GoogleIcon from '@/public/svg/payment/google.svg';
-import AppleIcon from '@/public/svg/payment/apple.svg';
-import PaypalIcon from '@/public/svg/payment/paypal.svg';
-import MasterIcon from '@/public/svg/payment/master-card.svg';
-import { ReactElement } from 'react';
+import { PaymentOptions } from '@/app/common/constants';
 
-const data = [
-  {
-    title: 'PayPal',
-    status: true,
-    img: <PaypalIcon />,
-  },
-  {
-    title: 'Google Pay',
-    status: true,
-    img: <GoogleIcon />,
-  },
-  {
-    title: 'Apple Pay',
-    status: true,
-    img: <AppleIcon className="dark:fill-white fill-black" />,
-  },
-  {
-    title: '•••• •••• •••• •••• 4679',
-    status: true,
-    img: <MasterIcon />,
-  },
-];
+import { ReactElement } from 'react';
 
 const Item = ({
   title,
@@ -64,7 +38,7 @@ export default function page() {
         moreOptionEnable
       />
       <div className="flex flex-col gap-[24px] mt-[22px]">
-        {data.map((item, index) => (
+        {PaymentOptions.map((item, index) => (
           <Item
             title={item.title}
             status={item.status}
