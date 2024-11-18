@@ -1,7 +1,11 @@
-import { useRouter } from 'next/router';
+'use client';
+
 import DynamicSvgImage from './DynamicSvgImage';
-import ToggleSwitch from './ToggleSwitch';
 import Link from 'next/link';
+import ThemeSwitch from './ToggleSwitch';
+import { useEffect, useState } from 'react';
+
+//icons
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -16,7 +20,15 @@ type OptionObjType = {
 };
 
 export default function SettingItem({ OptionObj }: propTypes) {
-  const handleToggle = () => {};
+  const handleToggle = (newState: boolean) => {
+    if (newState) {
+      localStorage.setItem('theme', 'dark');
+      document.body.classList.add('dark');
+    } else {
+      localStorage.setItem('theme', 'light');
+      document.body.classList.remove('dark');
+    }
+  };
 
   return (
     <div
@@ -26,6 +38,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
         <DynamicSvgImage
           src={`svg/setting/${OptionObj.icon}`}
           alt="Example SVG"
+          className=""
           width={24}
           height={24}
         />
@@ -37,7 +50,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>English (US)</span> : null}
         {OptionObj.type === 'toggle' ? (
-          <ToggleSwitch initialState={true} onToggle={handleToggle} />
+          <ThemeSwitch onToggle={handleToggle} />
         ) : null}
         {OptionObj.hideArrowIcon ? null : (
           <DynamicSvgImage

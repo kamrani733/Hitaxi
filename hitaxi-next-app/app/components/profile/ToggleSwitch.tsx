@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 
 interface ToggleSwitchProps {
   initialState?: boolean;
   onToggle?: (state: boolean) => void;
 }
 
-const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
-  initialState = false,
-  onToggle,
-}) => {
-  const [isOn, setIsOn] = useState(initialState);
+const ThemeSwitch: React.FC<ToggleSwitchProps> = ({ onToggle }) => {
+  const [isOn, setIsOn] = useState<boolean>();
+
+  useEffect(() => {
+    const theme = localStorage.getItem('theme');
+    theme === 'dark' ? setIsOn(true) : setIsOn(false);
+  }, []);
 
   const handleToggle = () => {
     const newState = !isOn;
@@ -35,4 +39,4 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   );
 };
 
-export default ToggleSwitch;
+export default ThemeSwitch;

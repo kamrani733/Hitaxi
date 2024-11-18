@@ -3,11 +3,12 @@ import { NextUIProvider } from '@nextui-org/react';
 import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
+
 import { MapProvider } from '@/app/contex/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
-// Prevent fontawesome from adding its CSS since we did it manually above:
 import { config } from '@fortawesome/fontawesome-svg-core';
+import ThemeScript from './components/ThemeScript';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,22 +23,22 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const className = `${inter.className} dark`;
+  const className = `${inter.className}`;
   config.autoAddCss = false;
 
   return (
     <html lang="en">
       <StoreProvider>
         <body className={className}>
-          <MapProvider>
-            {/* Wrap the children with Redux Provider */}
-            <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-              <NextUIProvider>{children}</NextUIProvider>
-            </div>
-          </MapProvider>
+          {/* Wrap the children with Redux Provider */}
+          <ThemeScript />
+          <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+            <NextUIProvider>
+              <MapProvider>{children}</MapProvider>
+            </NextUIProvider>
+          </div>
         </body>
       </StoreProvider>
-
     </html>
   );
 }
