@@ -104,7 +104,7 @@ export default function Page() {
             )}
 
             {isShowCalendar ? (
-              <div className="absolute top-[-315px] left-1/2 transform -translate-x-1/2 z-50">
+              <div className="absolute top-[-315px] left-[100%] transform -translate-x-1/2 z-50">
                 <CustomCalendar
                   selectedDate={selectedDate}
                   setSelectedDate={setSelectedDate}

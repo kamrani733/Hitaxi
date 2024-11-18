@@ -3,6 +3,7 @@ import Navbar from '@/app/components/layout/navbar';
 import { PaymentOptions } from '@/app/common/constants';
 
 import { ReactElement } from 'react';
+import Link from 'next/link';
 
 const Item = ({
   title,
@@ -48,8 +49,12 @@ export default function page() {
         ))}
       </div>
 
-      <button className="bg-[#FEBB1B] w-full mt-[100px] h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom">
+      <button className="bg-[#FEBB1B] relative w-full mt-[100px] h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom">
         Add New Card
+        <Link
+          className="absolute w-full h-full top-0"
+          href="/profile/payment/new-card"
+        ></Link>
       </button>
     </div>
   );
