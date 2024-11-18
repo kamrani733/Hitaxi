@@ -40,7 +40,7 @@ export const settingOptions = [
   {
     label: 'Address',
     icon: <AddressProfileIcon className={iconsClassNames} />,
-    href: '/address',
+    href: '/profile/address',
   },
 
   {
