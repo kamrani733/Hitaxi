@@ -17,12 +17,11 @@ const data = [
     title: 'Google Pay',
     status: true,
     img: <GoogleIcon />,
-    dark_img: <GoogleIcon />,
   },
   {
     title: 'Apple Pay',
     status: true,
-    img: <AppleIcon />,
+    img: <AppleIcon className="dark:fill-white fill-black" />,
   },
   {
     title: '•••• •••• •••• •••• 4679',
@@ -74,6 +73,10 @@ export default function page() {
           />
         ))}
       </div>
+
+      <button className="bg-[#FEBB1B] w-full mt-[100px] h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom">
+        Add New Card
+      </button>
     </div>
   );
 }
