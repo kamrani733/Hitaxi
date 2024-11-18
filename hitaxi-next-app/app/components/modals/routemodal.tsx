@@ -37,7 +37,7 @@ export default function RouteModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {' '}
       <form
-        className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 z-100"
+        className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100"
         onSubmit={handleSubmit}
       >
         <div
@@ -97,7 +97,7 @@ export default function RouteModal({
         {/* Submit Button */}
         <button
           type="submit"
-          className="dark:bg-primary rounded-full font-bold p-4 w-full dark:text-dark1"
+          className="bg-primary rounded-full font-bold p-4 w-full dark:text-dark1"
         >
           Countinue to Order
         </button>

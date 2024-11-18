@@ -36,7 +36,7 @@ export default function NotificationItem({
         {notifications.map((notification, index) => (
           <li
             key={index}
-            className="notification-item rounded-lg flex items-center dark:bg-dark2 p-4"
+            className="notification-item rounded-lg flex items-center bg-light2 dark:bg-dark2 p-4"
           >
             <Image
               src={notification.icon}

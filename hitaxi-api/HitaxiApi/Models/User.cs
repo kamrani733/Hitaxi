@@ -1,18 +1,19 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using System.Reflection.Metadata;
+using System.Runtime.InteropServices;
 
 namespace HitaxiApi.Models
 {
-
-
     public class User : IdentityUser
     {
+        public override string? Email { get; set; }
+
         // Google authentication details
         public string? GoogleId { get; set; }
         public string? GoogleEmail { get; set; }
 
         // Telegram authentication details
-        public string? TelegramId { get; set; }
+        public long? TelegramId { get; set; }
         public string? TelegramUsername { get; set; }
 
         // Additional profile details

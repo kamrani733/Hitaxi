@@ -31,4 +31,5 @@ jobs:
           API_NAME: hitaxi-api
           APP_NAME: hitaxi-app
           BOT_NAME: hitaxi-bot
+          ENV_NAME: Production
         run: python3 ./deploy.py

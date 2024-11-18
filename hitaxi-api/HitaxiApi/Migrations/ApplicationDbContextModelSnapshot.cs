@@ -82,8 +82,8 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("longtext");
 
-                    b.Property<string>("TelegramId")
-                        .HasColumnType("longtext");
+                    b.Property<long?>("TelegramId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("TelegramUsername")
                         .HasColumnType("longtext");

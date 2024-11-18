@@ -34,7 +34,12 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
 
-  const { googleMapsService, mapInstance, setRouteMarker } = useMap();
+  const {
+    googleMapsService,
+    mapInstance,
+    setRouteMarker,
+    setUserLocationMarker,
+  } = useMap();
 
   const handleRedirectLocation = useCallback(
     async () => {
@@ -106,7 +111,9 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         mapContainerRef.current as HTMLElement,
         mapOptions
       );
+
       mapInstance.current = map;
+      if (!paramLat) setUserLocationMarker();
       setIsMapInitialized(true); // Set the map as initialized
     }
   };
@@ -116,7 +123,13 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       initializeMap(); // Initialize the map only once
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isClient, isMapInitialized, googleMapsService, location]);
+  }, [
+    isClient,
+    isMapInitialized,
+    googleMapsService,
+    location,
+    setUserLocationMarker,
+  ]);
 
   const fetchPlaceDetails = async () => {
     if (googleMapsService) {

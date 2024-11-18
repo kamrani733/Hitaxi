@@ -31,7 +31,7 @@ export default function LocationInput({
     <>
       {isvisible && (
         <form
-          className="max-w-screen-sm w-full gap-2 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md  dark:bg-dark2 px-4 py-1 z-100"
+          className="max-w-screen-sm w-full bg-light4 gap-2 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md  dark:text-light1 dark:bg-dark2 px-4 py-1 z-50"
           onSubmit={handleSubmit}
         >
           <div
@@ -41,12 +41,15 @@ export default function LocationInput({
           <div className="flex justify-between items-center">
             <input
               type="text"
-              className="text-white bg-transparent flex rounded-l-md w-full text-xs focus:outline-none"
+              className="text-dark1 dark:text-light1 bg-transparent flex rounded-l-md w-full text-xs focus:outline-none"
               placeholder="Where would you go?"
               value={destination}
               onChange={handleInputChange}
             />
-            <button type="submit" className="text-gray-400 p-2 rounded-r-xl">
+            <button
+              type="submit"
+              className="light:text-gray-400 p-2 rounded-r-xl"
+            >
               <FontAwesomeIcon icon={faLocationDot} />
             </button>
           </div>
