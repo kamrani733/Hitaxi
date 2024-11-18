@@ -1,4 +1,7 @@
-﻿using HitaxiApi.DTOs.Auth;
+﻿using Google.Apis.Auth.OAuth2;
+using Google.Apis.Oauth2.v2;
+using Google.Apis.Services;
+using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
@@ -162,6 +165,65 @@ namespace HitaxiApi.Controllers
                 }
 
                 return Ok(UserResponse.MapToDto(newUser));
+            }
+        }
+
+        [HttpPost("google")]
+        public async Task<IActionResult> AuthenticateByGoogle([FromBody] GoogleAuthRequest request)
+        {
+            try
+            {
+                var credential = GoogleCredential.FromAccessToken(request.AccessToken);
+                var service = new Oauth2Service(new BaseClientService.Initializer()
+                {
+                    HttpClientInitializer = credential,
+                    ApplicationName = "HiTaxi",
+                });
+
+                var userinfo = await service.Userinfo.Get().ExecuteAsync();
+                var user = new User
+                {
+                    Email = userinfo.Email,
+                    FirstName = userinfo.GivenName,
+                    LastName = userinfo.FamilyName,
+                    UserName = userinfo.Email,
+                    ProfileImageUrl = userinfo.Picture,
+                    GoogleId = userinfo.Id
+                };
+
+                var userFromDb = await _userManager.FindByEmailAsync(user.Email);
+                if (userFromDb != null)
+                {
+                    await _signInManager.SignInAsync(userFromDb, false);
+                    return Ok(UserResponse.MapToDto(userFromDb));
+                }
+
+                var createResult = await _userManager.CreateAsync(user);
+                if (!createResult.Succeeded)
+                {
+                    foreach (var error in createResult.Errors)
+                    {
+                        Console.WriteLine($"Error: {error.Description}");
+                    }
+                    return BadRequest(createResult.Errors);
+                }
+
+                var roleResult = await _userManager.AddToRoleAsync(user, "User");
+                if (!roleResult.Succeeded)
+                {
+                    foreach (var error in roleResult.Errors)
+                    {
+                        Console.WriteLine($"Error: {error.Description}");
+                    }
+                    return BadRequest(roleResult.Errors);
+                }
+
+                await _signInManager.SignInAsync(user, false);
+                return Ok(user);
+            }
+            catch (Exception ex)
+            {
+                return Unauthorized(ex);
             }
         }
     }

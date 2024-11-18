@@ -11,7 +11,8 @@ export async function registerUserByEmail(email: string, password: string, remem
             rememberMe,
             isDriver
         });
-    
+
+        saveUserToLocalStorage(response.data);
         return response.data;
     } catch (error: any) {
         throw new Error("Register Failed");
@@ -26,6 +27,7 @@ export async function loginUserByEmail(email: string, password: string, remember
             rememberMe
         });
     
+        saveUserToLocalStorage(response.data);
         return response.data;
     } catch (error: any) {
         throw new Error("Login Failed");
@@ -45,6 +47,20 @@ export async function loginUserByTelegram(user: ITelegramUser, hash: string): Pr
             hash: hash,
         });
     
+        saveUserToLocalStorage(response.data);
+        return response.data;
+    } catch (error: any) {
+        throw new Error("Login Failed");
+    }
+}
+
+export async function loginUserByGoogle(accessToken: string): Promise<User> {
+    try {
+        const response = await api.post('/auth/google', {
+            accessToken,
+        });
+    
+        saveUserToLocalStorage(response.data);
         return response.data;
     } catch (error: any) {
         throw new Error("Login Failed");
@@ -54,6 +70,7 @@ export async function loginUserByTelegram(user: ITelegramUser, hash: string): Pr
 export async function logoutUser(): Promise<void> {
     try {
         await api.post('/auth/logout');
+        localStorage.unsetItem(LOCAL_STORAGE_USER_KEY);
     } catch (error: any) {
         throw new Error("Logout Failed");
     }
