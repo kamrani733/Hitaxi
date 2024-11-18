@@ -11,10 +11,11 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
+import { useGoogleLogin } from '@react-oauth/google';
 
 export default function Signup(): JSX.Element {
   const router = useRouter();
-  const { registerByEmail } = useAuth();
+  const { registerByEmail, loginByGoogle } = useAuth();
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +55,25 @@ export default function Signup(): JSX.Element {
       setSuccess(null);
     }
   };
+  
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (response: any) => {
+      try {
+        await loginByGoogle(response.access_token);
+
+        setSuccess('Successfully registered');
+        setError(null);
+        
+        router.push('/home');
+      } catch (error: any) {
+        setError(error.message || 'Register Failed');
+        setSuccess(null);
+      }
+    },
+    onError: () => {
+      setError('Login Failed');
+    }
+  });
 
   return (
 
@@ -142,7 +162,9 @@ export default function Signup(): JSX.Element {
             </div>
 
             <div className="flex flex-col items-center justify-center">
-              <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base ">
+              <button 
+                onClick={() => googleLogin()}
+                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base ">
                 <GoogleIcon />
               </button>
             </div>

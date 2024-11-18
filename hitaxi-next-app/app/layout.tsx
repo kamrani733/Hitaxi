@@ -10,6 +10,7 @@ import { config } from '@fortawesome/fontawesome-svg-core';
 import ThemeScript from './components/ThemeScript';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -25,6 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const className = `${inter.className}`;
+  const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
+  
   config.autoAddCss = false;
 
   return (
@@ -33,13 +36,15 @@ export default function RootLayout({
         <body className={className}>
           <TelegramProvider>
             <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                 <MapProvider>
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     {children}
                   </div>
-                </MapProvider>
+                </MapProvider>      
+              </GoogleOAuthProvider>
             </AuthProvider>
           </TelegramProvider>
         </body>
