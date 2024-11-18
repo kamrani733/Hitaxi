@@ -1,22 +1,31 @@
 'use client';
 
-import Image from 'next/image';
 import LoaderIcon from '@/public/svg/loader.svg';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import LogoSvg from './LogoSvg';
+import { useTelegram } from '@/app/hooks/TelegramProvider';
+import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function Splash() {
   const router = useRouter();
+  const { webApp } = useTelegram();
+  const { user, loginByTelegram } = useAuth();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      router.push('/welcome');
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [router]);
+    if (user) {
+      router.push('/home');
+    } else if (webApp) {
+      loginByTelegram(webApp.initDataUnsafe.user, webApp.initDataUnsafe.hash)
+        .then((user) => {
+          router.push('/home');
+        })
+        .catch((error) => {
+          router.push('/welcome');
+        });
+    }
+  }, [router, user, webApp, loginByTelegram]);
 
   return (
     <div className="flex flex-col items-center justify-center flex-grow p-10">

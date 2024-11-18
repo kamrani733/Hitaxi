@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { NextUIProvider } from '@nextui-org/react';
 import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
@@ -9,6 +8,9 @@ import { MapProvider } from '@/app/contex/MapProvider.client';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import ThemeScript from './components/ThemeScript';
+import { TelegramProvider } from './hooks/TelegramProvider';
+import { AuthProvider } from './hooks/AuthProvider';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -24,19 +26,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const className = `${inter.className}`;
+  const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
+  
   config.autoAddCss = false;
 
   return (
     <html lang="en">
-      <StoreProvider>
+      <StoreProvider>   
         <body className={className}>
-          {/* Wrap the children with Redux Provider */}
-          <ThemeScript />
-          <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-            <NextUIProvider>
-              <MapProvider>{children}</MapProvider>
-            </NextUIProvider>
-          </div>
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <MapProvider>
+                  {/* Wrap the children with Redux Provider */}
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    {children}
+                  </div>
+                </MapProvider>      
+              </GoogleOAuthProvider>
+            </AuthProvider>
+          </TelegramProvider>
         </body>
       </StoreProvider>
     </html>

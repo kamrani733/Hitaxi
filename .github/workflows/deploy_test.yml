@@ -31,4 +31,5 @@ jobs:
           API_NAME: hitaxi-test-api
           APP_NAME: hitaxi-test-app
           BOT_NAME: hitaxi-test-bot
+          ENV_NAME: Test
         run: python3 ./deploy.py

@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
+using HitaxiApi.Utils;
 
 internal class Program
 {
@@ -15,9 +17,13 @@ internal class Program
         /**
          * Configure Identity with Role
          */
-        services.AddIdentity<User, IdentityRole>()
+        services.AddIdentity<User, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = false;
+            })
             .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders();
+            .AddDefaultTokenProviders()
+            .AddUserValidator<UserValiator>();
 
         /**
          * Add Google authentication
@@ -82,24 +88,14 @@ internal class Program
          */
         services.AddCors(options =>
         {
-            /*
-            options.AddPolicy("AllowAllOrigins",
-                builder =>
-                {
-                    builder.AllowAnyOrigin()
-                           .AllowAnyHeader()
-                           .AllowAnyMethod();
-                });
-            */
-
-            options.AddPolicy("AllowSpecificOrigins",
-                policy =>
-                {
-                    policy.WithOrigins("http://localhost:3000")
-                          .AllowAnyHeader()
-                          .AllowAnyMethod()
-                          .AllowCredentials();
-                });
+            options.AddPolicy("AllowSpecificOrigins", builder =>
+            {
+                var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
+                builder.WithOrigins(corsOrigins)
+                       .AllowAnyMethod()
+                       .AllowAnyHeader()
+                       .AllowCredentials();
+            });
         });
 
         /**
