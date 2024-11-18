@@ -12,6 +12,8 @@ namespace HitaxiApi.DTOs.Responses
 
         public string FullName { get; set; } = string.Empty;
 
+        public string? ProfileImageUrl {  get; set; }
+
         public static UserResponse MapToDto(User user)
         {
             return new UserResponse
@@ -19,7 +21,8 @@ namespace HitaxiApi.DTOs.Responses
                 Id = user.Id,
                 UserName = user.UserName ?? "",
                 Email = user.Email ?? "",
-                FullName = user.FirstName + " " + user.LastName
+                FullName = user.FirstName + " " + user.LastName,
+                ProfileImageUrl = user.ProfileImageUrl
             };
         }
     }
