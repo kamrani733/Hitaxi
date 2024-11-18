@@ -1,10 +1,6 @@
 """ Import modules """
 
-from telegram import (
-    Update,
-    InlineKeyboardButton,
-    ReplyKeyboardMarkup,
-)
+from telegram import Update
 from telegram.ext import (
     Application,
     CommandHandler,
@@ -13,7 +9,13 @@ from telegram.ext import (
     MessageHandler,
     CallbackContext,
 )
-from telebot.config import config
+
+HELP_SENTENCE = """
+🚖 Welcome, Dear Traveler! 🎉\n
+You are about to experience the first-ever taxi service on Telegram! 🎊 We pride ourselves on providing unmatched simplicity and convenience for all your journeys. 🌟\n
+Let’s embark together! Allow us to take you where you need to go. 🚗💨 We handle everything, ensuring a smooth ride.\n
+Click 'Open' to launch the app and effortlessly book your first ride!
+"""
 
 
 # Start command handler
@@ -21,24 +23,7 @@ async def on_start(
     update: Update, context: CallbackContext  # pylint: disable=unused-argument
 ) -> None:
     """Start command handler"""
-    # Create a custom keyboard
-    keyboard = [
-        [
-            InlineKeyboardButton("Open Web App", web_app={"url": config["WEBAPP_URL"]}),
-        ],
-        [
-            InlineKeyboardButton("Settings", callback_data="on_settings"),
-        ],
-        [
-            InlineKeyboardButton("Help", callback_data="on_help"),
-        ],
-    ]
-
-    reply_markup = ReplyKeyboardMarkup(keyboard)
-    await update.message.reply_text(
-        "Welcome to the taxi bot! Click Open Web App button to explore features.",
-        reply_markup=reply_markup,
-    )
+    await update.message.reply_text(HELP_SENTENCE)
 
 
 # Help command handler
@@ -46,24 +31,7 @@ async def on_help(
     update: Update, context: CallbackContext  # pylint: disable=unused-argument
 ) -> None:
     """Help command handler"""
-    # Send the message with the inline keyboard
-    await update.message.reply_text(
-        """
-        HiTaxi - Your Smart Taxi Assistant on Telegram! 🚖✨
-
-        HiTaxi simplifies your travel with easy ride booking, real-time updates, 
-        and customizable preferences—all via Telegram. Here’s what it offers:
-
-        - **Book a Taxi**: Request a ride with a command.
-        - **Track Your Ride**: Real-time location and updates.
-        - **Payment Integration**: Pay easily or choose cash.
-        - **Ride History**: Manage past trips.
-        - **Driver Ratings**: Rate and review drivers.
-        - **24/7 Support**: Assistance anytime.
-
-        Start a chat and use /start to explore more features!
-        """
-    )
+    await update.message.reply_text(HELP_SENTENCE)
 
 
 # Callback query handler

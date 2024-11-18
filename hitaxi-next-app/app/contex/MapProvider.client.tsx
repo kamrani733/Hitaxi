@@ -135,6 +135,8 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
         const { AdvancedMarkerElement }: any =
           await google.maps.importLibrary('marker');
+
+        clearMarkers();
         const UserLocationIcon = document.createElement('img');
         UserLocationIcon.src = '/svg/user-location-icon.svg';
 
@@ -144,7 +146,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
           title: 'You are here!',
           content: UserLocationIcon,
         });
-        clearMarkers();
         markersRef.current.push(userMarker);
       });
     }

@@ -20,7 +20,7 @@ export default function SideNav() {
 
   return (
     <div
-      className="fixed bottom-0 max-w-screen-sm  gap-2 flex flex-col w-full rounded-t-3xl roun dark:bg-dark1 z-30 transition-all duration-300"
+      className="fixed bottom-0 max-w-screen-sm  gap-2 flex flex-col w-full rounded-t-3xl roun dark:bg-dark2 bg-light2 z-100 transition-all duration-300"
       style={{ height: '4.5rem' }} // Toggle height based on state
     >
       <SideNavItems>
