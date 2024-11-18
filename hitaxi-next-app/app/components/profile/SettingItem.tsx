@@ -3,9 +3,7 @@
 import DynamicSvgImage from './DynamicSvgImage';
 import Link from 'next/link';
 import ThemeSwitch from './ToggleSwitch';
-import { useEffect, useState } from 'react';
-
-//icons
+import { ReactElement, useEffect, useState } from 'react';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -13,7 +11,7 @@ interface propTypes {
 
 type OptionObjType = {
   label: string;
-  icon?: string;
+  icon?: ReactElement;
   href?: string;
   type?: string;
   hideArrowIcon?: boolean;
@@ -35,13 +33,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
     >
       <div className="flex gap-[16px] w-fit items-center">
-        <DynamicSvgImage
-          src={`svg/setting/${OptionObj.icon}`}
-          alt="Example SVG"
-          className=""
-          width={24}
-          height={24}
-        />
+        {OptionObj.icon}
         <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>
           {OptionObj.label}
         </span>
