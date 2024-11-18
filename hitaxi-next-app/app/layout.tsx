@@ -30,19 +30,19 @@ export default function RootLayout({
   return (
     <html lang="en">
       <StoreProvider>   
-        <TelegramProvider>
-          <AuthProvider>
-            <body className={className}>
-              <MapProvider>
-                {/* Wrap the children with Redux Provider */}
-                <ThemeScript />
-                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                  {children}
-                </div>
-              </MapProvider>
-            </body>
-          </AuthProvider>
-        </TelegramProvider>
+        <body className={className}>
+          <TelegramProvider>
+            <AuthProvider>
+                <MapProvider>
+                  {/* Wrap the children with Redux Provider */}
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    {children}
+                  </div>
+                </MapProvider>
+            </AuthProvider>
+          </TelegramProvider>
+        </body>
       </StoreProvider>
     </html>
   );
