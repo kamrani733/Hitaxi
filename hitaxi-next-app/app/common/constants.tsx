@@ -60,6 +60,7 @@ export const settingOptions = [
   {
     label: 'Language',
     icon: <LanguageProfileIcon className={iconsClassNames} />,
+    href: '/profile/language',
     type: 'select',
   },
   {
