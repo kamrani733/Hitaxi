@@ -19,9 +19,11 @@ import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
+import { getUser } from '@/app/services/auth';
 
 export default function ProfileSetup(): JSX.Element {
   const router = useRouter();
+  const [userEmail, setUserEmail] = useState<string>('');
   const formik = useFormik({
     initialValues: {
       fullName: '',
@@ -43,6 +45,13 @@ export default function ProfileSetup(): JSX.Element {
       // router.push("/profilesetup");
     },
   });
+
+  useEffect(() => {
+    const userInfo = getUser();
+    if (userInfo) {
+      setUserEmail(userInfo.email);
+    }
+  }, []);
 
   const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] =
     useState<boolean>(false);
@@ -102,7 +111,7 @@ export default function ProfileSetup(): JSX.Element {
           <EmailInput
             className="w-full"
             name="email"
-            value=""
+            value={userEmail}
             readOnly={true}
             iconRight={true}
           />
