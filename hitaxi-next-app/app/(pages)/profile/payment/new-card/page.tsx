@@ -11,6 +11,7 @@ import CustomCalendar from '@/app/components/profile/CustomCalendar';
 
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';
+import CustomBT from '@/app/components/Button/CustomBT';
 
 export default function Page() {
   const [cardName, setCardName] = useState<string>('Andrew Ainsley');
@@ -129,9 +130,7 @@ export default function Page() {
         </div>
       </div>
 
-      <button className="bg-[#FEBB1B] w-full h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom mt-[54px]">
-        Add Card
-      </button>
+      <CustomBT title="Add Card" />
     </div>
   );
 }
