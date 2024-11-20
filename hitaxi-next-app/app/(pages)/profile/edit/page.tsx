@@ -15,17 +15,38 @@ import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
 import CustomBT from '@/app/components/Button/CustomBT';
 
+// data:
+import Countries from '@/app/data/countries.json';
+
+type Country = {
+  name: string;
+  code: string;
+  emoji: string;
+  unicode: string;
+  image: string;
+  dial_code: string;
+};
+
 export default function Page() {
   const [name, setName] = useState<string>('Andrew');
   const [lastName, setLastName] = useState<string>('Ainsley');
   const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
-  const [phoneNumber, setPhoneNumber] = useState<string>('+1 111 467 378 399');
-  const [country, setCountry] = useState<Selection>(new Set(['1']));
+  const [phoneNumber, setPhoneNumber] = useState<string>('111 467 378 399');
   const [gender, setGender] = useState<Selection>(new Set(['1']));
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
   );
+
+  const [selectedCountry, setSelectedCountry] = useState<Country>({
+    name: 'United States',
+    code: 'US',
+    emoji: '🇺🇸',
+    unicode: 'U+1F1FA U+1F1F8',
+    image: 'US.svg',
+    dial_code: '+1',
+  });
+  const [country, setCountry] = useState<Selection>(new Set(['US']));
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -54,6 +75,10 @@ export default function Page() {
   const SelectorIconCustom = () => {
     return <SelectorIcon className="dark:fill-white fill-black" />;
   };
+
+  useEffect(() => {
+    console.log(selectedCountry);
+  }, [selectedCountry]);
 
   return (
     <div className="mb-[48px]">
@@ -126,6 +151,7 @@ export default function Page() {
 
         <Select
           label=""
+          items={Countries}
           className="w-full"
           style={{
             borderRadius: '12px',
@@ -136,16 +162,26 @@ export default function Page() {
           }}
           classNames={{ selectorIcon: 'mr-2' }}
           selectorIcon={<SelectorIconCustom />}
-          onSelectionChange={setCountry}
           selectedKeys={country}
         >
-          <SelectItem key={1}> United States </SelectItem>
-          <SelectItem key={2}> Country 2 </SelectItem>
-          <SelectItem key={3}> Country 3 </SelectItem>
-          <SelectItem key={4}> Country 4 </SelectItem>
+          {(Countries) => (
+            <SelectItem
+              onClick={() => {
+                setSelectedCountry(Countries);
+              }}
+              key={Countries.code}
+              startContent={
+                <span className="text-[28px]">{Countries.emoji}</span>
+              }
+            >
+              {Countries.name}
+            </SelectItem>
+          )}
         </Select>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] flex gap-2 items-center">
+          <span className="text-[26px]">{selectedCountry.emoji}</span>
+          <span className="">{selectedCountry.dial_code}</span> -
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"

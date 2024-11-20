@@ -25,6 +25,7 @@
     "@nextui-org/tabs": "^2.0.37",
     "@nextui-org/theme": "^2.2.11",
     "@nextui-org/tooltip": "^2.0.41",
+    "@react-aria/i18n": "^3.12.3",
     "@react-google-maps/api": "^2.20.3",
     "@react-oauth/google": "^0.12.1",
     "@reduxjs/toolkit": "^2.3.0",
