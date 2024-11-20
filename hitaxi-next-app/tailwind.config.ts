@@ -44,6 +44,7 @@ const config: Config = {
         dark7: '#C4C6CC',
         dark8: '#E2E4E9',
         dark9: '#1f2937',
+        light0: '#FAFAFA',
         light1: '#F5F7FA',
         light2: '#F9FAFB',
         light3: '#FDFDFD',

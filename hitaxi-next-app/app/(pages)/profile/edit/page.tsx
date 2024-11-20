@@ -38,15 +38,8 @@ export default function Page() {
     parseDate('2024-03-07')
   );
 
-  const [selectedCountry, setSelectedCountry] = useState<Country>({
-    name: 'United States',
-    code: 'US',
-    emoji: '🇺🇸',
-    unicode: 'U+1F1FA U+1F1F8',
-    image: 'US.svg',
-    dial_code: '+1',
-  });
-  const [country, setCountry] = useState<Selection>(new Set(['US']));
+  const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
+  const [country, setCountry] = useState<Selection>(new Set(['AD']));
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -85,7 +78,7 @@ export default function Page() {
       <div className="flex flex-col gap-[24px]">
         <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -96,7 +89,7 @@ export default function Page() {
           />
         </div>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -109,7 +102,7 @@ export default function Page() {
 
         <div
           onClick={showCalendar}
-          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
+          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
         >
           <span className="hover:scale-105 transition-all cursor-pointer">
             {!selectedDate ? 'Wed Nov 06 2024' : renderSelectedDate()}
@@ -137,7 +130,7 @@ export default function Page() {
           ) : null}
         </div>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] flex justify-between">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex justify-between">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -179,7 +172,7 @@ export default function Page() {
           )}
         </Select>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] flex gap-2 items-center">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex gap-2 items-center">
           <span className="text-[26px]">{selectedCountry.emoji}</span>
           <span className="">{selectedCountry.dial_code}</span> -
           <input
