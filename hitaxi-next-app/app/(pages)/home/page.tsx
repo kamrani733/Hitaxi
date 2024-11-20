@@ -70,6 +70,7 @@ const Home: React.FC = () => {
       console.error('Google Maps Service is not initialized');
     }
   };
+
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
   };
@@ -112,6 +113,7 @@ const Home: React.FC = () => {
         <LocationInput
           toggleAddressInput={toggleAddressInput}
           isvisible={isLocationInputVisible}
+          isModalVisible={showRouteModalHome}
         />
 
         {!isLocationInputVisible && (
