@@ -21,7 +21,8 @@ const Home: React.FC = () => {
   }, []);
   const searchParams = useSearchParams();
   const paramName = isClient ? searchParams.get('name') : null;
-  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
+    useState<boolean>(false);
   const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
@@ -94,16 +95,16 @@ const Home: React.FC = () => {
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
-          setModalOpen={setModalOpen}
+          setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
         <LocationErrorBanner
           isBannerVisible={isBannerVisible}
           setBannerVisible={setBannerVisible}
         />
-        {isModalOpen && (
+        {isModalEnableLocationOpen && (
           <EnableLocationModal
-            isOpen={isModalOpen}
+            isOpen={isModalEnableLocationOpen}
             onEnableLocation={() => handleNotNow()}
             onNotNow={handleNotNow}
           />

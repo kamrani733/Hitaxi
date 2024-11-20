@@ -194,6 +194,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         setUserLocationMarker,
         getCurrentLocation,
         distanceInKm,
+        clearMarkers,
       }}
     >
       {children}

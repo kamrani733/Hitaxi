@@ -1,10 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/app/lib/store';
 import { addAddress } from '@/app/lib/features/AddressSlice';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
+import CustomLocation from '../maps/CustomLocation';
 
 type Address = {
   name: string;
@@ -32,6 +33,14 @@ export default function RouteModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit && onSubmit();
+  };
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<Address | null>(null);
+
+  const handleEditClick = (address: Address) => {
+    setEditingAddress(address);
+    setIsEditing(true);
+    console.log('lj');
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -82,7 +91,12 @@ export default function RouteModal({
                 <h3 className="font-bold">{fromAddress.name}</h3>
                 <p className="dark:text-dark7">{fromAddress.description}</p>
               </div>
-              <EditIcon />
+              <button
+                onClick={() => handleEditClick(fromAddress)}
+                className="cursor-pointer"
+              >
+                <EditIcon />
+              </button>{' '}
             </div>
 
             <div className="flex items-center p-3 justify-between rounded-md w-full">
@@ -90,7 +104,12 @@ export default function RouteModal({
                 <h3>{toAddress.name}</h3>
                 <p className="dark:text-dark7">{toAddress.description}</p>
               </div>
-              <EditIcon />
+              <button
+                onClick={() => handleEditClick(toAddress)}
+                className="cursor-pointer"
+              >
+                <EditIcon />
+              </button>{' '}
             </div>
           </div>
         </div>
@@ -102,6 +121,7 @@ export default function RouteModal({
           Countinue to Order
         </button>
       </form>
+      {isEditing && <CustomLocation address={editingAddress} />}
     </div>
   );
 }

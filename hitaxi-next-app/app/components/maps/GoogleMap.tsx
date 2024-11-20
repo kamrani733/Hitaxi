@@ -26,10 +26,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     description: '',
   });
 
-  useEffect(() => {
-    setIsClient(true); // Ensure client-side only logic
-  }, []);
-
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
@@ -43,38 +39,48 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     setUserLocationMarker,
   } = useMap();
 
+  useEffect(() => {
+    setIsClient(true); // Ensure client-side only logic
+  }, []);
   const handleRedirectLocation = useCallback(async () => {
+    // Only proceed if we haven't cleared the map, the map is initialized, and googleMapsService is available
     if (clearMap || !isMapInitialized || !googleMapsService) return;
 
+    // Check if lat and lng are available before proceeding
     if (paramLat && paramLng && setRouteMarker) {
-      setShowRouteModal(true);
-      setClearMap(false);
+      setShowRouteModal(true); // This triggers re-render, make sure it's necessary
+      setClearMap(false); // Ensure we aren't resetting the map unnecessarily
 
       const destination = {
         lat: parseFloat(paramLat),
         lng: parseFloat(paramLng),
       };
 
+      // Calculate the distance if destination is set
       const distance = await googleMapsService.calculateDistance(
         destination,
         currentLocation
       );
 
+      // Update state only if necessary (avoid updating unnecessarily)
       if (distance?.distance) {
-        const routedistanceInKm = parseFloat(distance.distance) / 1000; // Parse the string
-        setDistanceInKm(routedistanceInKm); // Update state
+        const routedistanceInKm = parseFloat(distance.distance) / 1000;
+        setDistanceInKm(routedistanceInKm);
       }
 
+      // Set the route marker and user location marker
       if (setRouteMarker) {
         await setRouteMarker(location, destination);
         setUserLocationMarker();
       }
     }
   }, [
+    clearMap,
     isMapInitialized,
-    paramLat,
-    setRouteMarker,
     googleMapsService,
+    paramLat,
+    paramLng,
+    setRouteMarker,
     currentLocation,
   ]);
 
