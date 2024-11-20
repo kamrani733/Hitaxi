@@ -13,6 +13,7 @@ import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
+import CustomBT from '@/app/components/Button/CustomBT';
 
 export default function Page() {
   const [name, setName] = useState<string>('Andrew');
@@ -174,9 +175,7 @@ export default function Page() {
           <SelectItem key={2}> Female </SelectItem>
         </Select>
 
-        <button className="bg-[#FEBB1B] w-full h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom mt-[54px]">
-          Update
-        </button>
+        <CustomBT title="Update" />
       </div>
     </div>
   );
