@@ -1,0 +1,66 @@
+[
+  {
+    "id": 0,
+    "name": "Tynisha Obey",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "01.png",
+    "isInvited": true
+  },
+  {
+    "id": 1,
+    "name": "Florencio Dorrance",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "02.png"
+  },
+  {
+    "id": 2,
+    "name": "Chantal Shelburne",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "03.png"
+  },
+  {
+    "id": 3,
+    "name": "Maryland Winkles",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "04.png"
+  },
+  {
+    "id": 4,
+    "name": "Rodolfo Goode",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "05.png"
+  },
+  {
+    "id": 5,
+    "name": "Benny Spanbauer",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "06.png",
+    "isInvited": true
+  },
+  {
+    "id": 6,
+    "name": "Tyra Dhillony",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "07.png",
+    "isInvited": true
+  },
+  {
+    "id": 7,
+    "name": "Pedro Huard",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "08.png"
+  },
+  {
+    "id": 8,
+    "name": "Tynisha Obey",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "09.png",
+    "isInvited": true
+  },
+  {
+    "id": 9,
+    "name": "Clinton Mcclure",
+    "phoneNumber": "+1-300-555-0135",
+    "img": "10.png"
+  }
+]

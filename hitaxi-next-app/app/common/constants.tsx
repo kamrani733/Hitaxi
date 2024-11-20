@@ -82,6 +82,7 @@ export const settingOptions = [
   {
     label: 'Invite Friends',
     icon: <InviteProfileIcon className={iconsClassNames} />,
+    href: '/profile/invite-friend',
   },
   {
     label: 'Logout',
