@@ -79,7 +79,7 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return Ok(new { Message = "Logout successful" });
+            return Ok("Logout successful");
         }
 
         [HttpGet("user")]

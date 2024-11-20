@@ -7,8 +7,19 @@ import SettingItem from '@/app/components/profile/SettingItem';
 
 //data:
 import { settingOptions } from '@/app/common/constants';
+import { useAuth } from '@/app/hooks/AuthProvider';
+import { useRouter } from 'next/navigation';
 
-export default function page() {
+export default function Page() {
+  const router = useRouter();
+  const { logout } = useAuth();
+
+  const handleLogout = () => {
+    logout().then(() => {
+      router.push('/login');
+    })
+  };
+
   return (
     <div className="mb-[90px]">
       <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
@@ -21,7 +32,9 @@ export default function page() {
         <span className="w-full h-0 border border-[#35383F] block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) => (
-            <SettingItem key={index} OptionObj={item} />
+            item.type === 'logout' 
+              ? <SettingItem key={index} OptionObj={item} onClick={() => handleLogout()}/>  
+              : <SettingItem key={index} OptionObj={item}/>
           ))}
         </div>
       </div>

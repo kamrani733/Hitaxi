@@ -16,7 +16,7 @@ export interface AuthContextType {
     loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
     loginByGoogle: (accessToken: string) => Promise<void>;
     registerByEmail: (email: string, password: string, rememberMe: boolean, isDriver: boolean) => Promise<void>;
-    logout: () => void;
+    logout: () => Promise<void>;
     isAuthenticated: () => boolean;
 }
 
