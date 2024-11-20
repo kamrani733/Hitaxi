@@ -46,7 +46,7 @@ export default function RouteModal({
         />{' '}
         <div className="w-full p-2 pt-4 flex justify-between items-center">
           <p className="text-left">Distance</p>
-          <p className="dark:text-dark7 pr-2">{distanceInKm} km</p>
+          <p className="dark:text-dark7 pr-2">{distanceInKm.toFixed(2)} km</p>
         </div>
         <hr className="w-full my-2 h-[0.5px] bg-gray-800" />
         {/* Input forms */}

@@ -69,14 +69,6 @@ export default function Search() {
     if (typingTimeout) clearTimeout(typingTimeout);
   };
 
-  const onKeyPress = (button: string) => {
-    if (button === '{bksp}') {
-      setSearchValue((prev) => prev.slice(0, -1));
-    } else {
-      setSearchValue((prev) => prev + button);
-    }
-  };
-
   const handleFinishSearch = () => {
     setFinishSearch(true);
   };

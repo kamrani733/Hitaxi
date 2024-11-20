@@ -23,9 +23,27 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     lng: number;
   } | null>(null); // Store current user location
 
+  const userLocationMarkerRef = useRef<google.maps.Marker | null>(null); // Separate reference for user location marker
+
   const clearMarkers = () => {
+    markersRef.current.forEach((marker) => {
+      if (marker !== userLocationMarkerRef.current) {
+        marker.setMap(null);
+      }
+    });
+    markersRef.current = markersRef.current.filter(
+      (marker) => marker === userLocationMarkerRef.current
+    ); // Keep only the user location marker
+  };
+
+  const clearMap = () => {
+    // Clear all markers including the user location marker
     markersRef.current.forEach((marker) => marker.setMap(null));
     markersRef.current = [];
+    if (userLocationMarkerRef.current) {
+      userLocationMarkerRef.current.setMap(null);
+      userLocationMarkerRef.current = null;
+    }
   };
 
   const getCurrentLocation = async () => {
@@ -136,7 +154,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         const { AdvancedMarkerElement }: any =
           await google.maps.importLibrary('marker');
 
-        clearMarkers();
+        // clearMarkers();
         const UserLocationIcon = document.createElement('img');
         UserLocationIcon.src = '/svg/user-location-icon.svg';
 
@@ -147,6 +165,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
           content: UserLocationIcon,
         });
         markersRef.current.push(userMarker);
+        userLocationMarkerRef.current = userMarker; // Update the reference
       });
     }
   };

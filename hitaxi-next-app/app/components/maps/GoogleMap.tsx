@@ -34,6 +34,9 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
 
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [distanceInKm, setDistanceInKm] = useState(0);
+
   const {
     googleMapsService,
     mapInstance,
@@ -41,50 +44,45 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     setUserLocationMarker,
   } = useMap();
 
-  const handleRedirectLocation = useCallback(
-    async () => {
-      if (clearMap || !isMapInitialized || !googleMapsService) return;
+  const handleRedirectLocation = useCallback(async () => {
+    if (clearMap || !isMapInitialized || !googleMapsService) return;
 
-      if (paramLat && paramLng && setRouteMarker) {
-        setShowRouteModal(true);
-        setClearMap(false);
-        const destination = {
-          lat: parseFloat(paramLat),
-          lng: parseFloat(paramLng),
-        };
-        const distance = await googleMapsService.calculateDistance(
-          destination,
-          currentLocation
-        );
+    if (paramLat && paramLng && setRouteMarker) {
+      setShowRouteModal(true);
+      setClearMap(false);
 
-        if (distance && typeof distance.distance === 'number') {
-          const distanceInKm = parseFloat(
-            (distance.distance / 1000).toFixed(2)
-          );
-          setDistanceInKm(distanceInKm);
-        }
-        if (setRouteMarker) {
-          await setRouteMarker(location, destination);
-        }
+      const destination = {
+        lat: parseFloat(paramLat),
+        lng: parseFloat(paramLng),
+      };
+
+      const distance = await googleMapsService.calculateDistance(
+        destination,
+        currentLocation
+      );
+
+      if (distance?.distance) {
+        const routedistanceInKm = parseFloat(distance.distance) / 1000; // Parse the string
+        setDistanceInKm(routedistanceInKm); // Update state
+        console.log('Distance in KM:', routedistanceInKm, distanceInKm);
       }
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      clearMap,
-      isMapInitialized,
-      paramLat,
-      setRouteMarker,
-      googleMapsService,
-      currentLocation,
-    ]
-  );
+
+      if (setRouteMarker) {
+        await setRouteMarker(location, destination);
+        setUserLocationMarker();
+      }
+    }
+  }, [
+    isMapInitialized,
+    paramLat,
+    setRouteMarker,
+    googleMapsService,
+    currentLocation,
+  ]);
 
   useEffect(() => {
     handleRedirectLocation();
   }, [paramName, handleRedirectLocation]);
-
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const [distanceInKm, setDistanceInKm] = useState(0);
 
   const initializeMap = async () => {
     if (googleMapsService && !isMapInitialized) {
