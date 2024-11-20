@@ -19,30 +19,49 @@ import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser } from '@/app/services/auth';
+import { getUser, loginUserByEmail } from '@/app/services/auth';
+import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function ProfileSetup(): JSX.Element {
   const router = useRouter();
+  const { setupProfile } = useAuth();
   const [userEmail, setUserEmail] = useState<string>('');
   const formik = useFormik({
     initialValues: {
-      fullName: '',
-      nickName: '',
+      firstName: '',
+      lastName: '',
       dateOfBirth: '',
       phoneNumber: '',
       gender: 'male',
       avatar: undefined,
     },
     validationSchema: Yup.object().shape({
-      fullName: Yup.string().required('Required'),
-      nickName: Yup.string().required('Required'),
+      firstName: Yup.string().required('Required'),
+      lastName: Yup.string().required('Required'),
       phoneNumber: Yup.string().required('Required'),
       gender: Yup.string().required('Required'),
     }),
-    onSubmit: (values) => {
-      console.log(values);
-      openCongratulationsModal();
-      // router.push("/profilesetup");
+    onSubmit: async (values) => {
+      try {
+        await loginUserByEmail('mohisa34@gmail.com', '1234567MM@', true);
+
+        // Call setupProfile with the form values and userEmail
+        await setupProfile(
+          values.firstName,
+          values.lastName,
+          values.dateOfBirth,
+          userEmail, // Use the email retrieved from context
+          values.phoneNumber,
+          values.gender
+        );
+
+        // Open congratulations modal after successful profile setup
+        // openCongratulationsModal();
+        // router.push("/profilesetup");
+      } catch (error) {
+        console.error('Profile setup failed:', error);
+        // Handle errors appropriately (e.g., show an error message to the user)
+      }
     },
   });
 
@@ -80,22 +99,22 @@ export default function ProfileSetup(): JSX.Element {
 
           <TextInput
             className="w-full"
-            name="fullName"
-            placeholder="Full Name"
-            value={formik.values.fullName}
+            name="firstName" // Should be lowercase "firstName"
+            placeholder="First Name"
+            value={formik.values.firstName}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            errors={formik.errors.fullName}
+            errors={formik.errors.firstName}
           />
 
           <TextInput
             className="w-full"
-            name="nickName"
-            placeholder="Nick Name"
-            value={formik.values.nickName}
+            name="lastName"
+            placeholder="Last Name"
+            value={formik.values.lastName}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            errors={formik.errors.nickName}
+            errors={formik.errors.lastName}
           />
 
           <DateInput

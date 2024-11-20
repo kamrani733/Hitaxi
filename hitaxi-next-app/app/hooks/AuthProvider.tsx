@@ -16,6 +16,7 @@ import {
   registerUserByEmail,
   getUser,
   resetPassword,
+  setupProfileUpdate,
 } from '../services/auth';
 
 export interface AuthContextType {
@@ -27,6 +28,14 @@ export interface AuthContextType {
   ) => Promise<void>;
   loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
   loginByGoogle: (accessToken: string) => Promise<void>;
+  setupProfile: (
+    fullName: string,
+    lastName: string,
+    dateOfBirth: string,
+    email: string,
+    phoneNumber: string,
+    gender: string
+  ) => Promise<void>;
   registerByEmail: (
     email: string,
     password: string,
@@ -37,7 +46,7 @@ export interface AuthContextType {
   requestPasswordReset: (
     newPassword: string,
     rememberMe: boolean
-  ) => Promise<void>;
+  ) => Promise<User>;
 
   isAuthenticated: () => boolean;
 }
@@ -76,6 +85,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     []
   );
 
+  const setupProfile = useCallback(
+    (
+      firstName: string,
+      lastName: string,
+      dateOfBirth: string,
+      email: string,
+      phoneNumber: string,
+      gender: string
+    ) =>
+      setupProfileUpdate(
+        // Use the correct function name here
+        firstName,
+        lastName,
+        dateOfBirth,
+        email,
+        phoneNumber,
+        gender
+      ).then((user) => {
+        setUser(user);
+      }),
+    []
+  );
+
   const logout = useCallback(
     () =>
       logoutUser().then(() => {
@@ -98,7 +130,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.error('Password reset failed', error);
       }
     },
-    []
+    [user]
   );
 
   const registerByEmail = useCallback(
@@ -132,6 +164,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         loginByGoogle,
         logout,
         registerByEmail,
+        setupProfile,
         requestPasswordReset,
         isAuthenticated,
       }}

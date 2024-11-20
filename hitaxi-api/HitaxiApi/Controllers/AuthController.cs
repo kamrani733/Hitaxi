@@ -84,16 +84,10 @@ namespace HitaxiApi.Controllers
             if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
             if (!string.IsNullOrWhiteSpace(request.LastName)) user.LastName = request.LastName;
             if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl)) user.ProfileImageUrl = request.ProfileImageUrl;
+            if (!string.IsNullOrWhiteSpace(request.DateOfBirth)) user.DateOfBirth = request.DateOfBirth;
+            if (!string.IsNullOrWhiteSpace(request.Gender)) user.Gender = request.Gender;
+            if (!string.IsNullOrWhiteSpace(request.PhoneNumber)) user.PhoneNumber = request.PhoneNumber;
 
-            // Optional: Update email and validate it
-            if (!string.IsNullOrWhiteSpace(request.Email))
-            {
-                var existingUser = await _userManager.FindByEmailAsync(request.Email);
-                if (existingUser != null && existingUser.Id != user.Id)
-                    return Conflict("Email is already in use.");
-                user.Email = request.Email;
-                user.UserName = request.Email; // Update username if it is tied to email
-            }
 
             // Save changes
             var result = await _userManager.UpdateAsync(user);
@@ -293,11 +287,10 @@ namespace HitaxiApi.Controllers
             if (user == null)
                 return BadRequest("User not found.");
 
-            // Verify the reset code (if applicable)
-            var isTokenValid = await _userManager.VerifyUserTokenAsync(user, _userManager.Options.Tokens.PasswordResetTokenProvider, "ResetPassword", request.ResetCode);
-            if (!isTokenValid)
-                return BadRequest("Invalid or expired reset code.");
-
+            // Get the current user
+            var userId = User.Identity?.Name;
+            if (userId == null)
+                return Unauthorized("User not found.");
             // Update the password
             var result = await _userManager.ResetPasswordAsync(user, request.ResetCode, request.NewPassword);
             if (!result.Succeeded)

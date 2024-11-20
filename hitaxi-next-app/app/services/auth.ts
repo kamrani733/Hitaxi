@@ -45,7 +45,7 @@ export async function loginUserByEmail(
     saveUserToLocalStorage(response.data);
     return response.data;
   } catch (error: any) {
-    throw new Error('Login Failed');
+    throw new Error(`Login Failed`);
   }
 }
 
@@ -94,7 +94,10 @@ export async function logoutUser(): Promise<void> {
   }
 }
 
-export async function resetPassword(newPassword: string): Promise<User> {
+export async function resetPassword(
+  newPassword: string,
+  rememberMe: boolean
+): Promise<void> {
   try {
     // Assuming the API endpoint is '/auth/reset-password' and you need to pass the new password in the request body
     const response = await api.post('/auth/reset-password', { newPassword });
@@ -105,6 +108,41 @@ export async function resetPassword(newPassword: string): Promise<User> {
     return response.data; // Return updated user data after password reset
   } catch (error: any) {
     throw new Error('Password reset failed: ' + error.message);
+  }
+}
+
+export async function setupProfileUpdate(
+  firstName: string,
+  lastName: string,
+  dateOfBirth: string,
+  email: string,
+  phoneNumber: string,
+  gender: string
+): Promise<void> {
+  try {
+    const response = await api.post(
+      '/auth/update-user',
+      {
+        email,
+        firstName,
+        lastName,
+        dateOfBirth,
+        phoneNumber,
+        gender,
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+
+        withCredentials: true, // Ensure cookies are sent with the request
+      }
+    );
+    console.log('response.data from auth', response.data);
+    saveUserToLocalStorage(response.data); // Save user data if needed
+    return response.data;
+  } catch (error: any) {
+    throw new Error(`${error} Updating Profile Failed`);
   }
 }
 
