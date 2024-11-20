@@ -49,9 +49,17 @@ const SelectAddressInput = ({
       lng: string;
       description: string;
       id: string;
+      distance: number;
     };
   }>({
-    address: { name: '', lat: '', lng: '', description: '', id: '' },
+    address: {
+      name: '',
+      lat: '',
+      lng: '',
+      description: '',
+      id: '',
+      distance: 0,
+    },
   });
 
   const [finalValueTo, setFinalValueTo] = useState<{
@@ -61,9 +69,17 @@ const SelectAddressInput = ({
       lng: string;
       description: string;
       id: string;
+      distance: number;
     };
   }>({
-    address: { name: '', lat: '', lng: '', description: '', id: '' },
+    address: {
+      name: '',
+      lat: '',
+      lng: '',
+      description: '',
+      id: '',
+      distance: 0,
+    },
   });
 
   const [foundedAddresses, setFoundedAddresses] = useState<
@@ -91,6 +107,7 @@ const SelectAddressInput = ({
           id: 'Current Location',
           lat: fromAddressdefault.lat.toString(),
           lng: fromAddressdefault.lng.toString(),
+          distance: 0,
         },
       });
       setInputValueFrom('Current Location');
@@ -203,6 +220,7 @@ const SelectAddressInput = ({
     name: string;
     description: string;
     id: string;
+    distance: number;
   }) => {
     const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(
       address.id
@@ -218,6 +236,7 @@ const SelectAddressInput = ({
           id: address.id,
           lat: lat.toString(),
           lng: lng.toString(),
+          distance: address.distance, // Include the distance
         },
       });
       setInputValueFrom(address.name);
@@ -229,6 +248,7 @@ const SelectAddressInput = ({
           id: address.id,
           lat: lat.toString(),
           lng: lng.toString(),
+          distance: address.distance, // Dispatch with distance
         },
       });
       setInputValueTo(address.name);

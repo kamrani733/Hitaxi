@@ -36,7 +36,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [distanceInKm, setDistanceInKm] = useState(0);
-
   const {
     googleMapsService,
     mapInstance,
@@ -64,7 +63,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       if (distance?.distance) {
         const routedistanceInKm = parseFloat(distance.distance) / 1000; // Parse the string
         setDistanceInKm(routedistanceInKm); // Update state
-        console.log('Distance in KM:', routedistanceInKm, distanceInKm);
       }
 
       if (setRouteMarker) {
@@ -81,8 +79,11 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   ]);
 
   useEffect(() => {
-    handleRedirectLocation();
-  }, [paramName, handleRedirectLocation]);
+    // Only trigger handleRedirectLocation if paramLat and paramLng are present
+    if (paramLat && paramLng) {
+      handleRedirectLocation();
+    }
+  }, [paramLat, paramLng, handleRedirectLocation]);
 
   const initializeMap = async () => {
     if (googleMapsService && !isMapInitialized) {

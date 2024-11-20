@@ -12,10 +12,18 @@ import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/routemodal';
+import { useSearchParams } from 'next/navigation';
 
 const Home: React.FC = () => {
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true); // Ensure client-side only logic
+  }, []);
+  const searchParams = useSearchParams();
+  const paramName = isClient ? searchParams.get('name') : null;
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+  const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
@@ -71,6 +79,13 @@ const Home: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (paramName) {
+      setMapModalOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramName]);
+
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
   };
@@ -109,12 +124,12 @@ const Home: React.FC = () => {
             </div>
           </div>
         </div>
-
-        <LocationInput
-          toggleAddressInput={toggleAddressInput}
-          isvisible={isLocationInputVisible}
-          isModalVisible={showRouteModalHome}
-        />
+        {!showRouteModalHome && !isMapModalOpen && (
+          <LocationInput
+            toggleAddressInput={toggleAddressInput}
+            isvisible={isLocationInputVisible}
+          />
+        )}
 
         {!isLocationInputVisible && (
           <SelectAddressInput
