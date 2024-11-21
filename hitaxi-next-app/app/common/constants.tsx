@@ -56,6 +56,7 @@ export const settingOptions = [
   {
     label: 'Security',
     icon: <SecurityProfileIcon className={iconsClassNames} />,
+    href: '/profile/security',
   },
   {
     label: 'Language',
