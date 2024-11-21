@@ -1,35 +1,3 @@
-<<<<<<< HEAD
-import Navbar from '@/app/components/layout/navbar';
-import NotificationToggle from '@/app/components/profile/NotificationToggle';
-import Data from '@/app/data/settingNotifications.json';
-
-const Item = ({
-  initialState,
-  title,
-}: {
-  initialState: boolean | undefined;
-  title: string;
-}) => {
-  return (
-    <div className="h-[25px] w-full flex items-center justify-between">
-      <h1 className="text-[18px]">{title}</h1>
-      <NotificationToggle initialState={initialState} />
-    </div>
-  );
-};
-
-export default function page() {
-  return (
-    <>
-      <Navbar title="Notification" titleClassName="mt-1" hasChildNode />
-      <div className="flex flex-col gap-[40px] mt-[24px]">
-        {Data.map((item) => (
-          <Item key={item.id} initialState={item.status} title={item.title} />
-        ))}
-      </div>
-    </>
-  );
-=======
 import notificationsData from '@/app/data/notifications.json';
 
 // icons:
@@ -89,7 +57,7 @@ export default function Notifications() {
           <h2 className="text-[18px]">{checkDateStatus(items.time)}</h2>
           {items.data.map((data) => (
             <div
-              className="text-sml w-full h-[100px] bg-[#1F222A] rounded-[16px] flex items-center gap-[20px] p-[16px]"
+              className="text-sml w-full h-[100px] dark:bg-dark2 bg-white rounded-[16px] flex items-center gap-[20px] p-[16px] shadow-customLight"
               key={data.id}
             >
               <div className="bg-gradient-to-r from-[#FEBB1B] to-[#b88c26] min-w-[58px] min-h-[58px] rounded-full flex justify-center items-center">
@@ -100,7 +68,7 @@ export default function Notifications() {
                 <h3 className="text-[16px] font-bold max-x-360:text-[14px] overflow-hidden text-ellipsis whitespace-nowrap w-full">
                   {data.title}
                 </h3>
-                <p className="text-[12px] font-light max-x-360:text-[10px] text-[#E0E0E0] overflow-hidden  w-full">
+                <p className="text-[12px] font-light max-x-360:text-[10px] dark:text-gray-300 text-gray-700 overflow-hidden  w-full">
                   {data.describe}
                 </p>
               </div>
@@ -110,5 +78,4 @@ export default function Notifications() {
       ))}
     </div>
   );
->>>>>>> 93496de5a820f4b9284b82924148adb667c5050e
 }
