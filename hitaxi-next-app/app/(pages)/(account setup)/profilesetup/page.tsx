@@ -43,8 +43,6 @@ export default function ProfileSetup(): JSX.Element {
     }),
     onSubmit: async (values) => {
       try {
-        await loginUserByEmail('mohisa34@gmail.com', '1234567MM@', true);
-
         // Call setupProfile with the form values and userEmail
         await setupProfile(
           values.firstName,
@@ -55,9 +53,13 @@ export default function ProfileSetup(): JSX.Element {
           values.gender
         );
 
-        // Open congratulations modal after successful profile setup
-        // openCongratulationsModal();
-        // router.push("/profilesetup");
+        // Open the congratulations modal
+        openCongratulationsModal();
+
+        // Delay navigation to Home for a few seconds to allow the modal to be shown
+        setTimeout(() => {
+          router.push('/home'); // Redirect to the home page
+        }, 3000); // 3 seconds delay (adjust as needed)
       } catch (error) {
         console.error('Profile setup failed:', error);
         // Handle errors appropriately (e.g., show an error message to the user)

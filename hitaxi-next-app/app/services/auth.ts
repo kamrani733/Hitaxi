@@ -29,26 +29,6 @@ export async function registerUserByEmail(
     );
   }
 }
-
-export async function loginUserByEmail(
-  email: string,
-  password: string,
-  rememberMe: boolean
-): Promise<User> {
-  try {
-    const response = await api.post('/auth/login', {
-      email,
-      password,
-      rememberMe,
-    });
-
-    saveUserToLocalStorage(response.data);
-    return response.data;
-  } catch (error: any) {
-    throw new Error(`Login Failed`);
-  }
-}
-
 export async function loginUserByTelegram(
   user: ITelegramUser,
   hash: string
@@ -111,6 +91,31 @@ export async function resetPassword(
   }
 }
 
+export async function loginUserByEmail(
+  email: string,
+  password: string,
+  rememberMe: boolean
+): Promise<User> {
+  try {
+    const response = await api.post(
+      '/auth/login',
+      {
+        email,
+        password,
+        rememberMe,
+      },
+      {
+        withCredentials: true, // Ensure cookies are sent with the request
+      }
+    );
+
+    saveUserToLocalStorage(response.data);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(`Login Failed`);
+  }
+}
+
 export async function setupProfileUpdate(
   firstName: string,
   lastName: string,
@@ -134,11 +139,9 @@ export async function setupProfileUpdate(
         headers: {
           'Content-Type': 'application/json',
         },
-
         withCredentials: true, // Ensure cookies are sent with the request
       }
     );
-    console.log('response.data from auth', response.data);
     saveUserToLocalStorage(response.data); // Save user data if needed
     return response.data;
   } catch (error: any) {
