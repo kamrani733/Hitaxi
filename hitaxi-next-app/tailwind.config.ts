@@ -36,6 +36,7 @@ const config: Config = {
       colors: {
         primary: '#FEBB1B',
         Gray: '#424242',
+        primary100: '#FFF8E8',
         dark1: '#181A20',
         dark2: '#1F222A',
         dark3: '#35383F',
