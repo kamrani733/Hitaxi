@@ -3,6 +3,8 @@ import Navbar from '@/app/components/layout/navbar';
 import { PaymentOptions } from '@/app/common/constants';
 
 import { ReactElement } from 'react';
+import Link from 'next/link';
+import CustomBT from '@/app/components/Button/CustomBT';
 
 const Item = ({
   title,
@@ -48,9 +50,7 @@ export default function page() {
         ))}
       </div>
 
-      <button className="bg-[#FEBB1B] w-full mt-[100px] h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom">
-        Add New Card
-      </button>
+      <CustomBT title="Add New Card" link="/profile/payment/new-card" />
     </div>
   );
 }

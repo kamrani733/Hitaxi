@@ -42,14 +42,13 @@ export interface AuthContextType {
     rememberMe: boolean,
     isDriver: boolean
   ) => Promise<void>;
-  logout: () => void;
+   logout: () => Promise<void>;
+   isAuthenticated: () => boolean;
   requestPasswordReset: (
     newPassword: string,
     rememberMe: boolean
   ) => Promise<User>;
-
   isAuthenticated: () => boolean;
-}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

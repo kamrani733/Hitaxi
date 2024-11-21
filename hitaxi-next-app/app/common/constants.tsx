@@ -40,7 +40,7 @@ export const settingOptions = [
   {
     label: 'Address',
     icon: <AddressProfileIcon className={iconsClassNames} />,
-    href: '/address',
+    href: '/profile/address',
   },
 
   {
@@ -51,6 +51,7 @@ export const settingOptions = [
   {
     label: 'Payment',
     icon: <PaymentProfileIcon className={iconsClassNames} />,
+    href: '/profile/payment',
   },
   {
     label: 'Security',
@@ -59,6 +60,7 @@ export const settingOptions = [
   {
     label: 'Language',
     icon: <LanguageProfileIcon className={iconsClassNames} />,
+    href: '/profile/language',
     type: 'select',
   },
   {
@@ -80,6 +82,7 @@ export const settingOptions = [
   {
     label: 'Invite Friends',
     icon: <InviteProfileIcon className={iconsClassNames} />,
+    href: '/profile/invite-friend',
   },
   {
     label: 'Logout',

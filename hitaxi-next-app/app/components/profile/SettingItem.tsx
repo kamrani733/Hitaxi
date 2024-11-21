@@ -7,6 +7,7 @@ import { ReactElement, useEffect, useState } from 'react';
 
 interface propTypes {
   OptionObj: OptionObjType;
+  onClick?: () => void;
 }
 
 type OptionObjType = {
@@ -17,7 +18,7 @@ type OptionObjType = {
   hideArrowIcon?: boolean;
 };
 
-export default function SettingItem({ OptionObj }: propTypes) {
+export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const handleToggle = (newState: boolean) => {
     if (newState) {
       localStorage.setItem('theme', 'dark');
@@ -31,6 +32,7 @@ export default function SettingItem({ OptionObj }: propTypes) {
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
+      onClick={onClick == null ? () => {} : onClick} 
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
