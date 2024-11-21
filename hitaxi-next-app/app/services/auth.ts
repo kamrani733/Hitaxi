@@ -29,6 +29,7 @@ export async function registerUserByEmail(
     );
   }
 }
+
 export async function loginUserByTelegram(
   user: ITelegramUser,
   hash: string
@@ -66,12 +67,12 @@ export async function loginUserByGoogle(accessToken: string): Promise<User> {
 }
 
 export async function logoutUser(): Promise<void> {
-try {
-        await api.post('/auth/logout');
-        localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
-    } catch (error: any) {
-        throw new Error("Logout Failed");
-    }
+  try {
+    await api.post('/auth/logout');
+    localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
+  } catch (error: any) {
+    throw new Error('Logout Failed');
+  }
 }
 
 export async function resetPassword(
@@ -82,10 +83,7 @@ export async function resetPassword(
     // Assuming the API endpoint is '/auth/reset-password' and you need to pass the new password in the request body
     const response = await api.post('/auth/reset-password', { newPassword });
     console.log(response.data);
-    // Optionally, update local storage with the new user data
-    // saveUserToLocalStorage(response.data);
-
-    return response.data; // Return updated user data after password reset
+    return;
   } catch (error: any) {
     throw new Error('Password reset failed: ' + error.message);
   }
@@ -123,7 +121,7 @@ export async function setupProfileUpdate(
   email: string,
   phoneNumber: string,
   gender: string
-): Promise<void> {
+): Promise<User> {
   try {
     const response = await api.post(
       '/auth/update-user',
@@ -147,7 +145,7 @@ export async function setupProfileUpdate(
   } catch (error: any) {
     throw new Error(`${error} Updating Profile Failed`);
   }
-
+}
 
 export function getUser(): User | null {
   // First check local storage

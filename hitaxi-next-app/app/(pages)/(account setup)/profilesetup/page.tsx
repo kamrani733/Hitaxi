@@ -62,7 +62,6 @@ export default function ProfileSetup(): JSX.Element {
         }, 3000); // 3 seconds delay (adjust as needed)
       } catch (error) {
         console.error('Profile setup failed:', error);
-        // Handle errors appropriately (e.g., show an error message to the user)
       }
     },
   });

@@ -36,19 +36,19 @@ export interface AuthContextType {
     phoneNumber: string,
     gender: string
   ) => Promise<void>;
+  requestPasswordReset: (
+    newPassword: string,
+    rememberMe: boolean
+  ) => Promise<void>;
   registerByEmail: (
     email: string,
     password: string,
     rememberMe: boolean,
     isDriver: boolean
   ) => Promise<void>;
-   logout: () => Promise<void>;
-   isAuthenticated: () => boolean;
-  requestPasswordReset: (
-    newPassword: string,
-    rememberMe: boolean
-  ) => Promise<User>;
+  logout: () => Promise<void>;
   isAuthenticated: () => boolean;
+}
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -58,31 +58,6 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>();
-
-  const loginByEmail = useCallback(
-    (email: string, password: string, rememberMe: boolean) =>
-      loginUserByEmail(email, password, rememberMe).then((user) => {
-        setUser(user);
-        console.log('user', user);
-      }),
-    []
-  );
-
-  const loginByTelegram = useCallback(
-    (user: ITelegramUser, hash: string) =>
-      loginUserByTelegram(user, hash).then((user) => {
-        setUser(user);
-      }),
-    []
-  );
-
-  const loginByGoogle = useCallback(
-    (accessToken: string) =>
-      loginUserByGoogle(accessToken).then((user) => {
-        setUser(user);
-      }),
-    []
-  );
 
   const setupProfile = useCallback(
     (
@@ -107,6 +82,42 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     []
   );
 
+  // AuthProvider.tsx
+  const requestPasswordReset = useCallback(
+    async (newPassword: string, rememberMe: boolean) => {
+      try {
+        await resetPassword(newPassword, rememberMe); // Call API to reset password
+      } catch (error) {
+        console.error('Password reset failed', error);
+      }
+    },
+    []
+  );
+
+  const loginByEmail = useCallback(
+    (email: string, password: string, rememberMe: boolean) =>
+      loginUserByEmail(email, password, rememberMe).then((user) => {
+        setUser(user);
+      }),
+    []
+  );
+
+  const loginByTelegram = useCallback(
+    (user: ITelegramUser, hash: string) =>
+      loginUserByTelegram(user, hash).then((user) => {
+        setUser(user);
+      }),
+    []
+  );
+
+  const loginByGoogle = useCallback(
+    (accessToken: string) =>
+      loginUserByGoogle(accessToken).then((user) => {
+        setUser(user);
+      }),
+    []
+  );
+
   const logout = useCallback(
     () =>
       logoutUser().then(() => {
@@ -118,19 +129,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const isAuthenticated = useCallback(() => {
     return user !== null;
   }, [user]);
-
-  // AuthProvider.tsx
-  const requestPasswordReset = useCallback(
-    async (newPassword: string, rememberMe: boolean) => {
-      try {
-        const response = await resetPassword(newPassword); // Call API to reset password
-        setUser(response); // Optionally, update the user in context after successful reset
-      } catch (error) {
-        console.error('Password reset failed', error);
-      }
-    },
-    [user]
-  );
 
   const registerByEmail = useCallback(
     (
@@ -163,9 +161,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         loginByGoogle,
         logout,
         registerByEmail,
+        isAuthenticated,
         setupProfile,
         requestPasswordReset,
-        isAuthenticated,
       }}
     >
       {children}
