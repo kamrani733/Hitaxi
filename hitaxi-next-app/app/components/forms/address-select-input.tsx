@@ -54,7 +54,7 @@ export default function AddreessSelectInput({
       </div>
 
       <div className="flex flex-col gap-y-4 w-full ml-4">
-        <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+        <div className="flex dark:bg-dark3 bg-light5 items-center p-3 rounded-md w-full">
           <input
             type="text"
             id="From"
@@ -65,7 +65,7 @@ export default function AddreessSelectInput({
           />
           <LocationPointerGray />
         </div>
-        <div className="flex bg-dark3 items-center p-3 rounded-md w-full">
+        <div className="flex dark:bg-dark3 bg-light5 items-center p-3 rounded-md w-full">
           <input
             id="To"
             type="text"

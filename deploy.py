@@ -10,6 +10,7 @@ api_name = os.environ['API_NAME']
 app_name = os.environ['APP_NAME']
 bot_name = os.environ['BOT_NAME']
 vm_directory = os.environ['VM_DIRECTORY']
+env_name = os.environ['ENV_NAME']
 
 # Create an SSH client
 ssh = paramiko.SSHClient()
@@ -49,12 +50,13 @@ def main():
             f"Stop-Website -Name '{api_name}'",
             f"Stop-Website -Name '{app_name}'",
             "git checkout main",
+            "git restore .",
             "git pull",
             f"Set-Location -Path '.\\hitaxi-next-app'",
             "npm install",
             "npm run build",
             f"Set-Location -Path '..\\hitaxi-api\\HitaxiApi'",
-            "dotnet publish -c Release -p:EnvironmentName=Development -o 'bin\\publish'",
+            f"dotnet publish -c Release -p:EnvironmentName={env_name} -o 'bin\\publish'",
             f"nssm start '{bot_name}'",
             f"Start-Website -Name '{api_name}'",
             f"Start-Website -Name '{app_name}'",

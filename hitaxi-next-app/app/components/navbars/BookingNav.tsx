@@ -15,7 +15,7 @@ export default function BookingNav({
   };
 
   return (
-    <div className="fixed top-16  max-w-screen-sm  w-full bg-dark1 z-20 px-3 pt-2 text-xs flex-col flex items-center justify-center">
+    <div className="fixed top-16  max-w-screen-sm  w-full dark:bg-dark1 bg-light1 z-20 px-3 pt-2 text-xs flex-col flex items-center justify-center">
       {' '}
       {/* Fixed position */}
       <div className="w-full flex items-center px-3 justify-between gap-x-8">
