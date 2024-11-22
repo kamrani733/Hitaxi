@@ -64,7 +64,7 @@ const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
             transition={{
               ease: 'easeInOut',
             }}
-            className={`h-[${height}vh] absolute bottom-0  w-full overflow-hidden  rounded-t-3xl bg-dark2`}
+            className={`h-[${height}vh] absolute bottom-0  w-full overflow-hidden  rounded-t-3xl bg-white dark:bg-dark2`}
             style={{ y }}
             drag="y"
             dragControls={controls}
@@ -87,7 +87,7 @@ const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
               onPointerDown={(e) => {
                 controls.start(e);
               }}
-              className="absolute left-0 right-0 top-0 z-10 flex w-full justify-center  bg-dark2 pt-1 p-4"
+              className="absolute left-0 right-0 top-0 z-10 flex w-full justify-center bg-white dark:bg-dark2 pt-1 p-4"
             >
               <button className="h-2 w-12  touch-none rounded-full bg-gray-600 "></button>
             </div>

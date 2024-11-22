@@ -15,17 +15,31 @@ import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
 import CustomBT from '@/app/components/Button/CustomBT';
 
+// data:
+import Countries from '@/app/data/countries.json';
+
+type Country = {
+  name: string;
+  code: string;
+  emoji: string;
+  unicode: string;
+  image: string;
+  dial_code: string;
+};
+
 export default function Page() {
   const [name, setName] = useState<string>('Andrew');
   const [lastName, setLastName] = useState<string>('Ainsley');
   const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
-  const [phoneNumber, setPhoneNumber] = useState<string>('+1 111 467 378 399');
-  const [country, setCountry] = useState<Selection>(new Set(['1']));
+  const [phoneNumber, setPhoneNumber] = useState<string>('111 467 378 399');
   const [gender, setGender] = useState<Selection>(new Set(['1']));
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
   );
+
+  const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
+  const [country, setCountry] = useState<Selection>(new Set(['AD']));
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -55,12 +69,16 @@ export default function Page() {
     return <SelectorIcon className="dark:fill-white fill-black" />;
   };
 
+  useEffect(() => {
+    console.log(selectedCountry);
+  }, [selectedCountry]);
+
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
         <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -71,7 +89,7 @@ export default function Page() {
           />
         </div>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -84,7 +102,7 @@ export default function Page() {
 
         <div
           onClick={showCalendar}
-          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
+          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
         >
           <span className="hover:scale-105 transition-all cursor-pointer">
             {!selectedDate ? 'Wed Nov 06 2024' : renderSelectedDate()}
@@ -112,7 +130,7 @@ export default function Page() {
           ) : null}
         </div>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] flex justify-between">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex justify-between">
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
@@ -126,6 +144,7 @@ export default function Page() {
 
         <Select
           label=""
+          items={Countries}
           className="w-full"
           style={{
             borderRadius: '12px',
@@ -136,16 +155,26 @@ export default function Page() {
           }}
           classNames={{ selectorIcon: 'mr-2' }}
           selectorIcon={<SelectorIconCustom />}
-          onSelectionChange={setCountry}
           selectedKeys={country}
         >
-          <SelectItem key={1}> United States </SelectItem>
-          <SelectItem key={2}> Country 2 </SelectItem>
-          <SelectItem key={3}> Country 3 </SelectItem>
-          <SelectItem key={4}> Country 4 </SelectItem>
+          {(Countries) => (
+            <SelectItem
+              onClick={() => {
+                setSelectedCountry(Countries);
+              }}
+              key={Countries.code}
+              startContent={
+                <span className="text-[28px]">{Countries.emoji}</span>
+              }
+            >
+              {Countries.name}
+            </SelectItem>
+          )}
         </Select>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex gap-2 items-center">
+          <span className="text-[26px]">{selectedCountry.emoji}</span>
+          <span className="">{selectedCountry.dial_code}</span> -
           <input
             className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
