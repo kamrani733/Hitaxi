@@ -17,13 +17,20 @@ export default function ProtectedRoute({
   const [isLoading, setIsLoading] = useState(true); // State to handle loading
 
   useEffect(() => {
-    // If the user is not authenticated and the route doesn't contain "login" or "signup", redirect to login
-    if (
+    // If the user is not authenticated and on the root path ('/'), redirect to /welcome
+    if (!isAuthenticated() && pathname === '/') {
+      router.push('/welcome'); // Redirect to /welcome if the user is not authenticated and on the root path
+    }
+    // If the user is not authenticated and the route doesn't contain "login", "signup", or "splash", redirect to login
+    else if (
       !isAuthenticated() &&
       !pathname.includes('login') &&
-      !pathname.includes('signup')
+      !pathname.includes('signup') &&
+      !pathname.includes('splash') &&
+      !pathname.includes('welcome') &&
+      !pathname.includes('carousel')
     ) {
-      router.push('/login'); // Redirect to login if not authenticated and not a login/signup route
+      router.push('/login'); // Redirect to login if not authenticated and not a login/signup/splash route
     } else {
       setIsLoading(false); // Stop loading when not redirecting
     }
@@ -38,13 +45,16 @@ export default function ProtectedRoute({
     );
   }
 
-  // Don't render protected content if the user is not authenticated and path does not include "login" or "signup"
+  // Don't render protected content if the user is not authenticated and path does not include "login", "signup"
   if (
     !isAuthenticated() &&
     !pathname.includes('login') &&
-    !pathname.includes('signup')
+    !pathname.includes('signup') &&
+    !pathname.includes('splash') &&
+    !pathname.includes('welcome') &&
+    !pathname.includes('carousel')
   ) {
-    router.push('/login'); // Redirect to login
+    router.push('/login'); // Redirect to login if user is not authenticated
     return null;
   }
 
