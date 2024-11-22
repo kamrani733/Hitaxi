@@ -30,7 +30,12 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
-
+  const [destination, setDestination] = useState({
+    lat: 0,
+    lng: 0,
+    id: '',
+    description: '',
+  });
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [distanceInKm, setDistanceInKm] = useState(0);
   const {
@@ -70,7 +75,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
           );
           setDistanceInKm(distanceInKmCal);
         } else {
-          console.error('Distance calculation failed:', distance);
+          console.error('Distance calculation failed');
         }
 
         if (setRouteMarker) {
@@ -79,23 +84,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    clearMap,
-    isMapInitialized,
-    paramLat,
-    paramLng,
-    googleMapsService,
-    currentLocation,
-    setRouteMarker,
-  ]);
-
-  const handleRenderRouteMap = (fromAddress: any, toAddress: any) => {
-    // Handle the updated addresses here, e.g., setting route markers
-    clearMarkers();
-    if (googleMapsService && setRouteMarker) {
-      setRouteMarker(fromAddress, toAddress);
-    }
-  };
+  }, [isMapInitialized, googleMapsService, currentLocation, setRouteMarker]);
 
   useEffect(() => {
     // Only trigger handleRedirectLocation if paramLat and paramLng are present
@@ -177,7 +166,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         {showRouteModal && (
           <RouteModal
             toggleAddressInput={toggleAddresshandle}
-            distanceInKm={distanceInKm}
+            initDistanceInKm={distanceInKm}
             initialFromAddress={{
               name: currentLocation.description.split(',')[0],
               description: currentLocation.description,
@@ -192,7 +181,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
               lng: paramLng ?? '',
               id: paramId ?? '',
             }}
-            onRendeRoute={handleRenderRouteMap}
           />
         )}
       </div>

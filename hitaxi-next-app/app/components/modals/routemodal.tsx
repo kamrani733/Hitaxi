@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
 import CustomLocation from '../maps/CustomLocation';
+import { isEqual } from 'lodash';
+import GoogleMapsService from '@/app/services/GoogleMapsService';
 
 type Address = {
   name: string;
@@ -16,46 +18,74 @@ type RouteModalProps = {
   onSubmit?: () => void;
   initialFromAddress: Address;
   initialToAddress: Address;
-  distanceInKm: number;
+  initDistanceInKm: number;
   toggleAddressInput: () => void;
-  onRendeRoute: (fromAddress: Address, toAddress: Address) => void; // Callback to pass updated address
 };
 
 export default function RouteModal({
   onSubmit,
   initialFromAddress,
   initialToAddress,
-  distanceInKm,
+  initDistanceInKm,
   toggleAddressInput,
-  onRendeRoute,
 }: RouteModalProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
-  const [fromAddress, setFromAddress] = useState(initialFromAddress);
-  const [toAddress, setToAddress] = useState(initialToAddress);
-
+  const [fromAddress, setFromAddress] = useState<Address>(initialFromAddress);
+  const [toAddress, setToAddress] = useState<Address>(initialToAddress);
+  const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
+  // UseEffect with deep comparison
   useEffect(() => {
-    setFromAddress(initialFromAddress);
-    setToAddress(initialToAddress);
-  }, [initialFromAddress, initialToAddress]);
+    if (!isEqual(fromAddress, initialFromAddress)) {
+      setFromAddress(initialFromAddress);
+    }
+    if (!isEqual(toAddress, initialToAddress)) {
+      setToAddress(initialToAddress);
+    }
+    if (distanceInKm !== initDistanceInKm) {
+      setdistanceInKm(initDistanceInKm);
+    }
+  }, [initialFromAddress, initialToAddress, initDistanceInKm]);
 
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
   };
 
-  const handleComplete = (updatedAddress: Address) => {
-    // Update address and stop editing
-    if (editingAddress && editingAddress.id === fromAddress.id) {
+  const handleComplete = async (
+    updatedAddress: Address,
+    type: 'from' | 'to'
+  ) => {
+    let newFromAddress = fromAddress;
+    let newToAddress = toAddress;
+
+    if (type === 'from') {
+      newFromAddress = updatedAddress;
       setFromAddress(updatedAddress);
-    } else if (editingAddress && editingAddress.id === toAddress.id) {
+    } else if (type === 'to') {
+      newToAddress = updatedAddress;
       setToAddress(updatedAddress);
     }
-    onRendeRoute(fromAddress, toAddress);
-    setIsEditing(false);
+
+    const distance = await GoogleMapsService.getInstance().calculateDistance(
+      {
+        lat: parseFloat(newFromAddress.lat),
+        lng: parseFloat(newFromAddress.lng),
+      },
+      { lat: parseFloat(newToAddress.lat), lng: parseFloat(newToAddress.lng) }
+    );
+    if (distance) {
+      const distanceKm = parseFloat(
+        (parseFloat(distance.distance) / 1000).toFixed(2)
+      );
+      setdistanceInKm(distanceKm);
+
+      // Ensure address updates are complete before calling `onRendeRoute`
+      setIsEditing(false); // Close editing state
+      // onRendeRoute(newFromAddress, newToAddress);
+    }
   };
 
-  // Check if fromAddress name is non-empty before rendering the form
   if (!fromAddress.name || fromAddress.name === '') {
     return null; // Don't render the modal if the fromAddress name is empty
   }
@@ -78,7 +108,6 @@ export default function RouteModal({
           <p className="dark:text-dark7 pr-2">{distanceInKm} km</p>
         </div>
         <hr className="w-full my-2 h-[0.5px] bg-gray-800" />
-        {/* Input forms */}
         <div className="flex self-start justify-start items-start w-full pb-2">
           <div className="flex flex-col items-center gap-1">
             <OriginIcon />
@@ -138,9 +167,16 @@ export default function RouteModal({
           Continue to Navigate
         </button>
       </form>
-      {/* Render CustomLocation only if editingAddress is not null */}
       {isEditing && editingAddress && (
-        <CustomLocation address={editingAddress} onComplete={handleComplete} />
+        <CustomLocation
+          address={editingAddress}
+          onComplete={(updatedAddress: Address) =>
+            handleComplete(
+              updatedAddress,
+              editingAddress.name === fromAddress.name ? 'from' : 'to'
+            )
+          }
+        />
       )}
     </div>
   );

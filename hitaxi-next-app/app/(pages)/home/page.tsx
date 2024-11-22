@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useRef, Suspense } from 'react';
+import React, { useEffect, useState, useRef, Suspense, useMemo } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -34,6 +34,8 @@ const Home: React.FC = () => {
 
   const [toAddress, setToAddress] = useState<any>(null);
   const [fromAddress, setFromAddress] = useState<any>(null);
+  const memoizedFromAddress = useMemo(() => fromAddress, [fromAddress]);
+  const memoizedToAddress = useMemo(() => toAddress, [toAddress]);
 
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
   const [isLocationInputVisible, setLocationInputVisible] =
@@ -57,13 +59,21 @@ const Home: React.FC = () => {
     }
   };
 
-  const handleRendeRoute = (fromAddress: any, toAddress: any) => {
-    // Handle the updated addresses here, e.g., setting route markers
-    clearMarkers();
-    setFromAddress(fromAddress);
-    setToAddress(toAddress);
-    if (googleMapsService && setRouteMarker) {
-      setRouteMarker(fromAddress, toAddress);
+  const handleRendeRoute = async (fromAddressNew: any, toAddressNew: any) => {
+    // Update only when addresses change
+    console.log('to', toAddressNew);
+    if (
+      !fromAddress ||
+      fromAddress.id !== fromAddressNew.id ||
+      !toAddress ||
+      toAddress.id !== toAddressNew.id
+    ) {
+      clearMarkers();
+      if (googleMapsService && setRouteMarker) {
+        await setRouteMarker(fromAddressNew, toAddressNew); // Use new addresses
+        // setFromAddress(fromAddressNew); // Update state only here
+        // setToAddress(toAddressNew);
+      }
     }
   };
 
@@ -151,22 +161,21 @@ const Home: React.FC = () => {
         {showRouteModalHome && (
           <RouteModal
             toggleAddressInput={toggleAddresshandleHome}
-            distanceInKm={toAddress.distance}
+            initDistanceInKm={memoizedToAddress.distance}
             initialFromAddress={{
-              name: fromAddress.name,
-              description: fromAddress.description,
-              lat: fromAddress.lat,
-              lng: fromAddress.lng,
-              id: fromAddress.id,
+              name: memoizedFromAddress.name,
+              description: memoizedFromAddress.description,
+              lat: memoizedFromAddress.lat,
+              lng: memoizedFromAddress.lng,
+              id: memoizedFromAddress.id,
             }}
             initialToAddress={{
-              name: toAddress.name,
-              description: toAddress.description,
-              lat: toAddress.lat,
-              lng: toAddress.lng,
-              id: toAddress.id,
+              name: memoizedToAddress.name,
+              description: memoizedToAddress.description,
+              lat: memoizedToAddress.lat,
+              lng: memoizedToAddress.lng,
+              id: memoizedToAddress.id,
             }}
-            onRendeRoute={handleRendeRoute}
           />
         )}
       </Suspense>
