@@ -33,22 +33,18 @@ export default function Notifications() {
         }).format(dateFromApi);
     }
   }
-  function renderIcon(icon: string) {
-    switch (icon) {
-      case 'discount':
-        return <DiscountIcon />;
-      case 'wallet':
-        return <WalletIcon />;
-      case 'location':
-        return <LocationIcon />;
-      case 'credit-card':
-        return <CreditCardIcon />;
-      case 'money':
-        return <MoneyIcon />;
-      default:
-        return null;
-    }
-  }
+
+  const renderIcon = (icon: string) => {
+    const icons: { [key: string]: JSX.Element } = {
+      discount: <DiscountIcon />,
+      wallet: <WalletIcon />,
+      location: <LocationIcon />,
+      'credit-card': <CreditCardIcon />,
+      money: <MoneyIcon />,
+    };
+
+    return icons[icon] || null;
+  };
 
   return (
     <div className="flex flex-col gap-[24px] pt-[20px]">
