@@ -81,7 +81,16 @@ export async function resetPassword(
 ): Promise<void> {
   try {
     // Assuming the API endpoint is '/auth/reset-password' and you need to pass the new password in the request body
-    const response = await api.post('/auth/reset-password', { newPassword });
+    const response = await api.post(
+      '/auth/reset-password',
+      { newPassword, rememberMe },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        withCredentials: true, // Ensure cookies are sent with the request
+      }
+    );
     console.log(response.data);
     return;
   } catch (error: any) {

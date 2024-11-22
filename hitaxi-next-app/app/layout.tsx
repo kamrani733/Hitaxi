@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
 
-import { MapProvider } from '@/app/contex/MapProvider.client';
+import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -27,12 +27,12 @@ export default function RootLayout({
 }>) {
   const className = `${inter.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
-  
+
   config.autoAddCss = false;
 
   return (
     <html lang="en">
-      <StoreProvider>   
+      <StoreProvider>
         <body className={className}>
           <TelegramProvider>
             <AuthProvider>
@@ -43,7 +43,7 @@ export default function RootLayout({
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     {children}
                   </div>
-                </MapProvider>      
+                </MapProvider>
               </GoogleOAuthProvider>
             </AuthProvider>
           </TelegramProvider>

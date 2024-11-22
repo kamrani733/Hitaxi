@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
-import { useMap } from '@/app/contex/MapProvider.client';
+import { useMap } from '@/app/hooks/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
 
 interface GoogleMapProps {
