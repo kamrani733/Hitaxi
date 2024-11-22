@@ -16,9 +16,11 @@ import SwipeDownDrawer from '@/app/components/modals/SwipeDownDrawer';
 import { useState } from 'react';
 import LogoutModal from '@/app/components/modals/LogoutModal';
 
+
 export default function Page() {
   const router = useRouter();
   const { logout } = useAuth();
+
 
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
 
@@ -37,7 +39,7 @@ export default function Page() {
           phoneNumber="+1 111 467 378 399"
           imageAddress="/img/profile-image.png"
         />
-        <span className="w-full h-0 border border-[#35383F] block rounded-full"></span>
+        <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
             item.type === 'logout' ? (
@@ -67,6 +69,7 @@ export default function Page() {
       <div className="flex justify-center">
         <SideNav />
       </div>
+
       <LogoutModal
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
