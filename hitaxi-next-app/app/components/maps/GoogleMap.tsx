@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useCallback, useState } from 'react';
 import RouteModal from '../modals/routemodal';
 import { useMap } from '@/app/hooks/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
+import { error } from 'console';
 
 interface GoogleMapProps {
   location: {
@@ -37,53 +38,64 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     mapInstance,
     setRouteMarker,
     setUserLocationMarker,
+    clearMarkers,
   } = useMap();
 
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
+
   const handleRedirectLocation = useCallback(async () => {
-    // Only proceed if we haven't cleared the map, the map is initialized, and googleMapsService is available
     if (clearMap || !isMapInitialized || !googleMapsService) return;
 
-    // Check if lat and lng are available before proceeding
     if (paramLat && paramLng && setRouteMarker) {
-      setShowRouteModal(true); // This triggers re-render, make sure it's necessary
-      setClearMap(false); // Ensure we aren't resetting the map unnecessarily
-
+      setShowRouteModal(true);
+      setClearMap(false);
       const destination = {
         lat: parseFloat(paramLat),
         lng: parseFloat(paramLng),
       };
+      if (destination) {
+        const distance = await googleMapsService.calculateDistance(
+          destination,
+          {
+            lat: currentLocation.lat,
+            lng: currentLocation.lng,
+          }
+        );
 
-      // Calculate the distance if destination is set
-      const distance = await googleMapsService.calculateDistance(
-        destination,
-        currentLocation
-      );
+        if (distance) {
+          const distanceInKmCal = parseFloat(
+            (distance.distance / 1000).toFixed(2)
+          );
+          setDistanceInKm(distanceInKmCal);
+        } else {
+          console.error('Distance calculation failed:', distance);
+        }
 
-      // Update state only if necessary (avoid updating unnecessarily)
-      if (distance?.distance) {
-        const routedistanceInKm = parseFloat(distance.distance) / 1000;
-        setDistanceInKm(routedistanceInKm);
-      }
-
-      // Set the route marker and user location marker
-      if (setRouteMarker) {
-        await setRouteMarker(location, destination);
-        setUserLocationMarker();
+        if (setRouteMarker) {
+          await setRouteMarker(location, destination);
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     clearMap,
     isMapInitialized,
-    googleMapsService,
     paramLat,
     paramLng,
-    setRouteMarker,
+    googleMapsService,
     currentLocation,
+    setRouteMarker,
   ]);
+
+  const handleRenderRouteMap = (fromAddress: any, toAddress: any) => {
+    // Handle the updated addresses here, e.g., setting route markers
+    clearMarkers();
+    if (googleMapsService && setRouteMarker) {
+      setRouteMarker(fromAddress, toAddress);
+    }
+  };
 
   useEffect(() => {
     // Only trigger handleRedirectLocation if paramLat and paramLng are present
@@ -180,6 +192,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
               lng: paramLng ?? '',
               id: paramId ?? '',
             }}
+            onRendeRoute={handleRenderRouteMap}
           />
         )}
       </div>
