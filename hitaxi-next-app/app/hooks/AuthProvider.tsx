@@ -18,7 +18,6 @@ import {
   resetPassword,
   setupProfileUpdate,
 } from '../services/auth';
-import { parseCookies, setCookie, destroyCookie } from 'nookies'; // Import nookies
 
 export interface AuthContextType {
   user: User | null | undefined;
