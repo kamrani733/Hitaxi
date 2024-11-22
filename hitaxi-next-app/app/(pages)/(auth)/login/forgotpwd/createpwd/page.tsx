@@ -68,8 +68,6 @@ export default function CreatePassword(): JSX.Element {
           setError('User not found. Please log in again.');
           return;
         }
-        await loginByEmail('mohisa34@gmail.com', '1234567MM@', true);
-
         await requestPasswordReset(values.password2, rememberMe);
         setSuccess('Your password has been updated successfully!');
         openCongratulationsModal();
