@@ -17,37 +17,47 @@ type Address = {
 
 type RouteModalProps = {
   onSubmit?: () => void;
-  fromAddress: Address;
-  toAddress: Address;
+  initialFromAddress: Address;
+  initialToAddress: Address;
   distanceInKm: number;
   toggleAddressInput: () => void;
 };
 
 export default function RouteModal({
   onSubmit,
-  fromAddress,
-  toAddress,
+  initialFromAddress,
+  initialToAddress,
   distanceInKm,
   toggleAddressInput,
 }: RouteModalProps) {
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit && onSubmit();
-  };
   const [isEditing, setIsEditing] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
+  const [fromAddress, setFromAddress] = useState(initialFromAddress);
+  const [toAddress, setToAddress] = useState(initialToAddress);
 
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
   };
 
+  const handleComplete = (updatedAddress: Address) => {
+    // Update address and stop editing
+    if (editingAddress && editingAddress.id === fromAddress.id) {
+      setFromAddress(updatedAddress);
+    } else if (editingAddress && editingAddress.id === toAddress.id) {
+      setToAddress(updatedAddress);
+    }
+    setIsEditing(false);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {' '}
       <form
         className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100"
-        onSubmit={handleSubmit}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit && onSubmit();
+        }}
       >
         <div
           className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
@@ -84,8 +94,7 @@ export default function RouteModal({
             </span>
             <DestinationIcon />
           </div>
-
-          <div className="flex flex-col w-full gap-4 ml-4 text-sm mt-[-0.3rem]">
+          <div className="flex flex-col w-full gap-4 ml-4 text-sm">
             <div className="flex items-center p-3 justify-between rounded-md w-full">
               <div className="flex flex-col">
                 <h3 className="font-bold">{fromAddress.name}</h3>
@@ -96,9 +105,8 @@ export default function RouteModal({
                 className="cursor-pointer"
               >
                 <EditIcon />
-              </button>{' '}
+              </button>
             </div>
-
             <div className="flex items-center p-3 justify-between rounded-md w-full">
               <div className="flex flex-col">
                 <h3>{toAddress.name}</h3>
@@ -109,19 +117,20 @@ export default function RouteModal({
                 className="cursor-pointer"
               >
                 <EditIcon />
-              </button>{' '}
+              </button>
             </div>
           </div>
         </div>
-        {/* Submit Button */}
         <button
           type="submit"
           className="bg-primary rounded-full font-bold p-4 w-full dark:text-dark1"
         >
-          Countinue to Order
+          Continue to Order
         </button>
       </form>
-      {isEditing && <CustomLocation address={editingAddress} />}
+      {isEditing && editingAddress && (
+        <CustomLocation address={editingAddress} onComplete={handleComplete} />
+      )}
     </div>
   );
 }

@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/hooks/MapProvider.client';
 
 type AddressProp = {
@@ -13,13 +11,42 @@ type AddressProp = {
 
 type Props = {
   address: AddressProp;
+  onComplete: (newAddress: AddressProp) => void; // Callback to pass updated address
 };
 
-export default function CustomLocation({ address }: Props) {
-  const { googleMapsService, clearMarkers } = useMap();
+export default function CustomLocation({ address, onComplete }: Props) {
+  const { googleMapsService } = useMap();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
+  const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(
+    null
+  );
+  const [isButtonDisabled, setIsButtonDisabled] = useState(false); // For disabling the button
+
+  const fetchPlaceDetails = async (lat: number, lng: number) => {
+    if (!googleMapsService) return null;
+
+    try {
+      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
+        lat,
+        lng
+      );
+      if (placeDetails?.length > 0) {
+        const { formatted_address, place_id } = placeDetails[0];
+        return {
+          id: place_id,
+          name: formatted_address.split(',')[0],
+          description: formatted_address,
+          lat: lat.toString(),
+          lng: lng.toString(),
+        } as AddressProp;
+      }
+    } catch (error) {
+      console.error('Failed to fetch place details:', error);
+    }
+    return null;
+  };
 
   useEffect(() => {
     const initializeMap = async () => {
@@ -28,11 +55,9 @@ export default function CustomLocation({ address }: Props) {
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
 
-      // Convert lat and lng to numbers
       const latitude = parseFloat(address.lat);
       const longitude = parseFloat(address.lng);
 
-      // Validate coordinates
       if (isNaN(latitude) || isNaN(longitude)) {
         console.error('Invalid coordinates: lat or lng is not a number');
         return;
@@ -53,31 +78,27 @@ export default function CustomLocation({ address }: Props) {
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
 
-      // Add click listener to map
-      map.addListener('click', (event: google.maps.MapMouseEvent) => {
+      map.addListener('click', async (event: google.maps.MapMouseEvent) => {
         if (event.latLng) {
           const clickedLatLng = event.latLng;
+          const lat = clickedLatLng.lat();
+          const lng = clickedLatLng.lng();
 
-          // Clear existing marker
           if (currentMarkerRef.current) {
             currentMarkerRef.current.setMap(null);
           }
 
-          // Create a new marker
           const marker = new google.maps.Marker({
             position: clickedLatLng,
             map: map,
             title: 'Selected Location',
           });
-
-          // Update the marker reference
           currentMarkerRef.current = marker;
 
-          // Optional: Log the clicked location
-          console.log('Clicked location:', {
-            lat: clickedLatLng.lat(),
-            lng: clickedLatLng.lng(),
-          });
+          const newAddress = await fetchPlaceDetails(lat, lng);
+          if (newAddress) {
+            setSelectedAddress(newAddress);
+          }
         }
       });
     };
@@ -85,5 +106,27 @@ export default function CustomLocation({ address }: Props) {
     initializeMap();
   }, [googleMapsService, address]);
 
-  return <div ref={mapContainerRef} className="w-full h-screen z-200" />;
+  const handleNextClick = async () => {
+    if (selectedAddress) {
+      setIsButtonDisabled(true); // Disable button
+      onComplete(selectedAddress);
+    }
+  };
+
+  return (
+    <div className="w-full h-screen z-200 items-center flex flex-col max-w-screen-sm">
+      <div ref={mapContainerRef} className="w-full h-screen" />
+      {selectedAddress && (
+        <button
+          onClick={handleNextClick}
+          disabled={isButtonDisabled} // Disable button if clicked
+          className={`absolute bottom-4 w-[50%] rounded-full p-4  max-w-screen-sm ${
+            isButtonDisabled ? 'bg-gray-400' : 'bg-primary text-white'
+          }`}
+        >
+          Finish
+        </button>
+      )}
+    </div>
+  );
 }

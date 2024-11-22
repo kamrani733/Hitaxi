@@ -42,7 +42,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
-
   const handleRedirectLocation = useCallback(async () => {
     // Only proceed if we haven't cleared the map, the map is initialized, and googleMapsService is available
     if (clearMap || !isMapInitialized || !googleMapsService) return;
@@ -166,14 +165,14 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
           <RouteModal
             toggleAddressInput={toggleAddresshandle}
             distanceInKm={distanceInKm}
-            fromAddress={{
+            initialFromAddress={{
               name: currentLocation.description.split(',')[0],
               description: currentLocation.description,
               lat: currentLocation.lat.toString(),
               lng: currentLocation.lng.toString(),
               id: currentLocation.id,
             }}
-            toAddress={{
+            initialToAddress={{
               name: paramName ?? '',
               description: paramDescription ?? '',
               lat: paramLat ?? '',

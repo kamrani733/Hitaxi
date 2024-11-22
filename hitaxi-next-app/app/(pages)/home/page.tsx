@@ -143,14 +143,14 @@ const Home: React.FC = () => {
           <RouteModal
             toggleAddressInput={toggleAddresshandleHome}
             distanceInKm={toAddress.distance}
-            fromAddress={{
+            initialFromAddress={{
               name: fromAddress.name,
               description: fromAddress.description,
               lat: fromAddress.lat,
               lng: fromAddress.lng,
               id: fromAddress.id,
             }}
-            toAddress={{
+            initialToAddress={{
               name: toAddress.name,
               description: toAddress.description,
               lat: toAddress.lat,
