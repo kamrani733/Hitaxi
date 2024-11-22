@@ -1,15 +1,34 @@
-import Navbar from '@/app/components/layout/navbar';
+'use client';
 
-export default function page() {
+import CustomBT from '@/app/components/Button/CustomBT';
+import Navbar from '@/app/components/layout/navbar';
+import LogoutModal from '@/app/components/modals/LogoutModal';
+import NewAddressModal from '@/app/components/modals/NewAddressModal';
+import { useState } from 'react';
+
+export default function Page() {
+  const [openMobileModal, setOpenMobileModal] = useState<boolean>(true);
   return (
-    <div>
+    <>
       <Navbar
         title="Add New Address"
         titleClassName="mt-1"
         hasChildNode
         moreOptionEnable
       />
-      this is new address page
-    </div>
+      <div className="w-[200px] fixed bottom-[50px] left-1/2 transform -translate-x-1/2">
+        <CustomBT
+          onclick={() => {
+            setOpenMobileModal(!openMobileModal);
+          }}
+          title="Address Detail"
+        />
+      </div>
+
+      <NewAddressModal
+        openMobileModal={openMobileModal}
+        setOpenMobileModal={setOpenMobileModal}
+      />
+    </>
   );
 }
