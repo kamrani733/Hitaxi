@@ -1,6 +1,9 @@
 import Navbar from '@/app/components/layout/navbar';
 import NotificationToggle from '@/app/components/profile/NotificationToggle';
 
+// icon
+import MorePath from '@/public/svg/security/more-path.svg';
+
 export default function page() {
   return (
     <div>
@@ -20,21 +23,7 @@ export default function page() {
         </div>
         <div className="h-[25px] w-full flex items-center justify-between hover:scale-[1.01] transition-all cursor-pointer">
           <h1 className="text-[18px]">Google Authenticator</h1>
-          <svg
-            width="20"
-            height="21"
-            viewBox="0 0 20 21"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M7.08398 4.66634L12.9173 10.4997L7.08398 16.333"
-              stroke="#FEBB1B"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+          <MorePath />
         </div>
         <AuthBT title="Change PIN" />
         <AuthBT title="Change Password" />
