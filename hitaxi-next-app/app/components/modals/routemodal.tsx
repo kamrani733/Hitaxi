@@ -40,8 +40,8 @@ export default function RouteModal({
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
-    console.log('lj');
   };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {' '}

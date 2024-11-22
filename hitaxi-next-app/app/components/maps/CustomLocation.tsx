@@ -1,51 +1,47 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-
-import BottomButtonBar from '@/app/components/layout/bottombuttonbar';
+import React, { useEffect, useRef } from 'react';
 import { useMap } from '@/app/hooks/MapProvider.client';
 
-type addressProp = {
+type AddressProp = {
   name: string;
   description: string;
-  lat: number;
-  lng: number;
+  lat: string;
+  lng: string;
   id: string;
 };
 
 type Props = {
-  onSubmit?: (destination: string) => void;
-  address: addressProp;
+  address: AddressProp;
 };
 
-export default function CustomLocation({ onSubmit, address }: Props) {
-  const { googleMapsService } = useMap();
-  const [location, setLocation] = useState<{
-    lat: number;
-    lng: number;
-    name: string;
-    id: string;
-    description: string;
-  } | null>(null);
-  const { clearMarkers } = useMap();
-  const [marker, setMarker] = useState<google.maps.Marker | null>(null);
+export default function CustomLocation({ address }: Props) {
+  const { googleMapsService, clearMarkers } = useMap();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const [isMarkerPlaced, setIsMarkerPlaced] = useState(false);
-  const Initlocation = { lat: address.lat, lng: address.lng };
   const mapInstance = useRef<google.maps.Map | null>(null);
+  const currentMarkerRef = useRef<google.maps.Marker | null>(null);
 
-  // Initialize the map
-  const initializeMap = async () => {
-    if (googleMapsService) {
-      console.log('selkj');
+  useEffect(() => {
+    const initializeMap = async () => {
+      if (!googleMapsService || !mapContainerRef.current || !address) return;
+
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
+
+      // Convert lat and lng to numbers
+      const latitude = parseFloat(address.lat);
+      const longitude = parseFloat(address.lng);
+
+      // Validate coordinates
+      if (isNaN(latitude) || isNaN(longitude)) {
+        console.error('Invalid coordinates: lat or lng is not a number');
+        return;
+      }
 
       const mapOptions = {
         zoom: 16,
         disableDefaultUI: true,
-        center: location,
+        center: { lat: latitude, lng: longitude },
         mapTypeId: 'roadmap',
         streetViewControl: false,
         mapTypeControl: false,
@@ -54,69 +50,40 @@ export default function CustomLocation({ onSubmit, address }: Props) {
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
 
-      const map = new google.maps.Map(
-        mapContainerRef.current as HTMLElement,
-        mapOptions
-      );
-
+      const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
-      // clearMarkers();
-    }
-  };
-  useEffect(() => {
-    initializeMap(); // Initialize the map only once
-  }, [googleMapsService, mapInstance]);
 
-  // Event listener for map clicks
-  useEffect(() => {
-    const handleMapClick = (e: google.maps.MapMouseEvent) => {
-      if (isMarkerPlaced) {
-        marker?.setMap(null); // Remove previous marker if it exists
-      }
+      // Add click listener to map
+      map.addListener('click', (event: google.maps.MapMouseEvent) => {
+        if (event.latLng) {
+          const clickedLatLng = event.latLng;
 
-      const clickedLocation = {
-        lat: e.latLng.lat(),
-        lng: e.latLng.lng(),
-      };
+          // Clear existing marker
+          if (currentMarkerRef.current) {
+            currentMarkerRef.current.setMap(null);
+          }
 
-      // Create a new marker at the clicked position
-      const newMarker = new google.maps.Marker({
-        position: clickedLocation,
-        map: mapInstance.current,
-        title: 'Selected Location',
+          // Create a new marker
+          const marker = new google.maps.Marker({
+            position: clickedLatLng,
+            map: map,
+            title: 'Selected Location',
+          });
+
+          // Update the marker reference
+          currentMarkerRef.current = marker;
+
+          // Optional: Log the clicked location
+          console.log('Clicked location:', {
+            lat: clickedLatLng.lat(),
+            lng: clickedLatLng.lng(),
+          });
+        }
       });
-
-      setMarker(newMarker); // Update the state with the new marker
-      setIsMarkerPlaced(true); // Marker has been placed
     };
 
-    if (mapInstance.current) {
-      google.maps.event.addListener(
-        mapInstance.current,
-        'click',
-        handleMapClick
-      );
-    }
+    initializeMap();
+  }, [googleMapsService, address]);
 
-    return () => {
-      if (mapInstance.current) {
-        google.maps.event.clearListeners(mapInstance.current, 'click');
-      }
-    };
-  }, [googleMapsService, mapInstance, isMarkerPlaced]);
-
-  // Handle the back button click to remove the marker
-  const handleBackButtonClick = () => {
-    if (marker) {
-      marker.setMap(null); // Remove the marker from the map
-      setMarker(null); // Clear the marker state
-      setIsMarkerPlaced(false); // Reset marker placed state
-    }
-  };
-
-  return (
-    <div className="max-w-screen-sm w-full bg-red-200 flex h-screen flex-col inset-0 z-600">
-      <div id="customMap" ref={mapContainerRef} className="h-screen w-full" />
-    </div>
-  );
+  return <div ref={mapContainerRef} className="w-full h-screen z-200" />;
 }

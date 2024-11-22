@@ -42,6 +42,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
+
   const handleRedirectLocation = useCallback(async () => {
     // Only proceed if we haven't cleared the map, the map is initialized, and googleMapsService is available
     if (clearMap || !isMapInitialized || !googleMapsService) return;
