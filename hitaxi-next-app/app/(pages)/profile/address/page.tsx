@@ -7,6 +7,7 @@ import EditIcon from '@/public/svg/address/edit.svg';
 // Data
 import Data from '@/app/data/addresses.json';
 import CustomBT from '@/app/components/Button/CustomBT';
+import Navbar from '@/app/components/layout/navbar';
 
 const AddressItem = ({
   title,
@@ -43,6 +44,13 @@ const AddressItem = ({
 export default function page() {
   return (
     <>
+      <Navbar
+        title="Address"
+        titleClassName="mt-1"
+        hasChildNode
+        moreOptionEnable
+      />
+
       <div className="mt-[24px] flex flex-col gap-[24px]">
         {Data.map((item, index) => (
           <AddressItem
@@ -54,7 +62,7 @@ export default function page() {
         ))}
       </div>
 
-      <CustomBT title="Add New Address" />
+      <CustomBT title="Add New Address" link="/profile/address/new-address" />
     </>
   );
 }
