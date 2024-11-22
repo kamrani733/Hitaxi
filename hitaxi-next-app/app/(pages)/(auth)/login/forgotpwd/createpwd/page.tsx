@@ -9,12 +9,12 @@ import Image from 'next/image';
 import PasswordInput from '@/app/components/forms/password-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser, saveUserToLocalStorage } from '@/app/services/auth';
+import { getUser } from '@/app/services/auth';
 import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function CreatePassword(): JSX.Element {
   const router = useRouter();
-  const { requestPasswordReset, loginByEmail } = useAuth();
+  const { requestPasswordReset } = useAuth();
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);

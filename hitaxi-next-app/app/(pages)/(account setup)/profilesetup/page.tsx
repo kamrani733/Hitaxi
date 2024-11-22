@@ -19,12 +19,14 @@ import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser, loginUserByEmail } from '@/app/services/auth';
+import { getUser } from '@/app/services/auth';
 import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function ProfileSetup(): JSX.Element {
   const router = useRouter();
   const { setupProfile } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+
   const [userEmail, setUserEmail] = useState<string>('');
   const formik = useFormik({
     initialValues: {
@@ -43,6 +45,11 @@ export default function ProfileSetup(): JSX.Element {
     }),
     onSubmit: async (values) => {
       try {
+        const currentUser = getUser();
+        if (!currentUser) {
+          setError('User not found. Please log in again.');
+          return;
+        }
         // Call setupProfile with the form values and userEmail
         await setupProfile(
           values.firstName,
@@ -154,6 +161,7 @@ export default function ProfileSetup(): JSX.Element {
             options={genderOptions}
           />
         </div>
+        {error && <div className="text-red-500">{error}</div>}
 
         <div className="flex flex-row items-center justify-center w-full">
           <button
