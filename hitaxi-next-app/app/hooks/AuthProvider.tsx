@@ -18,6 +18,7 @@ import {
   resetPassword,
   setupProfileUpdate,
 } from '../services/auth';
+import { parseCookies, setCookie, destroyCookie } from 'nookies'; // Import nookies
 
 export interface AuthContextType {
   user: User | null | undefined;
@@ -127,7 +128,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   );
 
   const isAuthenticated = useCallback(() => {
-    return user !== null;
+    if (user) return true;
+    return false;
   }, [user]);
 
   const registerByEmail = useCallback(

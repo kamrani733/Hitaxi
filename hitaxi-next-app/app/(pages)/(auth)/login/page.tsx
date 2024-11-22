@@ -12,21 +12,20 @@ import { useRouter } from 'next/navigation';
 export default function Login(): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
-
   const googleLogin = useGoogleLogin({
     onSuccess: async (response: any) => {
       try {
         await loginByGoogle(response.access_token);
         router.push('/home');
       } catch (error: any) {
-        console.log("Google Login Error: ", error);
+        console.log('Google Login Error: ', error);
       }
     },
     onError: () => {
       console.log('Login Failed');
-    }
+    },
   });
-  
+
   return (
     <div className="w-full flex flex-col flex-grow">
       <div className="flex flex-col items-center justify-center space-y-6 py-6">
@@ -40,10 +39,8 @@ export default function Login(): JSX.Element {
           </div>
 
           <div className="flex flex-col items-center justify-center ">
-            <button 
-              onClick={() => googleLogin()}
-              className="default-btn">
-                <GoogleIcon className="mr-3" /> Continue with Google
+            <button onClick={() => googleLogin()} className="default-btn">
+              <GoogleIcon className="mr-3" /> Continue with Google
             </button>
           </div>
 

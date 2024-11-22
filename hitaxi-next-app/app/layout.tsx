@@ -11,6 +11,7 @@ import ThemeScript from './components/ThemeScript';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import ProtectedRoute from './hooks/ProtectedRoute';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -41,7 +42,7 @@ export default function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {children}
+                    <ProtectedRoute>{children}</ProtectedRoute>
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>

@@ -69,6 +69,7 @@ export async function loginUserByGoogle(accessToken: string): Promise<User> {
 export async function logoutUser(): Promise<void> {
   try {
     await api.post('/auth/logout');
+
     localStorage.removeItem(LOCAL_STORAGE_USER_KEY);
   } catch (error: any) {
     throw new Error('Logout Failed');
