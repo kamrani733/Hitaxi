@@ -104,6 +104,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
     };
 
     initializeMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleMapsService, address]);
 
   const handleNextClick = async () => {

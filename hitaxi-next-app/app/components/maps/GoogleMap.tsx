@@ -74,6 +74,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         setUserLocationMarker();
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     clearMap,
     isMapInitialized,
