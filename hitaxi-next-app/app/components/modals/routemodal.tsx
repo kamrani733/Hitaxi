@@ -1,9 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '@/app/lib/store';
-import { addAddress } from '@/app/lib/features/AddressSlice';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
 import CustomLocation from '../maps/CustomLocation';
 
@@ -21,6 +18,7 @@ type RouteModalProps = {
   initialToAddress: Address;
   distanceInKm: number;
   toggleAddressInput: () => void;
+  onRendeRoute: (fromAddress: Address, toAddress: Address) => void; // Callback to pass updated address
 };
 
 export default function RouteModal({
@@ -29,6 +27,7 @@ export default function RouteModal({
   initialToAddress,
   distanceInKm,
   toggleAddressInput,
+  onRendeRoute,
 }: RouteModalProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
@@ -47,6 +46,7 @@ export default function RouteModal({
     } else if (editingAddress && editingAddress.id === toAddress.id) {
       setToAddress(updatedAddress);
     }
+    onRendeRoute(fromAddress, toAddress);
     setIsEditing(false);
   };
 

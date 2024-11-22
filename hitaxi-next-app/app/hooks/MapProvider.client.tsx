@@ -24,6 +24,9 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   } | null>(null); // Store current user location
 
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null); // Separate reference for user location marker
+  const directionsRendererRef = useRef<google.maps.DirectionsRenderer | null>(
+    null
+  ); // Ref to store directionsRenderer
 
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => {
@@ -34,6 +37,11 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     markersRef.current = markersRef.current.filter(
       (marker) => marker === userLocationMarkerRef.current
     ); // Keep only the user location marker
+
+    // Clear the route by setting directionsRenderer map to null
+    if (directionsRendererRef.current) {
+      directionsRendererRef.current.setMap(null);
+    }
   };
 
   const clearMap = () => {
@@ -43,6 +51,12 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     if (userLocationMarkerRef.current) {
       userLocationMarkerRef.current.setMap(null);
       userLocationMarkerRef.current = null;
+    }
+
+    // Clear the route
+    if (directionsRendererRef.current) {
+      directionsRendererRef.current.setMap(null);
+      directionsRendererRef.current = null;
     }
   };
 
@@ -70,7 +84,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     toAddress: { lat: number; lng: number }
   ) => {
     if (!mapInstance.current || !googleMapsService) return;
-    // Remove previous markers
+    // Remove previous markers and route
     clearMarkers();
 
     const google = await googleMapsService.loadGoogleMaps();
@@ -111,6 +125,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       },
     });
     directionsRenderer.setMap(mapInstance.current);
+    directionsRendererRef.current = directionsRenderer; // Store the directionsRenderer reference
 
     directionsService.route(
       {
@@ -195,6 +210,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         getCurrentLocation,
         distanceInKm,
         clearMarkers,
+        clearMap,
       }}
     >
       {children}

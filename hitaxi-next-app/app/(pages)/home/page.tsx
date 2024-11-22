@@ -23,7 +23,7 @@ const Home: React.FC = () => {
   const paramName = isClient ? searchParams.get('name') : null;
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
     useState<boolean>(false);
-  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+  const { googleMapsService, setRouteMarker, clearMarkers } = useMap(); // Access the GoogleMapsService from context
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
@@ -42,7 +42,7 @@ const Home: React.FC = () => {
   const handleNotNow = () => {
     console.log('User chose not to enable location; using default location');
     setLocation({ lat: 37.7749, lng: -122.4194 });
-    setModalOpen(false);
+    setEnableLocationModalOpen(false);
   };
 
   const handleLocationClick = () => {
@@ -54,6 +54,16 @@ const Home: React.FC = () => {
       const defaultLocation = { lat: 37.7749, lng: -122.4194 };
       setLocation(defaultLocation);
       setRecenterView(true);
+    }
+  };
+
+  const handleRendeRoute = (fromAddress: any, toAddress: any) => {
+    // Handle the updated addresses here, e.g., setting route markers
+    clearMarkers();
+    setFromAddress(fromAddress);
+    setToAddress(toAddress);
+    if (googleMapsService && setRouteMarker) {
+      setRouteMarker(fromAddress, toAddress);
     }
   };
 
@@ -157,6 +167,7 @@ const Home: React.FC = () => {
               lng: toAddress.lng,
               id: toAddress.id,
             }}
+            onRendeRoute={handleRendeRoute}
           />
         )}
       </Suspense>
