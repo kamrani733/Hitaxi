@@ -39,7 +39,7 @@ namespace HitaxiApi.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {
-       
+
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
@@ -274,7 +274,6 @@ namespace HitaxiApi.Controllers
                 return Unauthorized(ex);
             }
         }
-        
 
         [HttpPost("reset-password")]
         public async Task<IActionResult> CreateNewPassword([FromBody] ResetPasswordRequest request)
@@ -282,72 +281,29 @@ namespace HitaxiApi.Controllers
             if (!ModelState.IsValid)
                 return BadRequest("Invalid request.");
 
-            // Find user by email
-            var user = await _userManager.FindByEmailAsync(request.Email);
+            // Get the authenticated user from the cookie
+            var user = await _userManager.GetUserAsync(User);
             if (user == null)
-                return BadRequest("User not found.");
+                return Unauthorized("User not found. Please ensure you are logged in.");
 
-            // Get the current user
-            var userId = User.Identity?.Name;
-            if (userId == null)
-                return Unauthorized("User not found.");
-            // Update the password
-            var result = await _userManager.ResetPasswordAsync(user, request.ResetCode, request.NewPassword);
-            if (!result.Succeeded)
+            // Remove the old password (if exists)
+            var removePasswordResult = await _userManager.RemovePasswordAsync(user);
+            if (!removePasswordResult.Succeeded)
             {
-                var errors = result.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Password update failed.", Errors = errors });
+                var errors = removePasswordResult.Errors.Select(e => e.Description).ToList();
+                return BadRequest(new { Message = "Failed to reset password.", Errors = errors });
             }
 
-            return Ok(new { Message = "Your password has been updated successfully." });
-        }
-
-        
-        [HttpPost("send-verification-code")]
-        public async Task<IActionResult> SendVerificationCode([FromBody] EmailRequest emailRequest)
-        {
-            if (string.IsNullOrWhiteSpace(emailRequest.Email))
-                return BadRequest("Email is required.");
-
-            // Check if the user exists
-            var user = await _userManager.FindByEmailAsync(emailRequest.Email);
-            if (user == null)
-                return NotFound("User not found.");
-
-            // Generate a verification code
-            var verificationCode = new Random().Next(100000, 999999).ToString();
-
-            // Send the email (Use a real email service here)
-            try
+            // Add the new password
+            var addPasswordResult = await _userManager.AddPasswordAsync(user, request.NewPassword);
+            if (!addPasswordResult.Succeeded)
             {
-                var mailMessage = new MailMessage
-                {
-                    From = new MailAddress("your-email@example.com"), // Your email address
-                    Subject = "Password Reset Verification Code",
-                    Body = $"Your verification code is: {verificationCode}",
-                    IsBodyHtml = false,
-                };
-                mailMessage.To.Add(emailRequest.Email);
-
-                using var smtpClient = new SmtpClient("smtp.example.com") // Your SMTP server
-                {
-                    Port = 587,
-                    Credentials = new System.Net.NetworkCredential("your-email@example.com", "your-password"),
-                    EnableSsl = true,
-                };
-                await smtpClient.SendMailAsync(mailMessage);
-
-                // Save the code in the user's claims or a temporary cache
-                user.SecurityStamp = verificationCode; // Temporary storage, replace with a secure method
-                await _userManager.UpdateAsync(user);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error sending email: {ex.Message}");
-                return StatusCode(500, "Error sending email.");
+                var errors = addPasswordResult.Errors.Select(e => e.Description).ToList();
+                return BadRequest(new { Message = "Failed to set new password.", Errors = errors });
             }
 
-            return Ok("Verification code sent successfully.");
+            return Ok(new { Message = "Your password has been reset successfully." });
         }
-        }
+
+    }
 }
