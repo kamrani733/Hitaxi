@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
 import BottomButtonBar from '@/app/components/layout/bottombuttonbar';
-import { useMap } from '@/app/contex/MapProvider.client';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type addressProp = {
   name: string;
@@ -20,7 +20,7 @@ type Props = {
 };
 
 export default function CustomLocation({ onSubmit, address }: Props) {
-  const { mapInstance, googleMapsService } = useMap();
+  const { googleMapsService } = useMap();
   const [location, setLocation] = useState<{
     lat: number;
     lng: number;
@@ -33,18 +33,19 @@ export default function CustomLocation({ onSubmit, address }: Props) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [isMarkerPlaced, setIsMarkerPlaced] = useState(false);
   const Initlocation = { lat: address.lat, lng: address.lng };
+  const mapInstance = useRef<google.maps.Map | null>(null);
 
   // Initialize the map
-  useEffect(() => {
-    const initializeMap = async () => {
-      if (!googleMapsService || !mapContainerRef.current || !location) return;
+  const initializeMap = async () => {
+    if (googleMapsService) {
+      console.log('selkj');
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
 
       const mapOptions = {
         zoom: 16,
         disableDefaultUI: true,
-        center: Initlocation,
+        center: location,
         mapTypeId: 'roadmap',
         streetViewControl: false,
         mapTypeControl: false,
@@ -52,13 +53,19 @@ export default function CustomLocation({ onSubmit, address }: Props) {
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
-      const map = new google.maps.Map(mapContainerRef.current, mapOptions);
-      mapInstance.current = map;
-      clearMarkers();
-    };
 
-    initializeMap();
-  }, [googleMapsService, location, mapInstance]);
+      const map = new google.maps.Map(
+        mapContainerRef.current as HTMLElement,
+        mapOptions
+      );
+
+      mapInstance.current = map;
+      // clearMarkers();
+    }
+  };
+  useEffect(() => {
+    initializeMap(); // Initialize the map only once
+  }, [googleMapsService, mapInstance]);
 
   // Event listener for map clicks
   useEffect(() => {
@@ -108,11 +115,8 @@ export default function CustomLocation({ onSubmit, address }: Props) {
   };
 
   return (
-    <div className="max-w-screen-sm w-full flex h-screen flex-col">
-      <div
-        ref={mapContainerRef}
-        className="fixed z-250 max-w-screen-sm w-full h-screen"
-      />
+    <div className="max-w-screen-sm w-full bg-red-200 flex h-screen flex-col inset-0 z-600">
+      <div id="customMap" ref={mapContainerRef} className="h-screen w-full" />
     </div>
   );
 }
