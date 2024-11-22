@@ -9,7 +9,6 @@ import DarkProfileIcon from '@/public/svg/setting/profile-dark.svg';
 import PrivacyProfileIcon from '@/public/svg/setting/profile-privacy.svg';
 import HelpProfileIcon from '@/public/svg/setting/profile-help.svg';
 import InviteProfileIcon from '@/public/svg/setting/profile-invite.svg';
-import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 import GoogleIcon from '@/public/svg/payment/google.svg';
 import AppleIcon from '@/public/svg/payment/apple.svg';
 import PaypalIcon from '@/public/svg/payment/paypal.svg';
@@ -56,6 +55,7 @@ export const settingOptions = [
   {
     label: 'Security',
     icon: <SecurityProfileIcon className={iconsClassNames} />,
+    href: '/profile/security',
   },
   {
     label: 'Language',
@@ -83,12 +83,6 @@ export const settingOptions = [
     label: 'Invite Friends',
     icon: <InviteProfileIcon className={iconsClassNames} />,
     href: '/profile/invite-friend',
-  },
-  {
-    label: 'Logout',
-    icon: <LogOutProfileIcon />,
-    hideArrowIcon: true,
-    type: 'logout',
   },
 ];
 
