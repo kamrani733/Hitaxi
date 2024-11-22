@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
 
-import { MapProvider } from '@/app/contex/MapProvider.client';
+import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -11,6 +11,7 @@ import ThemeScript from './components/ThemeScript';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
+import ProtectedRoute from './hooks/ProtectedRoute';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -27,12 +28,12 @@ export default function RootLayout({
 }>) {
   const className = `${inter.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
-  
+
   config.autoAddCss = false;
 
   return (
     <html lang="en">
-      <StoreProvider>   
+      <StoreProvider>
         <body className={className}>
           <TelegramProvider>
             <AuthProvider>
@@ -41,9 +42,9 @@ export default function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {children}
+                    <ProtectedRoute>{children}</ProtectedRoute>
                   </div>
-                </MapProvider>      
+                </MapProvider>
               </GoogleOAuthProvider>
             </AuthProvider>
           </TelegramProvider>

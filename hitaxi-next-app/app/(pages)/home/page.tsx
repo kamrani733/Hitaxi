@@ -10,7 +10,7 @@ import LocationPermissionHandler from '@/app/components/permission_handlers/Loca
 import LocationErrorBanner from '@/app/components/permission_handlers/LocationErrorBanner';
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
-import { useMap } from '@/app/contex/MapProvider.client'; // Adjust the path as needed
+import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/routemodal';
 
 const Home: React.FC = () => {
