@@ -1,8 +1,13 @@
-import React, { useEffect, useRef, useCallback, useState } from 'react';
+import React, {
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  useMemo,
+} from 'react';
 import RouteModal from '../modals/routemodal';
 import { useMap } from '@/app/hooks/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
-import { error } from 'console';
 
 interface GoogleMapProps {
   location: {
@@ -26,18 +31,12 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     id: '',
     description: '',
   });
-
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
-  const [destination, setDestination] = useState({
-    lat: 0,
-    lng: 0,
-    id: '',
-    description: '',
-  });
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [distanceInKm, setDistanceInKm] = useState(0);
+
   const {
     googleMapsService,
     mapInstance,
@@ -52,7 +51,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const handleRedirectLocation = useCallback(async () => {
     if (clearMap || !isMapInitialized || !googleMapsService) return;
-
     if (paramLat && paramLng && setRouteMarker) {
       setShowRouteModal(true);
       setClearMap(false);
@@ -84,7 +82,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMapInitialized, googleMapsService, currentLocation, setRouteMarker]);
+  }, [isMapInitialized, googleMapsService, currentLocation]);
 
   useEffect(() => {
     // Only trigger handleRedirectLocation if paramLat and paramLng are present
@@ -159,30 +157,31 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     setShowRouteModal(false);
     setClearMap(true);
   };
-
   return (
     <>
       <div id="map" ref={mapContainerRef} className="h-screen w-full">
-        {showRouteModal && (
-          <RouteModal
-            toggleAddressInput={toggleAddresshandle}
-            initDistanceInKm={distanceInKm}
-            initialFromAddress={{
-              name: currentLocation.description.split(',')[0],
-              description: currentLocation.description,
-              lat: currentLocation.lat.toString(),
-              lng: currentLocation.lng.toString(),
-              id: currentLocation.id,
-            }}
-            initialToAddress={{
-              name: paramName ?? '',
-              description: paramDescription ?? '',
-              lat: paramLat ?? '',
-              lng: paramLng ?? '',
-              id: paramId ?? '',
-            }}
-          />
-        )}
+        {showRouteModal &&
+          currentLocation.description != '' &&
+          distanceInKm != 0 && (
+            <RouteModal
+              toggleAddressInput={toggleAddresshandle}
+              initDistanceInKm={distanceInKm}
+              initialFromAddress={{
+                name: currentLocation.description.split(',')[0],
+                description: currentLocation.description,
+                lat: currentLocation.lat.toString(),
+                lng: currentLocation.lng.toString(),
+                id: currentLocation.id,
+              }}
+              initialToAddress={{
+                name: paramName ?? '',
+                description: paramDescription ?? '',
+                lat: paramLat ?? '',
+                lng: paramLng ?? '',
+                id: paramId ?? '',
+              }}
+            />
+          )}
       </div>
     </>
   );

@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
 import CustomLocation from '../maps/CustomLocation';
-import { isEqual } from 'lodash';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
-
+import { useMap } from '@/app/hooks/MapProvider.client';
+import { isEqual } from 'lodash';
 type Address = {
   name: string;
   description: string;
@@ -15,7 +15,6 @@ type Address = {
 };
 
 type RouteModalProps = {
-  onSubmit?: () => void;
   initialFromAddress: Address;
   initialToAddress: Address;
   initDistanceInKm: number;
@@ -23,29 +22,17 @@ type RouteModalProps = {
 };
 
 export default function RouteModal({
-  onSubmit,
   initialFromAddress,
   initialToAddress,
   initDistanceInKm,
   toggleAddressInput,
 }: RouteModalProps) {
+  const { googleMapsService, setRouteMarker, clearMarkers } = useMap(); // Access the GoogleMapsService from context
   const [isEditing, setIsEditing] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
   const [fromAddress, setFromAddress] = useState<Address>(initialFromAddress);
   const [toAddress, setToAddress] = useState<Address>(initialToAddress);
   const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
-  // UseEffect with deep comparison
-  useEffect(() => {
-    if (!isEqual(fromAddress, initialFromAddress)) {
-      setFromAddress(initialFromAddress);
-    }
-    if (!isEqual(toAddress, initialToAddress)) {
-      setToAddress(initialToAddress);
-    }
-    if (distanceInKm !== initDistanceInKm) {
-      setdistanceInKm(initDistanceInKm);
-    }
-  }, [initialFromAddress, initialToAddress, initDistanceInKm]);
 
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
@@ -84,19 +71,27 @@ export default function RouteModal({
       setIsEditing(false); // Close editing state
       // onRendeRoute(newFromAddress, newToAddress);
     }
+    if (googleMapsService) {
+      if (setRouteMarker) {
+        clearMarkers();
+        await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
+      } else {
+        console.error('setMarker function is not available');
+      }
+    } else {
+      console.error('Google Maps Service is not initialized');
+    }
   };
 
   if (!fromAddress.name || fromAddress.name === '') {
     return null; // Don't render the modal if the fromAddress name is empty
   }
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <form
         className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100"
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit && onSubmit();
         }}
       >
         <div
