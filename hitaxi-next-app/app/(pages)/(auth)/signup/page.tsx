@@ -29,10 +29,17 @@ export default function Signup(): JSX.Element {
     validationSchema: Yup.object().shape({
       email: Yup.string().email('Invalid email').required('Required'),
       password: Yup.string()
-        .min(8, 'Must be 8 characters or more')
-        .required('Required'),
+        .min(8, 'Password must be 8 characters or more')
+        .matches(/[A-Z]/, 'Password must have at least one uppercase letter')
+        .matches(
+          /[^a-zA-Z0-9]/,
+          'Password must have at least one non-alphanumeric character'
+        )
+        .required('Password is required'),
     }),
-    onSubmit: (values) => handleRegister(values),
+    onSubmit: (values) => {
+      handleRegister(values);
+    },
   });
 
   const handleRememberMeChange = (
@@ -44,7 +51,6 @@ export default function Signup(): JSX.Element {
   const handleRegister = async (values: any) => {
     try {
       await registerByEmail(values.email, values.password, rememberMe, false);
-
       setSuccess('Successfully registered');
       setError(null);
 
@@ -55,7 +61,7 @@ export default function Signup(): JSX.Element {
       setSuccess(null);
     }
   };
-  
+
   const googleLogin = useGoogleLogin({
     onSuccess: async (response: any) => {
       try {
@@ -63,7 +69,7 @@ export default function Signup(): JSX.Element {
 
         setSuccess('Successfully registered');
         setError(null);
-        
+
         router.push('/home');
       } catch (error: any) {
         setError(error.message || 'Register Failed');
@@ -72,17 +78,25 @@ export default function Signup(): JSX.Element {
     },
     onError: () => {
       setError('Login Failed');
-    }
+    },
   });
 
   return (
-
     <div className="w-full flex flex-col flex-grow">
-     
       <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
         <h1 className="text-center text-5xl font-bold leading-tight">
           Create your Account
         </h1>
+
+        {/* Show validation errors if any */}
+        <div className="text-red-500">
+          {formik.errors.password && formik.touched.password && (
+            <>
+              <p>{formik.errors.password}</p>
+            </>
+          )}
+        </div>
+
         <div className="flex flex-col flex-grow justify-between space-y-5 sm:space-y-10">
           <form
             className="flex flex-col items-center justify-center space-y-5"
@@ -162,9 +176,10 @@ export default function Signup(): JSX.Element {
             </div>
 
             <div className="flex flex-col items-center justify-center">
-              <button 
+              <button
                 onClick={() => googleLogin()}
-                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base ">
+                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base "
+              >
                 <GoogleIcon />
               </button>
             </div>

@@ -14,6 +14,12 @@ namespace HitaxiApi.DTOs.Responses
 
         public string? ProfileImageUrl {  get; set; }
 
+        public string? DateOfBirth { get; internal set; }
+
+        public string? Gender { get; internal set; }
+
+        public string? PhoneNumber { get; internal set; }
+
         public static UserResponse MapToDto(User user)
         {
             return new UserResponse
@@ -22,7 +28,10 @@ namespace HitaxiApi.DTOs.Responses
                 UserName = user.UserName ?? "",
                 Email = user.Email ?? "",
                 FullName = user.FirstName + " " + user.LastName,
-                ProfileImageUrl = user.ProfileImageUrl
+                ProfileImageUrl = user.ProfileImageUrl,
+                PhoneNumber = user.PhoneNumber ?? "",
+                Gender= user.Gender ?? "",
+                DateOfBirth= user.DateOfBirth ?? ""
             };
         }
     }

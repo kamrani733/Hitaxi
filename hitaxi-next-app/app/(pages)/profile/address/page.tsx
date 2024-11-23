@@ -6,6 +6,7 @@ import EditIcon from '@/public/svg/address/edit.svg';
 
 // Data
 import Data from '@/app/data/addresses.json';
+import CustomBT from '@/app/components/Button/CustomBT';
 
 const AddressItem = ({
   title,
@@ -52,9 +53,8 @@ export default function page() {
           />
         ))}
       </div>
-      <button className="bg-[#FEBB1B] w-full h-[58px] flex justify-center items-center text-[#35383F] cursor-pointer hover:scale-[1.01] transition-all rounded-[100px] font-[700] shadow-custom mt-[54px]">
-        Add New Address
-      </button>
+
+      <CustomBT title="Add New Address" />
     </>
   );
 }

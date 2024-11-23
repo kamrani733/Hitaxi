@@ -9,9 +9,12 @@ import Image from 'next/image';
 import PasswordInput from '@/app/components/forms/password-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
+import { getUser } from '@/app/services/auth';
+import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function CreatePassword(): JSX.Element {
   const router = useRouter();
+  const { requestPasswordReset } = useAuth();
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,34 +49,42 @@ export default function CreatePassword(): JSX.Element {
     }),
     onSubmit: (values) => handleError(values),
   });
+
   const handleError = async (values: any) => {
     try {
       setError(null);
       setSuccess(null);
+
       const errors = await formik.validateForm();
-      
       if (Object.keys(errors).length > 0) {
         setError('Please fix the errors in the form before submitting.');
         return;
       }
+
       if (values.password1 === values.password2) {
-        setSuccess('Your password has been created successfully!');
+        // Fetch current user (e.g., from local storage)
+        const currentUser = getUser();
+        if (!currentUser) {
+          setError('User not found. Please log in again.');
+          return;
+        }
+        await requestPasswordReset(values.password2, rememberMe);
+        setSuccess('Your password has been updated successfully!');
         openCongratulationsModal();
       } else {
         setError('Passwords do not match.');
       }
     } catch (error: any) {
-      setError(error.message || 'Failed');
+      setError(error.response?.data?.message || 'Failed to update password.');
       setSuccess(null);
     }
   };
-
   const handleRememberMeChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     setRememberMe(event.target.checked);
   };
-  
+
   useEffect(() => {
     if (isCongratulationsModalOpen) {
       const timer = setTimeout(() => {
@@ -112,8 +123,9 @@ export default function CreatePassword(): JSX.Element {
           onBlur={formik.handleBlur}
           errors={formik.errors.password1}
         />
-         {formik.touched.password1 && formik.errors.password1 && (
-           <div className="text-red-500">{formik.errors.password1}</div>)}
+        {formik.touched.password1 && formik.errors.password1 && (
+          <div className="text-red-500">{formik.errors.password1}</div>
+        )}
         <PasswordInput
           key={2}
           className="w-full"
@@ -123,9 +135,9 @@ export default function CreatePassword(): JSX.Element {
           onBlur={formik.handleBlur}
           errors={formik.errors.password2}
         />
-         {formik.touched.password2 && formik.errors.password2 && (
-            <div className="text-red-500">{formik.errors.password2}</div>
-          )}
+        {formik.touched.password2 && formik.errors.password2 && (
+          <div className="text-red-500">{formik.errors.password2}</div>
+        )}
 
         <div className="flex items-center space-x-2 rounded-2xl">
           <input
