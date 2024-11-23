@@ -50,6 +50,7 @@ def main():
             f"Stop-Website -Name '{api_name}'",
             f"Stop-Website -Name '{app_name}'",
             "git checkout main",
+            "git restore .",
             "git pull",
             f"Set-Location -Path '.\\hitaxi-next-app'",
             "npm install",

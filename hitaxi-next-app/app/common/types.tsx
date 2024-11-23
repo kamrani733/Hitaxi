@@ -1,6 +1,6 @@
 export type ProfileType = {
-  fullName?: string;
-  nickName?: string;
+  firstNane?: string;
+  lastName?: string;
   dateOfBirth?: Date | string;
   phoneNumber?: string;
   gender?: string;

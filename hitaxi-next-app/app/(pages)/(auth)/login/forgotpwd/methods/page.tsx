@@ -11,27 +11,12 @@ import * as Yup from 'yup';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
+import { getUser } from '@/app/services/auth';
+import { User } from '@/app/common/types';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
   const { loginByEmail } = useAuth();
-
-  const contactMethods = [
-    {
-      id: 'A',
-      type: 'SMS',
-      icon: <SmsIcon />,
-      details: '+ 1 111 *******9',
-      bgColor: 'bg-gray-700',
-    },
-    {
-      id: 'B',
-      type: 'Email',
-      icon: <MessageIcon />,
-      details: 'and ***ley@yourdomain.com',
-      bgColor: 'bg-gray-700',
-    },
-  ];
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,8 +56,37 @@ export default function SinginWithPwd(): JSX.Element {
   ) => {
     setRememberMe(event.target.checked);
   };
+  const [contactMethods, setContactMethods] = useState<any[]>([]);
 
   const [selectedButton, setSelectedButton] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const storedUser = getUser();
+    setUser(storedUser);
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      const methods = [
+        {
+          id: 'A',
+          type: 'SMS',
+          icon: <SmsIcon />,
+          details: user.fullName || '+ 1 111 *******9', // Replace with a phone number if available
+          bgColor: 'bg-gray-700',
+        },
+        {
+          id: 'B',
+          type: 'Email',
+          icon: <MessageIcon />,
+          details: `and ${user.email}`,
+          bgColor: 'bg-gray-700',
+        },
+      ];
+      setContactMethods(methods);
+    }
+  }, [user]);
 
   const handleButtonClick = (buttonId: any) => {
     setSelectedButton(buttonId); // Update selected button

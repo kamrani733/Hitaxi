@@ -19,30 +19,66 @@ import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
+import { getUser } from '@/app/services/auth';
+import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function ProfileSetup(): JSX.Element {
   const router = useRouter();
+  const { setupProfile } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+
+  const [userEmail, setUserEmail] = useState<string>('');
   const formik = useFormik({
     initialValues: {
-      fullName: '',
-      nickName: '',
+      firstName: '',
+      lastName: '',
       dateOfBirth: '',
       phoneNumber: '',
       gender: 'male',
       avatar: undefined,
     },
     validationSchema: Yup.object().shape({
-      fullName: Yup.string().required('Required'),
-      nickName: Yup.string().required('Required'),
+      firstName: Yup.string().required('Required'),
+      lastName: Yup.string().required('Required'),
       phoneNumber: Yup.string().required('Required'),
       gender: Yup.string().required('Required'),
     }),
-    onSubmit: (values) => {
-      console.log(values);
-      openCongratulationsModal();
-      // router.push("/profilesetup");
+    onSubmit: async (values) => {
+      try {
+        const currentUser = getUser();
+        if (!currentUser) {
+          setError('User not found. Please log in again.');
+          return;
+        }
+        // Call setupProfile with the form values and userEmail
+        await setupProfile(
+          values.firstName,
+          values.lastName,
+          values.dateOfBirth,
+          userEmail, // Use the email retrieved from context
+          values.phoneNumber,
+          values.gender
+        );
+
+        // Open the congratulations modal
+        openCongratulationsModal();
+
+        // Delay navigation to Home for a few seconds to allow the modal to be shown
+        setTimeout(() => {
+          router.push('/home'); // Redirect to the home page
+        }, 3000); // 3 seconds delay (adjust as needed)
+      } catch (error) {
+        console.error('Profile setup failed:', error);
+      }
     },
   });
+
+  useEffect(() => {
+    const userInfo = getUser();
+    if (userInfo) {
+      setUserEmail(userInfo.email);
+    }
+  }, []);
 
   const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] =
     useState<boolean>(false);
@@ -71,22 +107,22 @@ export default function ProfileSetup(): JSX.Element {
 
           <TextInput
             className="w-full"
-            name="fullName"
-            placeholder="Full Name"
-            value={formik.values.fullName}
+            name="firstName" // Should be lowercase "firstName"
+            placeholder="First Name"
+            value={formik.values.firstName}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            errors={formik.errors.fullName}
+            errors={formik.errors.firstName}
           />
 
           <TextInput
             className="w-full"
-            name="nickName"
-            placeholder="Nick Name"
-            value={formik.values.nickName}
+            name="lastName"
+            placeholder="Last Name"
+            value={formik.values.lastName}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            errors={formik.errors.nickName}
+            errors={formik.errors.lastName}
           />
 
           <DateInput
@@ -102,7 +138,7 @@ export default function ProfileSetup(): JSX.Element {
           <EmailInput
             className="w-full"
             name="email"
-            value=""
+            value={userEmail}
             readOnly={true}
             iconRight={true}
           />
@@ -125,6 +161,7 @@ export default function ProfileSetup(): JSX.Element {
             options={genderOptions}
           />
         </div>
+        {error && <div className="text-red-500">{error}</div>}
 
         <div className="flex flex-row items-center justify-center w-full">
           <button

@@ -33,22 +33,18 @@ export default function Notifications() {
         }).format(dateFromApi);
     }
   }
-  function renderIcon(icon: string) {
-    switch (icon) {
-      case 'discount':
-        return <DiscountIcon />;
-      case 'wallet':
-        return <WalletIcon />;
-      case 'location':
-        return <LocationIcon />;
-      case 'credit-card':
-        return <CreditCardIcon />;
-      case 'money':
-        return <MoneyIcon />;
-      default:
-        return null;
-    }
-  }
+
+  const renderIcon = (icon: string) => {
+    const icons: { [key: string]: JSX.Element } = {
+      discount: <DiscountIcon />,
+      wallet: <WalletIcon />,
+      location: <LocationIcon />,
+      'credit-card': <CreditCardIcon />,
+      money: <MoneyIcon />,
+    };
+
+    return icons[icon] || null;
+  };
 
   return (
     <div className="flex flex-col gap-[24px] pt-[20px]">
@@ -57,7 +53,7 @@ export default function Notifications() {
           <h2 className="text-[18px]">{checkDateStatus(items.time)}</h2>
           {items.data.map((data) => (
             <div
-              className="text-sml w-full h-[100px] bg-[#1F222A] rounded-[16px] flex items-center gap-[20px] p-[16px]"
+              className="text-sml w-full h-[100px] dark:bg-dark2 bg-white rounded-[16px] flex items-center gap-[20px] p-[16px] shadow-customLight"
               key={data.id}
             >
               <div className="bg-gradient-to-r from-[#FEBB1B] to-[#b88c26] min-w-[58px] min-h-[58px] rounded-full flex justify-center items-center">
@@ -68,7 +64,7 @@ export default function Notifications() {
                 <h3 className="text-[16px] font-bold max-x-360:text-[14px] overflow-hidden text-ellipsis whitespace-nowrap w-full">
                   {data.title}
                 </h3>
-                <p className="text-[12px] font-light max-x-360:text-[10px] text-[#E0E0E0] overflow-hidden  w-full">
+                <p className="text-[12px] font-light max-x-360:text-[10px] dark:text-gray-300 text-gray-700 overflow-hidden  w-full">
                   {data.describe}
                 </p>
               </div>
