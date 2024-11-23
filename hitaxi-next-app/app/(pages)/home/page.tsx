@@ -47,7 +47,6 @@ const Home: React.FC = () => {
     useState<boolean>(true);
 
   const handleNotNow = () => {
-    console.log('User chose not to enable location; using default location');
     setLocation({ lat: 37.7749, lng: -122.4194 });
     setEnableLocationModalOpen(false);
   };
@@ -72,7 +71,6 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = async (toAddress: any, fromAddress: any) => {
-    console.log('kkkkk');
     setLocationInputVisible(true);
     setToAddressHome(toAddress);
     setFromAddressHome(fromAddress);
