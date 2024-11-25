@@ -65,42 +65,6 @@ namespace HitaxiApi.Controllers
         }
 
 
-        [HttpPost("update-user")]
-        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest("Invalid request.");
-
-            // Get the current user
-            var userId = User.Identity?.Name;
-            if (userId == null)
-                return Unauthorized("User not found.");
-
-            var user = await _userManager.FindByNameAsync(userId);
-            if (user == null)
-                return NotFound("User not found.");
-
-            // Update user properties
-            if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
-            if (!string.IsNullOrWhiteSpace(request.LastName)) user.LastName = request.LastName;
-            if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl)) user.ProfileImageUrl = request.ProfileImageUrl;
-            if (!string.IsNullOrWhiteSpace(request.DateOfBirth)) user.DateOfBirth = request.DateOfBirth;
-            if (!string.IsNullOrWhiteSpace(request.Gender)) user.Gender = request.Gender;
-            if (!string.IsNullOrWhiteSpace(request.PhoneNumber)) user.PhoneNumber = request.PhoneNumber;
-
-
-            // Save changes
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
-            {
-                var errors = result.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Update failed.", Errors = errors });
-            }
-
-            // Return the updated user data
-            return Ok(UserResponse.MapToDto(user));
-        }
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -273,36 +237,6 @@ namespace HitaxiApi.Controllers
             {
                 return Unauthorized(ex);
             }
-        }
-
-        [HttpPost("reset-password")]
-        public async Task<IActionResult> CreateNewPassword([FromBody] ResetPasswordRequest request)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest("Invalid request.");
-
-            // Get the authenticated user from the cookie
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                return Unauthorized("User not found. Please ensure you are logged in.");
-
-            // Remove the old password (if exists)
-            var removePasswordResult = await _userManager.RemovePasswordAsync(user);
-            if (!removePasswordResult.Succeeded)
-            {
-                var errors = removePasswordResult.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Failed to reset password.", Errors = errors });
-            }
-
-            // Add the new password
-            var addPasswordResult = await _userManager.AddPasswordAsync(user, request.NewPassword);
-            if (!addPasswordResult.Succeeded)
-            {
-                var errors = addPasswordResult.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Failed to set new password.", Errors = errors });
-            }
-
-            return Ok(new { Message = "Your password has been reset successfully." });
         }
 
     }

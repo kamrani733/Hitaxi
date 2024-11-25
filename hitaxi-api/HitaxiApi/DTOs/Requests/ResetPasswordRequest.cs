@@ -6,5 +6,6 @@ namespace HitaxiApi.DTOs.Auth
     {
         [MinLength(8)]
         public required string NewPassword { get; set; }
+
     }
 }

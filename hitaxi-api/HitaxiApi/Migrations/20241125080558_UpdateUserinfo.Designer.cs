@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241120121011_phonenumbee")]
-    partial class phonenumbee
+    [Migration("20241125080558_UpdateUserinfo")]
+    partial class UpdateUserinfo
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -48,6 +48,9 @@ namespace HitaxiApi.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("FirstName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Gender")
                         .HasColumnType("longtext");
 
                     b.Property<string>("GoogleEmail")
@@ -86,9 +89,6 @@ namespace HitaxiApi.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("SecurityStamp")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Sex")
                         .HasColumnType("longtext");
 
                     b.Property<long?>("TelegramId")

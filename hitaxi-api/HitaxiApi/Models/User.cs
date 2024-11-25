@@ -22,8 +22,6 @@ namespace HitaxiApi.Models
         public string? ProfileImageUrl { get; set; }
         public string? DateOfBirth { get; internal set; }
         public string? Gender { get; internal set; }
-        public string? PhoneNumber { get; internal set; }
-
 
     }
 }
