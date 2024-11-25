@@ -75,6 +75,10 @@ namespace HitaxiApi.Controllers
             if (result.Succeeded)
             {
                 var user = await _userManager.GetUserAsync(User);
+
+                var responseCookies = HttpContext.Response.Headers["Set-Cookie"];
+                _logger.LogInformation($"Set-Cookie Headers: {responseCookies}");
+
                 return Ok(UserResponse.MapToDto(user));
             }
             if (result.IsLockedOut)

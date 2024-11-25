@@ -9,9 +9,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace HitaxiApi.Controllers
 {
+    // [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)] 
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)] 
+    [Authorize]
     public class UserController : ControllerBase
     {        private readonly UserManager<User> _userManager;
          
@@ -156,7 +157,6 @@ namespace HitaxiApi.Controllers
                 return Ok(new { Success = true, Message = "Your User Data has been Updated successfully." });
             }
         
-
 
             [HttpPost("reset-password")]
             public async Task<IActionResult> CreateNewPassword([FromBody] ResetPasswordRequest request)
