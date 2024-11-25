@@ -24,7 +24,7 @@ namespace HitaxiApi.Controllers
 
 
         [Authorize(Policy = "IsAuthenticated")]
-        [HttpPost("setup-profile")]
+        [HttpPut("setup-profile")]
         public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
         {
             if (!ModelState.IsValid)
@@ -43,9 +43,9 @@ namespace HitaxiApi.Controllers
             if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
             if (!string.IsNullOrWhiteSpace(request.LastName)) user.LastName = request.LastName;
             if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl)) user.ProfileImageUrl = request.ProfileImageUrl;
-            // if (!string.IsNullOrWhiteSpace(request.Gender)) user.Gender = request.Gender;
-            // if (!string.IsNullOrWhiteSpace(request.DateOfBirth)) user.DateOfBirth = request.DateOfBirth;
-            // if (!string.IsNullOrWhiteSpace(request.PhoneNumber)) user.ProfileImageUrl = request.PhoneNumber;
+            if (!string.IsNullOrWhiteSpace(request.PhoneNumber)) user.PhoneNumber = request.PhoneNumber;
+            if (!string.IsNullOrWhiteSpace(request.Gender)) user.Gender = request.Gender;
+            if (!string.IsNullOrWhiteSpace(request.DateOfBirth)) user.DateOfBirth = request.DateOfBirth;
 
             // Optional: Update email and validate it
             
