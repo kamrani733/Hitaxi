@@ -5,15 +5,5 @@ export default function AddressLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>): JSX.Element {
-  return (
-    <div className="px-5 pb-10">
-      <Navbar
-        title="Address"
-        titleClassName="mt-1"
-        hasChildNode
-        moreOptionEnable
-      />
-      {children}
-    </div>
-  );
+  return <div className="px-5 pb-10">{children}</div>;
 }

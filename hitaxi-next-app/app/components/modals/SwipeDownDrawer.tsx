@@ -14,9 +14,16 @@ interface IProps {
   setOpen: (bool: boolean) => void;
   height?: number;
   children: ReactNode;
+  type?: string;
 }
 
-const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
+const SwipeDownDrawer: FC<IProps> = ({
+  open,
+  setOpen,
+  children,
+  height,
+  type,
+}) => {
   const [scope, animate] = useAnimate();
 
   const y = useMotionValue(0);
@@ -54,7 +61,7 @@ const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           onClick={handleClose}
-          className="fixed inset-0 z-50  backdrop-blur-sm"
+          className={`fixed inset-0 z-50 ${type === 'AddAddress' ? '' : 'backdrop-blur-sm'}`}
         >
           <motion.div
             id="drawer"
@@ -64,7 +71,7 @@ const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
             transition={{
               ease: 'easeInOut',
             }}
-            className={`h-[${height}vh] absolute bottom-0  w-full overflow-hidden  rounded-t-3xl bg-white dark:bg-dark2`}
+            className={`h-[${height}vh] absolute bottom-0  w-full overflow-hidden  rounded-t-3xl ${type === 'AddAddress' ? 'dark:bg-dark1 bg-white' : 'bg-white dark:bg-dark2'} `}
             style={{ y }}
             drag="y"
             dragControls={controls}
@@ -87,7 +94,7 @@ const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height }) => {
               onPointerDown={(e) => {
                 controls.start(e);
               }}
-              className="absolute left-0 right-0 top-0 z-10 flex w-full justify-center bg-white dark:bg-dark2 pt-1 p-4"
+              className={`absolute left-0 right-0 top-0 z-10 flex w-full justify-center ${type === 'AddAddress' ? 'dark:bg-dark1 bg-white' : 'bg-white dark:bg-dark2'} pt-1 p-4`}
             >
               <button className="h-2 w-12  touch-none rounded-full bg-gray-600 "></button>
             </div>

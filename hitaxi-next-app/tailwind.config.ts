@@ -58,6 +58,7 @@ const config: Config = {
         light9: '#FEBB1B14',
         error: '#F75555',
         light10: '#FFF8E8',
+        light11: '#FAFAFA',
       },
       boxShadow: {
         custom: '4px 8px 24px 0px rgba(254, 187, 27, 0.25)',
