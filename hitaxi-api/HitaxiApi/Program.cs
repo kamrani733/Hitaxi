@@ -38,6 +38,7 @@ internal class Program
             {
                 googleOptions.ClientId = configuration["Authentication:Google:ClientId"] ?? "";
                 googleOptions.ClientSecret = configuration["Authentication:Google:ClientSecret"] ?? "";
+
             });
 
         /**
@@ -56,7 +57,25 @@ internal class Program
 
         services.ConfigureApplicationCookie(options =>
         {
+            options.Events.OnRedirectToLogin = context =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/api"))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    }
+                    else
+                    {
+                        context.Response.Redirect(context.RedirectUri);
+                    }
+                    return Task.CompletedTask;
+                };
+            options.Events.OnRedirectToAccessDenied = context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
             options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Use Always in production
             options.Cookie.SameSite = SameSiteMode.None;
             options.ExpireTimeSpan = TimeSpan.FromHours(1);
             options.LoginPath = "/login";
@@ -143,14 +162,15 @@ internal class Program
          * Add CORS Middleware
          */
         app.UseCors("AllowSpecificOrigins");
+        
         app.UseHttpsRedirection();
-        app.UseAuthorization();
-
+        app.UseRouting();
         /**
          * Authentication and authorization
          */
         app.UseAuthentication();
         app.UseAuthorization();
+
     }
 
     private static async Task Main(string[] args)
@@ -190,8 +210,9 @@ internal class Program
          * Configure middlewares
          */
         ConfigureMiddlewares(app);
+        app.MapControllers(); // This will map your controllers directly
 
-        app.MapControllers();
+        // app.MapControllers();
         app.Run();
     }
 }

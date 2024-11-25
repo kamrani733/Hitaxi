@@ -87,6 +87,7 @@ namespace HitaxiApi.Controllers
             }
         }
 
+
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
