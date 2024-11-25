@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useRef, Suspense } from 'react';
+import React, { useEffect, useState, useRef, Suspense, useMemo } from 'react';
 import FloatingHeader from '@/app/components/overlays/FloatingHeader';
 import LocationFab from '@/app/components/overlays/LocationFab';
 import SlidingFab from '@/app/components/overlays/SlidingFab';
@@ -12,10 +12,19 @@ import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/routemodal';
+import { useSearchParams } from 'next/navigation';
 
 const Home: React.FC = () => {
-  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const [isClient, setIsClient] = useState(false);
+  useEffect(() => {
+    setIsClient(true); // Ensure client-side only logic
+  }, []);
+  const searchParams = useSearchParams();
+  const paramName = isClient ? searchParams.get('name') : null;
+  const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
+    useState<boolean>(false);
   const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+  const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
@@ -23,24 +32,30 @@ const Home: React.FC = () => {
   );
   const [showRouteModalHome, setShowRouteModalHome] = useState(false);
 
-  const [toAddress, setToAddress] = useState<any>(null);
-  const [fromAddress, setFromAddress] = useState<any>(null);
-
+  const [toAddressHome, setToAddressHome] = useState<any>(null);
+  const [fromAddressHome, setFromAddressHome] = useState<any>(null);
+  const memoizedInitialToAddress = useMemo(
+    () => toAddressHome,
+    [toAddressHome]
+  );
+  const memoizedInitialFromAddress = useMemo(
+    () => fromAddressHome,
+    [fromAddressHome]
+  );
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
   const [isLocationInputVisible, setLocationInputVisible] =
     useState<boolean>(true);
 
   const handleNotNow = () => {
-    console.log('User chose not to enable location; using default location');
     setLocation({ lat: 37.7749, lng: -122.4194 });
-    setModalOpen(false);
+    setEnableLocationModalOpen(false);
   };
 
   const handleLocationClick = () => {
     if (location) {
       setLocation(location);
       setRecenterView(!recenterView);
-      setFromAddress(location);
+      setFromAddressHome(location);
     } else {
       const defaultLocation = { lat: 37.7749, lng: -122.4194 };
       setLocation(defaultLocation);
@@ -51,14 +66,14 @@ const Home: React.FC = () => {
   const toggleAddressInput = () => {
     setLocationInputVisible((prev) => !prev);
     if (location) {
-      setFromAddress(location);
+      setFromAddressHome(location);
     }
   };
 
   const handleSubmit = async (toAddress: any, fromAddress: any) => {
     setLocationInputVisible(true);
-    setToAddress(toAddress);
-    setFromAddress(fromAddress);
+    setToAddressHome(toAddress);
+    setFromAddressHome(fromAddress);
     if (googleMapsService) {
       if (setRouteMarker) {
         await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
@@ -70,6 +85,13 @@ const Home: React.FC = () => {
       console.error('Google Maps Service is not initialized');
     }
   };
+
+  useEffect(() => {
+    if (paramName) {
+      setMapModalOpen(true);
+    }
+  }, [paramName]);
+
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
   };
@@ -78,16 +100,16 @@ const Home: React.FC = () => {
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
-          setModalOpen={setModalOpen}
+          setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
         <LocationErrorBanner
           isBannerVisible={isBannerVisible}
           setBannerVisible={setBannerVisible}
         />
-        {isModalOpen && (
+        {isModalEnableLocationOpen && (
           <EnableLocationModal
-            isOpen={isModalOpen}
+            isOpen={isModalEnableLocationOpen}
             onEnableLocation={() => handleNotNow()}
             onNotNow={handleNotNow}
           />
@@ -108,36 +130,37 @@ const Home: React.FC = () => {
             </div>
           </div>
         </div>
-
-        <LocationInput
-          toggleAddressInput={toggleAddressInput}
-          isvisible={isLocationInputVisible}
-        />
+        {!showRouteModalHome && !isMapModalOpen && (
+          <LocationInput
+            toggleAddressInput={toggleAddressInput}
+            isvisible={isLocationInputVisible}
+          />
+        )}
 
         {!isLocationInputVisible && (
           <SelectAddressInput
             toggleAddressInput={toggleAddressInput}
-            fromAddressdefault={fromAddress}
+            fromAddressdefault={memoizedInitialFromAddress}
             onSubmit={handleSubmit}
           />
         )}
         {showRouteModalHome && (
           <RouteModal
             toggleAddressInput={toggleAddresshandleHome}
-            distanceInKm={toAddress.distance}
-            fromAddress={{
-              name: fromAddress.name,
-              description: fromAddress.description,
-              lat: fromAddress.lat,
-              lng: fromAddress.lng,
-              id: fromAddress.id,
+            initDistanceInKm={memoizedInitialToAddress.distance ?? 0}
+            initialFromAddress={{
+              name: memoizedInitialFromAddress.name,
+              description: memoizedInitialFromAddress.description,
+              lat: memoizedInitialFromAddress.lat,
+              lng: memoizedInitialFromAddress.lng,
+              id: memoizedInitialFromAddress.id,
             }}
-            toAddress={{
-              name: toAddress.name,
-              description: toAddress.description,
-              lat: toAddress.lat,
-              lng: toAddress.lng,
-              id: toAddress.id,
+            initialToAddress={{
+              name: memoizedInitialToAddress.name,
+              description: memoizedInitialToAddress.description,
+              lat: memoizedInitialToAddress.lat,
+              lng: memoizedInitialToAddress.lng,
+              id: memoizedInitialToAddress.id,
             }}
           />
         )}

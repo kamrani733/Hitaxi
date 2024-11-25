@@ -8,13 +8,6 @@ import NoSearchMatch from '@/app/components/status/NoSearchMatch';
 import SearchResultBar from '@/app/components/layout/SearchResultBar';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
 
-const defaultLayout = [
-  '1 2 3 4 5 6 7 8 9',
-  'q w e r t y u i o p x',
-  '{lock} a s d f g h j k l',
-  'z x c v b n m , . / {space}',
-];
-
 type location = {
   id: string;
   name: string;
@@ -37,7 +30,6 @@ export default function Search() {
   >([]);
   const [finishSearch, setFinishSearch] = useState(false);
   const [showList, setShowList] = useState(false);
-  const [showKeyboard, setShowKeyboard] = useState(false);
   const [typingTimeout, setTypingTimeout] = useState<null | ReturnType<
     typeof setTimeout
   >>(null);
@@ -63,34 +55,22 @@ export default function Search() {
 
   const handleFocus = () => {
     setShowList(true);
-    setShowKeyboard(true);
   };
 
   const handleBlur = () => {
     if (!searchValue) {
       setShowList(false);
-      setShowKeyboard(false);
     }
   };
 
   const onChange = (input: string) => {
     setSearchValue(input);
     setFinishSearch(false);
-    setShowKeyboard(true);
     if (typingTimeout) clearTimeout(typingTimeout);
-  };
-
-  const onKeyPress = (button: string) => {
-    if (button === '{bksp}') {
-      setSearchValue((prev) => prev.slice(0, -1));
-    } else {
-      setSearchValue((prev) => prev + button);
-    }
   };
 
   const handleFinishSearch = () => {
     setFinishSearch(true);
-    setShowKeyboard(false);
   };
 
   const clearSearchHistory = () => {
@@ -128,19 +108,6 @@ export default function Search() {
             clearHistory={clearSearchHistory}
             finishedSearch={finishSearch}
           />
-
-          {showKeyboard && (
-            <div className="h-1/3 overflow-x-auto w-full keyboard-container">
-              <div className="keyboard-wrapper">
-                <Keyboard
-                  theme={'hg-theme-default myTheme1'}
-                  layout={{ default: defaultLayout }}
-                  onChange={onChange}
-                  onKeyPress={onKeyPress}
-                />
-              </div>
-            </div>
-          )}
         </>
       )}
     </div>

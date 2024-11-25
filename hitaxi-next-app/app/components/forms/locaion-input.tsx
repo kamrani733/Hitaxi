@@ -15,11 +15,9 @@ export default function LocationInput({
   isvisible,
 }: Props) {
   const [destination, setDestination] = useState('');
-
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setDestination(event.target.value);
   };
-
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     if (onSubmit) {
