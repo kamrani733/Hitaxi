@@ -71,6 +71,7 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = async (toAddress: any, fromAddress: any) => {
+    console.log('kkkkk');
     setLocationInputVisible(true);
     setToAddressHome(toAddress);
     setFromAddressHome(fromAddress);
