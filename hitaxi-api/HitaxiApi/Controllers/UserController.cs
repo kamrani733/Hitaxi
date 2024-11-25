@@ -11,7 +11,7 @@ namespace HitaxiApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(AuthenticationSchemes = CookieAuthenticationDefaults.AuthenticationScheme)] 
+    [Authorize]
     public class UserController : ControllerBase
     {        private readonly UserManager<User> _userManager;
          
