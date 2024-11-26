@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241120121011_phonenumbee")]
-    partial class phonenumbee
+    [Migration("20241125082351_UpdateUserinfoNationality")]
+    partial class UpdateUserinfoNationality
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,6 +37,9 @@ namespace HitaxiApi.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Country")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("DateOfBirth")
                         .HasColumnType("longtext");
 
@@ -50,10 +53,16 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("FirstName")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Gender")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("GoogleEmail")
                         .HasColumnType("longtext");
 
                     b.Property<string>("GoogleId")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Language")
                         .HasColumnType("longtext");
 
                     b.Property<string>("LastName")
@@ -86,9 +95,6 @@ namespace HitaxiApi.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("SecurityStamp")
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Sex")
                         .HasColumnType("longtext");
 
                     b.Property<long?>("TelegramId")
