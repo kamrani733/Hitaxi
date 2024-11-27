@@ -1,9 +1,8 @@
 'use client';
 
 import { Tabs, Tab } from '@nextui-org/react';
-import FAQSection from './FAQSection';
-import ContactUsSection from './ContactUsSection';
-
+import FAQSection from './faq-section';
+import ContactUsSection from './contact-us-section';
 
 export default function TabSelector() {
   return (

@@ -5,13 +5,13 @@ import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
 
 import Navbar from '@/app/components/layout/navbar';
-import CardSVG from '@/app/components/profile/CardSVG';
+import CardSVG from '@/app/components/profile/card-svg';
 import { CalendarDate, DateValue } from '@nextui-org/calendar';
-import CustomCalendar from '@/app/components/profile/CustomCalendar';
+import CustomCalendar from '@/app/components/common/custom-calendar';
 
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';
-import CustomBT from '@/app/components/common/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/custom-BT';
 
 export default function Page() {
   const [cardName, setCardName] = useState<string>('Andrew Ainsley');

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { DriverImage } from '../svgs';
-import TripInformation from './TripInformation';
+import TripInformation from './trip-information';
 
 type Trip = {
   name: string;

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/layout/navbar';
-import CardChoiceItem from '@/app/components/items/CardChoiceItem';
+import CardChoiceItem from '@/app/components/items/card-choice-item';
 
 type CardData = {
   nameId: string;

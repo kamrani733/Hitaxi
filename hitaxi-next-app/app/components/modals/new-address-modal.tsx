@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import CustomBT from '../common/Button/CustomBT';
-import SwipeDownDrawer from './SwipeDownDrawer';
+import CustomBT from '../common/Button/custom-BT';
+import SwipeDownDrawer from './swipe-down-drawer';
 
 export default function NewAddressModal({
   openMobileModal,

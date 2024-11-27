@@ -3,9 +3,9 @@ import React, { useEffect, useState } from 'react';
 import Keyboard from 'react-simple-keyboard';
 import 'react-simple-keyboard/build/css/index.css';
 import SearchInput from '@/app/components/forms/search-input';
-import AddressPrediction from '@/app/components/maps/AddressPrediction';
-import NoSearchMatch from '@/app/components/status/NoSearchMatch';
-import SearchResultBar from '@/app/components/layout/SearchResultBar';
+import AddressPrediction from '@/app/components/maps/address-prediction';
+import NoSearchMatch from '@/app/components/status/no-search-match';
+import SearchResultBar from '@/app/components/layout/search-result-bar';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 
 type location = {

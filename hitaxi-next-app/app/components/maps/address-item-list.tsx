@@ -1,5 +1,5 @@
 import React from 'react';
-import AddressItem from '../items/AddressItem';
+import AddressItem from '../items/address-item';
 
 type AddressItemListProps = {
   addresses: {

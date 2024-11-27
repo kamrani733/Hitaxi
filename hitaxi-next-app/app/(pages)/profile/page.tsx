@@ -1,9 +1,9 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import SideNav from '@/app/components/navbars/SideNav';
-import ImageSection from '@/app/components/profile/ImageSection';
-import SettingItem from '@/app/components/profile/SettingItem';
+import SideNav from '@/app/components/navbars/side-nav';
+import ImageSection from '@/app/components/profile/image-section';
+import SettingItem from '@/app/components/profile/setting-item';
 
 //icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
@@ -13,7 +13,7 @@ import { settingOptions } from '@/app/core/constants/setting-options';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import LogoutModal from '@/app/components/common/modal/LogoutModal';
+import LogoutModal from '@/app/components/common/modal/logout-modal';
 
 export default function Page() {
   const router = useRouter();

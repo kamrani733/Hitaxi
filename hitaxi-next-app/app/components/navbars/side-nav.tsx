@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import SideNavItems from '@/app/components/navbars/SideNavItems';
-import SideNavItem from '@/app/components/navbars/SideNavItem';
+import SideNavItems from '@/app/components/navbars/side-nav-items';
+import SideNavItem from '@/app/components/navbars/side-nav-item';
 import { NAV_ITEMS } from '@/app/core/constants/navItems';
 
 export default function SideNav() {

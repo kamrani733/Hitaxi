@@ -9,7 +9,7 @@ import Image from 'next/image';
 import PasswordInput from '@/app/components/forms/password-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser } from '@/app/services/auth';
+import { getUser } from '@/app/core/services/auth';
 import { useAuth } from '@/app/hooks/AuthProvider';
 
 export default function CreatePassword(): JSX.Element {

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import DynamicSvgImage from '../profile/DynamicSvgImage';
+import DynamicSvgImage from '../profile/dynamic-svg-image';
 import { useState } from 'react';
 
 type FriendObjType = {

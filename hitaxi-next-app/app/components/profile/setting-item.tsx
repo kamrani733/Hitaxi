@@ -1,8 +1,8 @@
 'use client';
 
-import DynamicSvgImage from './DynamicSvgImage';
+import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
-import ThemeSwitch from './ToggleSwitch';
+import ThemeSwitch from '../common/toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
 
 interface propTypes {
@@ -32,7 +32,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
-      onClick={onClick == null ? () => {} : onClick} 
+      onClick={onClick == null ? () => {} : onClick}
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}

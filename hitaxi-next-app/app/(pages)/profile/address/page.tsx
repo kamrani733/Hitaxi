@@ -6,7 +6,7 @@ import EditIcon from '@/public/svg/address/edit.svg';
 
 // Data
 import Data from '@/app/config/mock/addresses.json';
-import CustomBT from '@/app/components/common/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/custom-BT';
 import Navbar from '@/app/components/layout/navbar';
 
 const AddressItem = ({

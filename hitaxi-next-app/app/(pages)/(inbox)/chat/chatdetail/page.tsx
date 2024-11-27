@@ -5,9 +5,9 @@ import { ChangeEvent, useState, useEffect, useRef } from 'react';
 
 import Navbar from '@/app/components/layout/navbar';
 import chatData from '@/app/config/mock/chats.json';
-import OutgoingChatItem from '@/app/components/items/OutgoingChatItem';
-import TopStatusBar from '@/app/components/layout/topstatusbar';
-import IncomingChatItem from '@/app/components/items/IncomingChatItem';
+import OutgoingChatItem from '@/app/components/items/outgoing-chat-item';
+import TopStatusBar from '@/app/components/layout/top-status-bar';
+import IncomingChatItem from '@/app/components/items/incoming-chat-item';
 
 import Image from 'next/image';
 import MicIcon from '@/public/svg/mic-icon.svg';

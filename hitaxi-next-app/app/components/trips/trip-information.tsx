@@ -2,7 +2,7 @@
 
 import { ClockIcon, CurrentLocation, LocationIcon, WalletIcon } from '../svgs';
 import { IconWithBorder } from '../svgs/Icons';
-import TripLiveMap from './TripLiveMap';
+import TripLiveMap from './trip-live-map';
 
 type Props = {
   trip: {

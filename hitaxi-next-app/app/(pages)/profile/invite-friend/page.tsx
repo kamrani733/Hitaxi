@@ -1,4 +1,4 @@
-import FriendItem from '@/app/components/items/FriendItem';
+import FriendItem from '@/app/components/items/friend-item';
 import Navbar from '@/app/components/layout/navbar';
 
 //data:

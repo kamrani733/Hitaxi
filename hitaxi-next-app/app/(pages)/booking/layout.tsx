@@ -1,5 +1,5 @@
-import HeaderNav from '@/app/components/navbars/HeaderNav';
-import SideNav from '@/app/components/navbars/SideNav';
+import HeaderNav from '@/app/components/navbars/header-nav';
+import SideNav from '@/app/components/navbars/side-nav';
 export default function AuthLayout({
   children,
 }: Readonly<{
