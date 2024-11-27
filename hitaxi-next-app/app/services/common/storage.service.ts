@@ -2,22 +2,22 @@ const setItem = (key: string, value: any): void => {
   localStorage.setItem(key, JSON.stringify(value));
 };
 
-const getItem = (key: string): string | boolean => {
+const getItem = (key: string): string | null => {
   if (localStorage.getItem(key)) return JSON.parse(localStorage.getItem(key)!);
-  return false;
+  return null;
 };
 
-const getItemGeneric = (key: string): string | boolean | null => {
+const getItemGeneric = (key: string): string | null => {
   if (localStorage.getItem(key)) return localStorage.getItem(key);
-  return false;
+  return null;
 };
 
 const setItemGeneric = (key: string, value: any): void => {
   localStorage.setItem(key, value);
 };
 
-const removeItem = (key: string): void | boolean => {
-  if (getItem(key) === false) return false;
+const removeItem = (key: string): void | null => {
+  if (getItem(key)) return null;
   localStorage.removeItem(key);
 };
 
