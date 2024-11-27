@@ -28,7 +28,7 @@ export default function FloatingHeader() {
         <FontAwesomeIcon icon={faSearch} className="text-dark9" />
       </button>
       <button
-        onClick={() => handleItemClick('/home/notif')} // Pass the item name and path to handle navigation
+        onClick={() => handleItemClick('/notification')} // Pass the item name and path to handle navigation
         className="bg-primary rounded-full shadow-lg w-8 h-8 flex items-center justify-center"
       >
         <FontAwesomeIcon icon={faBell} className="text-dark9" />

@@ -7,7 +7,7 @@ import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/ThemeScript';
+import ThemeScript from './components/common/ThemeScript';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -42,7 +42,8 @@ export default function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    <ProtectedRoute>{children}</ProtectedRoute>
+                    {/* <ProtectedRoute>{children}</ProtectedRoute> */}
+                    {children}
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>

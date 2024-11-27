@@ -1,10 +1,10 @@
 import Navbar from '@/app/components/layout/navbar';
 
-import { PaymentOptions } from '@/app/common/constants';
+import { PaymentOptions } from '@/app/core/constants/payment-options';
 
 import { ReactElement } from 'react';
 import Link from 'next/link';
-import CustomBT from '@/app/components/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/CustomBT';
 
 const Item = ({
   title,

@@ -5,7 +5,7 @@ import axios, {
 } from 'axios';
 
 // ** Core Imports
-import { getItem, removeItem } from '../common/storage.service';
+import { getItem, removeItem } from '../../utils/storage.service';
 
 const instance: AxiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_BASE_URL,

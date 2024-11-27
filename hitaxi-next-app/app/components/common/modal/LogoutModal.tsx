@@ -1,4 +1,4 @@
-import SwipeDownDrawer from './SwipeDownDrawer';
+import SwipeDownDrawer from '../../modals/SwipeDownDrawer';
 
 export default function LogoutModal({
   openMobileModal,

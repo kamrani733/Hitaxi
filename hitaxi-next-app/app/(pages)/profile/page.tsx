@@ -9,18 +9,15 @@ import SettingItem from '@/app/components/profile/SettingItem';
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
 //data:
-import { settingOptions } from '@/app/common/constants';
+import { settingOptions } from '@/app/core/constants/setting-options';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
-import SwipeDownDrawer from '@/app/components/modals/SwipeDownDrawer';
 import { useState } from 'react';
-import LogoutModal from '@/app/components/modals/LogoutModal';
-
+import LogoutModal from '@/app/components/common/modal/LogoutModal';
 
 export default function Page() {
   const router = useRouter();
   const { logout } = useAuth();
-
 
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
 

@@ -1,8 +1,7 @@
 'use client';
 
-import CustomBT from '@/app/components/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/CustomBT';
 import Navbar from '@/app/components/layout/navbar';
-import LogoutModal from '@/app/components/modals/LogoutModal';
 import NewAddressModal from '@/app/components/modals/NewAddressModal';
 import { useState } from 'react';
 

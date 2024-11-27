@@ -1,7 +1,7 @@
 'use client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faCommentDots } from '@fortawesome/free-solid-svg-icons';
-import { HEADERS } from '@/app/constants/headers';
+import { HEADERS } from '@/app/core/constants/headers';
 import { usePathname } from 'next/navigation';
 import { TaxiIcon } from '../svgs';
 

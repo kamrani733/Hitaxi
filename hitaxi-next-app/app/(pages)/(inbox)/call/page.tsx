@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/router';
 import CallItem from '@/app/components/items/CallItem';
-import callData from '@/app/data/calls.json';
+import callData from '@/app/config/mock/calls.json';
 import Image from 'next/image';
 import AddButton from '@/public/svg/add-button.svg';
 import HorizontalBar from '@/app/components/layout/horizontalbar';

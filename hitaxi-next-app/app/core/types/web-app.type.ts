@@ -1,32 +1,4 @@
-export type ProfileType = {
-  firstNane?: string;
-  lastName?: string;
-  dateOfBirth?: Date | string;
-  phoneNumber?: string;
-  gender?: string;
-};
-
-export type User = {
-  id: number;
-  userName: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  fullName: string;
-  telegramId: string;
-  telegramUsername: string;
-  profileImageUrl: string;
-};
-
-export interface ITelegramUser {
-  id: number;
-  first_name: string;
-  last_name: string;
-  username: string;
-  language_code: string;
-  photo_url: string;
-  allows_write_to_pm: boolean;
-}
+import { ITelegramUser } from './telegram-user.type';
 
 export interface IWebApp {
   initData: string;
