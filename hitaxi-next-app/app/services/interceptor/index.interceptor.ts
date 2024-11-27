@@ -30,14 +30,12 @@ instance.interceptors.response.use(
           if (error.response.status === 401) {
             removeItem('token');
           } else {
-            alert('There was an error please try again');
             // showToast("Something went wrong! try again", EToast.ERROR);
           }
         } catch (er) {
           if (error.response.status === 401) {
             removeItem('token');
           } else {
-            alert('There was an error please try again');
             // showToast("Something went wrong! try again", EToast.ERROR);
           }
         }
