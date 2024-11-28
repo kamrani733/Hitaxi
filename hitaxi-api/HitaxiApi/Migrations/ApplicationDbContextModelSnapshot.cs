@@ -34,6 +34,9 @@ namespace HitaxiApi.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Country")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("DateOfBirth")
                         .HasColumnType("longtext");
 
@@ -54,6 +57,9 @@ namespace HitaxiApi.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("GoogleId")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Language")
                         .HasColumnType("longtext");
 
                     b.Property<string>("LastName")

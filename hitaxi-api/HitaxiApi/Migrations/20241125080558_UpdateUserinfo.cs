@@ -5,7 +5,7 @@
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class userinfo : Migration
+    public partial class UpdateUserinfo : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -18,7 +18,7 @@ namespace HitaxiApi.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.AddColumn<string>(
-                name: "Sex",
+                name: "Gender",
                 table: "AspNetUsers",
                 type: "longtext",
                 nullable: true)
@@ -33,7 +33,7 @@ namespace HitaxiApi.Migrations
                 table: "AspNetUsers");
 
             migrationBuilder.DropColumn(
-                name: "Sex",
+                name: "Gender",
                 table: "AspNetUsers");
         }
     }

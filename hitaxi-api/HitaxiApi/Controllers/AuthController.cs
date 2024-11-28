@@ -39,7 +39,7 @@ namespace HitaxiApi.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {
-       
+
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
@@ -65,42 +65,6 @@ namespace HitaxiApi.Controllers
         }
 
 
-        [HttpPost("update-user")]
-        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest("Invalid request.");
-
-            // Get the current user
-            var userId = User.Identity?.Name;
-            if (userId == null)
-                return Unauthorized("User not found.");
-
-            var user = await _userManager.FindByNameAsync(userId);
-            if (user == null)
-                return NotFound("User not found.");
-
-            // Update user properties
-            if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
-            if (!string.IsNullOrWhiteSpace(request.LastName)) user.LastName = request.LastName;
-            if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl)) user.ProfileImageUrl = request.ProfileImageUrl;
-            if (!string.IsNullOrWhiteSpace(request.DateOfBirth)) user.DateOfBirth = request.DateOfBirth;
-            if (!string.IsNullOrWhiteSpace(request.Gender)) user.Gender = request.Gender;
-            if (!string.IsNullOrWhiteSpace(request.PhoneNumber)) user.PhoneNumber = request.PhoneNumber;
-
-
-            // Save changes
-            var result = await _userManager.UpdateAsync(user);
-            if (!result.Succeeded)
-            {
-                var errors = result.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Update failed.", Errors = errors });
-            }
-
-            // Return the updated user data
-            return Ok(UserResponse.MapToDto(user));
-        }
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
@@ -111,6 +75,10 @@ namespace HitaxiApi.Controllers
             if (result.Succeeded)
             {
                 var user = await _userManager.GetUserAsync(User);
+
+                var responseCookies = HttpContext.Response.Headers["Set-Cookie"];
+                _logger.LogInformation($"Set-Cookie Headers: {responseCookies}");
+
                 return Ok(UserResponse.MapToDto(user));
             }
             if (result.IsLockedOut)
@@ -122,6 +90,7 @@ namespace HitaxiApi.Controllers
                 return Unauthorized("Invalid login attempt.");
             }
         }
+
 
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
@@ -274,80 +243,6 @@ namespace HitaxiApi.Controllers
                 return Unauthorized(ex);
             }
         }
-        
 
-        [HttpPost("reset-password")]
-        public async Task<IActionResult> CreateNewPassword([FromBody] ResetPasswordRequest request)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest("Invalid request.");
-
-            // Find user by email
-            var user = await _userManager.FindByEmailAsync(request.Email);
-            if (user == null)
-                return BadRequest("User not found.");
-
-            // Get the current user
-            var userId = User.Identity?.Name;
-            if (userId == null)
-                return Unauthorized("User not found.");
-            // Update the password
-            var result = await _userManager.ResetPasswordAsync(user, request.ResetCode, request.NewPassword);
-            if (!result.Succeeded)
-            {
-                var errors = result.Errors.Select(e => e.Description).ToList();
-                return BadRequest(new { Message = "Password update failed.", Errors = errors });
-            }
-
-            return Ok(new { Message = "Your password has been updated successfully." });
-        }
-
-        
-        [HttpPost("send-verification-code")]
-        public async Task<IActionResult> SendVerificationCode([FromBody] EmailRequest emailRequest)
-        {
-            if (string.IsNullOrWhiteSpace(emailRequest.Email))
-                return BadRequest("Email is required.");
-
-            // Check if the user exists
-            var user = await _userManager.FindByEmailAsync(emailRequest.Email);
-            if (user == null)
-                return NotFound("User not found.");
-
-            // Generate a verification code
-            var verificationCode = new Random().Next(100000, 999999).ToString();
-
-            // Send the email (Use a real email service here)
-            try
-            {
-                var mailMessage = new MailMessage
-                {
-                    From = new MailAddress("your-email@example.com"), // Your email address
-                    Subject = "Password Reset Verification Code",
-                    Body = $"Your verification code is: {verificationCode}",
-                    IsBodyHtml = false,
-                };
-                mailMessage.To.Add(emailRequest.Email);
-
-                using var smtpClient = new SmtpClient("smtp.example.com") // Your SMTP server
-                {
-                    Port = 587,
-                    Credentials = new System.Net.NetworkCredential("your-email@example.com", "your-password"),
-                    EnableSsl = true,
-                };
-                await smtpClient.SendMailAsync(mailMessage);
-
-                // Save the code in the user's claims or a temporary cache
-                user.SecurityStamp = verificationCode; // Temporary storage, replace with a secure method
-                await _userManager.UpdateAsync(user);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Error sending email: {ex.Message}");
-                return StatusCode(500, "Error sending email.");
-            }
-
-            return Ok("Verification code sent successfully.");
-        }
-        }
+    }
 }
