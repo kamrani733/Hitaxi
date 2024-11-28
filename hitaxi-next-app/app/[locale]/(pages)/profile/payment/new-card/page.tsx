@@ -12,6 +12,7 @@ import CustomCalendar from '@/app/components/common/custom-calendar';
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';
 import CustomBT from '@/app/components/common/Button/custom-BT';
+import { useTranslation } from 'react-i18next';
 
 export default function Page() {
   const [cardName, setCardName] = useState<string>('Andrew Ainsley');
@@ -21,11 +22,9 @@ export default function Page() {
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
   );
-
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
   };
-
   const renderSelectedDate = () => {
     if (!selectedDate) return 'None';
 
@@ -46,6 +45,8 @@ export default function Page() {
     ).toDateString();
   };
 
+  const { t } = useTranslation();
+
   return (
     <div className="mb-[50px]">
       <Navbar
@@ -57,7 +58,7 @@ export default function Page() {
 
       <CardSVG />
 
-      <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Card Name</h1>
+      <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">{t('Card Name')}</h1>
       <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
         <input
           className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
@@ -69,7 +70,9 @@ export default function Page() {
         />
       </div>
 
-      <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Card Number</h1>
+      <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">
+        {t('Card Number')}
+      </h1>
       <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
         <input
           className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
@@ -83,7 +86,9 @@ export default function Page() {
 
       <div className="flex justify-between gap-[20px]">
         <div className="w-1/2">
-          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Card Number</h1>
+          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">
+            {t('Expiry Date')}
+          </h1>
           <div
             onClick={showCalendar}
             className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
@@ -116,7 +121,7 @@ export default function Page() {
         </div>
 
         <div className="w-1/2">
-          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">CVV2</h1>
+          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">CVV</h1>
           <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
             <input
               className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"

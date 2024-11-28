@@ -17,6 +17,7 @@ import CustomBT from '@/app/components/common/Button/custom-BT';
 
 // data:
 import Countries from '@/app/config/mock/countries.json';
+import { useTranslation } from 'react-i18next';
 
 type Country = {
   name: string;
@@ -69,9 +70,7 @@ export default function Page() {
     return <SelectorIcon className="dark:fill-white fill-black" />;
   };
 
-  useEffect(() => {
-    console.log(selectedCountry);
-  }, [selectedCountry]);
+  const { t } = useTranslation();
 
   return (
     <div className="mb-[48px]">
@@ -188,6 +187,7 @@ export default function Page() {
         <Select
           label=""
           className="w-full"
+          lang="uk"
           style={{
             borderRadius: '12px',
             height: '56px',

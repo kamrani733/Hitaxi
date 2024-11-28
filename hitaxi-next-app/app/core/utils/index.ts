@@ -1,2 +1,3 @@
 import SeparationPrice from './separation-price';
-export { SeparationPrice };
+import ChangeLanguage from './change-language';
+export { SeparationPrice, ChangeLanguage };

@@ -1,18 +1,9 @@
 [
   {
     "suggested": [
-      { "id": 0, "title": "English (US)", "selected": true },
-      { "id": 1, "title": "English (UK)" }
+      { "id": 0, "title": "English", "key": "en", "selected": true },
+      { "id": 1, "title": "Ukrainian", "key": "uk" }
     ],
-    "other": [
-      { "id": 2, "title": "Mandarin", "selected": false },
-      { "id": 3, "title": "Hindi" },
-      { "id": 4, "title": "Spanish" },
-      { "id": 5, "title": "French" },
-      { "id": 6, "title": "Arabic" },
-      { "id": 7, "title": "Bengali" },
-      { "id": 8, "title": "Russian" },
-      { "id": 9, "title": "Indonesia" }
-    ]
+    "other": []
   }
 ]

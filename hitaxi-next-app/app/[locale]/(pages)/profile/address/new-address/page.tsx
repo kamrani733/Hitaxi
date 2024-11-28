@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 export default function Page() {
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(true);
+
   return (
     <>
       <Navbar
@@ -20,7 +21,7 @@ export default function Page() {
           onclick={() => {
             setOpenMobileModal(!openMobileModal);
           }}
-          title="Address Detail"
+          title="Address Details"
         />
       </div>
 

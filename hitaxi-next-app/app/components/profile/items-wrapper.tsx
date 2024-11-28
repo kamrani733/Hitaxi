@@ -1,21 +1,17 @@
 'use client';
 
-import Navbar from '@/app/components/layout/navbar';
-import SideNav from '@/app/components/navbars/side-nav';
-import ImageSection from '@/app/components/profile/image-section';
-import SettingItem from '@/app/components/profile/setting-item';
+import { settingOptions } from '@/app/core/constants/setting-options';
+import ImageSection from './image-section';
+import SettingItem from './setting-item';
+import LogoutModal from '../common/modal/logout-modal';
+import { useAuth } from '@/app/hooks/AuthProvider';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 //icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
-//data:
-import { settingOptions } from '@/app/core/constants/setting-options';
-import { useAuth } from '@/app/hooks/AuthProvider';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import LogoutModal from '@/app/components/common/modal/logout-modal';
-
-export default function Page() {
+export default function ItemsWrapper() {
   const router = useRouter();
   const { logout } = useAuth();
 
@@ -28,8 +24,7 @@ export default function Page() {
   };
 
   return (
-    <div className="mb-[90px]">
-      <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
+    <>
       <div className="flex flex-col gap-[20px]">
         <ImageSection
           fullName="Andrew Ainsley"
@@ -38,17 +33,9 @@ export default function Page() {
         />
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
-          {settingOptions.map((item, index) =>
-            item.type === 'logout' ? (
-              <SettingItem
-                key={index}
-                OptionObj={item}
-                onClick={() => handleLogout()}
-              />
-            ) : (
-              <SettingItem key={index} OptionObj={item} />
-            )
-          )}
+          {settingOptions.map((item, index) => (
+            <SettingItem key={index} OptionObj={item} />
+          ))}
           <SettingItem
             key={'logout__'}
             onClick={() => {
@@ -63,15 +50,12 @@ export default function Page() {
           />
         </div>
       </div>
-      <div className="flex justify-center">
-        <SideNav />
-      </div>
 
       <LogoutModal
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
         handleLogout={handleLogout}
       />
-    </div>
+    </>
   );
 }

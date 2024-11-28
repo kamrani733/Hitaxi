@@ -1,15 +1,15 @@
 'use client';
 
-import DynamicSvgImage from './dynamic-svg-image';
+import MorePath from '@/public/svg/setting/profile-arrow.svg';
 import Link from 'next/link';
 import ThemeSwitch from '../common/toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface propTypes {
   OptionObj: OptionObjType;
   onClick?: () => void;
 }
-
 type OptionObjType = {
   label: string;
   icon?: ReactElement;
@@ -17,6 +17,12 @@ type OptionObjType = {
   type?: string;
   hideArrowIcon?: boolean;
 };
+
+type LangType = {
+  uk: string;
+  en: string;
+};
+const Languages: LangType = { uk: 'Ukrainian', en: 'English' };
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const handleToggle = (newState: boolean) => {
@@ -29,6 +35,9 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     }
   };
 
+  const { t, i18n } = useTranslation();
+  const key = i18n.language as keyof LangType;
+
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
@@ -37,22 +46,17 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
         <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>
-          {OptionObj.label}
+          {t(OptionObj.label)}
         </span>
       </div>
 
       <div className="flex gap-[16px]">
-        {OptionObj.type === 'select' ? <span>English (US)</span> : null}
+        {OptionObj.type === 'select' ? <span>{Languages[key]}</span> : null}
         {OptionObj.type === 'toggle' ? (
           <ThemeSwitch onToggle={handleToggle} />
         ) : null}
         {OptionObj.hideArrowIcon ? null : (
-          <DynamicSvgImage
-            src={`svg/setting/profile-arrow.svg`}
-            alt="Example SVG"
-            width={18}
-            height={18}
-          />
+          <MorePath className="dark:stroke-white stroke-black" />
         )}
       </div>
 

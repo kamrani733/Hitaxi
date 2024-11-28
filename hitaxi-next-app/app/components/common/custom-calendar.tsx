@@ -18,7 +18,7 @@ const MyCalendar: React.FC<MyCalendarProps> = ({
   };
 
   return (
-    <I18nProvider locale="en-US">
+    <I18nProvider locale="en">
       <Calendar
         showMonthAndYearPickers
         value={selectedDate}

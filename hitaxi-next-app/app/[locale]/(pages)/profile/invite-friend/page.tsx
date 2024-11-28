@@ -7,7 +7,7 @@ import Friends from '@/app/config/mock/friends.json';
 export default function page() {
   return (
     <div className="mb-[50px]">
-      <Navbar title="Friends" titleClassName="mt-1" hasChildNode />
+      <Navbar title="Invite Friends" titleClassName="mt-1" hasChildNode />
       <div className="flex flex-col gap-[24px] mt-[24px]">
         {Friends.map((item) => (
           <FriendItem
