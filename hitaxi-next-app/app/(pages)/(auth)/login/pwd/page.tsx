@@ -57,7 +57,7 @@ export default function SinginWithPwd(): JSX.Element {
 
         setSuccess('Successfully logged in');
         setError(null);
-        
+
         router.push('/home');
       } catch (error: any) {
         setError(error.message || 'Login Failed');
@@ -66,7 +66,7 @@ export default function SinginWithPwd(): JSX.Element {
     },
     onError: () => {
       console.log('Login Failed');
-    }
+    },
   });
 
   const handleRememberMeChange = (

@@ -1,6 +1,6 @@
 import Navbar from '@/app/components/layout/navbar';
 
-import Data from '@/app/data/Privacy.json';
+import Data from '@/app/config/mock/Privacy.json';
 
 const Item = ({
   question,

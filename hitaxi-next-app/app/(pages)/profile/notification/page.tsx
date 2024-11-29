@@ -1,6 +1,7 @@
 import Navbar from '@/app/components/layout/navbar';
-import NotificationToggle from '@/app/components/profile/NotificationToggle';
-import Data from '@/app/data/settingNotifications.json';
+import NotificationToggle from '@/app/components/profile/notification-toggle';
+
+import Data from '@/app/config/mock/settingNotifications.json';
 
 const Item = ({
   initialState,

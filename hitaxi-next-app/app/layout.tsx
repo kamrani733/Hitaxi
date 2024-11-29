@@ -7,7 +7,7 @@ import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/ThemeScript';
+import ThemeScript from './components/common/theme-script';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';

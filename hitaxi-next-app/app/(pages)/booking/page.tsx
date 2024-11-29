@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
-import NoData from '@/app/components/status/NoData';
-import TripCard from '@/app/components/trips/TripCard';
+import NoData from '@/app/components/status/no-date';
+import TripCard from '@/app/components/trips/trip-card';
 import bookingData from '@/public/mock_data/booking.json';
-import BookingNav from '@/app/components/navbars/BookingNav';
+import BookingNav from '@/app/components/navbars/booking-nav';
 
 export default function Booking() {
   const [selectedStatus, setSelectedStatus] = useState<string>('Active Now');

@@ -11,8 +11,8 @@ import * as Yup from 'yup';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
-import { getUser } from '@/app/services/auth';
-import { User } from '@/app/common/types';
+import { getUser } from '@/app/core/services/auth';
+import { User } from '@/app/core/types/user.type';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();

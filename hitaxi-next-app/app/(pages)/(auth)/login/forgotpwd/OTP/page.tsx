@@ -111,7 +111,7 @@ export default function SinginWithPwd(): JSX.Element {
             <span className="text-yellow-500 mx-1">{countdown}</span>s
           </div>
         </div>
-        <div className='flex flex-col justify-end items-end'>
+        <div className="flex flex-col justify-end items-end">
           <button
             className="primary-btn mt-8 mb-4"
             onClick={() => router.push('./createpwd')}
@@ -119,7 +119,8 @@ export default function SinginWithPwd(): JSX.Element {
             Verify
           </button>
         </div>
-        {!allDigitsFilled && (<div className="flex flex-col justify-end h-full">
+        {!allDigitsFilled && (
+          <div className="flex flex-col justify-end h-full">
             <div className="flex flex-col h-1/3 flex-grow">
               <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
                 <div className="flex flex-row items-center bg-gray-800 rounded-2xl">
@@ -201,7 +202,8 @@ export default function SinginWithPwd(): JSX.Element {
                 </div>
               </div>
             </div>
-        </div>)}
+          </div>
+        )}
       </div>
     </div>
   );

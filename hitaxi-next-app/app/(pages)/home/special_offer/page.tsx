@@ -1,11 +1,11 @@
 'use client';
 import { useState } from 'react';
-import BackNav from '@/app/components/navbars/BackNav';
+import BackNav from '@/app/components/navbars/back-nav';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import offers from '@/public/mock_data/offers.json';
-import SpecialOfferItem from '@/app/components/items/SpecialOfferItem';
-import SpecialOfferModal from '@/app/components/modals/specialoffermodal';
+import SpecialOfferItem from '@/app/components/items/special-offer-item';
+import SpecialOfferModal from '@/app/components/modals/special-offer-modal';
 
 type Offer = {
   icon: string;
