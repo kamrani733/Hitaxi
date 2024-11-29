@@ -1,5 +1,5 @@
 const i18nConfig = {
-  locales: ['en', 'uk'],
+  locales: ['en', 'uk', 'fr', 'it'],
   defaultLocale: 'en',
 };
 

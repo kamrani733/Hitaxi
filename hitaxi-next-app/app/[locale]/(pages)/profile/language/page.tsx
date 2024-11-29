@@ -23,19 +23,14 @@ export default function Page() {
         ))}
       </div>
 
-      {/* <span className="w-full h-0 border border-dark3 block rounded-full"></span>
+      <span className="w-full h-0 border border-dark3 block rounded-full"></span>
 
       <div className="flex flex-col gap-[40px] mt-[23px]">
-        <h1 className="text-[22px] font-[700]">Others</h1>
+        <h1 className="text-[22px] font-[700]">{t('Other')}</h1>
         {Languages[0].other.map((item) => (
-          <Item
-            key={item.id}
-            id={item.id}
-            title={item.title}
-            selected={item.selected}
-          />
+          <Item key={item.id} title={item.title} langKey={item.key} />
         ))}
-      </div> */}
+      </div>
     </div>
   );
 }

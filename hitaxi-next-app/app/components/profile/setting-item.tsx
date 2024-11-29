@@ -21,8 +21,15 @@ type OptionObjType = {
 type LangType = {
   uk: string;
   en: string;
+  fr: string;
+  it: string;
 };
-const Languages: LangType = { uk: 'Ukrainian', en: 'English' };
+const Languages: LangType = {
+  uk: 'Ukrainian',
+  en: 'English',
+  it: 'Italian',
+  fr: 'French',
+};
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const handleToggle = (newState: boolean) => {
