@@ -20,7 +20,7 @@ export default function Booking() {
         );
 
   return (
-    <div className="bg-dark1 h-screen flex flex-col">
+    <div className="dark:bg-dark1 bg-white h-screen flex flex-col">
       {/* BookingNav to select status */}
       <BookingNav
         selectedStatus={selectedStatus}

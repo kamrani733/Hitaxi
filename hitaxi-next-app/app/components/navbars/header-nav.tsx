@@ -4,7 +4,7 @@ import { TaxiIcon } from '../svgs';
 
 export default function HeaderNav({ title }: { title: string }) {
   return (
-    <div className="fixed top-0  max-w-screen-sm  w-full flex items-center justify-between z-20 p-2 ">
+    <div className="fixed top-0 max-w-screen-sm w-full flex items-center justify-between z-20 p-2 ">
       {/* Adjusted z-index */}
       <div className="font-bold mx-4 flex items-center">
         <span className="mr-1 ">
