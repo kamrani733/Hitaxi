@@ -7,7 +7,7 @@ export default function AuthLayout({
 }>): JSX.Element {
   return (
     <div className="w-full max-w-screen-sm flex flex-col items-center">
-      <HeaderNav />
+      <HeaderNav title="Booking" />
       <div className=" flex-grow flex flex-col w-full">{children}</div>
       <SideNav />
     </div>

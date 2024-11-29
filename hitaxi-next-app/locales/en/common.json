@@ -1,1 +1,7 @@
-{ "Profile": "Profile" }
+{
+  "Profile": "Profile",
+  "Home": "Home",
+  "Booking": "Booking",
+  "Inbox": "Inbox",
+  "Wallet": "Wallet"
+}

@@ -8,7 +8,6 @@ import Image from 'next/image';
 import AddButton from '@/public/svg/add-button.svg';
 import HorizontalBar from '@/app/components/layout/horizontal-bar';
 import Navbar from '@/app/components/layout/navbar';
-import BottomBar from '@/app/components/layout/bottom-bar';
 import SideNav from '@/app/components/navbars/side-nav';
 
 export default function Call(): JSX.Element {

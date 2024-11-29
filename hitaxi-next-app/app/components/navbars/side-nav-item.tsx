@@ -1,5 +1,6 @@
 'use client';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   item: {
@@ -12,14 +13,25 @@ type Props = {
 };
 
 export default function SideNavItem({ item, isSelected, onClick }: Props) {
+  const { t } = useTranslation();
   return (
-    <button className="flex flex-col items-center gap-1 cursor-pointer" onClick={onClick}>
+    <button
+      className="flex flex-col items-center gap-1 cursor-pointer"
+      onClick={onClick}
+    >
       {item.name === 'Booking' ? (
-        <item.icon className={`text-${isSelected ? 'yellow-500' : 'gray-400'}`} />
+        <item.icon
+          className={`text-${isSelected ? 'yellow-500' : 'gray-400'}`}
+        />
       ) : (
-        <FontAwesomeIcon icon={item.icon} className={`text-${isSelected ? 'yellow-500' : 'gray-400'}`} />
+        <FontAwesomeIcon
+          icon={item.icon}
+          className={`text-${isSelected ? 'yellow-500' : 'gray-400'}`}
+        />
       )}
-      <div className={`text-sx text-${isSelected ? 'yellow-500' : 'gray-400'}`}>{item.name}</div>
+      <div className={`text-sx text-${isSelected ? 'yellow-500' : 'gray-400'}`}>
+        {t('common:' + item.name)}
+      </div>
     </button>
   );
 }

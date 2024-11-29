@@ -1,10 +1,7 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-
 export default function LanguageItem({
   title,
   langKey,
@@ -21,6 +18,7 @@ export default function LanguageItem({
     document.cookie = `NEXT_LOCALE=${newLocale};expires=${expires};path=/`;
 
     router.replace(`/${newLocale}/profile`);
+    router.refresh();
   };
 
   const getCookie = (name: string) => {
