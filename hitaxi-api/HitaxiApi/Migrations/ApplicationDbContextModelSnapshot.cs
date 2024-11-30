@@ -37,6 +37,9 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("Country")
                         .HasColumnType("longtext");
 
+                    b.Property<bool?>("DarkModeOn")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("DateOfBirth")
                         .HasColumnType("longtext");
 
