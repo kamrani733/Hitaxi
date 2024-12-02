@@ -9,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using HitaxiApi.Utils;
 
-internal class Program
+public class Program
 {
     private static void ConfigureAuthentication(IServiceCollection services, IConfiguration configuration)
     {
