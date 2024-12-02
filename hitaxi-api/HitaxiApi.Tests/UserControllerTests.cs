@@ -1,53 +1,99 @@
-using HitaxiApi;
-using HitaxiApi.DTOs.Requests;
-using Microsoft.AspNetCore.Mvc.Testing;
-using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
 using Xunit;
+using Moq;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Identity;
+using HitaxiApi.Controllers;
+using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models;
 using HitaxiApi.DTOs.Auth;
 
-namespace HitaxiApi.Tests
+public class UserControllerTests
 {
-    public class UserControllerTests : IClassFixture<WebApplicationFactory<Program>>  // Changed from Startup to Program
+    private readonly Mock<UserManager<User>> _mockUserManager;
+    private readonly Mock<ILogger<UserController>> _mockLogger;
+    private readonly UserController _controller;
+
+    public UserControllerTests()
     {
-        private readonly WebApplicationFactory<Program> _factory;  // Changed from Startup to Program
+        _mockUserManager = new Mock<UserManager<User>>(Mock.Of<IUserStore<User>>(), null, null, null, null, null, null, null, null);
+        _mockLogger = new Mock<ILogger<UserController>>();
+        _controller = new UserController(_mockLogger.Object, _mockUserManager.Object);
+    }
 
-        public UserControllerTests(WebApplicationFactory<Program> factory)  // Changed from Startup to Program
-        {
-            _factory = factory;
-        }
+    [Fact]
+    public async Task UpdateUser_ReturnsBadRequest_ForInvalidModelState()
+    {
+        // Arrange
+        _controller.ModelState.AddModelError("Email", "Required");
+        var request = new UpdateUserRequest();
 
-        // Test the UpdateUser endpoint (PUT /api/user/setup-profile)
-        [Fact]
-        public async Task UpdateUser_ReturnsOkResponse_WithValidData()
-        {
-            // Arrange: Create HTTP client
-            var client = _factory.CreateClient();
+        // Act
+        var result = await _controller.UpdateUser(request);
 
-            // Create valid request data
-            var request = new UpdateUserRequest
-            {
-                Email = "testuser@example.com",
-                FirstName = "John",
-                LastName = "Doe",
-                ProfileImageUrl = "https://example.com/profile.jpg",
-                PhoneNumber = "1234567890",
-                Gender = "Male",
-                DateOfBirth = "1990-01-01"
-            };
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 
-            var content = new StringContent(JsonConvert.SerializeObject(request), Encoding.UTF8, "application/json");
+    [Fact]
+    public async Task UpdateUser_ReturnsNotFound_WhenUserNotFound()
+    {
+        // Arrange
+        var request = new UpdateUserRequest { Email = "test@example.com" };
+        _mockUserManager.Setup(x => x.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync((User)null);
 
-            // Act: Send PUT request
-            var response = await client.PutAsync("/api/user/setup-profile", content);
+        // Act
+        var result = await _controller.UpdateUser(request);
 
-            // Assert: Verify the response status and content
-            response.EnsureSuccessStatusCode(); // Check 200 OK
-            var responseString = await response.Content.ReadAsStringAsync();
-            Assert.Contains("Your User Data has been Updated successfully", responseString); // Check success message
-        }
+        // Assert
+        Assert.IsType<NotFoundObjectResult>(result);
+    }
 
-          }
+    [Fact]
+    public async Task UpdateUser_ReturnsOk_ForValidRequest()
+    {
+        // Arrange
+        var user = new User { Email = "test@example.com" };
+        var request = new UpdateUserRequest { Email = "test@example.com" };
+        _mockUserManager.Setup(x => x.FindByEmailAsync(It.IsAny<string>())).ReturnsAsync(user);
+        _mockUserManager.Setup(x => x.UpdateAsync(It.IsAny<User>())).ReturnsAsync(IdentityResult.Success);
+
+        // Act
+        var result = await _controller.UpdateUser(request);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task CreateNewPassword_ReturnsUnauthorized_WhenUserNotFound()
+    {
+        // Arrange
+        var request = new ResetPasswordRequest { NewPassword = "NewPassword123!" };
+        _mockUserManager.Setup(x => x.GetUserAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>())).ReturnsAsync((User)null);
+
+        // Act
+        var result = await _controller.CreateNewPassword(request);
+
+        // Assert
+        Assert.IsType<UnauthorizedObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task CreateNewPassword_ReturnsOk_ForValidRequest()
+    {
+        // Arrange
+        var user = new User { Email = "test@example.com" };
+        var request = new ResetPasswordRequest { NewPassword = "NewPassword123!" };
+        _mockUserManager.Setup(x => x.GetUserAsync(It.IsAny<System.Security.Claims.ClaimsPrincipal>())).ReturnsAsync(user);
+        _mockUserManager.Setup(x => x.RemovePasswordAsync(user)).ReturnsAsync(IdentityResult.Success);
+        _mockUserManager.Setup(x => x.AddPasswordAsync(user, It.IsAny<string>())).ReturnsAsync(IdentityResult.Success);
+
+        // Act
+        var result = await _controller.CreateNewPassword(request);
+
+        // Assert
+        Assert.IsType<OkObjectResult>(result);
+    }
 }
