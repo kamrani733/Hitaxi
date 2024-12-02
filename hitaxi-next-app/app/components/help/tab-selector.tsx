@@ -3,8 +3,10 @@
 import { Tabs, Tab } from '@nextui-org/react';
 import FAQSection from './faq-section';
 import ContactUsSection from './contact-us-section';
+import { useTranslation } from 'react-i18next';
 
 export default function TabSelector() {
+  const { t } = useTranslation();
   return (
     <div className="flex w-full flex-col">
       <Tabs
@@ -34,7 +36,7 @@ export default function TabSelector() {
           key="contact-us"
           title={
             <div className="flex items-center space-x-2">
-              <span>Contact us</span>
+              <span>{t('Contact us')}</span>
             </div>
           }
         >

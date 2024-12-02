@@ -47,6 +47,7 @@ export const settingOptions = [
     label: 'Dark Mode',
     icon: <DarkProfileIcon className={iconsClassNames} />,
     type: 'toggle',
+    hideArrowIcon: true,
   },
   {
     label: 'Privacy Policy',

@@ -40,7 +40,7 @@ export default function TripCard({ trip }: Props) {
   const toggleCard = () => setIsExpanded((prev) => !prev);
 
   return (
-    <li className="flex flex-col items-center gap-1 p-2 rounded-3xl bg-dark2 cursor-pointer">
+    <li className="flex flex-col items-center gap-1 p-2 rounded-3xl dark:bg-dark2 shadow-customLight bg-white cursor-pointer">
       {/* Card Header */}
       <div className="flex w-[90%] items-center justify-around gap-x-2">
         {/* Driver Info */}

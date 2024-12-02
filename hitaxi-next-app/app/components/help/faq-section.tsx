@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckboxGroup } from '@nextui-org/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { CustomCheckbox } from './custom-checkbox';
 import { useRouter } from 'next/navigation';
 
@@ -19,6 +19,7 @@ import SearchIcon from '@/public/svg/help/search.svg';
 
 // components
 import FAQItem from './faq-item';
+import { useTranslation } from 'react-i18next';
 
 export default function FAQSection() {
   const [groupSelected, setGroupSelected] = useState<string[]>([]);
@@ -36,6 +37,8 @@ export default function FAQSection() {
     router.push(`?${currentQuery.toString()}`);
   }, [router, groupSelected]);
 
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col gap-[24px] w-full mt-[20px] mb-[50px]">
       <div className="overflow-scroll scrollbar-hide">
@@ -47,7 +50,7 @@ export default function FAQSection() {
         >
           {FilterOptions.map((item, index) => (
             <CustomCheckbox key={index} value={item.value}>
-              {item.label}
+              {t(item.label)}
             </CustomCheckbox>
           ))}
         </CheckboxGroup>
@@ -58,7 +61,7 @@ export default function FAQSection() {
         <input
           className="h-full w-full outline-none text-[14px] flex items-center bg-transparent text-[#757575] "
           type="text"
-          placeholder="search"
+          placeholder={t('search')}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

@@ -1,8 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import DynamicSvgImage from '../profile/dynamic-svg-image';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type FriendObjType = {
   id: number;
@@ -25,6 +25,8 @@ export default function FriendItem({
     setIsSelected(!isSelected);
   };
 
+  const { t } = useTranslation();
+
   return (
     <div className="flex justify-between h-[60px] items-center">
       <div className="flex items-center gap-[20px]">
@@ -46,16 +48,16 @@ export default function FriendItem({
       {isSelected ? (
         <button
           onClick={InviteHandler}
-          className="w-[70px] h-[32px] text-primary border-2 border-primary rounded-[100px] text-[14px] hover:scale-105 transition-all"
+          className="text-primary border-2 border-primary rounded-[100px] text-[14px] hover:scale-105 transition-all px-[16px] py-[6px]"
         >
-          Invited
+          {t('Invited')}
         </button>
       ) : (
         <button
           onClick={InviteHandler}
-          className="w-[70px] h-[32px] text-dark3 bg-primary rounded-[100px] text-[14px] hover:scale-105 transition-all"
+          className="text-dark3 bg-primary rounded-[100px] text-[14px] hover:scale-105 transition-all px-[16px] py-[6px]"
         >
-          Invite
+          {t('Invite')}
         </button>
       )}
     </div>
