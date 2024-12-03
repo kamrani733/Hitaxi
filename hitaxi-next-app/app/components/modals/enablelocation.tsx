@@ -13,34 +13,46 @@ export default function EnableLocationModal({
   onEnableLocation,
   onNotNow,
 }: EnableLocationModalProps) {
+  console.log('kjhb');
+  if (!isOpen) return null; // Early return for better readability and performance.
+
   return (
-    isOpen && (
-      <div className="fixed bg-dark1 w-full bg-opacity-70 h-screen max-w-screen-sm flex justify-between z-50 items-center content-center">
-        <div className="dark:bg-dark2  bg-light2 p-8 w-full mx-8 gap-4 shadow-lg rounded-2xl h-3/4 flex flex-col justify-between items-center">
-          <EnableLocationIcon className="h-45 w-45" />
-          <h3 className="text-primary font-bold text-[24px]">
+    <div
+      className="fixed inset-0 bg-dark1 bg-opacity-70 z-500 flex justify-center items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="enable-location-title"
+      aria-describedby="enable-location-description"
+    >
+      <div className="dark:bg-dark2 bg-light2 p-8 w-11/12 max-w-lg gap-4 shadow-lg rounded-2xl h-auto flex flex-col justify-between items-center">
+        <EnableLocationIcon className="h-16 w-16" />
+        <h3
+          id="enable-location-title"
+          className="text-primary font-bold text-2xl text-center"
+        >
+          Enable Location
+        </h3>
+        <p
+          id="enable-location-description"
+          className="text-lg dark:text-dark8 text-light8 text-center"
+        >
+          We need access to your location to be able to use this service.
+        </p>
+        <div className="w-full flex flex-col gap-3">
+          <button
+            onClick={onEnableLocation}
+            className="bg-primary text-lg text-dark1 font-bold py-4 px-4 rounded-full w-full"
+          >
             Enable Location
-          </h3>
-          <p className="text-[16px] dark:text-dark8 text-light8 text-center">
-            We need access to your location to be
-            <br /> able to use this service.
-          </p>
-          <div className="w-full flex flex-col gap-3">
-            <button
-              onClick={onEnableLocation}
-              className="bg-primary text-[16px] text-dark1 font-bold py-5 px-4 rounded-full w-full"
-            >
-              Enable Location
-            </button>
-            <button
-              onClick={onNotNow}
-              className="bg-dark3 text-[16px] text-light2 font-bold py-5 px-4 rounded-full w-full"
-            >
-              Not Now
-            </button>
-          </div>
+          </button>
+          <button
+            onClick={onNotNow}
+            className="bg-dark3 text-lg text-light2 font-bold py-4 px-4 rounded-full w-full"
+          >
+            Not Now
+          </button>
         </div>
       </div>
-    )
+    </div>
   );
 }
