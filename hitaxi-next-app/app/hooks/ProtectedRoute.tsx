@@ -39,7 +39,7 @@ export default function ProtectedRoute({
   // If still loading, show a loading state
   if (isLoading) {
     return (
-      <div className="bg-light1 font-bold text-3xl dark:bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
+      <div className="text-light0 font-bold text-3xlbg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
         Loading...
       </div>
     );

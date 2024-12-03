@@ -132,6 +132,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const isAuthenticated = useCallback(() => {
     if (user) return true;
+    console.log(user);
     return false;
   }, [user]);
 

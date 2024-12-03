@@ -4,14 +4,10 @@ using Google.Apis.Services;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Helper;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System.Linq;
-using System.Net.Mail;
-using System.Threading.Tasks;
-
 namespace HitaxiApi.Controllers
 {
     [Route("api/[controller]")]
@@ -23,23 +19,28 @@ namespace HitaxiApi.Controllers
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
 
+        private readonly JwtTokenService _jwtTokenService;
+
         public AuthController(
             IConfiguration configuration,
             UserManager<User> userManager,
             SignInManager<User> signInManager,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            JwtTokenService jwtTokenService
+            )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
+            _jwtTokenService = jwtTokenService;
+
 
         }
 
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
@@ -49,21 +50,18 @@ namespace HitaxiApi.Controllers
             if (result.Succeeded)
             {
                 await _userManager.AddToRoleAsync(user, model.IsDriver ? "Driver" : "User");
-                await _signInManager.SignInAsync(user, isPersistent: false);
-
-                var newUser = await _userManager.GetUserAsync(User);
-                return Ok(UserResponse.MapToDto(newUser));
+                var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
+                return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
 
             foreach (var error in result.Errors)
             {
                 _logger.LogError($"Registration error: {error.Description}");
-
                 ModelState.AddModelError(string.Empty, error.Description);
             }
+
             return BadRequest(ModelState);
         }
-
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
@@ -71,26 +69,25 @@ namespace HitaxiApi.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var result = await _signInManager.PasswordSignInAsync(request.Email, request.Password, request.RememberMe, lockoutOnFailure: false);
-            if (result.Succeeded)
-            {
-                var user = await _userManager.GetUserAsync(User);
-
-                var responseCookies = HttpContext.Response.Headers["Set-Cookie"];
-                _logger.LogInformation($"Set-Cookie Headers: {responseCookies}");
-
-                return Ok(UserResponse.MapToDto(user));
-            }
-            if (result.IsLockedOut)
-            {
-                return BadRequest("User account locked out.");
-            }
-            else
+            // Validate the user credentials
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
             {
                 return Unauthorized("Invalid login attempt.");
             }
-        }
 
+            var result = await _userManager.CheckPasswordAsync(user, request.Password);
+            if (!result)
+            {
+                return Unauthorized("Invalid login attempt.");
+            }
+
+            // Generate JWT token
+            var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
+
+            // Return the token and user details
+            return Ok(new { token, user = UserResponse.MapToDto(user) });
+        }
 
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()

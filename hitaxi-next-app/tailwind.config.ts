@@ -33,6 +33,9 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
+      zIndex: {
+        500: '500',
+      },
       colors: {
         primary: '#FEBB1B',
         Gray: '#424242',

@@ -8,143 +8,164 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using HitaxiApi.Utils;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text.Json;
+using HitaxiApi.Helper;
 
 public class Program
 {
+    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
+{
+    // Load Settings
+    services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
+
+    var connectionString = configuration.GetConnectionString("DefaultConnection");
+    services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseMySql(connectionString, new MySqlServerVersion("8.0.40")));
+
+    // Configure Authentication
+    ConfigureAuthentication(services, configuration);
+
+    // Register JwtTokenService here
+    services.AddScoped<JwtTokenService>();
+
+    // Add CORS Service
+    services.AddCors(options =>
+    {
+        options.AddPolicy("AllowSpecificOrigins", builder =>
+        {
+            var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
+            builder.WithOrigins(corsOrigins)
+                   .AllowAnyMethod()
+                   .AllowAnyHeader()
+                   .AllowCredentials();
+        });
+    });
+
+    // Add Singleton services, which are the same throughout the application
+    services.AddSwaggerGen(options =>
+    {
+        options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+            Scheme = "Bearer",
+            BearerFormat = "JWT",
+            In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+            Description = "Enter 'Bearer' [space] and then your valid token in the text input below. Example: 'Bearer abc123'",
+        });
+
+        options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+        {
+            {
+                new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                {
+                    Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                    {
+                        Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                        Id = "Bearer"
+                    }
+                },
+                new string[] { }
+            }
+        });
+    });
+
+    // Extra services
+    services.AddControllers();
+    services.AddEndpointsApiExplorer();
+    services.AddSwaggerGen();
+}
+
     private static void ConfigureAuthentication(IServiceCollection services, IConfiguration configuration)
     {
+        var jwtSettings = configuration.GetSection("JwtSettings");
+        var secretKey = jwtSettings.GetValue<string>("SecretKey");
 
-        /**
-         * Configure Identity with Role
-         */
+        if (string.IsNullOrEmpty(secretKey))
+        {
+            throw new InvalidOperationException("SecretKey is not defined in JwtSettings");
+        }
+
+        // Configure Identity
         services.AddIdentity<User, IdentityRole>(options =>
-            {
-                options.User.RequireUniqueEmail = false;
-            })
-            .AddEntityFrameworkStores<ApplicationDbContext>()
-            .AddDefaultTokenProviders()
-            .AddUserValidator<UserValiator>();
-
-        /**
-         * Add Google authentication
-         */
-        services.AddAuthentication(options =>
         {
-            options.DefaultScheme = Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
-        })
-            .AddCookie()
-            .AddGoogle(googleOptions =>
-            {
-                googleOptions.ClientId = configuration["Authentication:Google:ClientId"] ?? "";
-                googleOptions.ClientSecret = configuration["Authentication:Google:ClientSecret"] ?? "";
-
-            });
-
-        /**
-         * Configure cookie settings
-         */
-        services.Configure<IdentityOptions>(options =>
-        {
-            options.Password.RequireDigit = true;
-            options.Password.RequiredLength = 8;
-            options.Password.RequireNonAlphanumeric = true;
-            options.Password.RequireUppercase = true;
-            options.Password.RequireLowercase = false;
-
             options.User.RequireUniqueEmail = true;
-        });
+        })
+        .AddEntityFrameworkStores<ApplicationDbContext>()
+        .AddDefaultTokenProviders()
+        .AddUserValidator<UserValiator>();
 
-        services.ConfigureApplicationCookie(options =>
-        {
-            options.Events.OnRedirectToLogin = context =>
+
+        // Configure JWT Authentication
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    if (context.Request.Path.StartsWithSegments("/api"))
-                    {
-                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                    }
-                    else
-                    {
-                        context.Response.Redirect(context.RedirectUri);
-                    }
-                    return Task.CompletedTask;
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings["Issuer"],
+                    ValidAudience = jwtSettings["Audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
+                    ClockSkew = TimeSpan.Zero // No clock skew
                 };
-            options.Events.OnRedirectToAccessDenied = context =>
-            {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                return Task.CompletedTask;
-            };
-            options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always; // Use Always in production
-            options.Cookie.SameSite = SameSiteMode.None;
-            options.ExpireTimeSpan = TimeSpan.FromHours(1);
-            options.LoginPath = "/login";
-            options.SlidingExpiration = true;
-        });
-    }
 
-    private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
-    {
-        /**
-         * Load Settings
-         */
-        services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
-
-        /**
-         * Add Database Context from SQL Server
-         */
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
-        services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseMySql(connectionString, new MySqlServerVersion("8.0.40")));
-
-        /**
-         * Configure Authentication
-         */
-        ConfigureAuthentication(services, configuration);
-
-        /**
-         * Add CORS Service
-         */
-        services.AddCors(options =>
-        {
-            options.AddPolicy("AllowSpecificOrigins", builder =>
-            {
-                var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
-                builder.WithOrigins(corsOrigins)
-                       .AllowAnyMethod()
-                       .AllowAnyHeader()
-                       .AllowCredentials();
+                options.Events = new JwtBearerEvents
+                {
+                    OnAuthenticationFailed = context =>
+                    {
+                        Console.WriteLine("Token authentication failed: " + context.Exception.Message);
+                        context.Response.Headers.Append("Token-Invalid", "true");
+                        return Task.CompletedTask;
+                    },
+                    OnChallenge = context =>
+                    {
+                        Console.WriteLine("Token validation failed - challenge.");
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        context.Response.ContentType = "application/json";
+                        var result = JsonSerializer.Serialize(new { message = "You are not authorized" });
+                        return context.Response.WriteAsync(result);
+                    },
+                    OnTokenValidated = context =>
+                    {
+                        Console.WriteLine("Token successfully validated.");
+                        var claimsIdentity = context.Principal.Identity as ClaimsIdentity;
+                        foreach (var claim in claimsIdentity.Claims)
+                        {
+                            Console.WriteLine($"Claim Type: {claim.Type}, Claim Value: {claim.Value}");
+                        }
+                        return Task.CompletedTask;
+                    },
+                };
+                options.RequireHttpsMetadata = true;
+                options.SaveToken = true;
             });
-        });
-
-        /**
-         * Add Singletone services, which are the same through application
-         */
-
-
-        /**
-         * Add Scoped services, which are unique to request
-         */
-
-        /**
-         * Extra stuff
-         */
-        services.AddControllers();
-        services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
+    
+        services.Configure<IdentityOptions>(options =>
+            {
+                options.Password.RequireDigit = true;
+                options.Password.RequiredLength = 8;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = false;
+                options.User.RequireUniqueEmail = true;
+            });
+    
     }
 
     private static void ConfigureMiddlewares(WebApplication app)
     {
-        /**
-         * Enable Swagger
-         */
         app.UseSwagger();
         app.UseSwaggerUI();
 
-        /**
-         * Enable Static files middleware
-         */
         var staticFilesPath = Path.Combine(Directory.GetCurrentDirectory(), "Public");
         if (!Directory.Exists(staticFilesPath))
         {
@@ -158,19 +179,12 @@ public class Program
             EnableDefaultFiles = true
         });
 
-        /**
-         * Add CORS Middleware
-         */
         app.UseCors("AllowSpecificOrigins");
-        
         app.UseHttpsRedirection();
         app.UseRouting();
-        /**
-         * Authentication and authorization
-         */
+
         app.UseAuthentication();
         app.UseAuthorization();
-
     }
 
     private static async Task Main(string[] args)
@@ -181,23 +195,13 @@ public class Program
             .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
             .AddEnvironmentVariables();
 
-        /**
-         * Configure Services
-         */
         ConfigureServices(builder.Services, builder.Configuration);
 
-        /**
-         * Build application instance
-         */
         var app = builder.Build();
-        if (app.Environment.IsDevelopment())
-        {
 
-        }
+        if (app.Environment.IsDevelopment()) { }
 
-        /**
-         * Seed Initial Data
-         */
+        // Seed data
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
@@ -206,13 +210,8 @@ public class Program
             await SeedData.Initialize(services, userManager, app.Configuration["AppSettings:DefaultPassword"]);
         }
 
-        /**
-         * Configure middlewares
-         */
         ConfigureMiddlewares(app);
-        app.MapControllers(); // This will map your controllers directly
-
-        // app.MapControllers();
+        app.MapControllers();
         app.Run();
     }
 }
