@@ -8,8 +8,12 @@ using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Net.Mail;
+using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace HitaxiApi.Controllers
@@ -23,11 +27,13 @@ namespace HitaxiApi.Controllers
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
 
+
         public AuthController(
             IConfiguration configuration,
             UserManager<User> userManager,
             SignInManager<User> signInManager,
             ILogger<AuthController> logger)
+
         {
             _userManager = userManager;
             _signInManager = signInManager;
@@ -36,10 +42,60 @@ namespace HitaxiApi.Controllers
 
         }
 
+        // [HttpPost("register")]
+        // public async Task<IActionResult> Register([FromBody] RegisterRequest model)
+        // {
+
+        //     if (!ModelState.IsValid)
+        //         return BadRequest(ModelState);
+
+        //     var user = new User { UserName = model.Email, Email = model.Email };
+        //     var result = await _userManager.CreateAsync(user, model.Password);
+
+        //     if (result.Succeeded)
+        //     {
+        //         await _userManager.AddToRoleAsync(user, model.IsDriver ? "Driver" : "User");
+        //         await _signInManager.SignInAsync(user, isPersistent: false);
+
+        //         var newUser = await _userManager.GetUserAsync(User);
+        //         return Ok(UserResponse.MapToDto(newUser));
+        //     }
+
+        //     foreach (var error in result.Errors)
+        //     {
+        //         _logger.LogError($"Registration error: {error.Description}");
+
+        //         ModelState.AddModelError(string.Empty, error.Description);
+        //     }
+        //     return BadRequest(ModelState);
+        // }
+
+
+        // [HttpPost("login")]
+        // public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        // {
+        //     if (!ModelState.IsValid)
+        //         return BadRequest(ModelState);
+
+        //     var result = await _signInManager.PasswordSignInAsync(request.Email, request.Password, request.RememberMe, lockoutOnFailure: false);
+        //     if (result.Succeeded)
+        //     {
+        //         var user = await _userManager.GetUserAsync(User);
+        //         return Ok(UserResponse.MapToDto(user));
+        //     }
+        //     if (result.IsLockedOut)
+        //     {
+        //         return BadRequest("User account locked out.");
+        //     }
+        //     else
+        //     {
+        //         return Unauthorized("Invalid login attempt.");
+        //     }
+        // }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {
-
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
@@ -49,21 +105,19 @@ namespace HitaxiApi.Controllers
             if (result.Succeeded)
             {
                 await _userManager.AddToRoleAsync(user, model.IsDriver ? "Driver" : "User");
-                await _signInManager.SignInAsync(user, isPersistent: false);
 
-                var newUser = await _userManager.GetUserAsync(User);
-                return Ok(UserResponse.MapToDto(newUser));
+                var token = GenerateJwtToken(user); // Generate JWT token
+                return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
 
             foreach (var error in result.Errors)
             {
                 _logger.LogError($"Registration error: {error.Description}");
-
                 ModelState.AddModelError(string.Empty, error.Description);
             }
+
             return BadRequest(ModelState);
         }
-
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
@@ -72,26 +126,23 @@ namespace HitaxiApi.Controllers
                 return BadRequest(ModelState);
 
             var result = await _signInManager.PasswordSignInAsync(request.Email, request.Password, request.RememberMe, lockoutOnFailure: false);
+
             if (result.Succeeded)
             {
-                var user = await _userManager.GetUserAsync(User);
-
-                var responseCookies = HttpContext.Response.Headers["Set-Cookie"];
-                _logger.LogInformation($"Set-Cookie Headers: {responseCookies}");
-
-                return Ok(UserResponse.MapToDto(user));
+                var user = await _userManager.FindByEmailAsync(request.Email); // Ensure user is retrieved correctly
+                var token = GenerateJwtToken(user); // Generate JWT token
+                return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
+
             if (result.IsLockedOut)
             {
                 return BadRequest("User account locked out.");
             }
-            else
-            {
-                return Unauthorized("Invalid login attempt.");
-            }
+
+            return Unauthorized("Invalid login attempt.");
         }
 
-
+    
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
@@ -99,6 +150,34 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
+        private string GenerateJwtToken(User user)
+                {
+                    var jwtSettings = _configuration.GetSection("JwtSettings");
+                    var secretKey = jwtSettings.GetValue<string>("SecretKey");
+                    var issuer = jwtSettings.GetValue<string>("Issuer");
+                    var audience = jwtSettings.GetValue<string>("Audience");
+
+                    var claims = new[]
+                    {
+                        new Claim(ClaimTypes.NameIdentifier, user.Id),
+                        new Claim(ClaimTypes.Name, user.UserName),
+                        new Claim(ClaimTypes.Email, user.Email),
+                    };
+
+                    var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
+                    var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+                    var token = new JwtSecurityToken(
+                        issuer: issuer,
+                        audience: audience,
+                        claims: claims,
+                        expires: DateTime.Now.AddDays(1),
+                        signingCredentials: creds
+                    );
+
+                    return new JwtSecurityTokenHandler().WriteToken(token);
+                }
+                
         [HttpGet("user")]
         public async Task<IActionResult> GetUser()
         {

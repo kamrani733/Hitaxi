@@ -13,7 +13,6 @@ export default function EnableLocationModal({
   onEnableLocation,
   onNotNow,
 }: EnableLocationModalProps) {
-  console.log('kjhb');
   if (!isOpen) return null; // Early return for better readability and performance.
 
   return (
