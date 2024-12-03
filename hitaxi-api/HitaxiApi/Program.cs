@@ -23,18 +23,6 @@ public class Program
     // Load Settings
     services.Configure<AppSettings>(configuration.GetSection("AppSettings"));
 
-    // Add Database Context from SQL Server
-    services.Configure<IdentityOptions>(options =>
-    {
-        options.Password.RequireDigit = true;
-        options.Password.RequiredLength = 8;
-        options.Password.RequireNonAlphanumeric = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireLowercase = false;
-
-        options.User.RequireUniqueEmail = true;
-    });
-
     var connectionString = configuration.GetConnectionString("DefaultConnection");
     services.AddDbContext<ApplicationDbContext>(options =>
         options.UseMySql(connectionString, new MySqlServerVersion("8.0.40")));
@@ -109,7 +97,9 @@ public class Program
             options.User.RequireUniqueEmail = true;
         })
         .AddEntityFrameworkStores<ApplicationDbContext>()
-        .AddDefaultTokenProviders();
+        .AddDefaultTokenProviders()
+        .AddUserValidator<UserValiator>();
+
 
         // Configure JWT Authentication
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -166,7 +156,6 @@ public class Program
                 options.Password.RequireNonAlphanumeric = true;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireLowercase = false;
-
                 options.User.RequireUniqueEmail = true;
             });
     
