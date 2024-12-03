@@ -1,0 +1,12 @@
+[
+  {
+    "suggested": [
+      { "id": 0, "title": "English", "key": "en", "selected": true },
+      { "id": 1, "title": "Ukrainian", "key": "uk" }
+    ],
+    "other": [
+      { "id": 2, "title": "Italian", "key": "it" },
+      { "id": 3, "title": "French", "key": "fr" }
+    ]
+  }
+]
