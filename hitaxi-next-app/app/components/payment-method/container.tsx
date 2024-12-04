@@ -1,3 +1,5 @@
+'use client';
+
 import { PaymentMethodOptions } from '@/app/core/constants/payment-method-options';
 import React from 'react';
 import { PaymentMethodCard } from './item';
