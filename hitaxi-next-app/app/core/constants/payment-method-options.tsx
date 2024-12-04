@@ -2,7 +2,7 @@ import GoogleIcon from '@/public/svg/payment/google.svg';
 import AppleIcon from '@/public/svg/payment/apple.svg';
 import PaypalIcon from '@/public/svg/payment/paypal.svg';
 import MasterIcon from '@/public/svg/payment/master-card.svg';
-import WalletIcon from '@/public/svg/payment/Wallet.svg';
+import WalletIcon from '@/public/svg/payment/wallet.svg';
 import CashIcon from '@/public/svg/payment/cash.svg';
 
 export const PaymentMethodOptions = [
