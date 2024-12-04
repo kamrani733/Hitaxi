@@ -4,16 +4,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import CustomBT from './custom-BT';
 
-// Mock react-i18next
-jest.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key, // Mock the translation function to return the key itself
-    i18n: {
-      changeLanguage: jest.fn(),
-    },
-  }),
-}));
-
 describe('CustomBT Component', () => {
   it('renders the button with the provided title', () => {
     render(<CustomBT title="test.title" />);
