@@ -14,13 +14,29 @@ import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as n
 import RouteModal from '@/app/components/modals/routemodal';
 import { useSearchParams } from 'next/navigation';
 
+const SearchParamsHandler: React.FC<{ onParamDetected: (param: string | null) => void }> = ({ onParamDetected }) => {
+  const searchParams = useSearchParams();
+  const paramName = searchParams.get('name');
+
+  useEffect(() => {
+    onParamDetected(paramName); // Notify parent about the detected parameter
+  }, [paramName, onParamDetected]);
+
+  return null;
+};
+
 const Home: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
-  const searchParams = useSearchParams();
-  const paramName = isClient ? searchParams.get('name') : null;
+  const handleParamDetected = (param: string | null) => {
+    if (param) {
+      setMapModalOpen(true);
+    }
+  };
+
+
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
     useState<boolean>(false);
   const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
@@ -71,7 +87,6 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = async (toAddress: any, fromAddress: any) => {
-    console.log('kkkkk');
     setLocationInputVisible(true);
     setToAddressHome(toAddress);
     setFromAddressHome(fromAddress);
@@ -87,11 +102,6 @@ const Home: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    if (paramName) {
-      setMapModalOpen(true);
-    }
-  }, [paramName]);
 
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
@@ -115,6 +125,8 @@ const Home: React.FC = () => {
             onNotNow={handleNotNow}
           />
         )}
+        <SearchParamsHandler onParamDetected={handleParamDetected} />
+
         <GoogleMap
           recenterView={recenterView}
           location={location || { lat: 37.7749, lng: -122.4194 }}
