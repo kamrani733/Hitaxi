@@ -12,6 +12,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useGoogleLogin } from '@react-oauth/google';
+import { useLogin } from '@/app/hooks/useLogin';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
@@ -35,18 +36,26 @@ export default function SinginWithPwd(): JSX.Element {
     onSubmit: (values) => handleLogin(values),
   });
 
+  const { mutate } = useLogin();
+
   const handleLogin = async (values: any) => {
     try {
-      await loginByEmail(values.email, values.password, rememberMe);
-
-      setSuccess('Successfully logged in');
-      setError(null);
-
-      // Redirect to Profile Setup page
-      router.push('/home');
-    } catch (error: any) {
-      setError(error.message || 'Login Failed');
-      setSuccess(null);
+      await mutate(
+        { email: values.email, password: values.password },
+        {
+          onSuccess: () => {
+            setSuccess('Successfully logged in');
+            setError(null);
+            router.push('/home');
+          },
+          onError: (error: any) => {
+            setError(error?.response?.data?.message || 'Login Failed');
+            setSuccess(null);
+          },
+        }
+      );
+    } catch (err) {
+      setError('An unexpected error occurred');
     }
   };
 
@@ -57,7 +66,7 @@ export default function SinginWithPwd(): JSX.Element {
 
         setSuccess('Successfully logged in');
         setError(null);
-        
+
         router.push('/home');
       } catch (error: any) {
         setError(error.message || 'Login Failed');
@@ -66,7 +75,7 @@ export default function SinginWithPwd(): JSX.Element {
     },
     onError: () => {
       console.log('Login Failed');
-    }
+    },
   });
 
   const handleRememberMeChange = (

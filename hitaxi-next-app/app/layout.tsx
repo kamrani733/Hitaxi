@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import StoreProvider from './StoreProvider';
 import './globals.css';
-
+import TanstackQueryProvider from './components/common/TanstackQueryProvider';
 import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
@@ -42,7 +42,9 @@ export default function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    <ProtectedRoute>{children}</ProtectedRoute>
+                    {/* <ProtectedRoute> */}
+                      <TanstackQueryProvider>{children}</TanstackQueryProvider>
+                      {/* </ProtectedRoute> */}
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>

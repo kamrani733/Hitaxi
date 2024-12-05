@@ -20,10 +20,6 @@ namespace HitaxiApi.DTOs.Responses
 
         public string? PhoneNumber { get; internal set; }
 
-        public string? Country { get; internal set; }
-        
-        public string? Language { get; internal set; }
-
         public static UserResponse MapToDto(User user)
         {
             return new UserResponse
@@ -35,10 +31,7 @@ namespace HitaxiApi.DTOs.Responses
                 ProfileImageUrl = user.ProfileImageUrl,
                 PhoneNumber = user.PhoneNumber ?? "",
                 Gender= user.Gender ?? "",
-                DateOfBirth= user.DateOfBirth ?? "",
-                Language= user.Language ?? "",
-                Country= user.Country?? ""
-
+                DateOfBirth= user.DateOfBirth ?? ""
             };
         }
     }

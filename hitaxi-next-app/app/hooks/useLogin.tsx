@@ -1,0 +1,14 @@
+import { useMutation } from '@tanstack/react-query';
+import { Login } from '../services/api/login-api';
+
+export function useLogin() {
+  const { mutate } = useMutation({
+    mutationFn: ({ email, password }: { email: string; password: string }) =>
+      Login({ email, password }),
+    onSuccess: () => {
+      alert('success');
+    },
+  });
+
+  return { mutate };
+}
