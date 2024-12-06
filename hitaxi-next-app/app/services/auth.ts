@@ -106,7 +106,7 @@ export async function loginUserByEmail(
 ): Promise<User> {
   try {
     const response = await api.post(
-      '/api/auth/login',
+      '/auth/login',
       {
         email,
         password,
