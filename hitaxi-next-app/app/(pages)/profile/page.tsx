@@ -12,15 +12,13 @@ import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 import { settingOptions } from '@/app/common/constants';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
-import SwipeDownDrawer from '@/app/components/modals/SwipeDownDrawer';
 import { useState } from 'react';
 import LogoutModal from '@/app/components/modals/LogoutModal';
-
+import { useGetUser } from '@/app/hooks/useUser';
 
 export default function Page() {
   const router = useRouter();
   const { logout } = useAuth();
-
 
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
 
@@ -30,13 +28,16 @@ export default function Page() {
     });
   };
 
+  const { User, isLoading } = useGetUser();
+
   return (
     <div className="mb-[90px]">
       <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
+
       <div className="flex flex-col gap-[20px]">
         <ImageSection
-          fullName="Andrew Ainsley"
-          phoneNumber="+1 111 467 378 399"
+          fullName={User.fullName}
+          phoneNumber={User.phoneNumber}
           imageAddress="/img/profile-image.png"
         />
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
@@ -66,6 +67,7 @@ export default function Page() {
           />
         </div>
       </div>
+
       <div className="flex justify-center">
         <SideNav />
       </div>
