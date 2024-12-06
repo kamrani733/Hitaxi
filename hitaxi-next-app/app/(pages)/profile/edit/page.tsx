@@ -14,6 +14,7 @@ import CloseIcon from '@/public/svg/setting/setting-close.svg';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
 import CustomBT from '@/app/components/Button/CustomBT';
+import { useEditProfile } from '@/app/hooks/useEditProfile';
 
 // data:
 import Countries from '@/app/data/countries.json';
@@ -28,6 +29,7 @@ type Country = {
 };
 
 export default function Page() {
+  const { mutate } = useEditProfile();
   const [name, setName] = useState<string>('Andrew');
   const [lastName, setLastName] = useState<string>('Ainsley');
   const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
@@ -37,9 +39,10 @@ export default function Page() {
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
     parseDate('2024-03-07')
   );
-
+  const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
   const [country, setCountry] = useState<Selection>(new Set(['AD']));
+  const [message, setMessage] = useState<string>('');
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -72,6 +75,40 @@ export default function Page() {
   useEffect(() => {
     console.log(selectedCountry);
   }, [selectedCountry]);
+
+  const handleUpdate = async () => {
+    try {
+      const genderValue = Array.from(gender)[0] as string;
+      mutate(
+        {
+          email: mail,
+          firstName: name,
+          lastName,
+          profileImageUrl: '',
+          gender: genderValue === '1' ? 'Male' : 'Female',
+          phoneNumber,
+          country: selectedCountry.name,
+          language: 'English',
+        },
+        {
+          onSuccess: () => {
+            setMessage('Profile updated successfully!');
+            setIsMessageVisible(true);
+            setTimeout(() => setIsMessageVisible(false), 3000); // Hide after 3 seconds
+          },
+          onError: (error) => {
+            setMessage(`Error updating profile: ${error.message || error}`);
+            setIsMessageVisible(true);
+            setTimeout(() => setIsMessageVisible(false), 5000); // Hide after 5 seconds
+          },
+        }
+      );
+    } catch (error) {
+      setMessage('Unexpected error occurred!');
+      setIsMessageVisible(true);
+      setTimeout(() => setIsMessageVisible(false), 5000);
+    }
+  };
 
   return (
     <div className="mb-[48px]">
@@ -204,7 +241,13 @@ export default function Page() {
           <SelectItem key={2}> Female </SelectItem>
         </Select>
 
-        <CustomBT title="Update" />
+        <CustomBT title="Update" onclick={handleUpdate} />
+        {/* Notification Message */}
+        {isMessageVisible && (
+          <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">
+            {message}
+          </div>
+        )}
       </div>
     </div>
   );
