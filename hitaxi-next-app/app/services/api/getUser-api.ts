@@ -1,0 +1,13 @@
+import http from '@/app/services/interceptor/index.interceptor';
+
+async function GetUser() {
+  try {
+    const response = await http.get('/user/');
+    console.log(response);
+    return response.data;
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+export { GetUser };
