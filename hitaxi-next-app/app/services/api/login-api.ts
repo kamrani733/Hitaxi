@@ -1,4 +1,5 @@
 import http from '@/app/services/interceptor/index.interceptor';
+import { setItem } from '../common/storage.service';
 
 async function Login({ email, password }: { email: string; password: string }) {
   try {
@@ -7,7 +8,9 @@ async function Login({ email, password }: { email: string; password: string }) {
       Password: password,
       IsDriver: false,
     });
-    console.log(response);
+    if (response.data && response.data.token) {
+      setItem('token', response.data.token); // Save token
+    }
     return response.data;
   } catch (error) {
     console.log(error);

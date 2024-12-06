@@ -6,7 +6,7 @@ export function useLogin() {
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       Login({ email, password }),
     onSuccess: () => {
-      alert('success');
+      console.log('Login successfully!');
     },
   });
 
