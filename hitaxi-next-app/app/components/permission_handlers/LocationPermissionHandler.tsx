@@ -1,4 +1,3 @@
-// LocationPermissionHandler.tsx
 import React, { useEffect } from 'react';
 
 interface LocationPermissionHandlerProps {
@@ -12,10 +11,23 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
   setModalOpen,
   setBannerVisible,
 }) => {
-  const defaultLocation = { lat: 37.7749, lng: -122.4194 }; // Example default location (San Francisco)
+  const defaultLocation = { lat: 37.7749, lng: -122.4194 }; // Default to San Francisco
 
   useEffect(() => {
     const checkLocationPermission = async () => {
+      const storedPermission = localStorage.getItem('locationPermission');
+      const storedLocation = localStorage.getItem('lastLocation');
+
+      // Use stored data if available
+      if (storedPermission === 'granted' && storedLocation) {
+        const location = JSON.parse(storedLocation);
+        setLocation(location);
+        setModalOpen(false);
+        setBannerVisible(false);
+        return;
+      }
+
+      // Check current permissions
       if (navigator.permissions) {
         const permissionStatus = await navigator.permissions.query({
           name: 'geolocation',
@@ -32,24 +44,33 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
       console.log('Handling permission status:', permissionStatus.state);
       if (permissionStatus.state === 'granted') {
         handleEnableLocation(); // Request location if granted
+      } else if (permissionStatus.state === 'prompt') {
+        setModalOpen(true); // Prompt user if undecided
       } else {
-        setModalOpen(true); // Open modal for denied or prompt state
+        setModalOpen(true); // Open modal if denied
+        localStorage.setItem('locationPermission', 'denied'); // Remember denial
       }
     };
 
     const handleEnableLocation = () => {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setLocation({
+          const location = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
-          });
-          setModalOpen(false); // Close modal after getting location
-          setBannerVisible(false); // Hide banner on successful location retrieval
+          };
+          setLocation(location);
+          setModalOpen(false);
+          setBannerVisible(false);
+
+          // Persist permission and location
+          localStorage.setItem('locationPermission', 'granted');
+          localStorage.setItem('lastLocation', JSON.stringify(location));
         },
         (error) => {
           if (error.code === 1) {
             setBannerVisible(true); // Show banner if blocked
+            localStorage.setItem('locationPermission', 'denied');
           }
           setModalOpen(true); // Reopen modal on permission denial or other errors
         },

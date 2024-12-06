@@ -20,19 +20,16 @@ async function EditProfile({
   language: string;
 }) {
   try {
-    const response = await http.put(
-      'https://localhost:7217/api/user/edit-profile',
-      {
-        Email: email,
-        FirstName: firstName,
-        LastName: lastName,
-        ProfileImageUrl: profileImageUrl,
-        Gender: gender,
-        PhoneNumber: phoneNumber,
-        Country: country,
-        Language: language,
-      }
-    );
+    const response = await http.put('/user/edit-profile', {
+      Email: email,
+      FirstName: firstName,
+      LastName: lastName,
+      ProfileImageUrl: profileImageUrl,
+      Gender: gender,
+      PhoneNumber: phoneNumber,
+      Country: country,
+      Language: language,
+    });
     console.log(response);
     return response.data;
   } catch (error) {

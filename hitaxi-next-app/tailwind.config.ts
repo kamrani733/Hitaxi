@@ -22,6 +22,9 @@ const config: Config = {
       fontFamily: {
         urbanist: ['Urbanist', 'sans-serif'],
       },
+      zIndex: {
+        500: '500',
+      },
       fontSize: {
         sx: '0.48rem',
         smx: '0.6rem',
