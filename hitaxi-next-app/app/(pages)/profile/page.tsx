@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import LogoutModal from '@/app/components/modals/LogoutModal';
 import { useGetUser } from '@/app/hooks/useUser';
+import { Spinner } from '@nextui-org/react';
 
 export default function Page() {
   const router = useRouter();
@@ -35,11 +36,19 @@ export default function Page() {
       <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
 
       <div className="flex flex-col gap-[20px]">
-        <ImageSection
-          fullName={User.fullName}
-          phoneNumber={User.phoneNumber}
-          imageAddress="/img/profile-image.png"
-        />
+        {isLoading ? (
+          <Spinner className="h-[200px]" />
+        ) : (
+          <ImageSection
+            fullName={User.fullName ? User.fullName : 'not found'}
+            phoneNumber={User.phoneNumber ? User.phoneNumber : 'not found'}
+            imageAddress={
+              User.profileImageUrl
+                ? User.profileImageUrl
+                : '/img/profile-image.png'
+            }
+          />
+        )}
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
