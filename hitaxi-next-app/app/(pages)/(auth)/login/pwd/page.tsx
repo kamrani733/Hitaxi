@@ -12,10 +12,11 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useGoogleLogin } from '@react-oauth/google';
+import { useLogin } from '@/app/hooks/useLogin';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
-  const { loginByEmail, loginByGoogle } = useAuth();
+  const { loginByGoogle } = useAuth();
 
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,19 +36,10 @@ export default function SinginWithPwd(): JSX.Element {
     onSubmit: (values) => handleLogin(values),
   });
 
+  const { mutate } = useLogin();
+
   const handleLogin = async (values: any) => {
-    try {
-      await loginByEmail(values.email, values.password, rememberMe);
-
-      setSuccess('Successfully logged in');
-      setError(null);
-
-      // Redirect to Profile Setup page
-      router.push('/home');
-    } catch (error: any) {
-      setError(error.message || 'Login Failed');
-      setSuccess(null);
-    }
+    mutate({ email: values.email, password: values.password });
   };
 
   const googleLogin = useGoogleLogin({
@@ -57,7 +49,7 @@ export default function SinginWithPwd(): JSX.Element {
 
         setSuccess('Successfully logged in');
         setError(null);
-        
+
         router.push('/home');
       } catch (error: any) {
         setError(error.message || 'Login Failed');
@@ -66,7 +58,7 @@ export default function SinginWithPwd(): JSX.Element {
     },
     onError: () => {
       console.log('Login Failed');
-    }
+    },
   });
 
   const handleRememberMeChange = (
@@ -126,8 +118,7 @@ export default function SinginWithPwd(): JSX.Element {
           </div>
 
           <Link className="ml-2 text-primary" href="./forgotpwd/methods">
-            {' '}
-            Forgot the password?{' '}
+            Forgot the password?
           </Link>
 
           {error && <div className="text-red-500">{error}</div>}
@@ -179,8 +170,7 @@ export default function SinginWithPwd(): JSX.Element {
         <div className="flex flex-row items-center justify-center font-light text-sm">
           Don&apos;t have an account?
           <Link className="ml-2 text-primary" href="/signup">
-            {' '}
-            Sign up{' '}
+            Sign up
           </Link>
         </div>
       </div>

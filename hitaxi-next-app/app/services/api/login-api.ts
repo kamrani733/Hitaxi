@@ -2,7 +2,7 @@ import http from '@/app/services/interceptor/index.interceptor';
 
 async function Login({ email, password }: { email: string; password: string }) {
   try {
-    const response = await http.post('/api/auth/login', {
+    const response = await http.post('/auth/login', {
       Email: email,
       Password: password,
       IsDriver: false,

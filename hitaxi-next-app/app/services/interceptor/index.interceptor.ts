@@ -6,9 +6,9 @@ import axios, {
 
 // ** Core Imports
 import { getItem, removeItem } from '../common/storage.service';
-const baseURL = 'https://test-api.hitaxi.cab'
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const instance: AxiosInstance = axios.create({
-  baseURL: baseURL,
+  baseURL: API_BASE_URL,
 });
 
 instance.interceptors.response.use(
