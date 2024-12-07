@@ -19,6 +19,7 @@ import { useEditProfile } from '@/app/hooks/useEditProfile';
 // data:
 import Countries from '@/app/data/countries.json';
 import { useRouter } from 'next/navigation';
+import { useGetUser } from '@/app/hooks/useUser';
 
 type Country = {
   name: string;
@@ -32,18 +33,29 @@ type Country = {
 export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
-  const [name, setName] = useState<string>('Andrew');
-  const [lastName, setLastName] = useState<string>('Ainsley');
-  const [mail, setMail] = useState<string>('andrew_ainsley@yourdomain.com');
+  const { User } = useGetUser();
+  const [name, setName] = useState<string>(
+    User.fullName ? User.fullName : 'not found'
+  );
+  const [lastName, setLastName] = useState<string>(
+    User.fullName ? User.userName : 'not found'
+  );
+  const [mail, setMail] = useState<string>(
+    User.fullName ? User.email : 'not found'
+  );
   const [phoneNumber, setPhoneNumber] = useState<string>('111 467 378 399');
-  const [gender, setGender] = useState<Selection>(new Set(['1']));
+  const [gender, setGender] = useState<Selection>(
+    new Set([`${User.gender === 'Female' ? '1' : '0'}`])
+  );
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
   const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
-    parseDate('2024-03-07')
+    parseDate(User.dateOfBirth)
   );
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
-  const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
-  const [country, setCountry] = useState<Selection>(new Set(['AD']));
+  const [selectedCountry, setSelectedCountry] = useState<Country>(
+    Countries[Countries.findIndex((item) => item.name === User.country)]
+  );
+  const [country] = useState<Selection>(new Set([User.country]));
   const [message, setMessage] = useState<string>('');
 
   const showCalendar = () => {
@@ -74,9 +86,9 @@ export default function Page() {
     return <SelectorIcon className="dark:fill-white fill-black" />;
   };
 
-  useEffect(() => {
-    console.log(selectedCountry);
-  }, [selectedCountry]);
+  /* useEffect(() => {
+    console.log(gender);
+  }, []); */
 
   const handleUpdate = async () => {
     try {
@@ -204,7 +216,7 @@ export default function Page() {
               onClick={() => {
                 setSelectedCountry(Countries);
               }}
-              key={Countries.code}
+              key={Countries.name}
               startContent={
                 <span className="text-[28px]">{Countries.emoji}</span>
               }
@@ -242,8 +254,8 @@ export default function Page() {
           onSelectionChange={setGender}
           selectedKeys={gender}
         >
-          <SelectItem key={1}> Male </SelectItem>
-          <SelectItem key={2}> Female </SelectItem>
+          <SelectItem key={0}> Male </SelectItem>
+          <SelectItem key={1}> Female </SelectItem>
         </Select>
 
         <CustomBT title="Update" onclick={handleUpdate} />

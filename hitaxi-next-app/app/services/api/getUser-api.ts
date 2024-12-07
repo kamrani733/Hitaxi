@@ -2,7 +2,7 @@ import http from '@/app/services/interceptor/index.interceptor';
 
 async function GetUser() {
   try {
-    const response = await http.get('/user');
+    const response = await http.get('/auth/user');
     console.log(response);
     return response.data;
   } catch (error) {

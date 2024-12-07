@@ -1,13 +1,16 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { GetUser } from '../services/api/getUser-api';
 
 export function useGetUser() {
-  const { mutate } = useMutation({
-    mutationFn: () => GetUser(),
-    onSuccess: () => {
-      console.log('success');
-    },
+  const {
+    data: User,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ['User'],
+    queryFn: GetUser,
   });
 
-  return { mutate };
+  return { User, isLoading, isError, error };
 }
