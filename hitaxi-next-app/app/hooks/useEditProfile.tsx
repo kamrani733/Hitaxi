@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { EditProfile } from '../services/api/editProfile-api';
 
 export function useEditProfile() {
+  const queryClient = useQueryClient();
+
   const { mutate } = useMutation({
     mutationFn: ({
       email,
@@ -34,6 +36,7 @@ export function useEditProfile() {
       }),
     onSuccess: () => {
       console.log('success');
+      queryClient.invalidateQueries({ queryKey: ['User'] });
     },
     onError: (error) => {
       throw error;

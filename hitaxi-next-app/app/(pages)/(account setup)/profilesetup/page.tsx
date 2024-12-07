@@ -62,7 +62,8 @@ export default function ProfileSetup(): JSX.Element {
           },
           {
             onSuccess: () => {
-              // openCongratulationsModal();
+              openCongratulationsModal();
+              router.push('/home'); // Redirect to login page
             },
             onError: (error) => {
               setError('User not found. Please log in again.');

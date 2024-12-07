@@ -12,25 +12,50 @@ import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 import { settingOptions } from '@/app/common/constants';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/modals/LogoutModal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
+import { removeItem } from '@/app/services/common/storage.service';
 
 export default function Page() {
   const router = useRouter();
   const { logout } = useAuth();
-
+  const { User, isLoading, isError, error } = useGetUser();
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
+  const [fullName, setFullName] = useState<string>('');
+  const [mail, setMail] = useState<string>('');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [profileImageUrl, setProfileImageUrl] = useState<string>('');
+
+  // Update states after User is loaded
+  useEffect(() => {
+    if (!isLoading && User) {
+      setFullName(User.fullName || '');
+      setMail(User.email || '');
+      setPhoneNumber(User.phoneNumber || '');
+      setProfileImageUrl(User.profileImageUrl || '');
+    }
+  }, [isLoading, User]);
 
   const handleLogout = () => {
     logout().then(() => {
+      removeItem('token');
       router.push('/login');
     });
   };
 
-  const { User, isLoading } = useGetUser();
+  if (isError) {
+    if (error?.message.includes('401')) {
+      router.push('/login');
+    }
 
+    return (
+      <div className="text-center mt-10">
+        <p>Error loading user data. Please try again later.</p>
+      </div>
+    );
+  }
   return (
     <div className="mb-[90px]">
       <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
@@ -40,12 +65,10 @@ export default function Page() {
           <Spinner className="h-[200px]" />
         ) : (
           <ImageSection
-            fullName={User.fullName ? User.fullName : 'not found'}
-            phoneNumber={User.phoneNumber ? User.phoneNumber : 'not found'}
+            fullName={fullName ? fullName : 'not found'}
+            phoneNumber={phoneNumber ? phoneNumber : 'not found'}
             imageAddress={
-              User.profileImageUrl
-                ? User.profileImageUrl
-                : '/img/profile-image.png'
+              profileImageUrl ? profileImageUrl : '/img/profile-image.png'
             }
           />
         )}

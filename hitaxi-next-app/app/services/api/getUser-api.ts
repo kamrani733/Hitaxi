@@ -7,6 +7,7 @@ async function GetUser() {
     return response.data;
   } catch (error) {
     console.log(error);
+    throw error;
   }
 }
 

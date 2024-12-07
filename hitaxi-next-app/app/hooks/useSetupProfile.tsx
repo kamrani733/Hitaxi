@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SetupProfile } from '../services/api/setupProfile-api';
 
 export function useSetupProfile() {
+  const queryClient = useQueryClient();
+
   const { mutate } = useMutation({
     mutationFn: ({
       email,
@@ -28,6 +30,7 @@ export function useSetupProfile() {
       }),
     onSuccess: () => {
       console.log('success');
+      queryClient.invalidateQueries({ queryKey: ['User'] });
     },
     onError: (error) => {
       console.error('Error during profile setup:', error);

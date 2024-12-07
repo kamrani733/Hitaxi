@@ -33,30 +33,35 @@ type Country = {
 export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
-  const { User } = useGetUser();
-  const [name, setName] = useState<string>(
-    User.fullName ? User.fullName : 'not found'
-  );
-  const [lastName, setLastName] = useState<string>(
-    User.fullName ? User.userName : 'not found'
-  );
-  const [mail, setMail] = useState<string>(
-    User.fullName ? User.email : 'not found'
-  );
-  const [phoneNumber, setPhoneNumber] = useState<string>('111 467 378 399');
-  const [gender, setGender] = useState<Selection>(
-    new Set([`${User.gender === 'Female' ? '1' : '0'}`])
-  );
+  const { User, isLoading } = useGetUser();
+  const [name, setName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [mail, setMail] = useState<string>('');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [gender, setGender] = useState<Selection>(new Set(['0']));
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
-  const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
-    parseDate(User.dateOfBirth)
-  );
+  const [selectedDate, setSelectedDate] = useState<DateValue | undefined>();
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
-  const [selectedCountry, setSelectedCountry] = useState<Country>(
-    Countries[Countries.findIndex((item) => item.name === User.country)]
-  );
-  const [country] = useState<Selection>(new Set([User.country]));
+  const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
   const [message, setMessage] = useState<string>('');
+  const [country, setCountry] = useState<string>('');
+
+  // Update states after User is loaded
+  useEffect(() => {
+    if (!isLoading && User) {
+      setName(User.fullName || '');
+      setLastName(User.userName || '');
+      setMail(User.email || '');
+      setSelectedDate(parseDate(User.dateOfBirth));
+      setSelectedCountry(
+        Countries.find((item) => item.name === User.country) || Countries[0]
+      );
+      setCountry(User.country);
+      setPhoneNumber(User.phoneNumber);
+
+      setGender(new Set([User.gender === 'Female' ? '1' : '0']));
+    }
+  }, [isLoading, User]);
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -86,10 +91,6 @@ export default function Page() {
     return <SelectorIcon className="dark:fill-white fill-black" />;
   };
 
-  /* useEffect(() => {
-    console.log(gender);
-  }, []); */
-
   const handleUpdate = async () => {
     try {
       const genderValue = Array.from(gender)[0] as string;
@@ -99,8 +100,8 @@ export default function Page() {
           firstName: name,
           lastName,
           profileImageUrl: '',
-          gender: genderValue === '1' ? 'Male' : 'Female',
-          phoneNumber,
+          gender: genderValue === '1' ? 'Female' : 'Male',
+          phoneNumber: phoneNumber,
           country: selectedCountry.name,
           language: 'English',
         },
@@ -126,6 +127,15 @@ export default function Page() {
       setTimeout(() => setIsMessageVisible(false), 5000);
     }
   };
+
+  if (isLoading) {
+    // Display a loading spinner or placeholder while the user data is loading
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div>Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="mb-[48px]">
@@ -195,7 +205,6 @@ export default function Page() {
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
-
         <Select
           label=""
           items={Countries}
@@ -209,19 +218,20 @@ export default function Page() {
           }}
           classNames={{ selectorIcon: 'mr-2' }}
           selectorIcon={<SelectorIconCustom />}
-          selectedKeys={country}
+          selectedKeys={new Set([selectedCountry.code])} // Set the default value here
         >
-          {(Countries) => (
+          {(countryItem) => (
             <SelectItem
               onClick={() => {
-                setSelectedCountry(Countries);
+                setSelectedCountry(countryItem); // Set both name and code when selected
+                setCountry(countryItem.code); // Update the country code
               }}
-              key={Countries.name}
+              key={countryItem.code}
               startContent={
-                <span className="text-[28px]">{Countries.emoji}</span>
+                <span className="text-[28px]">{countryItem.emoji}</span>
               }
             >
-              {Countries.name}
+              {countryItem.name}
             </SelectItem>
           )}
         </Select>

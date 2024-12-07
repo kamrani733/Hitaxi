@@ -8,8 +8,9 @@ export function useGetUser() {
     isError,
     error,
   } = useQuery({
-    queryKey: ['User'],
+    queryKey: ['User'], // Ensure the query key matches the invalidation key
     queryFn: GetUser,
+    staleTime: Infinity, // Data is always fresh unless explicitly invalidated
   });
 
   return { User, isLoading, isError, error };
