@@ -20,6 +20,7 @@ import { useEditProfile } from '@/app/hooks/useEditProfile';
 import Countries from '@/app/data/countries.json';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
+import { error } from 'console';
 
 type Country = {
   name: string;
@@ -33,7 +34,7 @@ type Country = {
 export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
-  const { User, isLoading } = useGetUser();
+  const { User, isLoading, error } = useGetUser();
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
@@ -49,8 +50,11 @@ export default function Page() {
   // Update states after User is loaded
   useEffect(() => {
     if (!isLoading && User) {
-      setName(User.fullName || '');
-      setLastName(User.userName || '');
+      const [firstName, ...lastNameParts] = User.fullName.split(' ');
+      const lastName = lastNameParts.join(' '); // Join the rest as the last name
+
+      setName(firstName || ''); // Set first name
+      setLastName(lastName || ''); // Set last name
       setMail(User.email || '');
       setSelectedDate(parseDate(User.dateOfBirth));
       setSelectedCountry(
@@ -61,7 +65,10 @@ export default function Page() {
 
       setGender(new Set([User.gender === 'Female' ? '1' : '0']));
     }
-  }, [isLoading, User]);
+    if (error?.message.includes('401')) {
+      router.push('/login');
+    }
+  }, [isLoading, User, error]);
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -202,6 +209,7 @@ export default function Page() {
             onChange={(e) => {
               setMail(e.target.value);
             }}
+            readOnly // Set the email field as read-only
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
