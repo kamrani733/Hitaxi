@@ -68,7 +68,7 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
-  }, [isLoading, User, error]);
+  }, [isLoading, User, error, router]);
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);

@@ -9,16 +9,16 @@ import Image from 'next/image';
 import PasswordInput from '@/app/components/forms/password-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser } from '@/app/services/auth';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useResetPassword } from '@/app/hooks/useResetPassword';
+import { useGetUser } from '@/app/hooks/useUser';
 
 export default function CreatePassword(): JSX.Element {
   const router = useRouter();
-  const { requestPasswordReset } = useAuth();
-
+  const { User, isLoading, error } = useGetUser();
   const [rememberMe, setRememberMe] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { mutate } = useResetPassword();
 
   const [selectedButton, setSelectedButton] = useState(null);
 
@@ -52,30 +52,47 @@ export default function CreatePassword(): JSX.Element {
 
   const handleError = async (values: any) => {
     try {
-      setError(null);
+      setErrorMessage(null);
       setSuccess(null);
 
       const errors = await formik.validateForm();
       if (Object.keys(errors).length > 0) {
-        setError('Please fix the errors in the form before submitting.');
+        setErrorMessage('Please fix the errors in the form before submitting.');
         return;
       }
 
       if (values.password1 === values.password2) {
         // Fetch current user (e.g., from local storage)
-        const currentUser = getUser();
-        if (!currentUser) {
-          setError('User not found. Please log in again.');
+        if (!isLoading && User) {
+          setErrorMessage('User not found. Please log in again.');
           return;
         }
-        await requestPasswordReset(values.password2, rememberMe);
-        setSuccess('Your password has been updated successfully!');
-        openCongratulationsModal();
+        mutate(
+          {
+            newPassword: values.password1,
+            rememberMe: rememberMe,
+          },
+          {
+            onSuccess: () => {
+              setSuccess('Your password has been updated successfully!');
+              openCongratulationsModal();
+            },
+            onError: (error) => {
+              setErrorMessage(error.message || 'Failed to update password.');
+              setSuccess(null);
+              if (error.message.includes('401')) {
+                router.push('/login'); // Redirect to login page
+              }
+            },
+          }
+        );
       } else {
-        setError('Passwords do not match.');
+        setErrorMessage('Passwords do not match.');
       }
     } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to update password.');
+      setErrorMessage(
+        error.response?.data?.message || 'Failed to update password.'
+      );
       setSuccess(null);
     }
   };
@@ -160,7 +177,7 @@ export default function CreatePassword(): JSX.Element {
           </div>
         </div>
 
-        {error && <div className="text-red-500">{error}</div>}
+        {error && <div className="text-red-500">{errorMessage}</div>}
         {success && <div className="text-green-500">{success}</div>}
       </form>
 
