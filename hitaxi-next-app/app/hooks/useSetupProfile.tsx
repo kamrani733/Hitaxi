@@ -7,7 +7,6 @@ export function useSetupProfile() {
       email,
       firstName,
       lastName,
-      profileImageUrl,
       dateOfBirth,
       gender,
       phoneNumber,
@@ -15,7 +14,6 @@ export function useSetupProfile() {
       email: string;
       firstName: string;
       lastName: string;
-      profileImageUrl: string;
       dateOfBirth: string;
       gender: string;
       phoneNumber: string;
@@ -24,13 +22,16 @@ export function useSetupProfile() {
         email,
         firstName,
         lastName,
-        profileImageUrl,
         dateOfBirth,
         gender,
         phoneNumber,
       }),
     onSuccess: () => {
       console.log('success');
+    },
+    onError: (error) => {
+      console.error('Error during profile setup:', error);
+      throw error;
     },
   });
 

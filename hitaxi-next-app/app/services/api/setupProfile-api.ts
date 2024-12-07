@@ -4,7 +4,6 @@ async function SetupProfile({
   email,
   firstName,
   lastName,
-  profileImageUrl,
   dateOfBirth,
   gender,
   phoneNumber,
@@ -12,7 +11,6 @@ async function SetupProfile({
   email: string;
   firstName: string;
   lastName: string;
-  profileImageUrl: string;
   dateOfBirth: string;
   gender: string;
   phoneNumber: string;
@@ -22,15 +20,15 @@ async function SetupProfile({
       Email: email,
       FirstName: firstName,
       LastName: lastName,
-      ProfileImageUrl: profileImageUrl,
       Gender: gender,
       PhoneNumber: phoneNumber,
       DateOfBirth: dateOfBirth,
     });
     console.log(response);
     return response.data;
-  } catch (error) {
-    console.log(error);
+  } catch (error: any) {
+    console.log('Error in SetupProfile:', error);
+    throw error; // Re-throw the error for React Query to handle it
   }
 }
 

@@ -34,6 +34,7 @@ async function EditProfile({
     return response.data;
   } catch (error) {
     console.log(error);
+    throw error; // Re-throw the error for React Query to handle it
   }
 }
 

@@ -10,22 +10,22 @@ import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import Router from 'next/router'; // Ensure Router is properly imported
 import TextInput from '@/app/components/forms/text-input';
 import DateInput from '@/app/components/forms/date-input';
 import PhoneInput from '@/app/components/forms/phone-input';
 import SelectInput from '@/app/components/forms/select-input';
 import { genderOptions } from '@/app/common/constants';
-import { ProfileType } from '@/app/common/types';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 import { getUser } from '@/app/services/auth';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useSetupProfile } from '@/app/hooks/useSetupProfile';
 
 export default function ProfileSetup(): JSX.Element {
   const router = useRouter();
-  const { setupProfile } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  const { mutate } = useSetupProfile();
 
   const [userEmail, setUserEmail] = useState<string>('');
   const formik = useFormik({
@@ -50,22 +50,35 @@ export default function ProfileSetup(): JSX.Element {
           setError('User not found. Please log in again.');
           return;
         }
-        // Call setupProfile with the form values and userEmail
-        await setupProfile(
-          values.firstName,
-          values.lastName,
-          values.dateOfBirth,
-          userEmail, // Use the email retrieved from context
-          values.phoneNumber,
-          values.gender
+
+        mutate(
+          {
+            firstName: values.firstName,
+            lastName: values.lastName,
+            dateOfBirth: values.dateOfBirth,
+            email: userEmail,
+            gender: values.gender,
+            phoneNumber: values.phoneNumber,
+          },
+          {
+            onSuccess: () => {
+              // openCongratulationsModal();
+            },
+            onError: (error) => {
+              setError('User not found. Please log in again.');
+              if (error.message.includes('401')) {
+                router.push('/login'); // Redirect to login page
+              }
+            },
+          }
         );
+        // Call setupProfile with the form values and userEmail
 
         // Open the congratulations modal
-        openCongratulationsModal();
 
         // Delay navigation to Home for a few seconds to allow the modal to be shown
         setTimeout(() => {
-          router.push('/home'); // Redirect to the home page
+          // router.push('/home'); // Redirect to the home page
         }, 3000); // 3 seconds delay (adjust as needed)
       } catch (error) {
         console.error('Profile setup failed:', error);

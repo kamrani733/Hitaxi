@@ -35,6 +35,9 @@ export function useEditProfile() {
     onSuccess: () => {
       console.log('success');
     },
+    onError: (error) => {
+      throw error;
+    },
   });
 
   return { mutate };

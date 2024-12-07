@@ -18,6 +18,7 @@ import { useEditProfile } from '@/app/hooks/useEditProfile';
 
 // data:
 import Countries from '@/app/data/countries.json';
+import { useRouter } from 'next/navigation';
 
 type Country = {
   name: string;
@@ -29,6 +30,7 @@ type Country = {
 };
 
 export default function Page() {
+  const router = useRouter();
   const { mutate } = useEditProfile();
   const [name, setName] = useState<string>('Andrew');
   const [lastName, setLastName] = useState<string>('Ainsley');
@@ -100,6 +102,9 @@ export default function Page() {
             setMessage(`Error updating profile: ${error.message || error}`);
             setIsMessageVisible(true);
             setTimeout(() => setIsMessageVisible(false), 5000); // Hide after 5 seconds
+            if (error.message.includes('401')) {
+              router.push('/login'); // Redirect to login page
+            }
           },
         }
       );
