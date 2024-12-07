@@ -42,9 +42,9 @@ export default function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {/* <ProtectedRoute> */}
+                    <ProtectedRoute>
                       <TanstackQueryProvider>{children}</TanstackQueryProvider>
-                      {/* </ProtectedRoute> */}
+                    </ProtectedRoute>
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>

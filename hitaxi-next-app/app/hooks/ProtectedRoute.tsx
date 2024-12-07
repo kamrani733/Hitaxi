@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/app/hooks/AuthProvider';
+import { getItem } from '../services/common/storage.service';
 
 export default function ProtectedRoute({
   children,
@@ -11,19 +12,19 @@ export default function ProtectedRoute({
   children: React.ReactNode;
 }) {
   const pathname = usePathname(); // Get the current route
-  const { isAuthenticated } = useAuth();
   const router = useRouter();
+  const token = getItem('token'); // assuming 'authToken' is the key for your token
 
   const [isLoading, setIsLoading] = useState(true); // State to handle loading
 
   useEffect(() => {
     // If the user is not authenticated and on the root path ('/'), redirect to /welcome
-    if (!isAuthenticated() && pathname === '/') {
+    if (!token && pathname === '/') {
       router.push('/welcome'); // Redirect to /welcome if the user is not authenticated and on the root path
     }
     // If the user is not authenticated and the route doesn't contain "login", "signup", or "splash", redirect to login
     else if (
-      !isAuthenticated() &&
+      !token &&
       !pathname.includes('login') &&
       !pathname.includes('signup') &&
       !pathname.includes('splash') &&
@@ -34,7 +35,7 @@ export default function ProtectedRoute({
     } else {
       setIsLoading(false); // Stop loading when not redirecting
     }
-  }, [isAuthenticated, pathname, router]);
+  }, [token, pathname, router]);
 
   // If still loading, show a loading state
   if (isLoading) {
@@ -47,7 +48,7 @@ export default function ProtectedRoute({
 
   // Don't render protected content if the user is not authenticated and path does not include "login", "signup"
   if (
-    !isAuthenticated() &&
+    !token &&
     !pathname.includes('login') &&
     !pathname.includes('signup') &&
     !pathname.includes('splash') &&

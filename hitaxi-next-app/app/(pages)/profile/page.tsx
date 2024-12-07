@@ -38,11 +38,16 @@ export default function Page() {
     }
   }, [isLoading, User]);
 
-  const handleLogout = () => {
-    logout().then(() => {
+  const handleLogout = async () => {
+    try {
+      // Log out the user
+      await logout();
+      // Clear the token from localStorage
       removeItem('token');
       router.push('/login');
-    });
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
   };
 
   if (isError) {
