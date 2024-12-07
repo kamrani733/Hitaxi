@@ -54,12 +54,6 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
-
-    return (
-      <div className="text-center mt-10">
-        <p>Error loading user data. Please try again later.</p>
-      </div>
-    );
   }
   return (
     <div className="mb-[90px]">

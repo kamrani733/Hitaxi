@@ -33,8 +33,8 @@ export default function ProtectedRoute({
       if (pathname === '/') {
         router.push('/welcome'); // Redirect to /welcome if unauthenticated on root path
       } else if (
-        !['login', 'signup', 'splash', 'welcome', 'carousel'].some((route) =>
-          pathname.includes(route)
+        !['login', 'signup', 'splash', 'welcome', 'carousel', 'swagger'].some(
+          (route) => pathname.includes(route)
         )
       ) {
         router.push('/login'); // Redirect to login for other protected routes
