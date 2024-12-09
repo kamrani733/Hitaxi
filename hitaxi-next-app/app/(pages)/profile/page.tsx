@@ -54,6 +54,7 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
+
   }
   return (
     <div className="mb-[90px]">

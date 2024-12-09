@@ -209,7 +209,6 @@ export default function Page() {
             onChange={(e) => {
               setMail(e.target.value);
             }}
-            readOnly // Set the email field as read-only
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
