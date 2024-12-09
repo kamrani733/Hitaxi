@@ -114,13 +114,9 @@ public class Program
                     ValidIssuer = jwtSettings["Issuer"],
                     ValidAudience = jwtSettings["Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
-<<<<<<< HEAD
                     ClockSkew = TimeSpan.Zero,
                     NameClaimType = JwtRegisteredClaimNames.Sub, // Ensure NameIdentifier is mapped to sub
 
-=======
-                    ClockSkew = TimeSpan.Zero // No clock skew
->>>>>>> main
                 };
 
                 options.Events = new JwtBearerEvents
