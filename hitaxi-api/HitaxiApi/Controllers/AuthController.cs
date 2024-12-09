@@ -1,4 +1,5 @@
-﻿using Google.Apis.Auth.OAuth2;
+﻿using System.Security.Claims;
+using Google.Apis.Auth.OAuth2;
 using Google.Apis.Oauth2.v2;
 using Google.Apis.Services;
 using HitaxiApi.DTOs.Auth;
@@ -8,6 +9,10 @@ using HitaxiApi.Helper;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+
 namespace HitaxiApi.Controllers
 {
     [Route("api/[controller]")]
@@ -96,22 +101,41 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("user")]
         public async Task<IActionResult> GetUser()
         {
-            var userId = User.Identity?.Name;
-
-            if (userId == null)
+            // Log available claims
+            _logger.LogInformation("User claims: {Claims}", User.Claims.Select(c => $"{c.Type}: {c.Value}"));
+            var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
+            Console.WriteLine(token);
+            if (!User.Identity.IsAuthenticated)
             {
-                return Unauthorized();
+                return Unauthorized(new { message = "User is not authenticated" });
             }
 
-            var user = await _userManager.FindByNameAsync(userId);
+// Access the claims from HttpContext.User
+            var claimsIdentity = User.Identity as ClaimsIdentity;
+
+            if (claimsIdentity == null)
+            {
+                return Unauthorized(new { message = "No claims found" });
+            }
+        // Extract claims (e.g., user ID, email)
+            var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var emailClaim = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
+
+            // Log or inspect claims if needed
+            Console.WriteLine($"UserId: {userIdClaim}, Email: {emailClaim}");
+
+            // Perform business logic, such as fetching user data from the database
+            var user = _userManager.FindByIdAsync(userIdClaim).Result;
 
             if (user == null)
             {
-                return NotFound();
+                return NotFound(new { message = "User not found" });
             }
+
 
             return Ok(UserResponse.MapToDto(user));
         }

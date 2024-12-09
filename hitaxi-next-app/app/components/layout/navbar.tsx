@@ -6,7 +6,6 @@ import TaxiIcon from '@/public/img/favicon.png';
 import SearchIcon from '@/public/svg/search-icon.svg';
 import MoreCircleIcon from '@/public/svg/more-circle-icon.svg';
 import Image from 'next/image';
-import { useTranslation } from 'react-i18next';
 
 type Props = {
   title?: string;
@@ -26,7 +25,6 @@ export default function Navbar({
   titleClassName,
 }: Props): JSX.Element {
   const router = useRouter();
-  const { t } = useTranslation();
 
   return (
     <div className="flex justify-between py-4 space-x-3 items-center">
@@ -45,9 +43,8 @@ export default function Navbar({
             />
           )}
         </button>
-
         <p className={`font-urbanist font-bold text-xl ${titleClassName}`}>
-          {title && t(title)}
+          {title}
         </p>
       </div>
       <div className="flex items-center space-x-4">

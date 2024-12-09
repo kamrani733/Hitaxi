@@ -1,0 +1,17 @@
+import { useQuery } from '@tanstack/react-query';
+import { GetUser } from '../services/api/getUser-api';
+
+export function useGetUser() {
+  const {
+    data: User,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
+    queryKey: ['User'], // Ensure the query key matches the invalidation key
+    queryFn: GetUser,
+    staleTime: Infinity, // Data is always fresh unless explicitly invalidated
+  });
+
+  return { User, isLoading, isError, error };
+}

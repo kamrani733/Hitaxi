@@ -6,7 +6,7 @@ import React, {
   useState,
   useRef,
 } from 'react';
-import GoogleMapsService from '../core/services/GoogleMapsService';
+import GoogleMapsService from '@/app/services/GoogleMapsService';
 
 const MapContext = createContext<any>(null);
 

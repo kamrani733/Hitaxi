@@ -7,7 +7,7 @@ import React, {
   useCallback,
   useEffect,
 } from 'react';
-
+import { ITelegramUser, User } from '../common/types';
 import {
   loginUserByEmail,
   loginUserByTelegram,
@@ -17,11 +17,7 @@ import {
   getUser,
   resetPassword,
   setupProfileUpdate,
-} from '@/app/core/services/auth';
-
-// types:
-import { ITelegramUser } from '../core/types/telegram-user.type';
-import { User } from '../core/types/user.type';
+} from '../services/auth';
 
 export interface AuthContextType {
   user: User | null | undefined;
@@ -132,7 +128,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const isAuthenticated = useCallback(() => {
     if (user) return true;
-    console.log(user);
     return false;
   }, [user]);
 

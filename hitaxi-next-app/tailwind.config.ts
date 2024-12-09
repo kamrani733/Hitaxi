@@ -22,6 +22,9 @@ const config: Config = {
       fontFamily: {
         urbanist: ['Urbanist', 'sans-serif'],
       },
+      zIndex: {
+        500: '500',
+      },
       fontSize: {
         sx: '0.48rem',
         smx: '0.6rem',
@@ -32,9 +35,6 @@ const config: Config = {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
-      },
-      zIndex: {
-        500: '500',
       },
       colors: {
         primary: '#FEBB1B',

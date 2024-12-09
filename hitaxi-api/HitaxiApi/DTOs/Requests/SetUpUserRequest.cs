@@ -12,4 +12,5 @@ namespace HitaxiApi.DTOs.Requests
 
     }
     
+
 }
