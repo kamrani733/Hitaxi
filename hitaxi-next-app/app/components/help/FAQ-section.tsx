@@ -2,7 +2,7 @@
 
 import { CheckboxGroup } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
-import { CustomCheckbox } from './CustomCheckbox';
+import { CustomCheckbox } from './custom-check-box';
 import { useRouter } from 'next/navigation';
 
 // data:
@@ -18,7 +18,7 @@ import Data from '@/app/config/mock/FAQs.json';
 import SearchIcon from '@/public/svg/help/search.svg';
 
 // components
-import FAQItem from './FAQItem';
+import FAQItem from './FAQ-item';
 
 export default function FAQSection() {
   const [groupSelected, setGroupSelected] = useState<string[]>([]);

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import StoreProvider from './components/common/providers/StoreProvider';
+import StoreProvider from './components/common/providers/store-provider';
 import './globals.css';
-import TanstackQueryProvider from './components/common/providers/TanstackQueryProvider';
+import TanstackQueryProvider from './components/common/providers/tanstack-query-provider';
 import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/common/providers/ThemeScript';
+import ThemeScript from './components/common/providers/theme-script';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';

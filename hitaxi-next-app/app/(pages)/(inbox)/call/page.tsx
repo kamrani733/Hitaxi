@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/router';
-import CallItem from '@/app/components/items/CallItem';
+import CallItem from '@/app/components/items/call-item';
 import callData from '@/app/config/mock/calls.json';
 import Image from 'next/image';
 import AddButton from '@/public/svg/add-button.svg';
-import HorizontalBar from '@/app/components/layout/horizontalbar';
+import HorizontalBar from '@/app/components/layout/horizontal-bar';
 import Navbar from '@/app/components/layout/navbar';
-import BottomBar from '@/app/components/layout/bottombar';
-import SideNav from '@/app/components/navbars/SideNav';
+import BottomBar from '@/app/components/layout/bottom-bar';
+import SideNav from '@/app/components/navbars/side-nav';
 
 export default function Call(): JSX.Element {
   return (

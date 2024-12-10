@@ -1,6 +1,6 @@
 // LocationErrorBanner.tsx
 import React from 'react';
-import NotificationBanner from '@/app/components/modals/NotificationBanner';
+import NotificationBanner from '@/app/components/modals/notification-banner';
 
 interface LocationErrorBannerProps {
   isBannerVisible: boolean;

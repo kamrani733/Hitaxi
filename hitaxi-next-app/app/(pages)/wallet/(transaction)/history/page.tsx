@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import TransactionData from '@/app/config/mock/walle-history.json';
-import TransactionItem from '@/app/components/items/TransactionItem';
+import TransactionItem from '@/app/components/items/transaction-item';
 
 export default function TransactionHistory(): JSX.Element {
   const router = useRouter();

@@ -1,5 +1,5 @@
 import Navbar from '@/app/components/layout/navbar';
-import NotificationToggle from '@/app/components/profile/NotificationToggle';
+import NotificationToggle from '@/app/components/profile/notification-toggle';
 
 // icon
 import MorePath from '@/public/svg/security/more-path.svg';

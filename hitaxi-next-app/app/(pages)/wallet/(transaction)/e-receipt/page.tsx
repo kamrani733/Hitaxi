@@ -2,7 +2,7 @@
 
 import Barcode from 'react-barcode';
 import Navbar from '@/app/components/layout/navbar';
-import ReceiptOption from '@/app/components/menu/receiptoption';
+import ReceiptOption from '@/app/components/menu/receipt-option';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';

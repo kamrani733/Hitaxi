@@ -4,7 +4,7 @@ import { PaymentOptions } from '@/app/core/constants/payment-opitons';
 
 import { ReactElement } from 'react';
 import Link from 'next/link';
-import CustomBT from '@/app/components/common/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
 
 const Item = ({
   title,

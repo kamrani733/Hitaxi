@@ -1,9 +1,9 @@
 'use client';
 
-import CustomBT from '@/app/components/common/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
 import Navbar from '@/app/components/layout/navbar';
-import LogoutModal from '@/app/components/common/modal/LogoutModal';
-import NewAddressModal from '@/app/components/modals/NewAddressModal';
+import LogoutModal from '@/app/components/common/modal/gogout-modal';
+import NewAddressModal from '@/app/components/modals/new-address-modal';
 import { useState } from 'react';
 
 export default function Page() {

@@ -5,7 +5,7 @@ import React, {
   useState,
   useMemo,
 } from 'react';
-import RouteModal from '../modals/routemodal';
+import RouteModal from '../modals/route-modal';
 import { useMap } from '@/app/hooks/MapProvider.client';
 import { useSearchParams } from 'next/navigation';
 
