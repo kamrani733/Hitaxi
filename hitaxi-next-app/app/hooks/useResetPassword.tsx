@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ResetPassword } from '../services/api/resetPassword-api';
+import { ResetPassword } from '../core/services/api/resetPassword-api';
 
 export function useResetPassword() {
   const { mutate } = useMutation({

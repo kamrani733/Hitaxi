@@ -1,8 +1,8 @@
-import FriendItem from '@/app/components/items/FriendItem';
+import FriendItem from '@/app/components/items/friend-item';
 import Navbar from '@/app/components/layout/navbar';
 
 //data:
-import Friends from '@/app/data/friends.json';
+import Friends from '@/app/config/mock/friends.json';
 
 export default function page() {
   return (

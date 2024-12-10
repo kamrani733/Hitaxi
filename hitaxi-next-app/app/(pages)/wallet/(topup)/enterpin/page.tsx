@@ -4,7 +4,7 @@ import Navbar from '@/app/components/layout/navbar';
 import { useState, useEffect, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import Modal from '@/app/components/modals/topupmodal';
+import Modal from '@/app/components/modals/top-up-modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 
 export default function TopUpWallet(): JSX.Element {

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { SetupProfile } from '../services/api/setupProfile-api';
+import { SetupProfile } from '../core/services/api/setupProfile-api';
 
 export function useSetupProfile() {
   const queryClient = useQueryClient();

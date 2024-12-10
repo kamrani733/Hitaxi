@@ -1,5 +1,5 @@
 'use client';
-import BackNav from '@/app/components/navbars/BackNav';
+import BackNav from '@/app/components/navbars/back-nav';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 

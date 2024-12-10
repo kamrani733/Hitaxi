@@ -1,7 +1,7 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import CustomCalendar from '@/app/components/profile/CustomCalendar';
+import CustomCalendar from '@/app/components/profile/custom-calendar';
 import { useEffect, useState } from 'react';
 import { CalendarDate, DateValue } from '@nextui-org/calendar';
 import { parseDate } from '@internationalized/date';
@@ -13,11 +13,11 @@ import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
-import CustomBT from '@/app/components/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 
 // data:
-import Countries from '@/app/data/countries.json';
+import Countries from '@/app/config/mock/countries.json';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
 import { error } from 'console';

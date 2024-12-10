@@ -1,4 +1,4 @@
-import notificationsData from '@/app/data/notifications.json';
+import notificationsData from '@/app/config/mock/notifications.json';
 
 // icons:
 import DiscountIcon from '@/public/svg/discount-notif.svg';

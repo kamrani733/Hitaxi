@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetUser } from '../services/api/getUser-api';
+import { GetUser } from '../core/services/api/getUser-api';
 
 export function useGetUser() {
   const {

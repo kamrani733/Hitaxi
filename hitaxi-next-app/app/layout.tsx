@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import StoreProvider from './StoreProvider';
+import StoreProvider from './components/common/providers/store-provider';
 import './globals.css';
-import TanstackQueryProvider from './components/common/TanstackQueryProvider';
+import TanstackQueryProvider from './components/common/providers/tanstack-query-provider';
 import { MapProvider } from '@/app/hooks/MapProvider.client';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/ThemeScript';
+import ThemeScript from './components/common/providers/theme-script';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
@@ -43,7 +43,7 @@ export default function RootLayout({
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     {/* <ProtectedRoute> */}
-                      <TanstackQueryProvider>{children}</TanstackQueryProvider>
+                    <TanstackQueryProvider>{children}</TanstackQueryProvider>
                     {/* </ProtectedRoute> */}
                   </div>
                 </MapProvider>
