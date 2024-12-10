@@ -6,8 +6,8 @@ import SlidingFab from '@/app/components/overlays/sliding-fab';
 import SideNav from '@/app/components/navbars/side-nav';
 import GoogleMap from '@/app/components/maps/google-map';
 import EnableLocationModal from '@/app/components/modals/enable-location';
-import LocationPermissionHandler from '@/app/components/permission_handlers/location-permission-handler';
-import LocationErrorBanner from '@/app/components/permission_handlers/location-error-banner';
+import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
+import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as needed
