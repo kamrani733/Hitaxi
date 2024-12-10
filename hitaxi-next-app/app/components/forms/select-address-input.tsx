@@ -1,17 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/services/GoogleMapsService';
-import AddressInput from '../items/AddressInput';
 import AddressItemList from '../maps/AddressItemList';
-import { useDispatch } from 'react-redux';
-import { addAddress } from '@/app/lib/features/AddressSlice';
-import {
-  ArrowRight,
-  FromIcon,
-  LocationGray,
-  LocationPointerGray,
-  LocationYellow,
-  SaveIcon,
-} from '../svgs';
+import { ArrowRight, SaveIcon } from '../svgs';
 import AddreessSelectInput from './address-select-input';
 
 type SelectAddressInputProps = {
@@ -61,7 +51,6 @@ const SelectAddressInput = ({
       distance: 0,
     },
   });
-
   const [finalValueTo, setFinalValueTo] = useState<{
     address: {
       name: string;
@@ -85,7 +74,6 @@ const SelectAddressInput = ({
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string; distance: number }[]
   >([]);
-
   // Get google map service
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
@@ -95,19 +83,24 @@ const SelectAddressInput = ({
 
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
-  const dispatch = useDispatch();
-
-  // Set by default teh address coms from home
+  // Load by default the location as from address
   useEffect(() => {
+    const defaultAddress = {
+      name: '',
+      lat: '',
+      lng: '',
+      description: '',
+      id: '',
+      distance: 0,
+    };
+
     if (fromAddressdefault) {
       setFinalValueFrom({
         address: {
+          ...defaultAddress,
           name: 'Current Location',
-          description: 'Current Location',
-          id: 'Current Location',
           lat: fromAddressdefault.lat.toString(),
           lng: fromAddressdefault.lng.toString(),
-          distance: 0,
         },
       });
       setInputValueFrom('Current Location');
@@ -253,15 +246,6 @@ const SelectAddressInput = ({
       });
       setInputValueTo(address.name);
     }
-    dispatch(
-      addAddress({
-        name: address.name,
-        description: address.description,
-        id: address.id,
-        lat,
-        lng,
-      })
-    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {

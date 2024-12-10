@@ -14,7 +14,9 @@ import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as n
 import RouteModal from '@/app/components/modals/routemodal';
 import { useSearchParams } from 'next/navigation';
 
-const SearchParamsHandler: React.FC<{ onParamDetected: (param: string | null) => void }> = ({ onParamDetected }) => {
+const SearchParamsHandler: React.FC<{
+  onParamDetected: (param: string | null) => void;
+}> = ({ onParamDetected }) => {
   const searchParams = useSearchParams();
   const paramName = searchParams.get('name');
 
@@ -35,7 +37,6 @@ const Home: React.FC = () => {
       setMapModalOpen(true);
     }
   };
-
 
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
     useState<boolean>(false);
@@ -63,20 +64,38 @@ const Home: React.FC = () => {
     useState<boolean>(true);
 
   const handleNotNow = () => {
-    setLocation({ lat: 37.7749, lng: -122.4194 });
-    setEnableLocationModalOpen(false);
+    console.log('khkhjh');
+
+    if (!navigator.geolocation) {
+      console.error('Geolocation is not supported by this browser.');
+      setEnableLocationModalOpen(true); // Show modal if geolocation is unavailable
+      return;
+    } else {
+      setEnableLocationModalOpen(false);
+    }
   };
 
   const handleLocationClick = () => {
-    if (location) {
-      setLocation(location);
-      setRecenterView(!recenterView);
-      setFromAddressHome(location);
-    } else {
-      const defaultLocation = { lat: 37.7749, lng: -122.4194 };
-      setLocation(defaultLocation);
-      setRecenterView(true);
+    console.log('khkhjh');
+    if (!navigator.geolocation) {
+      console.error('Geolocation is not supported by this browser.');
+      setEnableLocationModalOpen(true); // Show modal if geolocation is unavailable
+      return;
     }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        const newLocation = { lat: latitude, lng: longitude };
+        setLocation(newLocation);
+        setRecenterView(!recenterView);
+        setFromAddressHome(newLocation);
+      },
+      (error) => {
+        console.error('Error retrieving location:', error.message);
+        setEnableLocationModalOpen(true); // Show modal if permission is denied
+      }
+    );
   };
 
   const toggleAddressInput = () => {
@@ -101,7 +120,6 @@ const Home: React.FC = () => {
       console.error('Google Maps Service is not initialized');
     }
   };
-
 
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
