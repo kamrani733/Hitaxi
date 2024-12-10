@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { ChangeEvent, useState, useEffect, useRef } from 'react';
 
 import Navbar from '@/app/components/layout/navbar';
-import chatData from '@/app/data/chats.json';
+import chatData from '@/app/config/mock/chats.json';
 import OutgoingChatItem from '@/app/components/items/OutgoingChatItem';
 import TopStatusBar from '@/app/components/layout/topstatusbar';
 import IncomingChatItem from '@/app/components/items/IncomingChatItem';
@@ -16,7 +16,7 @@ import AddImageIcon from '@/public/svg/image-add-icon.svg';
 export default function ChatDetail(): JSX.Element {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
-  
+
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const chat = chatData.find((chat) => chat.id === 1);
   const [messages, setMessages] = useState(chat?.messages);
@@ -42,27 +42,32 @@ export default function ChatDetail(): JSX.Element {
     setNewMessage(e.target.value);
   };
 
-  const handleInputKeyPress = (e : React.KeyboardEvent<HTMLInputElement>) => {
+  const handleInputKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newMessage.trim()) {
       const newOutgoingMessage = {
         type: 'outgoing',
         content: newMessage.trim(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
       };
-  
+
       // Update the chat messages array here
       messages && setMessages([...messages, newOutgoingMessage]);
-  
+
       // Clear the input field
       setNewMessage('');
     }
   };
-  const sortedMessages = messages && [...messages].sort((a, b) => {
-    // Assuming time is a string in HH:MM format
-    const timeA = a.time.split(':').map(Number);
-    const timeB = b.time.split(':').map(Number);
-    return timeA[0] - timeB[0] || timeA[1] - timeB[1];
-  });
+  const sortedMessages =
+    messages &&
+    [...messages].sort((a, b) => {
+      // Assuming time is a string in HH:MM format
+      const timeA = a.time.split(':').map(Number);
+      const timeB = b.time.split(':').map(Number);
+      return timeA[0] - timeB[0] || timeA[1] - timeB[1];
+    });
 
   return (
     <div>
@@ -77,15 +82,21 @@ export default function ChatDetail(): JSX.Element {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        {sortedMessages &&sortedMessages.length > 0 ? (
+        {sortedMessages && sortedMessages.length > 0 ? (
           sortedMessages?.map((chat, index) => {
             return chat.type === 'outgoing' ? (
               <div key={index} className="flex justify-end">
-                <OutgoingChatItem message={chat.content} created_at={chat.time} />
+                <OutgoingChatItem
+                  message={chat.content}
+                  created_at={chat.time}
+                />
               </div>
             ) : (
               <div key={index} className="flex justify-start">
-                <IncomingChatItem message={chat.content} created_at={chat.time} />
+                <IncomingChatItem
+                  message={chat.content}
+                  created_at={chat.time}
+                />
               </div>
             );
           })
@@ -95,7 +106,13 @@ export default function ChatDetail(): JSX.Element {
 
         {uploadedImage && (
           <div className="flex justify-end mb-4">
-            <Image src={uploadedImage} alt="Uploaded" width={140} height={140} className="w-32 h-32 object-cover rounded-3xl" />
+            <Image
+              src={uploadedImage}
+              alt="Uploaded"
+              width={140}
+              height={140}
+              className="w-32 h-32 object-cover rounded-3xl"
+            />
           </div>
         )}
         <div className="flex justify-end my-8">

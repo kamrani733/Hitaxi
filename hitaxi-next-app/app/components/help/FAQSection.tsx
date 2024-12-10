@@ -12,7 +12,7 @@ const FilterOptions = [
   { label: 'Service', value: 'service' },
   { label: 'payment', value: 'payment' },
 ];
-import Data from '@/app/data/FAQs.json';
+import Data from '@/app/config/mock/FAQs.json';
 
 // icons
 import SearchIcon from '@/public/svg/help/search.svg';

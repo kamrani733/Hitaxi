@@ -1,4 +1,4 @@
-import http from '@/app/services/interceptor/index.interceptor';
+import http from '@/app/core/services/interceptor/index.interceptor';
 
 async function ResetPassword({
   newPassword,

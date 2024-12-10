@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import SideNavItems from '@/app/components/navbars/SideNavItems';
 import SideNavItem from '@/app/components/navbars/SideNavItem';
-import { NAV_ITEMS } from '@/app/constants/navItems';
+import { NAV_ITEMS } from '@/app/core/constants/navItems';
 
 export default function SideNav() {
   const pathname = usePathname();

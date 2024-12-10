@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import GoogleMapsService from '@/app/services/GoogleMapsService';
+import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import { LocationPointerGray, LocationGray } from '../svgs';
 
 type AddressInputProps = {

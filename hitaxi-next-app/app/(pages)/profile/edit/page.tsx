@@ -13,11 +13,11 @@ import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
-import CustomBT from '@/app/components/Button/CustomBT';
+import CustomBT from '@/app/components/common/Button/CustomBT';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 
 // data:
-import Countries from '@/app/data/countries.json';
+import Countries from '@/app/config/mock/countries.json';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
 import { error } from 'console';

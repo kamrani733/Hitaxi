@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
 import BottomBar from '@/app/components/layout/bottombar';
-import TransactionData from '@/app/data/walle-history.json';
+import TransactionData from '@/app/config/mock/walle-history.json';
 import TransactionItem from '@/app/components/items/TransactionItem';
 import SideNav from '@/app/components/navbars/SideNav';
 

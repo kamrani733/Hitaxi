@@ -1,4 +1,5 @@
-import { ITelegramUser, User } from '../common/types';
+import { ITelegramUser } from '../types/telegram-user.type';
+import { User } from '../types/user.type';
 import api from './api';
 
 export const LOCAL_STORAGE_USER_KEY = 'user';

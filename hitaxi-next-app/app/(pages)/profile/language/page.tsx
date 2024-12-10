@@ -4,7 +4,7 @@ import React from 'react';
 import Item from '@/app/components/items/LanguageItem';
 
 // data
-import Languages from '@/app/data/languages.json';
+import Languages from '@/app/config/mock/languages.json';
 
 export default function page() {
   return (

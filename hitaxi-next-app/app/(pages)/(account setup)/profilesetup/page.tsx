@@ -15,11 +15,11 @@ import TextInput from '@/app/components/forms/text-input';
 import DateInput from '@/app/components/forms/date-input';
 import PhoneInput from '@/app/components/forms/phone-input';
 import SelectInput from '@/app/components/forms/select-input';
-import { genderOptions } from '@/app/common/constants';
+import { genderOptions } from '@/app/core/constants/gender-options';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser } from '@/app/services/auth';
+import { getUser } from '@/app/core/services/auth';
 import { useSetupProfile } from '@/app/hooks/useSetupProfile';
 
 export default function ProfileSetup(): JSX.Element {

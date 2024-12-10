@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import CustomBT from '../Button/CustomBT';
+import CustomBT from '../common/Button/CustomBT';
 import SwipeDownDrawer from './SwipeDownDrawer';
 
 export default function NewAddressModal({

@@ -1,4 +1,4 @@
-import http from '@/app/services/interceptor/index.interceptor';
+import http from '@/app/core/services/interceptor/index.interceptor';
 import { setItem } from '../common/storage.service';
 
 async function Login({ email, password }: { email: string; password: string }) {

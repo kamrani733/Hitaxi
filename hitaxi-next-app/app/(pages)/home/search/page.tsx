@@ -6,7 +6,7 @@ import SearchInput from '@/app/components/forms/search-input';
 import AddressPrediction from '@/app/components/maps/AddressPrediction';
 import NoSearchMatch from '@/app/components/status/NoSearchMatch';
 import SearchResultBar from '@/app/components/layout/SearchResultBar';
-import GoogleMapsService from '@/app/services/GoogleMapsService';
+import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 
 type location = {
   id: string;

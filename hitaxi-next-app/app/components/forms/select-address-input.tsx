@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import GoogleMapsService from '@/app/services/GoogleMapsService';
+import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressInput from '../items/AddressInput';
 import AddressItemList from '../maps/AddressItemList';
 import { useDispatch } from 'react-redux';

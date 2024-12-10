@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import Navbar from "@/app/components/layout/navbar";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Image from "next/image";
-import TransactionData from "@/app/data/walle-history.json";
-import TransactionItem from "@/app/components/items/TransactionItem";
+import Navbar from '@/app/components/layout/navbar';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import TransactionData from '@/app/config/mock/walle-history.json';
+import TransactionItem from '@/app/components/items/TransactionItem';
 
 export default function TransactionHistory(): JSX.Element {
   const router = useRouter();
