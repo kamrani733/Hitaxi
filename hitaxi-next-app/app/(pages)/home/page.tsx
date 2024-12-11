@@ -40,7 +40,9 @@ const Home: React.FC = () => {
 
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
     useState<boolean>(false);
-  const { googleMapsService, setRouteMarker } = useMap(); // Access the GoogleMapsService from context
+  const { googleMapsService, setRouteMarker, fromAddress, toAddress } =
+    useMap(); // Access the GoogleMapsService from context
+
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
@@ -105,21 +107,40 @@ const Home: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (toAddress: any, fromAddress: any) => {
+  const handleSubmit = async () => {
+    console.log('Attempting to submit addresses:', { fromAddress, toAddress });
     setLocationInputVisible(true);
+
+    if (!toAddress || !fromAddress) {
+      console.warn('Both "fromAddress" and "toAddress" are required.');
+      return; // Ensure both addresses are available before proceeding
+    }
     setToAddressHome(toAddress);
     setFromAddressHome(fromAddress);
-    if (googleMapsService) {
-      if (setRouteMarker) {
-        await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
-        setShowRouteModalHome(true);
-      } else {
-        console.error('setMarker function is not available');
-      }
-    } else {
-      console.error('Google Maps Service is not initialized');
+    if (!googleMapsService) {
+      console.error('Google Maps Service is not initialized.');
+      return;
+    }
+
+    if (!setRouteMarker) {
+      console.error('The "setRouteMarker" function is not available.');
+      return;
+    }
+
+    try {
+      await setRouteMarker(fromAddress, toAddress); // Call setRouteMarker
+      console.log('Route marker set successfully.');
+      setShowRouteModalHome(true); // Open the route modal on success
+    } catch (error) {
+      console.error('Error setting route marker:', error);
     }
   };
+
+  useEffect(() => {
+    if (fromAddress && toAddress) {
+      handleSubmit(); // Automatically call handleSubmit when both addresses are set
+    }
+  }, [fromAddress, toAddress]);
 
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
@@ -171,7 +192,6 @@ const Home: React.FC = () => {
         {!isLocationInputVisible && (
           <SelectAddressInput
             toggleAddressInput={toggleAddressInput}
-            fromAddressdefault={memoizedInitialFromAddress}
             onSubmit={handleSubmit}
           />
         )}

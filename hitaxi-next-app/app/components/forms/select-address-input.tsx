@@ -13,34 +13,19 @@ import {
   SaveIcon,
 } from '../svgs';
 import AddreessSelectInput from './address-select-input';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type SelectAddressInputProps = {
-  onSubmit?: (
-    destination: {
-      lat: string;
-      lng: string;
-      name: string;
-      description: string;
-      id: string;
-    },
-    from: {
-      lat: string;
-      lng: string;
-      name: string;
-      description: string;
-      id: string;
-    }
-  ) => void;
-  fromAddressdefault: { lat: number; lng: number };
+  onSubmit?: () => void;
   toggleAddressInput: () => void;
 };
 
 const SelectAddressInput = ({
-  onSubmit,
-  fromAddressdefault,
   toggleAddressInput,
+  onSubmit,
 }: SelectAddressInputProps) => {
   const [inputValueFrom, setInputValueFrom] = useState('');
+  const { updateAddresses, selectedLocation } = useMap();
   const [inputValueTo, setInputValueTo] = useState('');
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
@@ -61,6 +46,7 @@ const SelectAddressInput = ({
       distance: 0,
     },
   });
+
   const [finalValueTo, setFinalValueTo] = useState<{
     address: {
       name: string;
@@ -84,6 +70,7 @@ const SelectAddressInput = ({
   const [foundedAddresses, setFoundedAddresses] = useState<
     { id: string; name: string; description: string; distance: number }[]
   >([]);
+
   // Get google map service
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
@@ -93,29 +80,24 @@ const SelectAddressInput = ({
 
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
-  // Load by default the location as from address
-  useEffect(() => {
-    const defaultAddress = {
-      name: '',
-      lat: '',
-      lng: '',
-      description: '',
-      id: '',
-      distance: 0,
-    };
+  const dispatch = useDispatch();
 
-    if (fromAddressdefault) {
+  // Set by default teh address coms from home
+  useEffect(() => {
+    if (selectedLocation) {
       setFinalValueFrom({
         address: {
-          ...defaultAddress,
           name: 'Current Location',
-          lat: fromAddressdefault.lat.toString(),
-          lng: fromAddressdefault.lng.toString(),
+          description: 'Current Location',
+          id: 'Current Location',
+          lat: selectedLocation.lat.toString(),
+          lng: selectedLocation.lng.toString(),
+          distance: 0,
         },
       });
       setInputValueFrom('Current Location');
     }
-  }, [fromAddressdefault]);
+  }, [selectedLocation]);
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
@@ -166,7 +148,7 @@ const SelectAddressInput = ({
                       if (lat && lng) {
                         const distance =
                           await GoogleMapsService.getInstance().calculateDistance(
-                            fromAddressdefault,
+                            selectedLocation,
                             { lat, lng }
                           );
                         if (
@@ -256,12 +238,23 @@ const SelectAddressInput = ({
       });
       setInputValueTo(address.name);
     }
+    dispatch(
+      addAddress({
+        name: address.name,
+        description: address.description,
+        id: address.id,
+        lat,
+        lng,
+      })
+    );
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (finalValueFrom && finalValueTo && onSubmit) {
-      onSubmit(finalValueTo.address, finalValueFrom.address);
+      updateAddresses(finalValueFrom.address, finalValueTo.address);
+
+      onSubmit();
     }
   };
 

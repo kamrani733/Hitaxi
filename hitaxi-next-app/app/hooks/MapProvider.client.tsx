@@ -24,6 +24,44 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     id?: string;
   } | null>(null); // New state for selected marker
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null); // Separate reference for user location marker
+  const [fromAddress, setFromAddress] = useState<{
+    name: string;
+    description: string;
+    id: string;
+    lat: string;
+    lng: string;
+    distance: number;
+  } | null>(null);
+  const [toAddress, setToAddress] = useState<{
+    name: string;
+    description: string;
+    id: string;
+    lat: string;
+    lng: string;
+    distance: number;
+  } | null>(null);
+
+  const updateAddresses = (
+    from: {
+      name: string;
+      description: string;
+      id: string;
+      lat: string;
+      lng: string;
+      distance: number; // Include the distance
+    },
+    to: {
+      name: string;
+      description: string;
+      id: string;
+      lat: string;
+      lng: string;
+      distance: number; // Include the distan
+    }
+  ) => {
+    setFromAddress(from);
+    setToAddress(to);
+  };
 
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => {
@@ -52,9 +90,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       try {
         GoogleMapsService.getInstance()
           .getCurrentLocation()
-          .then((location) => {
-            setSelectedLocation(location); // Update selected location in context
-          })
+          .then((location) => {})
           .catch((err) =>
             console.error('Error fetching current location:', err)
           );
@@ -165,7 +201,9 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
           title: 'You are here!',
           content: UserLocationIcon,
         });
+
         markersRef.current.push(userMarker);
+        setSelectedLocation(currentLocation); // Update selected location in context
 
         userLocationMarkerRef.current = userMarker; // Update the reference
       });
@@ -191,11 +229,15 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     <MapContext.Provider
       value={{
         googleMapsService,
+        selectedLocation,
         setRouteMarker,
+        updateAddresses,
         mapInstance,
         setUserLocationMarker,
         getCurrentLocation,
         distanceInKm,
+        fromAddress,
+        toAddress,
         clearMarkers,
       }}
     >

@@ -1,4 +1,4 @@
-import { removeItem } from '@/app/services/common/storage.service';
+import { removeItem } from '@/app/core/services/common/storage.service';
 import React, { useEffect } from 'react';
 
 interface LocationPermissionHandlerProps {
