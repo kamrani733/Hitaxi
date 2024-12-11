@@ -40,6 +40,7 @@ const config: Config = {
         primary: '#FEBB1B',
         Gray: '#424242',
         primary100: '#FFF8E8',
+        primary200: '#FFE4A4',
         dark1: '#181A20',
         dark2: '#1F222A',
         dark3: '#35383F',
@@ -69,6 +70,8 @@ const config: Config = {
       },
       animation: {
         'opacity-show': 'opacity-show 1s ease-in-out',
+        'spin-infinite': 'spin 9s linear infinite',
+        'spin-infinite-reverse': 'spin 9s linear infinite reverse',
       },
       keyframes: {
         'opacity-show': {
