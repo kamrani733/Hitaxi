@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import GoogleMapsService from '@/app/services/GoogleMapsService';
-import AddressItemList from '../maps/AddressItemList';
-import { ArrowRight, SaveIcon } from '../svgs';
+import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import AddressInput from '../items/address-input';
+import AddressItemList from '../maps/address-item-list';
+import { useDispatch } from 'react-redux';
+import { addAddress } from '@/app/lib/features/AddressSlice';
+import {
+  ArrowRight,
+  FromIcon,
+  LocationGray,
+  LocationPointerGray,
+  LocationYellow,
+  SaveIcon,
+} from '../svgs';
 import AddreessSelectInput from './address-select-input';
 
 type SelectAddressInputProps = {

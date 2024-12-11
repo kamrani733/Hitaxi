@@ -1,11 +1,11 @@
 'use client';
 
-import BackNav from '@/app/components/navbars/BackNav';
+import BackNav from '@/app/components/navbars/back-nav';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
 import { parseISO, compareDesc } from 'date-fns';
 import notifications from '@/public/mock_data/notifications.json';
-import NotificationItem from '@/app/components/items/NotificationItem';
+import NotificationItem from '@/app/components/items/notification-item';
 
 export default function Notif() {
   const params = useParams();

@@ -1,13 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import ChatItem from '@/app/components/items/ChatItem';
-import chatData from '@/app/data/chats.json';
+import ChatItem from '@/app/components/items/chat-item';
+import chatData from '@/app/config/mock/chats.json';
 import AddButton from '@/public/svg/add-button.svg';
-import HorizontalBar from '@/app/components/layout/horizontalbar';
+import HorizontalBar from '@/app/components/layout/horizontal-bar';
 import Navbar from '@/app/components/layout/navbar';
-import SideNav from '@/app/components/navbars/SideNav';
-import BottomBar from '@/app/components/layout/bottombar';
+import SideNav from '@/app/components/navbars/side-nav';
+import BottomBar from '@/app/components/layout/bottom-bar';
 
 export default function Chat(): JSX.Element {
   return (

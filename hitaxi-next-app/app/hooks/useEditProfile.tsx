@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { EditProfile } from '../services/api/editProfile-api';
+import { EditProfile } from '../core/services/api/editProfile-api';
 
 export function useEditProfile() {
   const queryClient = useQueryClient();

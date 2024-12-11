@@ -1,22 +1,22 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import SideNav from '@/app/components/navbars/SideNav';
-import ImageSection from '@/app/components/profile/ImageSection';
-import SettingItem from '@/app/components/profile/SettingItem';
+import SideNav from '@/app/components/navbars/side-nav';
+import ImageSection from '@/app/components/profile/image-section';
+import SettingItem from '@/app/components/profile/setting-item';
 
 //icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
 //data:
-import { settingOptions } from '@/app/common/constants';
+import { settingOptions } from '@/app/core/constants/setting-options';
 import { useAuth } from '@/app/hooks/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import LogoutModal from '@/app/components/modals/LogoutModal';
+import LogoutModal from '@/app/components/common/modal/gogout-modal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
-import { removeItem } from '@/app/services/common/storage.service';
+import { removeItem } from '@/app/core/services/common/storage.service';
 
 export default function Page() {
   const router = useRouter();
@@ -54,7 +54,6 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
-
   }
   return (
     <div className="mb-[90px]">

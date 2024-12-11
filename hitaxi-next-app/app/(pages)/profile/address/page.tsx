@@ -5,8 +5,8 @@ import LocationIcon from '@/public/svg/address/location-icon.svg';
 import EditIcon from '@/public/svg/address/edit.svg';
 
 // Data
-import Data from '@/app/data/addresses.json';
-import CustomBT from '@/app/components/Button/CustomBT';
+import Data from '@/app/config/mock/addresses.json';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
 import Navbar from '@/app/components/layout/navbar';
 
 const AddressItem = ({
