@@ -23,6 +23,8 @@ const AddressItemList = ({ addresses, onSelect }: AddressItemListProps) => {
         <AddressItem
           key={address.id}
           id={address.id}
+          lat={0.0}
+          lng={0.0}
           name={address.name}
           description={address.description}
           distance={address.distance}

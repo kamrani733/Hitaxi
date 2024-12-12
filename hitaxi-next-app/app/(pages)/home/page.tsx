@@ -66,8 +66,6 @@ const Home: React.FC = () => {
     useState<boolean>(true);
 
   const handleNotNow = () => {
-    console.log('khkhjh');
-
     if (!navigator.geolocation) {
       console.error('Geolocation is not supported by this browser.');
       setEnableLocationModalOpen(true); // Show modal if geolocation is unavailable
@@ -78,7 +76,6 @@ const Home: React.FC = () => {
   };
 
   const handleLocationClick = () => {
-    console.log('khkhjh');
     if (!navigator.geolocation) {
       console.error('Geolocation is not supported by this browser.');
       setEnableLocationModalOpen(true); // Show modal if geolocation is unavailable
