@@ -1,4 +1,3 @@
-import { removeItem } from '@/app/core/services/common/storage.service';
 import React, { useEffect } from 'react';
 
 interface LocationPermissionHandlerProps {
@@ -14,20 +13,6 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
 }) => {
   useEffect(() => {
     const checkLocationPermission = async () => {
-      const storedPermission = localStorage.getItem('locationPermission');
-      const storedLocation = localStorage.getItem('lastLocation');
-
-      // Use stored data if available
-      if (storedPermission === 'granted' && storedLocation) {
-        const location = JSON.parse(storedLocation);
-        setLocation(location);
-        setModalOpen(false);
-        setBannerVisible(false);
-        console.log('Using stored location: Permission granted');
-        return;
-      } else if (storedPermission != 'granted' && storedLocation) {
-        removeItem(storedLocation);
-      }
       // Check current permissions (if supported)
       if (navigator.permissions) {
         try {
@@ -71,47 +56,45 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           setLocation(location);
           setModalOpen(false);
           setBannerVisible(false);
-
-          // Persist permission and location
-          localStorage.setItem('locationPermission', 'granted');
-          localStorage.setItem('lastLocation', JSON.stringify(location));
           console.log('Location successfully retrieved:', location);
         },
         (error) => {
           console.error('Geolocation error:', error);
-          if (error.code === 1) {
-            // Permission denied
-            setBannerVisible(true);
-            localStorage.setItem('locationPermission', 'denied');
-          }
-          setModalOpen(true); // Open modal for other errors
+          handleGeolocationError(error);
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
     };
 
+    const handleGeolocationError = (error: GeolocationPositionError) => {
+      if (error.code === error.PERMISSION_DENIED) {
+        setBannerVisible(true);
+      }
+      setModalOpen(true);
+    };
+
     const fallbackToModal = () => {
-      console.log('Fallback: Opening modal.');
       setModalOpen(true);
       setBannerVisible(true);
-      localStorage.setItem('locationPermission', 'denied');
     };
 
     checkLocationPermission();
 
-    // Cleanup function for permission state changes
     return () => {
       if (navigator.permissions) {
         navigator.permissions
           .query({ name: 'geolocation' })
           .then((permissionStatus) => {
             permissionStatus.onchange = null;
+          })
+          .catch(() => {
+            // Handle error gracefully if cleanup fails
           });
       }
     };
   }, [setLocation, setModalOpen, setBannerVisible]);
 
-  return null; // No UI to render
+  return null;
 };
 
 export default LocationPermissionHandler;
