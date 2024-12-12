@@ -7,6 +7,7 @@ import AddressPrediction from '@/app/components/maps/address-prediction';
 import NoSearchMatch from '@/app/components/status/no-search-match';
 import SearchResultBar from '@/app/components/layout/search-result-bar';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type location = {
   id: string;
@@ -35,24 +36,34 @@ export default function Search() {
   >>(null);
   const [noMatch, setNoMatch] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<location | null>(null);
-
+  const { selectedLocation } = useMap();
+  // Set by default teh address coms from home
   useEffect(() => {
-    // Get the current location
-    GoogleMapsService.getInstance()
-      .getCurrentLocation()
-      .then((location) => {
-        const completeLocation = {
-          id: 'default-id', // You can generate or fetch a proper id
-          name: 'Current Location', // This can be a name or a description
-          description: 'This is your current location', // Provide some description
-          lat: location.lat, // Use the fetched lat value
-          lng: location.lng, // Use the fetched lng value
-        };
-        setCurrentLocation(completeLocation); // Now you're setting the full object
-      })
-      .catch((err) => console.error('Error fetching current location:', err));
-  }, []);
-
+    // if address is avilable use contex
+    if (selectedLocation) {
+      setCurrentLocation({
+        name: 'Current Location',
+        description: 'Current Location',
+        id: 'Current Location',
+        lat: selectedLocation.lat.toString(),
+        lng: selectedLocation.lng.toString(),
+      });
+    } else {
+      //if not get it with api
+      GoogleMapsService.getInstance()
+        .getCurrentLocation()
+        .then((location) => {
+          setCurrentLocation({
+            id: 'default-id', // You can generate or fetch a proper id
+            name: 'Current Location', // This can be a name or a description
+            description: 'This is your current location', // Provide some description
+            lat: location.lat, // Use the fetched lat value
+            lng: location.lng, // Use the fetched lng value
+          });
+        })
+        .catch((err) => console.error('Error fetching current location:', err));
+    }
+  }, [selectedLocation]);
   const handleFocus = () => {
     setShowList(true);
   };

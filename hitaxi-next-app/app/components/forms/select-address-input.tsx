@@ -27,6 +27,7 @@ const SelectAddressInput = ({
   const [inputValueFrom, setInputValueFrom] = useState('');
   const { updateAddresses, selectedLocation } = useMap();
   const [inputValueTo, setInputValueTo] = useState('');
+
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
       name: string;

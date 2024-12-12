@@ -27,7 +27,9 @@ export default function AddressPrediction({
     name: string,
     description: string,
     id: string,
-    distance: number
+    distance: number,
+    lat: number,
+    lng: number
   ) => {
     // You can update state or perform any action on address selection
   };
@@ -38,7 +40,14 @@ export default function AddressPrediction({
   }, [clearHistory]);
 
   const [foundedAddresses, setFoundedAddresses] = useState<
-    { id: string; name: string; description: string; distance: number }[]
+    {
+      id: string;
+      name: string;
+      description: string;
+      distance: number;
+      lat: number;
+      lng: number;
+    }[]
   >([]);
   const [autocompleteService, setAutocompleteService] =
     useState<google.maps.places.AutocompleteService | null>(null);
@@ -91,6 +100,8 @@ export default function AddressPrediction({
                       description:
                         prediction.structured_formatting.secondary_text,
                       distance: formattedDistanceString, // Store as a string
+                      lat: lat,
+                      lng: lng,
                     };
                   }
                 } catch (error) {
@@ -134,6 +145,8 @@ export default function AddressPrediction({
             name={address.name}
             description={address.description}
             distance={address.distance}
+            lat={address.lat}
+            lng={address.lng}
             onClick={onSelectAddress}
           />
         ))}

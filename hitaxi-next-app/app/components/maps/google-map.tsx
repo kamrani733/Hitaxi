@@ -7,7 +7,7 @@ import React, {
 } from 'react';
 import RouteModal from '../modals/route-modal';
 import { useMap } from '@/app/hooks/MapProvider.client';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 
 interface GoogleMapProps {
   location: {
@@ -20,6 +20,7 @@ interface GoogleMapProps {
 const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [isClient, setIsClient] = useState(false);
   const searchParams = useSearchParams();
+  const router = useRouter();
   const paramLat = isClient ? searchParams.get('lat') : null;
   const paramLng = isClient ? searchParams.get('lng') : null;
   const paramName = isClient ? searchParams.get('name') : null;
@@ -35,14 +36,14 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const [distanceInKm, setDistanceInKm] = useState(0);
 
   const {
     googleMapsService,
     mapInstance,
     setRouteMarker,
+    toAddress,
+    fromAddress,
     setUserLocationMarker,
-    clearMarkers,
   } = useMap();
 
   useEffect(() => {
@@ -51,36 +52,31 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const handleRedirectLocation = useCallback(async () => {
     if (clearMap || !isMapInitialized || !googleMapsService) return;
-    if (paramLat && paramLng && setRouteMarker) {
-      setShowRouteModal(true);
+    if (!toAddress || !fromAddress) {
+      router.push('/home'); // Redirect to home if toAddress or fromAddress is null
+      setShowRouteModal(false);
       setClearMap(false);
-      const destination = {
-        lat: parseFloat(paramLat),
-        lng: parseFloat(paramLng),
-      };
-      if (destination) {
-        const distance = await googleMapsService.calculateDistance(
-          destination,
+      setUserLocationMarker();
+      return;
+    }
+    if (paramId && setRouteMarker) {
+      if (setRouteMarker) {
+        console.log(fromAddress, toAddress);
+        await setRouteMarker(
           {
-            lat: currentLocation.lat,
-            lng: currentLocation.lng,
+            lat: parseFloat(fromAddress.lat),
+            lng: parseFloat(fromAddress.lng),
+          },
+          {
+            lat: parseFloat(toAddress.lat),
+            lng: parseFloat(toAddress.lng),
           }
         );
-
-        if (distance) {
-          const distanceInKmCal = parseFloat(
-            (distance.distance / 1000).toFixed(2)
-          );
-          setDistanceInKm(distanceInKmCal);
-        } else {
-          console.error('Distance calculation failed');
-        }
-
-        if (setRouteMarker) {
-          await setRouteMarker(location, destination);
-        }
+        setShowRouteModal(true);
+        setClearMap(false);
       }
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMapInitialized, googleMapsService, currentLocation]);
 
@@ -162,10 +158,10 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       <div id="map" ref={mapContainerRef} className="h-screen w-full">
         {showRouteModal &&
           currentLocation.description != '' &&
-          distanceInKm != 0 && (
+          toAddress.distance != 0 && (
             <RouteModal
               toggleAddressInput={toggleAddresshandle}
-              initDistanceInKm={distanceInKm}
+              initDistanceInKm={toAddress.distance}
               initialFromAddress={{
                 name: currentLocation.description.split(',')[0],
                 description: currentLocation.description,

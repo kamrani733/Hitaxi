@@ -88,13 +88,17 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   const getCurrentLocation = async () => {
     if (googleMapsService) {
       try {
-        GoogleMapsService.getInstance()
-          .getCurrentLocation()
-          .then((location) => {})
-          .catch((err) =>
-            console.error('Error fetching current location:', err)
-          );
-        return location;
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(async (position) => {
+            const currentLocation = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            };
+
+            setSelectedLocation(currentLocation);
+            return location;
+          });
+        }
       } catch (error) {
         console.error('Error getting current location:', error);
       }
