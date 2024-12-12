@@ -140,7 +140,6 @@ const Home: React.FC = () => {
     if (fromAddress && toAddress) {
       handleSubmit(); // Automatically call handleSubmit when both addresses are set
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromAddress, toAddress]);
 
   const toggleAddresshandleHome = () => {
