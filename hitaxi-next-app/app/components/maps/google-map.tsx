@@ -44,6 +44,8 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     toAddress,
     fromAddress,
     setUserLocationMarker,
+    getCurrentLocation,
+    selectedLocation,
   } = useMap();
 
   useEffect(() => {
@@ -120,6 +122,19 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   };
 
   useEffect(() => {
+    if (isMapInitialized) {
+      if (mapInstance.current) {
+        if (selectedLocation)
+          mapInstance.current.setCenter({
+            lat: selectedLocation.lat,
+            lng: selectedLocation.lng,
+          });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMapInitialized, recenterView]);
+
+  useEffect(() => {
     if (isClient && !isMapInitialized) {
       initializeMap(); // Initialize the map only once
     }
@@ -130,6 +145,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     googleMapsService,
     location,
     setUserLocationMarker,
+    recenterView,
   ]);
 
   const fetchPlaceDetails = async () => {
