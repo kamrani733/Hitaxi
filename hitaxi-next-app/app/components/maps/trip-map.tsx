@@ -68,7 +68,7 @@ export default function TripMap() {
   return (
     <div className="h-screen max-w-screen-sm w-full">
       <div ref={mapInstance} className="w-full h-full" />
-      <BackTripIcon className="top-[3rem] cursor-pointer left-[1.5rem] z-100 fixed">
+      <BackTripIcon className="top-[3rem] cursor-pointer ml-4 z-100 fixed">
         <button className="w-full h-full" onClick={goBackHandler}></button>
       </BackTripIcon>
       <TripToDestinationModal
