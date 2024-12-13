@@ -8,6 +8,7 @@ import YourMoodModal from '../modals/your-mood-modal';
 import RateDriverModal from '../modals/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
 import ArrivedTripModal from '../modals/arrived-modal';
+import DriverIsArrivingModal from '../modals/driver-is-arriving-modal';
 
 type Location = {
   lat: number;
@@ -104,7 +105,8 @@ export default function TripMap() {
         />
       )}
       {currentModal === 'arrived' && (
-        <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
+        // <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
+        <DriverIsArrivingModal Driver={driver} remainingTime={2.5} />
       )}
       {currentModal === 'mood' && (
         <YourMoodModal Driver={driver} onSubmit={closeModal} />
