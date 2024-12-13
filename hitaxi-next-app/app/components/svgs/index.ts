@@ -25,3 +25,6 @@ export { default as SaveIcon } from '@/public/svg/save-icon.svg';
 export { default as EditIcon } from '@/public/svg/edit-icon-yellow.svg';
 export { default as DestinationIcon } from '@/public/svg/trip/destination-icon.svg';
 export { default as OriginIcon } from '@/public/svg/trip/origin-icon.svg';
+export { default as StarIcon } from '@/public/svg/trip/star-icon.svg';
+export { default as CallIcon } from '@/public/svg/trip/call-icon.svg';
+export { default as TripChatIcon } from '@/public/svg/trip/chat-icon.svg';

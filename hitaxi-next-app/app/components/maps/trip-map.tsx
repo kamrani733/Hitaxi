@@ -13,13 +13,8 @@ type Location = {
 };
 
 export default function TripMap() {
-  const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
     useMap(); // Access the GoogleMapsService from context
-
-  const toggleExpand = () => {
-    setExpandTripInfo((prev) => !prev); // Fix toggle logic
-  };
 
   // Mock Data
   const locations: Location[] = mockLocations;
@@ -74,7 +69,6 @@ export default function TripMap() {
         FromAddress={locations[0]}
         ToAddress={locations[1]}
         DistanceInKm={4.5}
-        toggleAddressInput={toggleExpand}
       />
     </div>
   );
