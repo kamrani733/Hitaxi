@@ -12,8 +12,8 @@ export default function TripMap() {
 
   // Mock locations
   const locations: Location[] = [
-    { lat: 51.165691, lng: 10.451526 },
-    { lat: 51.165691, lng: 10.471526 },
+    { lat: 51.165691, lng: 12.451526 },
+    { lat: 51.165691, lng: 10.45226 },
   ];
 
   useEffect(() => {
@@ -46,15 +46,12 @@ export default function TripMap() {
 
   useEffect(() => {
     const setRoute = async () => {
-      if (googleMapsService && setRouteMarker) {
-        console.log('dsfjdlskj');
-        await setRouteMarker(locations[0], locations[1]); // Set the route between two locations
-      } else {
-        console.error('setRouteMarker or googleMapsService is not available');
-      }
+      if (!googleMapsService || !setRouteMarker) return;
+      clearMarkers();
+      await setRouteMarker(locations[0], locations[1]); // Set the route between two locations
     };
     setRoute();
-  }, [googleMapsService, locations, setRouteMarker]);
+  }, [clearMarkers, googleMapsService, locations, setRouteMarker]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
