@@ -3,6 +3,7 @@ import { useMap } from '@/app/hooks/MapProvider.client';
 import TripToDestinationModal from '../modals/trip-to-destination-modal';
 import mockLocations from '@/public/mock_data/trip.json';
 import mockDriver from '@/public/mock_data/driver.json';
+import { BackTripIcon } from '../svgs';
 
 type Location = {
   lat: number;
@@ -13,13 +14,8 @@ type Location = {
 };
 
 export default function TripMap() {
-  const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
     useMap(); // Access the GoogleMapsService from context
-
-  const toggleExpand = () => {
-    setExpandTripInfo((prev) => !prev); // Fix toggle logic
-  };
 
   // Mock Data
   const locations: Location[] = mockLocations;
@@ -53,6 +49,9 @@ export default function TripMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleMapsService]);
 
+  const goBackHandler = () => {
+    console.log('Has not connected yet');
+  };
   useEffect(() => {
     const setRoute = async () => {
       if (!googleMapsService || !setRouteMarker) return;
@@ -69,12 +68,14 @@ export default function TripMap() {
   return (
     <div className="h-screen max-w-screen-sm w-full">
       <div ref={mapInstance} className="w-full h-full" />
+      <BackTripIcon className="top-[3rem] cursor-pointer ml-4 z-100 fixed">
+        <button className="w-full h-full" onClick={goBackHandler}></button>
+      </BackTripIcon>
       <TripToDestinationModal
         Driver={driver}
         FromAddress={locations[0]}
         ToAddress={locations[1]}
         DistanceInKm={4.5}
-        toggleAddressInput={toggleExpand}
       />
     </div>
   );

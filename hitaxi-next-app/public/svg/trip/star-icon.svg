@@ -1,0 +1,15 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 16" width="18" height="16">
+	<title>Vector-svg</title>
+	<defs>
+		<linearGradient id="g1" x2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-19.667,-6.002,6.209,-20.343,17.335,15.917)">
+			<stop offset="0" stop-color="#febb1b"/>
+			<stop offset="1" stop-color="#ffc740"/>
+		</linearGradient>
+		<image  width="9" height="16" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAQCAMAAADzlqVxAAAAAXNSR0IB2cksfwAAAMNQTFRFAAAA//8A/r4m/8Aq/r4m/r8p/r4l/8Ar/r8o/r4l/7ku/8Av/sAr/r4k/7ZJ/cQ9/sQ5/sM1/sIx/sEu/sAr/r8n/r0k/8Y+/sU7/sQ4/sM0/sEt/sAq/r4n/r0j/cY7/sQ3/sIw/sAt/r8p/r4m/r0j/cQ4/sMz/sEw/sAs/r0i/cIz/sEv/r4l/r0i/sEu/r4k/r0h/sEu/rwh/8Qx/r0j/rwg/8Ew/r8q/rwg/8Mv/r4m/74j/8Me/sAs/78p/8YcofMYhgAAAEF0Uk5TAAG1VfnS9k3/9QtB2vIHgrDe//////E6////////75P//////+6T////7Y3//+rW/+jt5xr/5Ur/2nfrfRHXcAm/5K27AAAAaElEQVR4nGNkgABGRkYoixnOYoWx2KGyXIyMf1gZ+RhhQByIf3CCWAzyjL/YwWIMDGpA8hcjG0iHNuPf+6oQvfpPv2hAWEaPGKWZQSyT+5w/FcBi5k9k3wiygFhWLxglILaZA807wAAAfXQQ9OmjmAAAAAAASUVORK5CYII="/>
+	</defs>
+	<style>
+		.s0 { opacity: .4;fill: url(#g1) } 
+	</style>
+	<path class="s0" d="m9.8 0.6l1.9 3.7c0.1 0.3 0.4 0.5 0.7 0.5l4.1 0.6q0.4 0.1 0.6 0.4 0.3 0.3 0.2 0.7 0 0.3-0.2 0.5l-3.1 2.9c-0.2 0.2-0.3 0.5-0.2 0.8l0.7 4.1c0.1 0.5-0.2 1-0.7 1.1q-0.3 0-0.6-0.1l-3.7-1.9c-0.3-0.2-0.6-0.2-0.9 0l-3.7 1.9c-0.5 0.2-1.1 0.1-1.3-0.4q-0.2-0.2-0.1-0.6l0.7-4.1c0.1-0.3 0-0.6-0.2-0.8l-3.1-2.9c-0.3-0.3-0.3-0.9 0-1.3q0 0 0 0 0.3-0.2 0.6-0.3l4.1-0.6c0.3 0 0.6-0.2 0.7-0.5l1.8-3.7c0.2-0.3 0.5-0.5 0.9-0.5h0.1c0.3 0 0.6 0.2 0.7 0.5z"/>
+	<use id="Layer 1" href="#img1" x="0" y="0"/>
+</svg>
