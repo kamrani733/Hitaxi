@@ -96,6 +96,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           });
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setLocation, setModalOpen, setBannerVisible]);
 
   return null;
