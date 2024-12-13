@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ClockIcon, LocationIcon } from '../svgs';
 import { IconWithBorder } from '../svgs/Icons';
 import React, { useState } from 'react';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type Props = {
   id: string; // Add id as a prop
@@ -11,11 +12,15 @@ type Props = {
   distance: number;
   description: string;
   finishedSearch: boolean;
+  lat: number;
+  lng: number;
   onClick: (
     name: string,
     description: string,
     id: string,
-    distance: number
+    distance: number,
+    lat: number,
+    lng: number
   ) => void; // Corrected onClick signature
 };
 
@@ -25,6 +30,8 @@ export default function AddressItem({
   distance,
   description,
   finishedSearch,
+  lat,
+  lng,
   onClick, // Accept the onClick function as a prop
 }: Props): JSX.Element {
   const router = useRouter();
@@ -33,7 +40,7 @@ export default function AddressItem({
   const handleNavigate = () => {
     const currentPath = window.location.pathname;
     if (currentPath === '/home') {
-      onClick(name, description, id, distance);
+      onClick(name, description, id, distance, lat, lng);
       // If current path is '/home', store the clicked address in variables
     } else if (currentPath == '/home/search') {
       // If current path is '/home/address/', perform the usual navigation

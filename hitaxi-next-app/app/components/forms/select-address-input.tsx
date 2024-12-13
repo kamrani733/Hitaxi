@@ -13,35 +13,21 @@ import {
   SaveIcon,
 } from '../svgs';
 import AddreessSelectInput from './address-select-input';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type SelectAddressInputProps = {
-  onSubmit?: (
-    destination: {
-      lat: string;
-      lng: string;
-      name: string;
-      description: string;
-      id: string;
-    },
-    from: {
-      lat: string;
-      lng: string;
-      name: string;
-      description: string;
-      id: string;
-    }
-  ) => void;
-  fromAddressdefault: { lat: number; lng: number };
+  onSubmit?: () => void;
   toggleAddressInput: () => void;
 };
 
 const SelectAddressInput = ({
-  onSubmit,
-  fromAddressdefault,
   toggleAddressInput,
+  onSubmit,
 }: SelectAddressInputProps) => {
   const [inputValueFrom, setInputValueFrom] = useState('');
+  const { updateAddresses, selectedLocation } = useMap();
   const [inputValueTo, setInputValueTo] = useState('');
+
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
       name: string;
@@ -99,20 +85,20 @@ const SelectAddressInput = ({
 
   // Set by default teh address coms from home
   useEffect(() => {
-    if (fromAddressdefault) {
+    if (selectedLocation) {
       setFinalValueFrom({
         address: {
           name: 'Current Location',
           description: 'Current Location',
           id: 'Current Location',
-          lat: fromAddressdefault.lat.toString(),
-          lng: fromAddressdefault.lng.toString(),
+          lat: selectedLocation.lat.toString(),
+          lng: selectedLocation.lng.toString(),
           distance: 0,
         },
       });
       setInputValueFrom('Current Location');
     }
-  }, [fromAddressdefault]);
+  }, [selectedLocation]);
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
@@ -163,7 +149,7 @@ const SelectAddressInput = ({
                       if (lat && lng) {
                         const distance =
                           await GoogleMapsService.getInstance().calculateDistance(
-                            fromAddressdefault,
+                            selectedLocation,
                             { lat, lng }
                           );
                         if (
@@ -267,7 +253,9 @@ const SelectAddressInput = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (finalValueFrom && finalValueTo && onSubmit) {
-      onSubmit(finalValueTo.address, finalValueFrom.address);
+      updateAddresses(finalValueFrom.address, finalValueTo.address);
+
+      onSubmit();
     }
   };
 

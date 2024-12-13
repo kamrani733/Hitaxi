@@ -11,48 +11,42 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
   setModalOpen,
   setBannerVisible,
 }) => {
-  const defaultLocation = { lat: 37.7749, lng: -122.4194 }; // Default to San Francisco
-
   useEffect(() => {
     const checkLocationPermission = async () => {
-      const storedPermission = localStorage.getItem('locationPermission');
-      const storedLocation = localStorage.getItem('lastLocation');
-
-      // Use stored data if available
-      if (storedPermission === 'granted' && storedLocation) {
-        const location = JSON.parse(storedLocation);
-        setLocation(location);
-        setModalOpen(false);
-        setBannerVisible(false);
-        return;
-      }
-
-      // Check current permissions
+      // Check current permissions (if supported)
       if (navigator.permissions) {
-        const permissionStatus = await navigator.permissions.query({
-          name: 'geolocation',
-        });
-        handlePermissionStatus(permissionStatus);
-        permissionStatus.onchange = () =>
+        try {
+          const permissionStatus = await navigator.permissions.query({
+            name: 'geolocation',
+          });
           handlePermissionStatus(permissionStatus);
+
+          // Listen for permission state changes
+          permissionStatus.onchange = () =>
+            handlePermissionStatus(permissionStatus);
+        } catch (error) {
+          console.error('Error querying permissions:', error);
+          fallbackToModal();
+        }
       } else {
-        setModalOpen(true);
+        console.log('Permissions API not supported. Falling back to modal.');
+        fallbackToModal();
       }
     };
 
     const handlePermissionStatus = (permissionStatus: PermissionStatus) => {
       console.log('Handling permission status:', permissionStatus.state);
       if (permissionStatus.state === 'granted') {
-        handleEnableLocation(); // Request location if granted
+        requestLocation();
       } else if (permissionStatus.state === 'prompt') {
-        setModalOpen(true); // Prompt user if undecided
-      } else {
-        setModalOpen(true); // Open modal if denied
-        localStorage.setItem('locationPermission', 'denied'); // Remember denial
+        setModalOpen(true);
+      } else if (permissionStatus.state === 'denied') {
+        fallbackToModal();
       }
     };
 
-    const handleEnableLocation = () => {
+    const requestLocation = () => {
+      console.log('Requesting current location...');
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const location = {
@@ -62,26 +56,45 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           setLocation(location);
           setModalOpen(false);
           setBannerVisible(false);
-
-          // Persist permission and location
-          localStorage.setItem('locationPermission', 'granted');
-          localStorage.setItem('lastLocation', JSON.stringify(location));
+          console.log('Location successfully retrieved:', location);
         },
         (error) => {
-          if (error.code === 1) {
-            setBannerVisible(true); // Show banner if blocked
-            localStorage.setItem('locationPermission', 'denied');
-          }
-          setModalOpen(true); // Reopen modal on permission denial or other errors
+          console.error('Geolocation error:', error);
+          handleGeolocationError(error);
         },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
       );
     };
 
+    const handleGeolocationError = (error: GeolocationPositionError) => {
+      if (error.code === error.PERMISSION_DENIED) {
+        setBannerVisible(true);
+      }
+      setModalOpen(true);
+    };
+
+    const fallbackToModal = () => {
+      setModalOpen(true);
+      setBannerVisible(true);
+    };
+
     checkLocationPermission();
+
+    return () => {
+      if (navigator.permissions) {
+        navigator.permissions
+          .query({ name: 'geolocation' })
+          .then((permissionStatus) => {
+            permissionStatus.onchange = null;
+          })
+          .catch(() => {
+            // Handle error gracefully if cleanup fails
+          });
+      }
+    };
   }, [setLocation, setModalOpen, setBannerVisible]);
 
-  return null; // No UI to render
+  return null;
 };
 
 export default LocationPermissionHandler;

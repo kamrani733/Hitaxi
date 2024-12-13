@@ -11,16 +11,32 @@ export default function AddressPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
-  const { mapInstance, googleMapsService } = useMap();
+  const {
+    mapInstance,
+    googleMapsService,
+    updateAddresses,
+    fromAddress,
+    selectedLocation,
+    getCurrentLocation,
+  } = useMap();
+
   const [location, setLocation] = useState<{
     lat: number;
     lng: number;
     name: string;
     id: string;
     description: string;
+    distance: number;
   } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedLocation) {
+      alert('Cannot access your address. Please reload the page again.');
+      return;
+    }
+  }, [selectedLocation]);
 
   useEffect(() => {
     const initializeMap = async () => {
@@ -58,15 +74,15 @@ export default function AddressPage() {
         title: 'You are here!',
         content: destinationLocationIcon,
       });
-      const labelMarkerIcon = document.createElement('div');
 
+      const labelMarkerIcon = document.createElement('div');
       labelMarkerIcon.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
-        <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
-        <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
-      </svg>
-    `;
-      labelMarkerIcon.style.transform = 'translateY(-70%)'; // Adjust this value to move the label higher or lower
+        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
+          <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
+          <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
+        </svg>
+      `;
+      labelMarkerIcon.style.transform = 'translateY(-70%)';
 
       new AdvancedMarkerElement({
         position: { lat: location.lat, lng: location.lng },
@@ -92,16 +108,32 @@ export default function AddressPage() {
         const name = placeDetails?.name ?? '';
         const id = placeDetails?.place_id ?? '';
         const description = placeDetails?.formatted_address ?? '';
-        setLocation({ lat, lng, name, id, description });
+        const distanceInM = await googleMapsService.calculateDistance(
+          {
+            lat: parseFloat(selectedLocation.lat),
+            lng: parseFloat(selectedLocation.lng),
+          },
+          {
+            lat: lat,
+            lng: lng,
+          }
+        );
+
+        if (distanceInM) {
+          const distance = parseFloat((distanceInM.distance / 1000).toFixed(2));
+          setLocation({ lat, lng, name, id, description, distance });
+        } else {
+          console.error('Distance calculation failed');
+        }
       } catch (error) {
         console.error('Error fetching place details:', error);
       }
     };
 
-    if (params.id && googleMapsService) {
+    if (params.id && googleMapsService && selectedLocation) {
       fetchPlaceDetails();
     }
-  }, [params.id, googleMapsService]);
+  }, [params.id, googleMapsService, selectedLocation]);
 
   const handleBack = () => {
     router.push('/home');
@@ -109,25 +141,56 @@ export default function AddressPage() {
 
   const getDirection = () => {
     if (location) {
-      // Construct the query string manually
       const queryParams = new URLSearchParams({
         lat: location.lat.toString(),
         lng: location.lng.toString(),
         name: location.name,
         id: location.id,
         description: location.description,
+        distance: location.distance.toString(),
       }).toString();
 
-      // Push the route with query parameters as part of the URL
       router.push(`/home?${queryParams}`);
+      if (fromAddress) {
+        updateAddresses(fromAddress, {
+          lat: location.lat.toString(),
+          lng: location.lng.toString(),
+          name: location.name,
+          id: location.id,
+          description: location.description,
+          distance: location.distance,
+        });
+      } else {
+        updateAddresses(
+          {
+            id: 'default-id',
+            name: 'Current Location',
+            description: 'This is your current location',
+            lat: selectedLocation.lat,
+            lng: selectedLocation.lng,
+            distance: 0,
+          },
+          {
+            lat: location.lat.toString(),
+            lng: location.lng.toString(),
+            name: location.name,
+            id: location.id,
+            description: location.description,
+            distance: location.distance,
+          }
+        );
+      }
     }
   };
-
   return (
     <div className="max-w-screen-sm w-full flex h-screen flex-col">
       <BackNav headerName="Location Details" onClick={handleBack} />
       <div ref={mapContainerRef} className="max-w-screen-sm w-full h-screen" />
-      <BottomButtonBar onClick={getDirection} buttonText="Get Direction" />
+      <BottomButtonBar
+        disabled={!location || location.distance === null}
+        onClick={getDirection}
+        buttonText="Get Direction"
+      />
     </div>
   );
 }

@@ -9,6 +9,8 @@
     "React": true,
     "JSX": true,
     "google": true,
-    "NodeJs": true
+    "NodeJs": true,
+    "jest": true,
+    "GeolocationPositionError": true
   }
 }

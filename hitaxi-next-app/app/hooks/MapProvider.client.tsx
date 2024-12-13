@@ -18,12 +18,50 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
   const [distanceInKm, setDistanceInKm] = useState(0);
-  const [userLocation, setUserLocation] = useState<{
+  const [selectedLocation, setSelectedLocation] = useState<{
     lat: number;
     lng: number;
-  } | null>(null); // Store current user location
-
+    id?: string;
+  } | null>(null); // New state for selected marker
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null); // Separate reference for user location marker
+  const [fromAddress, setFromAddress] = useState<{
+    name: string;
+    description: string;
+    id: string;
+    lat: string;
+    lng: string;
+    distance: number;
+  } | null>(null);
+  const [toAddress, setToAddress] = useState<{
+    name: string;
+    description: string;
+    id: string;
+    lat: string;
+    lng: string;
+    distance: number;
+  } | null>(null);
+
+  const updateAddresses = (
+    from: {
+      name: string;
+      description: string;
+      id: string;
+      lat: string;
+      lng: string;
+      distance: number; // Include the distance
+    },
+    to: {
+      name: string;
+      description: string;
+      id: string;
+      lat: string;
+      lng: string;
+      distance: number; // Include the distan
+    }
+  ) => {
+    setFromAddress(from);
+    setToAddress(to);
+  };
 
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => {
@@ -34,6 +72,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     markersRef.current = markersRef.current.filter(
       (marker) => marker === userLocationMarkerRef.current
     ); // Keep only the user location marker
+    setSelectedLocation(null); // Clear selected location
   };
 
   const clearMap = () => {
@@ -49,15 +88,17 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   const getCurrentLocation = async () => {
     if (googleMapsService) {
       try {
-        GoogleMapsService.getInstance()
-          .getCurrentLocation()
-          .then((location) => {
-            setUserLocation(location);
-          })
-          .catch((err) =>
-            console.error('Error fetching current location:', err)
-          );
-        return location;
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(async (position) => {
+            const currentLocation = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            };
+
+            setSelectedLocation(currentLocation);
+            return location;
+          });
+        }
       } catch (error) {
         console.error('Error getting current location:', error);
       }
@@ -164,7 +205,10 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
           title: 'You are here!',
           content: UserLocationIcon,
         });
+
         markersRef.current.push(userMarker);
+        setSelectedLocation(currentLocation); // Update selected location in context
+
         userLocationMarkerRef.current = userMarker; // Update the reference
       });
     }
@@ -189,11 +233,15 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     <MapContext.Provider
       value={{
         googleMapsService,
+        selectedLocation,
         setRouteMarker,
+        updateAddresses,
         mapInstance,
         setUserLocationMarker,
         getCurrentLocation,
         distanceInKm,
+        fromAddress,
+        toAddress,
         clearMarkers,
       }}
     >
