@@ -3,7 +3,6 @@
 import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
-import BottomBar from '@/app/components/layout/bottom-bar';
 import TransactionData from '@/app/config/mock/walle-history.json';
 import TransactionItem from '@/app/components/items/transaction-item';
 import SideNav from '@/app/components/navbars/side-nav';
@@ -11,8 +10,8 @@ import SideNav from '@/app/components/navbars/side-nav';
 export default function Wallet(): JSX.Element {
   const router = useRouter();
   return (
-    <div className="w-full flex flex-col flex-grow h-screen">
-      <div className="relative p-6 w-full flex flex-col flex-grow h-screen">
+    <div className="w-full flex flex-col dark:bg-dark1 mb-16">
+      <div className="relative p-6 w-full flex flex-col">
         <Navbar
           title="Wallet"
           hasChildNode={false}
@@ -47,7 +46,7 @@ export default function Wallet(): JSX.Element {
             </button>
           </div>
         </div>
-        <div className="flex flex-row justify-between items-center">
+        <div className="flex flex-row justify-between h-full dark:bg-dark1 items-center">
           <span className="font-bold">Transaction History</span>
           <span
             className="font-semibold text-yellow-400 cursor-pointer"
