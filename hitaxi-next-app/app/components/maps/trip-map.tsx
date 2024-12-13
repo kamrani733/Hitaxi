@@ -7,6 +7,7 @@ import { BackTripIcon } from '../svgs';
 import YourMoodModal from '../modals/your-mood-modal';
 import RateDriverModal from '../modals/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
+import ArrivedTripModal from '../modals/arrived-modal';
 
 type Location = {
   lat: number;
@@ -19,8 +20,11 @@ type Location = {
 export default function TripMap() {
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
     useMap(); // Access the GoogleMapsService from context
-
+  const [arrivedModalIsOpen, setarrivedModalIsOpen] = useState(true);
   // Mock Data
+  const handleCloseArrivedModal = () => {
+    setarrivedModalIsOpen(false);
+  };
   const locations: Location[] = mockLocations;
   const driver = mockDriver;
 
@@ -55,6 +59,7 @@ export default function TripMap() {
   const goBackHandler = () => {
     console.log('Has not connected yet');
   };
+
   useEffect(() => {
     const setRoute = async () => {
       if (!googleMapsService || !setRouteMarker) return;
@@ -82,7 +87,11 @@ export default function TripMap() {
       /> */}
       {/* <RateDriverModal Driver={driver} /> */}
       {/* <YourMoodModal /> */}
-      <TipForDriverModal Driver={driver} startNumber={3} />
+      {/* <TipForDriverModal Driver={driver} startNumber={3} /> */}
+      <ArrivedTripModal
+        isOpen={arrivedModalIsOpen}
+        onCloseModal={handleCloseArrivedModal}
+      />
     </div>
   );
 }
