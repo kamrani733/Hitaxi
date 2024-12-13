@@ -6,6 +6,7 @@ import mockDriver from '@/public/mock_data/driver.json';
 import { BackTripIcon } from '../svgs';
 import YourMoodModal from '../modals/your-mood-modal';
 import RateDriverModal from '../modals/rate-driver-modal';
+import TipForDriverModal from '../modals/tip-for-driver-modal';
 
 type Location = {
   lat: number;
@@ -79,8 +80,9 @@ export default function TripMap() {
         ToAddress={locations[1]}
         DistanceInKm={4.5}
       /> */}
-      <RateDriverModal Driver={driver} />
+      {/* <RateDriverModal Driver={driver} /> */}
       {/* <YourMoodModal /> */}
+      <TipForDriverModal Driver={driver} startNumber={3} />
     </div>
   );
 }

@@ -13,31 +13,22 @@ type Driver = {
   img: string;
 };
 
-type TripToDestinationModalProp = {
+type RateDriverModalPrip = {
   Driver: Driver;
 };
 
-export default function TripToDestinationModal({
-  Driver,
-}: TripToDestinationModalProp) {
-  const [review, setReview] = useState('');
+export default function RateDriverModal({ Driver }: RateDriverModalPrip) {
   const [rating, setRating] = useState(0);
-
-  const handleReviewChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setReview(e.target.value);
-  };
 
   const handleStarClick = (stars: number) => {
     setRating(stars);
   };
 
   const submitHandler = () => {
-    console.log('Submitting review:', review);
     console.log('Rating:', rating);
   };
 
   const cancelHandler = () => {
-    setReview('');
     setRating(0);
   };
 
