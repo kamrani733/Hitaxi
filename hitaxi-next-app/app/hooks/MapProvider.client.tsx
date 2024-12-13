@@ -63,6 +63,14 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     setToAddress(to);
   };
 
+  const setCurrentLocation = (location: {
+    lat: number;
+    lng: number;
+    id: string;
+  }) => {
+    setSelectedLocation(location);
+  };
+
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => {
       if (marker !== userLocationMarkerRef.current) {
@@ -110,10 +118,10 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     fromAddress: { lat: number; lng: number },
     toAddress: { lat: number; lng: number }
   ) => {
+    console.log(mapInstance.current, googleMapsService);
     if (!mapInstance.current || !googleMapsService) return;
     // Remove previous markers
     clearMarkers();
-
     const google = await googleMapsService.loadGoogleMaps();
     if (!google) return;
 
@@ -222,7 +230,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         console.error('Google Maps API failed to load.');
         return;
       }
-
       setGoogleMapsService(service); // Only set after it's loaded
     };
 
@@ -243,6 +250,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         fromAddress,
         toAddress,
         clearMarkers,
+        setCurrentLocation,
       }}
     >
       {children}

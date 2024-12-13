@@ -35,7 +35,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [clearMap, setClearMap] = useState(false);
   const [isMapInitialized, setIsMapInitialized] = useState(false);
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     googleMapsService,
@@ -103,16 +102,12 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         mapTypeId: 'roadmap',
         streetViewControl: false,
         mapTypeControl: false,
-        zoomControl: false,
+        zoomControl: true,
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
 
-      const map = new google.maps.Map(
-        mapContainerRef.current as HTMLElement,
-        mapOptions
-      );
-
+      const map = new google.maps.Map(mapInstance.current, mapOptions);
       mapInstance.current = map;
       if (!paramLat) setUserLocationMarker();
       setIsMapInitialized(true); // Set the map as initialized
@@ -155,7 +150,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   };
   return (
     <>
-      <div id="map" ref={mapContainerRef} className="h-screen w-full">
+      <div id="map" ref={mapInstance} className="h-screen w-full">
         {showRouteModal &&
           currentLocation.description != '' &&
           toAddress.distance != 0 && (
