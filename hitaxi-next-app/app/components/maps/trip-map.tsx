@@ -105,8 +105,7 @@ export default function TripMap() {
         />
       )}
       {currentModal === 'arrived' && (
-        // <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
-        <DriverIsArrivingModal Driver={driver} remainingTime={2.5} />
+        <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
       )}
       {currentModal === 'mood' && (
         <YourMoodModal Driver={driver} onSubmit={closeModal} />
