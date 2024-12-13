@@ -127,6 +127,19 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     setUserLocationMarker,
   ]);
 
+  useEffect(() => {
+    if (isMapInitialized) {
+      if (mapInstance.current) {
+        if (location)
+          mapInstance.current.setCenter({
+            lat: location.lat,
+            lng: location.lng,
+          });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMapInitialized, recenterView]);
+
   const fetchPlaceDetails = async () => {
     if (googleMapsService) {
       const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(

@@ -12,8 +12,8 @@ export default function TripMap() {
 
   // Mock locations
   const locations: Location[] = [
-    { lat: 35.7730021, lng: 51.4895794 },
-    { lat: 35.7730021, lng: 51.49 },
+    { lat: 51.165691, lng: 10.451526 },
+    { lat: 51.165691, lng: 10.471526 },
   ];
 
   useEffect(() => {
