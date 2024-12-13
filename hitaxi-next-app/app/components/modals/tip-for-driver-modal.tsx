@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { StarIcon } from '../svgs';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 type Driver = {
   name: string;
@@ -24,9 +25,10 @@ export default function TipForDriverModal({
   startNumber,
   onSubmit,
 }: TipForDriverModalProp) {
-  const [tip, setTip] = useState(0);
+  // Set the default tip to 2
+  const [tip, setTip] = useState(2); // Change this line to set the default tip
+  const router = useRouter();
 
-  // Unified handler for both Cancel and Submit buttons
   const handleSubmit = (action: 'cancel' | 'submit') => {
     if (action === 'submit') {
       console.log('Rating:', tip);
@@ -34,12 +36,14 @@ export default function TipForDriverModal({
       console.log('User canceled the mood submission.');
       setTip(0);
     }
+    router.push('/home');
     onSubmit(); // Pass the selected mood on submit
   };
 
   const handleStarClick = (stars: number) => {
     setTip(stars);
   };
+
   return (
     <div className="max-w-screen-sm bottom-0 rounded-t-3xl z-50 gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
       <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" />
@@ -80,7 +84,7 @@ export default function TipForDriverModal({
         Wow {startNumber} Star!
       </p>
       <p className="text-dark8 text-small text-center">
-        Do you want to add additional tip for {Driver.name}?
+        Do you want to add an additional tip for {Driver.name}?
       </p>
       <div className="flex justify-center gap-2 my-2">
         {[2, 4, 6, 8].map((selectedTip) => (
@@ -88,12 +92,12 @@ export default function TipForDriverModal({
             key={selectedTip}
             onClick={() => handleStarClick(selectedTip)}
             className={`text-lg font-bold h-14 mx-2 shrink-0 px-4 border-primary border rounded-3xl ${
-              tip == selectedTip
+              tip === selectedTip
                 ? 'text-dark3 bg-primary'
                 : 'text-light1 bg-transparent'
             }`}
           >
-            {tip}$
+            {selectedTip}$
           </button>
         ))}
       </div>
