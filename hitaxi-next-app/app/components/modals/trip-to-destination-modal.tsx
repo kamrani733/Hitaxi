@@ -7,8 +7,8 @@ import CustomLocation from '../maps/custom-location';
 type Address = {
   name: string;
   description: string;
-  lat: string;
-  lng: string;
+  lat: number;
+  lng: number;
   id: string;
 };
 
@@ -20,7 +20,7 @@ type Driver = {
   id: string;
 };
 
-type RouteModalProps = {
+type TripToDestinationModalProp = {
   FromAddress: Address;
   ToAddress: Address;
   DistanceInKm: number;
@@ -28,21 +28,17 @@ type RouteModalProps = {
   toggleAddressInput: () => void;
 };
 
-export default function RouteModal({
+export default function TripToDestinationModal({
   FromAddress,
   ToAddress,
   DistanceInKm,
   Driver,
   toggleAddressInput,
-}: RouteModalProps) {
+}: TripToDestinationModalProp) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <form
-        className="max-w-screen-sm rounded-t-3xl gap-1 w-full bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100"
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
-      >
+      <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
+        {' '}
         <div
           className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
           onClick={toggleAddressInput}
@@ -104,7 +100,7 @@ export default function RouteModal({
         >
           Continue to Navigate
         </button>
-      </form>
+      </div>
     </div>
   );
 }

@@ -1,20 +1,29 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/hooks/MapProvider.client';
+import TripToDestinationModal from '../modals/trip-to-destination-modal';
+import mockLocations from '@/public/mock_data/trip.json';
+import mockDriver from '@/public/mock_data/driver.json';
 
 type Location = {
   lat: number;
   lng: number;
+  id: string;
+  name: string;
+  description: string;
 };
 
 export default function TripMap() {
+  const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
     useMap(); // Access the GoogleMapsService from context
 
-  // Mock locations
-  const locations: Location[] = [
-    { lat: 51.165691, lng: 12.451526 },
-    { lat: 51.165691, lng: 10.45226 },
-  ];
+  const toggleExpand = () => {
+    setExpandTripInfo((prev) => !prev); // Fix toggle logic
+  };
+
+  // Mock Data
+  const locations: Location[] = mockLocations;
+  const driver = mockDriver;
 
   useEffect(() => {
     const initializeMap = async () => {
@@ -48,7 +57,11 @@ export default function TripMap() {
     const setRoute = async () => {
       if (!googleMapsService || !setRouteMarker) return;
       clearMarkers();
-      await setRouteMarker(locations[0], locations[1]); // Set the route between two locations
+      await setRouteMarker(
+        { lat: locations[0].lat, lng: locations[0].lng },
+        { lat: locations[1].lat, lng: locations[1].lng },
+        true
+      ); // Set the route between two locations
     };
     setRoute();
   }, [clearMarkers, googleMapsService, locations, setRouteMarker]);
@@ -56,6 +69,13 @@ export default function TripMap() {
   return (
     <div className="h-screen max-w-screen-sm w-full">
       <div ref={mapInstance} className="w-full h-full" />
+      <TripToDestinationModal
+        Driver={driver}
+        FromAddress={locations[0]}
+        ToAddress={locations[1]}
+        DistanceInKm={4.5}
+        toggleAddressInput={toggleExpand}
+      />
     </div>
   );
 }
