@@ -23,7 +23,7 @@ export default function YourMoodModal() {
   const [openModal, setOpenModal] = useState<boolean>(true);
   return (
     <SwipeDownDrawer open={openModal} setOpen={setOpenModal}>
-      <div className="m-auto max-w-[640px] w-full h-[650px] overflow-scroll scrollbar-hide flex flex-col items-center gap-6">
+      <div className="m-auto max-w-screen-sm w-full h-[650px] overflow-scroll scrollbar-hide flex flex-col items-center gap-6">
         <h1 className="text-[24px]">Your Mood</h1>
         <SplitBorder />
         <div className="flex items-center justify-between w-full">

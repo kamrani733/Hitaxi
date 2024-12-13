@@ -4,6 +4,8 @@ import TripToDestinationModal from '../modals/trip-to-destination-modal';
 import mockLocations from '@/public/mock_data/trip.json';
 import mockDriver from '@/public/mock_data/driver.json';
 import { BackTripIcon } from '../svgs';
+import YourMoodModal from '../modals/your-mood-modal';
+import RateDriverModal from '../modals/rate-driver-modal';
 
 type Location = {
   lat: number;
@@ -71,12 +73,14 @@ export default function TripMap() {
       <BackTripIcon className="top-[3rem] cursor-pointer ml-4 z-100 fixed">
         <button className="w-full h-full" onClick={goBackHandler}></button>
       </BackTripIcon>
-      <TripToDestinationModal
+      {/* <TripToDestinationModal
         Driver={driver}
         FromAddress={locations[0]}
         ToAddress={locations[1]}
         DistanceInKm={4.5}
-      />
+      /> */}
+      <RateDriverModal Driver={driver} />
+      {/* <YourMoodModal /> */}
     </div>
   );
 }

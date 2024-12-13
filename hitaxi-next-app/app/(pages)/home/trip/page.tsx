@@ -15,7 +15,6 @@ export default function Trip() {
   return (
     <div className="flex items-center justify-center">
       <TripMap />
-      <YourMoodModal />
     </div>
   );
 }
