@@ -1,0 +1,13 @@
+[
+  {
+    "img": "/img/friends/01.png",
+    "name": "Daniel Austin",
+    "phoneNumber": "+1-202-555-0161",
+    "years": 5,
+    "Trips": 25,
+    "Ratings": 4.8,
+    "MemberSince": "July 15, 2019",
+    "CarModel": "Mercedes-Benz E-Class",
+    "PlateNumber": "HSW 4736 XK"
+  }
+]
