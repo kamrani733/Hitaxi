@@ -15,23 +15,28 @@ type Driver = {
 
 type RateDriverModalPrip = {
   Driver: Driver;
+  onSubmit: () => void;
 };
 
-export default function RateDriverModal({ Driver }: RateDriverModalPrip) {
+export default function RateDriverModal({
+  Driver,
+  onSubmit,
+}: RateDriverModalPrip) {
   const [rating, setRating] = useState(0);
 
   const handleStarClick = (stars: number) => {
     setRating(stars);
   };
 
-  const submitHandler = () => {
-    console.log('Rating:', rating);
+  // Unified handler for both Cancel and Submit buttons
+  const handleSubmit = (action: 'cancel' | 'submit') => {
+    if (action === 'submit') {
+      console.log('User submitted their rating:', rating);
+    } else if (action === 'cancel') {
+      console.log('User canceled the mood submission.');
+    }
+    onSubmit(); // Pass the selected mood on submit
   };
-
-  const cancelHandler = () => {
-    setRating(0);
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
@@ -93,13 +98,13 @@ export default function RateDriverModal({ Driver }: RateDriverModalPrip) {
         {/* Action Buttons */}
         <section className="flex items-center justify-between gap-6 p-4 mb-6">
           <button
-            onClick={cancelHandler}
+            onClick={() => handleSubmit('cancel')}
             className="w-1/2 font-bold h-14 bg-dark4 text-light1 rounded-full"
           >
             Cancel
           </button>
           <button
-            onClick={submitHandler}
+            onClick={() => handleSubmit('submit')}
             className="w-1/2 h-14 font-bold bg-primary text-dark3 rounded-full"
           >
             Submit

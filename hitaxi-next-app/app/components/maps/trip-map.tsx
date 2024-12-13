@@ -20,11 +20,7 @@ type Location = {
 export default function TripMap() {
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
     useMap(); // Access the GoogleMapsService from context
-  const [arrivedModalIsOpen, setarrivedModalIsOpen] = useState(true);
-  // Mock Data
-  const handleCloseArrivedModal = () => {
-    setarrivedModalIsOpen(false);
-  };
+
   const locations: Location[] = mockLocations;
   const driver = mockDriver;
 
@@ -72,6 +68,26 @@ export default function TripMap() {
     };
     setRoute();
   }, [clearMarkers, googleMapsService, locations, setRouteMarker]);
+  const [currentModal, setCurrentModal] = useState<
+    'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null
+  >('trip');
+
+  // Handle modal transitions
+  const closeModal = () => {
+    if (currentModal === 'arrived') setCurrentModal('mood');
+    else if (currentModal === 'mood') setCurrentModal('rate');
+    else if (currentModal === 'rate') setCurrentModal('tip');
+    else if (currentModal === 'tip') setCurrentModal(null);
+  };
+
+  useEffect(() => {
+    if (currentModal === 'trip') {
+      const timer = setTimeout(() => {
+        setCurrentModal('arrived');
+      }, 10000); // Show "Arrived" modal after 10 seconds
+      return () => clearTimeout(timer);
+    }
+  }, [currentModal]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
@@ -79,19 +95,30 @@ export default function TripMap() {
       <BackTripIcon className="top-[3rem] cursor-pointer ml-4 z-100 fixed">
         <button className="w-full h-full" onClick={goBackHandler}></button>
       </BackTripIcon>
-      {/* <TripToDestinationModal
-        Driver={driver}
-        FromAddress={locations[0]}
-        ToAddress={locations[1]}
-        DistanceInKm={4.5}
-      /> */}
-      {/* <RateDriverModal Driver={driver} /> */}
-      {/* <YourMoodModal /> */}
-      {/* <TipForDriverModal Driver={driver} startNumber={3} /> */}
-      <ArrivedTripModal
-        isOpen={arrivedModalIsOpen}
-        onCloseModal={handleCloseArrivedModal}
-      />
+      {currentModal === 'trip' && (
+        <TripToDestinationModal
+          Driver={driver}
+          FromAddress={locations[0]}
+          ToAddress={locations[1]}
+          DistanceInKm={4.5}
+        />
+      )}
+      {currentModal === 'arrived' && (
+        <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
+      )}
+      {currentModal === 'mood' && (
+        <YourMoodModal Driver={driver} onSubmit={closeModal} />
+      )}
+      {currentModal === 'rate' && (
+        <RateDriverModal Driver={driver} onSubmit={closeModal} />
+      )}
+      {currentModal === 'tip' && (
+        <TipForDriverModal
+          Driver={driver}
+          startNumber={3}
+          onSubmit={closeModal}
+        />
+      )}
     </div>
   );
 }

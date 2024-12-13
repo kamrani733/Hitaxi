@@ -16,33 +16,30 @@ type Driver = {
 type TipForDriverModalProp = {
   Driver: Driver;
   startNumber: number;
+  onSubmit: () => void;
 };
 
 export default function TipForDriverModal({
   Driver,
   startNumber,
+  onSubmit,
 }: TipForDriverModalProp) {
-  const [review, setReview] = useState('');
-  const [rating, setRating] = useState(0);
+  const [tip, setTip] = useState(0);
 
-  const handleReviewChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setReview(e.target.value);
+  // Unified handler for both Cancel and Submit buttons
+  const handleSubmit = (action: 'cancel' | 'submit') => {
+    if (action === 'submit') {
+      console.log('Rating:', tip);
+    } else if (action === 'cancel') {
+      console.log('User canceled the mood submission.');
+      setTip(0);
+    }
+    onSubmit(); // Pass the selected mood on submit
   };
 
   const handleStarClick = (stars: number) => {
-    setRating(stars);
+    setTip(stars);
   };
-
-  const submitHandler = () => {
-    console.log('Submitting review:', review);
-    console.log('Rating:', rating);
-  };
-
-  const cancelHandler = () => {
-    setReview('');
-    setRating(0);
-  };
-
   return (
     <div className="max-w-screen-sm bottom-0 rounded-t-3xl z-50 gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
       <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" />
@@ -86,12 +83,12 @@ export default function TipForDriverModal({
         Do you want to add additional tip for {Driver.name}?
       </p>
       <div className="flex justify-center gap-2 my-2">
-        {[2, 4, 6, 8].map((tip) => (
+        {[2, 4, 6, 8].map((selectedTip) => (
           <button
-            key={tip}
-            onClick={() => handleStarClick(tip)}
+            key={selectedTip}
+            onClick={() => handleStarClick(selectedTip)}
             className={`text-lg font-bold h-14 mx-2 shrink-0 px-4 border-primary border rounded-3xl ${
-              rating == tip
+              tip == selectedTip
                 ? 'text-dark3 bg-primary'
                 : 'text-light1 bg-transparent'
             }`}
@@ -105,13 +102,13 @@ export default function TipForDriverModal({
       {/* Action Buttons */}
       <section className="flex items-center justify-between gap-6 p-4 mb-6">
         <button
-          onClick={cancelHandler}
+          onClick={() => handleSubmit('cancel')}
           className="w-1/2 font-bold h-14 bg-dark4 text-light1 rounded-full"
         >
           No, Thanks!
         </button>
         <button
-          onClick={submitHandler}
+          onClick={() => handleSubmit('submit')}
           className="w-1/2 h-14 font-bold bg-primary text-dark3 rounded-full"
         >
           Pay Tip
