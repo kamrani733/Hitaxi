@@ -1,38 +1,43 @@
-
-import DateIcon from "@/public/svg/date-icon.svg";
+import DateIcon from '@/public/svg/date-icon.svg';
+import { DatePicker } from '@nextui-org/date-picker';
+import { CalendarDate, parseDate } from '@internationalized/date';
 
 type Props = {
   className?: string;
+  label?: string;
   name?: string;
   value?: string;
   placeholder?: string;
+  placeholderValue?: any;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   errors?: string;
 };
 
-export default function DateInput({
-    className,
-    name,
-    value,
-    placeholder,
-    onChange,
-    onBlur,
-    errors,
+export default function DateIn({
+  label,
+  className,
+  name,
+  value,
+  placeholder,
+  placeholderValue,
+  onChange,
+  onBlur,
+  errors,
 }: Props): JSX.Element {
   return (
-    <div className="flex flex-col items-center justify-center w-full">
-        <div className={`flex flex-row items-center justify-start space-x-3 py-3 px-5 bg-light2 dark:bg-dark2 rounded-xl w-full text-gray-900 dark:text-white ${errors?"border-red-500 border-[1px]": ""}`}>
-            <input 
-                className="bg-transparent border-0 font-semibold text-sm font-urbanist flex-grow focus:outline-none block calendar-invert appearance-none"
-                type="date" 
-                placeholder={placeholder}
-                onChange={onChange}
-                onBlur={onBlur}
-                name={name}
-                value={value}
-                />
+    <div className="flex flex-col items-center w-full">
+      <div
+        className={`flex flex-wrap text-sm md:flex-nowrap justify-center py-1 pl-2 md:mb-0 dark:bg-dark2 rounded-xl w-full text-gray-500 dark:text-white ${errors ? 'border-red-500 border-[1px]' : ''}`}
+      >
+        <div className="flex w-full text-gray-400 flex-wrap pl-2 pt-2 justify-center md:flex-nowrap mb-6 md:mb-0 ">
+          <DatePicker
+            label={'Date of birth'}
+            className=""
+            labelPlacement="outside-left"
+          />
         </div>
+      </div>
     </div>
   );
 }
