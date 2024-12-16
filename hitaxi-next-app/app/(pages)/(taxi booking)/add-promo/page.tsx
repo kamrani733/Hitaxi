@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 export default function AddPromo() {
   const router = useRouter();
   const handlePromoselection = () => {
-    router.push('/home/select-car');
+    router.push('/select-car');
   };
   return (
     <div className="flex flex-col gap-[24px] px-5 mb-5">
