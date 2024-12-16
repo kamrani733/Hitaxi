@@ -123,7 +123,7 @@ export default function TopUpWallet(): JSX.Element {
                 value={digit}
                 onChange={handleChange}
                 onKeyDown={handleKeyPress}
-                className="w-12 h-12 basis-1/4 border-2 bg-[#1F222A] border-gray-500 rounded-2xl flex justify-center items-center text-center text-[60px] hover:bg-gray-700"
+                className="w-12 h-12 border-2 bg-[#1F222A] border-gray-500 rounded-2xl flex justify-center items-center text-center text-[60px] hover:bg-gray-700"
                 autoFocus={index === 0}
               />
             ))}

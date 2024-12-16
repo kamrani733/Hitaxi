@@ -40,7 +40,7 @@ h1 {
     @apply bg-primary hover:bg-yellow-700 rounded-full text-dark1 font-semibold py-4 px-8 justify-center font-urbanist text-base text-center w-full shadow-primary;
   }
   .default-btn {
-    @apply bg-white hover:bg-slate-200 dark:bg-[#1F222A] dark:hover:bg-slate-900 w-full border-gray-200 dark:border-[#35383F] border-[1px] rounded-2xl font-semibold py-4 px-8 flex flex-row justify-center items-center font-urbanist text-base text-center;
+    @apply bg-white hover:bg-slate-200 dark:bg-[#1F222A] dark:hover:bg-slate-900 w-full border-gray-200 dark:border-[#35383F] border-[1px] rounded-full font-semibold py-4 px-8 flex flex-row justify-center items-center font-urbanist text-base text-center;
   }
 }
 /*
@@ -123,6 +123,52 @@ h1 {
   height: 60px; /* Increase this value as needed */
   line-height: 60px; /* Match line-height to center the text */
 }
+
 .no-scroll {
   overflow: hidden;
+}
+
+/* CSS file */
+.phone-input-dropdown {
+  background-color: black !important;
+  box-shadow: none !important;
+}
+
+.phone-input-flag {
+  border-radius: 0 !important; /* Optional: remove any border-radius */
+}
+
+/* Set background color for the search input */
+.phone-input-dropdown .search {
+  background-color: black !important; /* Set black background for search input */
+  color: white !important; /* Make text inside search input white */
+}
+
+/* Style for country list items */
+.phone-input-dropdown .country {
+  color: white !important; /* Set default text color for country list */
+}
+
+/* Hover effect for country list items */
+.phone-input-dropdown .country:hover {
+  color: white !important; /* Ensure text stays white on hover */
+  background-color: #333 !important; /* Add dark background on hover */
+}
+
+/* Style for the selected country (when it's selected) */
+.phone-input-dropdown .country[aria-selected='true'] {
+  background-color: white !important; /* Set background color for selected country */
+  color: black !important; /* Ensure text stays white for selected country */
+}
+
+.react-tel-input .form-control {
+  width: 100% !important;
+  height: 15px;
+  background-color: transparent !important; /* Override to transparent */
+  color: white !important; /* Adjust for light mode text color */
+  border: none !important;
+}
+
+.react-tel-input .country-list {
+  color: black;
 }
