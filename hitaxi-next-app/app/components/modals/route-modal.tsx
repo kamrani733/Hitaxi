@@ -41,7 +41,7 @@ export default function RouteModal({
   };
 
   const handleSubmitRoute = () => {
-    router.push('/home/add-promo');
+    router.push('/add-promo');
   };
 
   const handleComplete = async (
