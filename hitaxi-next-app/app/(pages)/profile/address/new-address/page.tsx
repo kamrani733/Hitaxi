@@ -4,10 +4,27 @@ import CustomBT from '@/app/components/common/Button/Custom-BT';
 import Navbar from '@/app/components/layout/navbar';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import NewAddressModal from '@/app/components/modals/new-address-modal';
-import { useState } from 'react';
-
+import { useEffect, useState } from 'react';
+import { useMap } from '@/app/hooks/MapProvider.client';
+import CustomLocation from '@/app/components/maps/custom-location';
+type Address = {
+  name: string;
+  description: string;
+  lat: string;
+  lng: string;
+  id: string;
+};
 export default function Page() {
-  const [openMobileModal, setOpenMobileModal] = useState<boolean>(true);
+  const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
+  const { selectedLocation, googleMapsService, getCurrentLocation } = useMap();
+  const handleAddAddress = (Address: Address) => {
+    setOpenMobileModal(true);
+  };
+  useEffect(() => {
+    if (!googleMapsService) return;
+    if (!selectedLocation) getCurrentLocation();
+  }, [getCurrentLocation, googleMapsService, selectedLocation]);
+
   return (
     <>
       <Navbar
@@ -24,7 +41,12 @@ export default function Page() {
           title="Address Detail"
         />
       </div>
-
+      {selectedLocation && (
+        <CustomLocation
+          address={selectedLocation}
+          onComplete={handleAddAddress}
+        />
+      )}
       <NewAddressModal
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}

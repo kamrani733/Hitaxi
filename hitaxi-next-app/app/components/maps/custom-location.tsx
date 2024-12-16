@@ -15,10 +15,15 @@ type Props = {
 };
 
 export default function CustomLocation({ address, onComplete }: Props) {
-  const { googleMapsService } = useMap();
-  const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const mapInstance = useRef<google.maps.Map | null>(null);
+  const {
+    googleMapsService,
+    AddCustomLocationMarker,
+    mapInstance,
+    clearMarkers,
+  } = useMap();
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const isNewAddressInPath = window.location.pathname.includes('new-address');
   const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(
     null
   );
@@ -77,9 +82,10 @@ export default function CustomLocation({ address, onComplete }: Props) {
 
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
-
+      if (isNewAddressInPath) AddCustomLocationMarker(address);
       map.addListener('click', async (event: google.maps.MapMouseEvent) => {
         if (event.latLng) {
+          clearMarkers();
           const clickedLatLng = event.latLng;
           const lat = clickedLatLng.lat();
           const lng = clickedLatLng.lng();
@@ -88,12 +94,26 @@ export default function CustomLocation({ address, onComplete }: Props) {
             currentMarkerRef.current.setMap(null);
           }
 
-          const marker = new google.maps.Marker({
-            position: clickedLatLng,
-            map: map,
-            title: 'Selected Location',
-          });
-          currentMarkerRef.current = marker;
+          if (!isNewAddressInPath) {
+            const marker = new google.maps.Marker({
+              position: clickedLatLng,
+              map: map,
+              title: 'Selected Location',
+            });
+            currentMarkerRef.current = marker;
+          } else {
+            const { AdvancedMarkerElement }: any =
+              await google.maps.importLibrary('marker');
+            const UserLocationIcon = document.createElement('img');
+            UserLocationIcon.src = '/svg/address/add-address-icon.svg';
+            const marker = new AdvancedMarkerElement({
+              map: mapInstance.current,
+              position: { lat, lng },
+              title: 'You are here!',
+              content: UserLocationIcon,
+            });
+            currentMarkerRef.current = marker;
+          }
 
           const newAddress = await fetchPlaceDetails(lat, lng);
           if (newAddress) {
@@ -104,6 +124,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
     };
 
     initializeMap();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleMapsService, address]);
 
