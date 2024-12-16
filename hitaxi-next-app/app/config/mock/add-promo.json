@@ -1,0 +1,27 @@
+[
+  {
+    "title": "Special 25% Off",
+    "description": "Special promo only today!",
+    "img": "/svg/promo/promo25.svg"
+  },
+  {
+    "title": "Discount 30% Off",
+    "description": "New user special promo",
+    "img": "/svg/promo/promo30.svg"
+  },
+  {
+    "title": "Special 20% Off",
+    "description": "Special promo only today!",
+    "img": "/svg/promo/promo20.svg"
+  },
+  {
+    "title": "Discount 40% Off",
+    "description": "Special promo only valid today",
+    "img": "/svg/promo/promo40.svg"
+  },
+  {
+    "title": "Discount 35% Off",
+    "description": "Special promo only today!",
+    "img": "/svg/promo/promo35.svg"
+  }
+]
