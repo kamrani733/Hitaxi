@@ -5,7 +5,7 @@ export default function AuthLayout({
 }>): JSX.Element {
   return (
     <div className=" max-w-screen-sm flex-grow flex flex-col w-full">
-      <div className="flex-grow w-full">{children}</div>
+      <div className="flex-grow w-full ">{children}</div>
     </div>
   );
 }
