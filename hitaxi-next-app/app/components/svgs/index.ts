@@ -30,3 +30,4 @@ export { default as CallIcon } from '@/public/svg/trip/call-icon.svg';
 export { default as TripChatIcon } from '@/public/svg/trip/chat-icon.svg';
 export { default as BackTripIcon } from '@/public/svg/trip/back-icon.svg';
 export { default as CancelIcon } from '@/public/svg/trip/cancel-icon.svg';
+export { default as AddAdressIcon } from '@/public/svg/address/add-address-icon.svg';

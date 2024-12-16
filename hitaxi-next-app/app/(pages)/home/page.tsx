@@ -105,7 +105,6 @@ const Home: React.FC = () => {
   };
 
   const handleSubmit = async () => {
-    console.log('Attempting to submit addresses:', { fromAddress, toAddress });
     setLocationInputVisible(true);
 
     if (!toAddress || !fromAddress) {

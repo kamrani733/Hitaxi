@@ -1,5 +1,4 @@
 import CustomBT from '@/app/components/common/Button/Custom-BT';
-import PromoCodeInput from '@/app/components/forms/promo-code-input';
 import Navbar from '@/app/components/layout/navbar';
 import Container from '@/app/components/select-car/container';
 

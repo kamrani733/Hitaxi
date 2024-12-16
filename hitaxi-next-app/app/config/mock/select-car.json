@@ -1,0 +1,20 @@
+[
+  {
+    "title": "Bike",
+    "nearbies": 7,
+    "img": "/svg/car/bike.svg",
+    "value": "$10.00"
+  },
+  {
+    "title": "Standard",
+    "nearbies": 9,
+    "img": "/svg/car/standard.svg",
+    "value": "$20.00"
+  },
+  {
+    "title": "Premium",
+    "nearbies": 7,
+    "img": "/svg/car/premium.svg",
+    "value": "$30.00"
+  }
+]

@@ -50,7 +50,6 @@ export default function RouteModal({
   ) => {
     let newFromAddress = fromAddress;
     let newToAddress = toAddress;
-
     if (type === 'from') {
       newFromAddress = updatedAddress;
       setFromAddress(updatedAddress);
@@ -79,7 +78,7 @@ export default function RouteModal({
     if (googleMapsService) {
       if (setRouteMarker) {
         clearMarkers();
-        await setRouteMarker(fromAddress, toAddress); // Call setMarker if it's available
+        await setRouteMarker(newFromAddress, newToAddress); // Call setMarker if it's available
       } else {
         console.error('setMarker function is not available');
       }

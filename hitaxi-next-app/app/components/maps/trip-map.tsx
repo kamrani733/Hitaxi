@@ -39,11 +39,10 @@ export default function TripMap() {
         mapTypeId: 'roadmap',
         streetViewControl: false,
         mapTypeControl: false,
-        zoomControl: true,
+        zoomControl: false,
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
-      console.log(mapOptions);
 
       const map = new google.maps.Map(mapInstance.current, mapOptions);
       mapInstance.current = map;
