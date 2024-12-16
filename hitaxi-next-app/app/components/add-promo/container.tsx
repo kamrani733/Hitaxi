@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { PromoCard } from './item';
-import { AddPromoOptions } from '@/app/core/constants/add-promo-options';
+import AddPromoOptions from '@/app/config/mock/add-promo.json';
 
 export default function Container() {
 
