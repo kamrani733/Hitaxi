@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   title: 'HiTaxi',
   description:
     'Your friendly and reliable daily taxi service for seamless, safe, and affordable rides.',
+  icons: { icon: '/img/favicon.png' },
 };
 
 export default function RootLayout({
