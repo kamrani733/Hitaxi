@@ -1,7 +1,6 @@
 'use client';
 
 import Barcode from 'react-barcode';
-import Navbar from '@/app/components/layout/navbar';
 import ReceiptOption from '@/app/components/menu/receipt-option';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -10,8 +9,6 @@ import ReceiptData from '@/app/config/mock/e-receipt.json';
 import StarIcon from '@/public/svg/star-icon.svg';
 import CopyIcon from '@/public/svg/copy-icon.svg';
 import ArrowLeftIcon from '@/public/svg/arrow-left.svg';
-import TaxiIcon from '@/public/img/favicon.png';
-import SearchIcon from '@/public/svg/search-icon.svg';
 import MoreCircleIcon from '@/public/svg/more-circle-icon.svg';
 import Image from 'next/image';
 

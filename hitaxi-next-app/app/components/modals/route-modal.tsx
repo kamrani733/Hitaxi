@@ -6,6 +6,7 @@ import CustomLocation from '../maps/custom-location';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import { useMap } from '@/app/hooks/MapProvider.client';
 import { isEqual } from 'lodash';
+import { useRouter } from 'next/navigation';
 type Address = {
   name: string;
   description: string;
@@ -33,10 +34,14 @@ export default function RouteModal({
   const [fromAddress, setFromAddress] = useState<Address>(initialFromAddress);
   const [toAddress, setToAddress] = useState<Address>(initialToAddress);
   const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
-
+  const router = useRouter();
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
+  };
+
+  const handleSubmitRoute = () => {
+    router.push('/home/add-promo');
   };
 
   const handleComplete = async (
@@ -157,6 +162,7 @@ export default function RouteModal({
         </div>
         <button
           type="submit"
+          onClick={handleSubmitRoute}
           className="bg-primary rounded-full font-bold p-4 w-full dark:text-dark1"
         >
           Continue to Navigate

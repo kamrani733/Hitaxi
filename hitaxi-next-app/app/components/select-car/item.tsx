@@ -18,7 +18,6 @@ export const SelectCarCard = ({
   img: ReactElement;
   id: number;
 }) => {
-  const { t } = useTranslation();
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
       <div className="w-full h-[80px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] flex px-[20px] py-[18px] justify-between items-center">
