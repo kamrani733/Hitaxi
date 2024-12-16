@@ -133,7 +133,7 @@ export default function ChatDetail(): JSX.Element {
               onChange={handleInputChange}
               onKeyDown={handleInputKeyPress}
               placeholder="Message..."
-              className="px-5 pr-12 py-5 h-[56px] rounded-xl bg-[#1F222A] text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 focus:bg-[#FEBB1B14]"
+              className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50  text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
             />
             <label
               htmlFor="image-upload"
