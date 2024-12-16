@@ -1,25 +1,30 @@
 [
   {
+    "id": "1",
     "title": "Special 25% Off",
     "description": "Special promo only today!",
     "img": "/svg/promo/promo25.svg"
   },
   {
+    "id": "2",
     "title": "Discount 30% Off",
     "description": "New user special promo",
     "img": "/svg/promo/promo30.svg"
   },
   {
+    "id": "3",
     "title": "Special 20% Off",
     "description": "Special promo only today!",
     "img": "/svg/promo/promo20.svg"
   },
   {
+    "id": "4",
     "title": "Discount 40% Off",
     "description": "Special promo only valid today",
     "img": "/svg/promo/promo40.svg"
   },
   {
+    "id": "5",
     "title": "Discount 35% Off",
     "description": "Special promo only today!",
     "img": "/svg/promo/promo35.svg"

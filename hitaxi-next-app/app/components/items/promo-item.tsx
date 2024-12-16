@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { useTranslation } from 'react-i18next';
 
 export const PromoCard = ({
   title,
@@ -9,16 +8,26 @@ export const PromoCard = ({
   status,
   img,
   id,
+  handleSelectPromo,
 }: {
   title: string;
   description: string;
   status?: boolean;
   img: string;
-  id: number;
+  id: string;
+  handleSelectPromo: (
+    title: string,
+    id: string,
+    description: string,
+    img: string
+  ) => void; // Update function type
 }) => {
-  const { t } = useTranslation();
   return (
-    <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
+    <label
+      htmlFor={`input_${id.toString()}`}
+      className="cursor-pointer"
+      onClick={() => handleSelectPromo(title, description, img, id)} // Pass dynamic values
+    >
       <div className="w-full h-[80px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] flex px-[20px] py-[18px] justify-between items-center">
         <div className="flex items-center gap-[12px]">
           <Image src={img} width={50} height={50} alt="" />
