@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import { setItem } from '@/app/core/utils/storage.service';
+import React, { useState, useEffect } from 'react';
 
 const GeoLocationPicker = () => {
   const [location, setLocation] = useState<{
@@ -12,14 +13,28 @@ const GeoLocationPicker = () => {
   });
   const [error, setError] = useState<string | null>(null);
 
+  // Check localStorage on component mount to autofill location
+  useEffect(() => {
+    const savedLocation = localStorage.getItem('userLocation');
+    if (savedLocation) {
+      const parsedLocation = JSON.parse(savedLocation);
+      setLocation(parsedLocation);
+    }
+  }, []);
+
+  // Function to get geolocation
   const getLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setLocation({
+          const newLocation = {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
-          });
+          };
+          setLocation(newLocation);
+
+          // Save location to localStorage
+          setItem('userLocation', newLocation);
           setError(null);
         },
         (err) => {
@@ -45,22 +60,14 @@ const GeoLocationPicker = () => {
 
       {location.latitude && location.longitude ? (
         <div className="mt-2">
-          <p>
-            <strong>Latitude:</strong> {location.latitude}
-          </p>
-          <p>
-            <strong>Longitude:</strong> {location.longitude}
-          </p>
+          <p>Latitude:{location.latitude}</p>
+          <p>Longitude:{location.longitude}</p>
         </div>
       ) : (
         <p>No location selected yet.</p>
       )}
 
-      {error && (
-        <p className="mt-2 text-red-500">
-          <strong>Error:</strong> {error}
-        </p>
-      )}
+      {error && <p className="mt-2 text-red-500">Error:{error}</p>}
     </div>
   );
 };
