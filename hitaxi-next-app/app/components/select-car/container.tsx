@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { SelectCarOptions } from '@/app/core/constants/select-car-options';
+import SelectCarOptions from '@/app/config/mock/select-car.json';
 import { SelectCarCard } from './item';
 import PromoCodeInput from '../forms/promo-code-input';
 import AddIcon from '@/public/svg/car/add.svg';
