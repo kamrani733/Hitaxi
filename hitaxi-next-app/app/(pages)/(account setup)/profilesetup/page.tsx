@@ -140,8 +140,9 @@ export default function ProfileSetup(): JSX.Element {
           />
 
           <DateInput
-            className="w-full bg-black text-white"
+            className="w-full"
             name="dateOfBirth"
+            placeholder="Date of Birth"
             value={formik.values.dateOfBirth}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}

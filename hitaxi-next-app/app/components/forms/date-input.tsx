@@ -2,9 +2,11 @@ import { useState } from 'react';
 
 type Props = {
   className?: string;
+  label?: string;
   name?: string;
   value?: string;
   placeholder?: string;
+  placeholderValue?: any;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   errors?: string;

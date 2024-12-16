@@ -41,7 +41,6 @@ export default function PhoneNumberInput({
           value={phoneNumber}
           onChange={handlePhoneChange}
           onBlur={onBlur}
-          inputClass="phone-input" // Apply input-specific styles
           dropdownClass="phone-input-dropdown" // Apply dropdown-specific styles
           containerClass="phone-container"
           inputStyle={{
