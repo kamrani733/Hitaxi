@@ -1,3 +1,5 @@
+import { useMap } from '@/app/hooks/MapProvider.client';
+import { useAmp } from 'next/amp';
 import React, { useEffect } from 'react';
 
 interface LocationPermissionHandlerProps {
@@ -11,6 +13,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
   setModalOpen,
   setBannerVisible,
 }) => {
+  const { setCurrentLocation } = useMap();
   useEffect(() => {
     const checkLocationPermission = async () => {
       // Check current permissions (if supported)
@@ -53,6 +56,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           };
+          setCurrentLocation(location);
           setLocation(location);
           setModalOpen(false);
           setBannerVisible(false);
@@ -92,6 +96,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           });
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setLocation, setModalOpen, setBannerVisible]);
 
   return null;

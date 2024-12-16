@@ -2,7 +2,7 @@
 
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import Navbar from '@/app/components/layout/navbar';
-import LogoutModal from '@/app/components/common/modal/gogout-modal';
+import LogoutModal from '@/app/components/common/modal/logout-modal';
 import NewAddressModal from '@/app/components/modals/new-address-modal';
 import { useState } from 'react';
 

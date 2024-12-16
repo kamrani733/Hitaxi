@@ -1,0 +1,16 @@
+[
+  {
+    "lat": 51.165691,
+    "lng": 12.451526,
+    "id": "first-loc-id",
+    "name": "My Current Location",
+    "description": "35 OaK Ave. "
+  },
+  {
+    "lat": 51.165691,
+    "lng": 11.451526,
+    "id": "first-loc-id",
+    "name": "Soft Bank Building",
+    "description": "26 State OaK Ave. "
+  }
+]

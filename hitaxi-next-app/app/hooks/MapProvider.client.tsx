@@ -63,6 +63,14 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     setToAddress(to);
   };
 
+  const setCurrentLocation = (location: {
+    lat: number;
+    lng: number;
+    id: string;
+  }) => {
+    setSelectedLocation(location);
+  };
+
   const clearMarkers = () => {
     markersRef.current.forEach((marker) => {
       if (marker !== userLocationMarkerRef.current) {
@@ -108,12 +116,12 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
   // Function to set route markers
   const setRouteMarker = async (
     fromAddress: { lat: number; lng: number },
-    toAddress: { lat: number; lng: number }
+    toAddress: { lat: number; lng: number },
+    isTripRouter: boolean = false // Default value is set here
   ) => {
     if (!mapInstance.current || !googleMapsService) return;
     // Remove previous markers
     clearMarkers();
-
     const google = await googleMapsService.loadGoogleMaps();
     if (!google) return;
 
@@ -123,7 +131,9 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       await google.maps.importLibrary('marker');
 
     const originLocationIcon = document.createElement('img');
-    originLocationIcon.src = '/svg/origin-icon.svg';
+    isTripRouter
+      ? (originLocationIcon.src = '/svg/trip/trip-origin-icon.svg')
+      : (originLocationIcon.src = '/svg/trip/origin-icon.svg');
     const originMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
       position: fromLatLng,
@@ -132,7 +142,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     const destinationLocationIcon = document.createElement('img');
-    destinationLocationIcon.src = '/svg/destination-icon.svg';
+    destinationLocationIcon.src = '/svg/trip/destination-icon.svg';
     const destinationMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
       position: toLatLng,
@@ -222,7 +232,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         console.error('Google Maps API failed to load.');
         return;
       }
-
       setGoogleMapsService(service); // Only set after it's loaded
     };
 
@@ -243,6 +252,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         fromAddress,
         toAddress,
         clearMarkers,
+        setCurrentLocation,
       }}
     >
       {children}
