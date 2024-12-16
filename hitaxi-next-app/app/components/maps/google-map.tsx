@@ -60,7 +60,6 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     }
     if (paramId && setRouteMarker) {
       if (setRouteMarker) {
-        console.log(fromAddress, toAddress);
         await setRouteMarker(
           {
             lat: parseFloat(fromAddress.lat),
@@ -102,7 +101,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         mapTypeId: 'roadmap',
         streetViewControl: false,
         mapTypeControl: false,
-        zoomControl: true,
+        zoomControl: false,
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
