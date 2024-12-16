@@ -23,7 +23,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
   } = useMap();
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
-  const isNewAddressInPath = window.location.pathname.includes('new-address');
+  const isNewAddressInPath = window.location.pathname.includes('profile');
   const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(
     null
   );
@@ -146,7 +146,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
             isButtonDisabled ? 'bg-gray-400' : 'bg-primary text-white'
           }`}
         >
-          Finish
+          {isNewAddressInPath ? 'Add' : 'Finish'}
         </button>
       )}
     </div>

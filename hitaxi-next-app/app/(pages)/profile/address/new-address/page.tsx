@@ -17,7 +17,7 @@ type Address = {
 export default function Page() {
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
   const { selectedLocation, googleMapsService, getCurrentLocation } = useMap();
-  const handleAddAddress = (Address: Address) => {
+  const handleAddAddressComplete = (Address: Address) => {
     setOpenMobileModal(true);
   };
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function Page() {
       {selectedLocation && (
         <CustomLocation
           address={selectedLocation}
-          onComplete={handleAddAddress}
+          onComplete={handleAddAddressComplete}
         />
       )}
       <NewAddressModal
