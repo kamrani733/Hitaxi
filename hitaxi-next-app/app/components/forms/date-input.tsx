@@ -1,43 +1,44 @@
-import DateIcon from '@/public/svg/date-icon.svg';
-import { DatePicker } from '@nextui-org/date-picker';
-import { CalendarDate, parseDate } from '@internationalized/date';
+import { useState } from 'react';
 
 type Props = {
   className?: string;
-  label?: string;
   name?: string;
   value?: string;
   placeholder?: string;
-  placeholderValue?: any;
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   errors?: string;
 };
 
-export default function DateIn({
-  label,
+export default function DateInput({
   className,
   name,
   value,
-  placeholder,
-  placeholderValue,
+  placeholder = 'Date of Birth',
   onChange,
   onBlur,
   errors,
 }: Props): JSX.Element {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
-    <div className="flex flex-col items-center w-full">
-      <div
-        className={`flex flex-wrap text-sm md:flex-nowrap justify-center py-1 pl-2 md:mb-0 dark:bg-dark2 rounded-xl w-full text-gray-500 dark:text-white ${errors ? 'border-red-500 border-[1px]' : ''}`}
-      >
-        <div className="flex w-full text-gray-400 flex-wrap pl-2 pt-2 justify-center md:flex-nowrap mb-6 md:mb-0 ">
-          <DatePicker
-            label={'Date of birth'}
-            className=""
-            labelPlacement="outside-left"
-          />
-        </div>
-      </div>
+    <div className={`flex flex-col w-full ${className}`}>
+      <input
+        type={isFocused ? 'date' : 'text'}
+        name={name}
+        value={value}
+        placeholder={isFocused ? '' : placeholder}
+        className={`w-full p-3 rounded-lg bg-light0 dark:text-light0 text-dark1 dark:bg-dark2 outline-none focus:border-none ${
+          errors ? 'border border-red-500' : 'border-none focus:ring-0'
+        }`}
+        onFocus={() => setIsFocused(true)}
+        onBlur={(e) => {
+          setIsFocused(false);
+          onBlur && onBlur(e);
+        }}
+        onChange={onChange}
+      />
+      {errors && <span className="text-red-500 text-sm">{errors}</span>}
     </div>
   );
 }

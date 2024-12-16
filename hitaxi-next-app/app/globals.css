@@ -123,6 +123,40 @@ h1 {
   height: 60px; /* Increase this value as needed */
   line-height: 60px; /* Match line-height to center the text */
 }
+
 .no-scroll {
   overflow: hidden;
+}
+
+/* CSS file */
+.phone-input-dropdown {
+  background-color: black !important;
+  box-shadow: none !important;
+}
+
+.phone-input-flag {
+  border-radius: 0 !important; /* Optional: remove any border-radius */
+}
+
+/* Set background color for the search input */
+.phone-input-dropdown .search {
+  background-color: black !important; /* Set black background for search input */
+  color: white !important; /* Make text inside search input white */
+}
+
+/* Style for country list items */
+.phone-input-dropdown .country {
+  color: white !important; /* Set default text color for country list */
+}
+
+/* Hover effect for country list items */
+.phone-input-dropdown .country:hover {
+  color: white !important; /* Ensure text stays white on hover */
+  background-color: #333 !important; /* Add dark background on hover */
+}
+
+/* Style for the selected country (when it's selected) */
+.phone-input-dropdown .country[aria-selected='true'] {
+  background-color: white !important; /* Set background color for selected country */
+  color: black !important; /* Ensure text stays white for selected country */
 }
