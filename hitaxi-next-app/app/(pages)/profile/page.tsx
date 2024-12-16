@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
-import { removeItem } from '@/app/core/services/common/storage.service';
+import { removeItem } from '@/app/core/utils/storage.service';
 
 export default function Page() {
   const router = useRouter();
