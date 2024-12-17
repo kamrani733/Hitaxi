@@ -4,6 +4,7 @@ import PaypalIcon from '@/public/svg/payment/paypal.svg';
 import MasterIcon from '@/public/svg/payment/master-card.svg';
 import WalletIcon from '@/public/svg/payment/wallet.svg';
 import CashIcon from '@/public/svg/payment/cash.svg';
+import CryptoIcon from '@/public/svg/payment/crypto.svg';
 
 export const PaymentMethodOptions = [
   {
@@ -36,5 +37,10 @@ export const PaymentMethodOptions = [
     title: 'Cash Money',
     status: true,
     img: <CashIcon />,
+  },
+  {
+    title: 'Crypto Currency',
+    status: true,
+    img: <CryptoIcon />,
   },
 ];
