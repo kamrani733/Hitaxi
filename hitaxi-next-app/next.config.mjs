@@ -49,6 +49,9 @@ const nextConfig = {
       },
     ];
   },
+   // Add the standalone option here
+   output: 'standalone',
+
 };
 
 export default nextConfig;
