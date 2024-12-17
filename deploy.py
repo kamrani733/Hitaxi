@@ -53,6 +53,8 @@ def main():
             "git restore .",
             "git pull",
             f"Set-Location -Path '.\\hitaxi-next-app'",
+            # Ensure the necessary directory is created before the build step
+            "mkdir -p .next/standalone/.next",  # Creating the directory on the VM
             "npm install",
             "npm run build",
             f"Set-Location -Path '..\\hitaxi-api\\HitaxiApi'",
@@ -67,6 +69,7 @@ def main():
         run_command(ssh, combined_commands)
     finally:
         ssh.close()
+
 
 if __name__ == "__main__":
     main()
