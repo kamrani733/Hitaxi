@@ -11,7 +11,7 @@ import ThemeScript from './components/common/providers/theme-script';
 import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import ProtectedRoute from './hooks/ProtectedRoute';
+import ServiceWorkerScript from './components/common/providers/serviceworker-script';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -42,6 +42,7 @@ export default function RootLayout({
                 <MapProvider>
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
+                  <ServiceWorkerScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     {/* <ProtectedRoute> */}
                     <TanstackQueryProvider>{children}</TanstackQueryProvider>
