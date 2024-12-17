@@ -23,7 +23,7 @@ export default function page() {
         ))}
       </div>
 
-      <span className="w-full h-0 border border-dark3 block rounded-full"></span>
+      {/* <span className="w-full h-0 border border-dark3 block rounded-full"></span>
 
       <div className="flex flex-col gap-[40px] mt-[23px]">
         <h1 className="text-[22px] font-[700]">Others</h1>
@@ -35,7 +35,7 @@ export default function page() {
             selected={item.selected}
           />
         ))}
-      </div>
+      </div> */}
     </div>
   );
 }
