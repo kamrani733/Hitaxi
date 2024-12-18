@@ -26,7 +26,7 @@ const payload = JSON.stringify({
   title: 'Hello Mahdi',
   body: 'This is a push notification test.',
   icon: '/public/img/favicon.png',
-  click_action: 'localhost:3000',
+  click_action: 'localhost:3000', // its just a mock notification for test
 });
 
 webPush

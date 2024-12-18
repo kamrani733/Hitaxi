@@ -1,5 +1,5 @@
 /* eslint-disable no-undef */
-const domain = 'localhost:3000'; // Replace with your domain
+const domain = process.env.NEXT_PUBLIC_API_URL;
 const targetUrl = domain + (event.notification.data?.url || '/');
 self.addEventListener('push', (event) => {
   const data = event.data ? JSON.parse(event.data.text()) : {};
@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', function (event) {
   event.notification.close(); // Close the notification
 
-  const targetUrl = 'localhost:3000';
+  const targetUrl = domain;
   // event.notification.data?.url ||
   // event.notification.click_action ||
 
