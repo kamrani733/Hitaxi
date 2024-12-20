@@ -3,7 +3,6 @@ using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
-
 public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
@@ -17,43 +16,48 @@ public class UserService : IUserService
 
     public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {
+        var validationResult = UserRequestValidator.ValidateUpdateUserRequest(request);
+        if (!validationResult.Succeeded) return validationResult;
+
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
         // Update user properties based on request
         if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
         if (!string.IsNullOrWhiteSpace(request.LastName)) user.LastName = request.LastName;
-        // Add other properties updates here...
 
         return await _userManager.UpdateAsync(user);
     }
 
     public async Task<IdentityResult> EditUserProfile(EditUserProfile request)
     {
+        var validationResult = UserRequestValidator.ValidateEditUserProfileRequest(request);
+        if (!validationResult.Succeeded) return validationResult;
+
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
         // Update user properties based on request
         if (!string.IsNullOrWhiteSpace(request.FirstName)) user.FirstName = request.FirstName;
-        // Add other properties updates here...
 
         return await _userManager.UpdateAsync(user);
     }
 
-   public async Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal userPrincipal)
-{
-    // Get the authenticated user from the ClaimsPrincipal
-    var user = await _userManager.GetUserAsync(userPrincipal);
-    if (user == null) 
-        return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+    public async Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal userPrincipal)
+    {
+        var validationResult = UserRequestValidator.ValidateResetPasswordRequest(request);
+        if (!validationResult.Succeeded) return validationResult;
 
-    // Reset password directly (requires the old password or uses an admin override)
-    var result = await _userManager.RemovePasswordAsync(user);
-    if (!result.Succeeded)
-        return IdentityResult.Failed(new IdentityError { Description = "Failed to remove old password." });
+        // Get the authenticated user from the ClaimsPrincipal
+        var user = await _userManager.GetUserAsync(userPrincipal);
+        if (user == null) 
+            return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
-    result = await _userManager.AddPasswordAsync(user, request.NewPassword);
-    return result;
-}
+        // Reset password directly (requires the old password or uses an admin override)
+        var result = await _userManager.RemovePasswordAsync(user);
+        if (!result.Succeeded)
+            return IdentityResult.Failed(new IdentityError { Description = "Failed to remove old password." });
 
+        return await _userManager.AddPasswordAsync(user, request.NewPassword);
+    }
 }
