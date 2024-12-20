@@ -32,6 +32,7 @@ public class Program
 
     // Register JwtTokenService here
     services.AddScoped<JwtTokenService>();
+    services.AddScoped<IUserService, UserService>();
 
     // Add CORS Service
     services.AddCors(options =>

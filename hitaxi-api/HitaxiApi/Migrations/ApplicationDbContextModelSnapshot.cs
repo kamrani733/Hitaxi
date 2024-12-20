@@ -22,6 +22,60 @@ namespace HitaxiApi.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("HitaxiApi.Models.Address", b =>
+                {
+                    b.Property<string>("Gu_ID")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("AddressDetail")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("AddressName")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsRecentSearch")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsSaved")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsUsedInTrip")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Lat")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Lng")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("PlaceId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Gu_ID");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Addresses");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -254,6 +308,17 @@ namespace HitaxiApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.Address", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany("Addresses")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -303,6 +368,11 @@ namespace HitaxiApi.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.User", b =>
+                {
+                    b.Navigation("Addresses");
                 });
 #pragma warning restore 612, 618
         }

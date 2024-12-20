@@ -10,5 +10,6 @@ namespace HitaxiApi.Data
             : base(options) { 
 
         }
+        public DbSet<Address>? Addresses { get; set; }
     }
 }

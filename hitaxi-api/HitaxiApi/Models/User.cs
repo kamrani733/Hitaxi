@@ -25,5 +25,7 @@ namespace HitaxiApi.Models
         public string? Language { get; internal set; }
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
+
+        public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
     }
 }
