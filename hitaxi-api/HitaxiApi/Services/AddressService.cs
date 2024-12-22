@@ -19,6 +19,10 @@ public class AddressService : IAddressService
     {
         return await _addressRepository.GetAllSavedAddresses(userId);
     }
+    public async Task<UserSavedAddress?> GetSavedAddressById(string savedAddressId)
+    {
+        return await _addressRepository.GetSavedAddressById(savedAddressId);
+    }
 
     public async Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request)
     {

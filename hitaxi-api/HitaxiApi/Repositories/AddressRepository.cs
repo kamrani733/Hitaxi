@@ -3,9 +3,6 @@ using HitaxiApi.Data;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
-
 public class AddressRepository : IAddressRepository
 {
     private readonly ApplicationDbContext _context;
@@ -22,6 +19,17 @@ public class AddressRepository : IAddressRepository
             .Where(x => x.UserId == userId)
             .Include(x => x.Address)
             .ToListAsync();
+    }
+
+
+    public async Task<UserSavedAddress?> GetSavedAddressById(string savedAddressId)
+    {
+        if (_context.UserSavedAddresses == null) 
+        throw new InvalidOperationException("UserSavedAddresses is not initialized.");
+
+        return await _context.UserSavedAddresses
+            .Include(sa => sa.Address)
+            .FirstOrDefaultAsync(sa => sa.Id == savedAddressId);
     }
 
     public async Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request)
@@ -77,7 +85,6 @@ public class AddressRepository : IAddressRepository
             throw; // Re-throw the exception to propagate it
         }
     }
-
 
     public async Task<UserSavedAddress?> EditSavedAddress(string savedaddressId, EditAddressRequest request)
     {
