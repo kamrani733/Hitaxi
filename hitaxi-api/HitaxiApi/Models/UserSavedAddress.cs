@@ -12,7 +12,7 @@ namespace HitaxiApi.Models
         public required string UserId { get; set; }
         [Required]
         public required string AddressId { get; set; }
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         [ForeignKey(nameof(UserId))]
         public required virtual User User { get; set; }
         [ForeignKey(nameof(AddressId))]

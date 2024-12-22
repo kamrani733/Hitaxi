@@ -11,5 +11,7 @@ namespace HitaxiApi.Data
 
         }
         public DbSet<Address>? Addresses { get; set; }
+        public DbSet<UserSavedAddress>? UserSavedAddresses { get; set; }
+
     }
 }

@@ -8,4 +8,6 @@ public interface IUserService
     Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request);
     Task<IdentityResult> EditUserProfile(EditUserProfile request);
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
+    Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal user);
+
 }

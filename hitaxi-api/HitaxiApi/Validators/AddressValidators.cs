@@ -1,35 +1,54 @@
-using System;
+// AddressValidators.cs
+using HitaxiApi.DTOs.Auth;
+using HitaxiApi.DTOs.Requests;
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
-public class LatitudeLongitudeAttribute : ValidationAttribute
+public class AddressValidator
 {
-    private readonly bool _isLatitude;
-
-    public LatitudeLongitudeAttribute(bool isLatitude)
+    public List<ValidationResult> ValidateCreateAddressRequest(CreateAddressRequest request)
     {
-        _isLatitude = isLatitude;
+        var results = new List<ValidationResult>();
+
+        // Validate AddressName
+        if (string.IsNullOrWhiteSpace(request.AddressName))
+        {
+            results.Add(new ValidationResult("Address Name is required.", new[] { "AddressName" }));
+        }
+
+        // Validate PlaceId
+        if (string.IsNullOrWhiteSpace(request.PlaceId))
+        {
+            results.Add(new ValidationResult("Place ID is required.", new[] { "PlaceId" }));
+        }
+
+
+        // Validate AddressDetail
+        if (string.IsNullOrWhiteSpace(request.AddressDetail))
+        {
+            results.Add(new ValidationResult("Address Detail is required.", new[] { "AddressDetail" }));
+        }
+
+        return results;
     }
 
-    protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+    public List<ValidationResult> ValidateEditAddressRequest(EditAddressRequest request)
     {
-        // Check for null or empty value
-        if (value == null || string.IsNullOrWhiteSpace(value.ToString()))
+        var results = new List<ValidationResult>();
+
+        // Validate AddressName
+        if (string.IsNullOrWhiteSpace(request.AddressName))
         {
-            return new ValidationResult($"{validationContext.DisplayName} is required and cannot be null or empty.");
+            results.Add(new ValidationResult("Address Name is required.", new[] { "AddressName" }));
         }
 
-        // Try to convert the value to a float
-        if (value is string strValue && float.TryParse(strValue, out var numericValue))
+        // Validate AddressDetail
+        if (string.IsNullOrWhiteSpace(request.AddressDetail))
         {
-            // Validate latitude (between -90 and 90) or longitude (between -180 and 180)
-            if (_isLatitude && numericValue >= -90 && numericValue <= 90)
-                return ValidationResult.Success;
-            else if (!_isLatitude && numericValue >= -180 && numericValue <= 180)
-                return ValidationResult.Success;
-            else
-                return new ValidationResult($"{validationContext.DisplayName} is out of range.");
+            results.Add(new ValidationResult("Address Detail is required.", new[] { "AddressDetail" }));
         }
 
-        return new ValidationResult($"{validationContext.DisplayName} must be a valid numeric value.");
+        return results;
     }
 }

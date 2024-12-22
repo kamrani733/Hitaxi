@@ -2,12 +2,13 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
+
 namespace HitaxiApi.Models
 {
     public class Address
     {
         [Key]
-        public string AddressId { get; set; } = Guid.NewGuid().ToString();
+        public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [Required(ErrorMessage = "PlaceId is required.")]
         public string PlaceId { get; set; } = string.Empty;
@@ -26,13 +27,12 @@ namespace HitaxiApi.Models
 
         public DateTime? LastSearchedAt { get; set; }
 
+        // Change Lat and Lng to decimal (or float) for better validation
         [Required(ErrorMessage = "Latitude is required.")]
-        [LatitudeLongitude(true)]
-        public string Lat { get; set; } = string.Empty;
+        public string Lat { get; set; } 
 
         [Required(ErrorMessage = "Longitude is required.")]
-        [LatitudeLongitude(false)] // False for longitude validation
-        public string Lng { get; set; } = string.Empty;
+        public string Lng { get; set; }
 
         [Required(ErrorMessage = "UserId is required.")]
         public string UserId { get; set; } = string.Empty;

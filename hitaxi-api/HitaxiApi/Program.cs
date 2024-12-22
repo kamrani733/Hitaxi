@@ -33,6 +33,11 @@ public class Program
     // Register JwtTokenService here
     services.AddScoped<JwtTokenService>();
     services.AddScoped<IUserService, UserService>();  // Register IUserService and its implementation UserService
+    
+    // Register AddressService and AddressRepository
+    services.AddScoped<IAddressService, AddressService>();
+    services.AddScoped<IAddressRepository, AddressRepository>();
+    services.AddScoped<AddressValidator>();
 
     // Add CORS Service
     var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();

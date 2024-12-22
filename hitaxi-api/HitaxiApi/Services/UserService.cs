@@ -14,7 +14,13 @@ public class UserService : IUserService
         _logger = logger;
     }
 
-   public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
+    public async Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal userPrincipal)
+    {
+        var user = await _userManager.GetUserAsync(userPrincipal);
+        return user?.Id;
+    }
+
+    public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {
         var validationResult = UserRequestValidator.ValidateUpdateUserRequest(request);
         if (!validationResult.Succeeded) return validationResult;
@@ -50,7 +56,6 @@ public class UserService : IUserService
 
         return await _userManager.UpdateAsync(user);
     }
-
 
     public async Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal userPrincipal)
     {
