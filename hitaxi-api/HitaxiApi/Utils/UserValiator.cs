@@ -5,7 +5,7 @@ namespace HitaxiApi.Utils
 {
     public class UserValiator : UserValidator<User>
     {
-        public override async Task<IdentityResult> ValidateAsync(UserManager<User> manager, User user)
+        public override Task<IdentityResult> ValidateAsync(UserManager<User> manager, User user)
         {
             var errors = new List<IdentityError>();
 
@@ -16,12 +16,12 @@ namespace HitaxiApi.Utils
 
             if (user.TelegramId == null && string.IsNullOrEmpty(user.Email))
             {
-                errors.Add(new IdentityError { Description = "Telegram ID or Email must exists." });
+                errors.Add(new IdentityError { Description = "Telegram ID or Email must exist." });
             }
 
-            return errors.Count == 0
+            return Task.FromResult(errors.Count == 0
                 ? IdentityResult.Success
-                : IdentityResult.Failed(errors.ToArray());
+                : IdentityResult.Failed(errors.ToArray()));
         }
     }
 }

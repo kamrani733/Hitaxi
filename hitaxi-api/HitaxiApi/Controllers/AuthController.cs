@@ -54,7 +54,7 @@ namespace HitaxiApi.Controllers
 
             if (result.Succeeded)
             {
-                await _userManager.AddToRoleAsync(user, model.IsDriver ? "Driver" : "User");
+                await _userManager.AddToRoleAsync(user, "User");
                 var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
                 return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
@@ -125,9 +125,10 @@ namespace HitaxiApi.Controllers
             var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var emailClaim = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
 
-            // Log or inspect claims if needed
-            Console.WriteLine($"UserId: {userIdClaim}, Email: {emailClaim}");
-
+            if (userIdClaim == null)
+            {
+                return Unauthorized(new { message = "User ID claim is missing" });
+            }
             // Perform business logic, such as fetching user data from the database
             var user = _userManager.FindByIdAsync(userIdClaim).Result;
 

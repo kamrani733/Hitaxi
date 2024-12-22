@@ -14,10 +14,14 @@ public class UserService : IUserService
         _logger = logger;
     }
 
-    public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
+   public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {
         var validationResult = UserRequestValidator.ValidateUpdateUserRequest(request);
         if (!validationResult.Succeeded) return validationResult;
+
+        // Check if email is null or empty before calling FindByEmailAsync
+        if (string.IsNullOrWhiteSpace(request.Email))
+            return IdentityResult.Failed(new IdentityError { Description = "Email is required." });
 
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
@@ -34,6 +38,10 @@ public class UserService : IUserService
         var validationResult = UserRequestValidator.ValidateEditUserProfileRequest(request);
         if (!validationResult.Succeeded) return validationResult;
 
+        // Check if email is null or empty before calling FindByEmailAsync
+        if (string.IsNullOrWhiteSpace(request.Email))
+            return IdentityResult.Failed(new IdentityError { Description = "Email is required." });
+
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null) return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
@@ -42,6 +50,7 @@ public class UserService : IUserService
 
         return await _userManager.UpdateAsync(user);
     }
+
 
     public async Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal userPrincipal)
     {

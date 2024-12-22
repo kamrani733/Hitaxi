@@ -33,6 +33,12 @@ public class Program
     // Register JwtTokenService here
     services.AddScoped<JwtTokenService>();
     services.AddScoped<IUserService, UserService>();
+    
+    var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
+    if (corsOrigins is null || corsOrigins.Length == 0)
+    {
+        throw new InvalidOperationException("CORS:AllowedOrigins is not configured properly.");
+    }
 
     // Add CORS Service
     services.AddCors(options =>
