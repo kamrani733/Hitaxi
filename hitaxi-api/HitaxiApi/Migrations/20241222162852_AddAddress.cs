@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class AddAddressUserRelationship : Migration
+    public partial class AddAddress : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -15,7 +15,7 @@ namespace HitaxiApi.Migrations
                 name: "Addresses",
                 columns: table => new
                 {
-                    Gu_ID = table.Column<string>(type: "varchar(255)", nullable: false)
+                    AddressId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     PlaceId = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -26,19 +26,17 @@ namespace HitaxiApi.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    LastSearchedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     Lat = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Lng = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    IsSaved = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    IsRecentSearch = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    IsUsedInTrip = table.Column<bool>(type: "tinyint(1)", nullable: false),
                     UserId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Addresses", x => x.Gu_ID);
+                    table.PrimaryKey("PK_Addresses", x => x.AddressId);
                     table.ForeignKey(
                         name: "FK_Addresses_AspNetUsers_UserId",
                         column: x => x.UserId,

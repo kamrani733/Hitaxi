@@ -12,22 +12,22 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241220134917_AddAddressUserRelationship")]
-    partial class AddAddressUserRelationship
+    [Migration("20241222162852_AddAddress")]
+    partial class AddAddress
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.8")
+                .HasAnnotation("ProductVersion", "8.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
             modelBuilder.Entity("HitaxiApi.Models.Address", b =>
                 {
-                    b.Property<string>("Gu_ID")
+                    b.Property<string>("AddressId")
                         .HasColumnType("varchar(255)");
 
                     b.Property<string>("AddressDetail")
@@ -44,14 +44,8 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<bool>("IsRecentSearch")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("IsSaved")
-                        .HasColumnType("tinyint(1)");
-
-                    b.Property<bool>("IsUsedInTrip")
-                        .HasColumnType("tinyint(1)");
+                    b.Property<DateTime?>("LastSearchedAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("Lat")
                         .IsRequired()
@@ -72,7 +66,7 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
-                    b.HasKey("Gu_ID");
+                    b.HasKey("AddressId");
 
                     b.HasIndex("UserId");
 

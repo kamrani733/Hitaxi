@@ -32,15 +32,14 @@ public class Program
 
     // Register JwtTokenService here
     services.AddScoped<JwtTokenService>();
-    services.AddScoped<IUserService, UserService>();
-    
+    services.AddScoped<IUserService, UserService>();  // Register IUserService and its implementation UserService
+
+    // Add CORS Service
     var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
     if (corsOrigins is null || corsOrigins.Length == 0)
     {
         throw new InvalidOperationException("CORS:AllowedOrigins is not configured properly.");
     }
-
-    // Add CORS Service
     services.AddCors(options =>
     {
         options.AddPolicy("AllowSpecificOrigins", builder =>
@@ -92,10 +91,17 @@ public class Program
     {
         var jwtSettings = configuration.GetSection("JwtSettings");
         var secretKey = jwtSettings.GetValue<string>("SecretKey");
+        var audience = jwtSettings.GetValue<string>("Audience");
+        var issuer = jwtSettings.GetValue<string>("Issuer"); // Add this line to retrieve 'Issuer'
 
         if (string.IsNullOrEmpty(secretKey))
         {
             throw new InvalidOperationException("SecretKey is not defined in JwtSettings");
+        }
+
+        if (string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience))
+        {
+            throw new InvalidOperationException("Issuer or Audience is not defined in JwtSettings.");
         }
 
         // Configure Identity
@@ -118,8 +124,8 @@ public class Program
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtSettings["Issuer"],
-                    ValidAudience = jwtSettings["Audience"],
+                    ValidIssuer = issuer, // Use the defined 'issuer' variable
+                    ValidAudience = audience, // Use the 'audience' variable if applicable
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)),
                     ClockSkew = TimeSpan.Zero,
                     NameClaimType = JwtRegisteredClaimNames.Sub, // Ensure NameIdentifier is mapped to sub
@@ -147,10 +153,10 @@ public class Program
                     {
                         Console.WriteLine("Token successfully validated.");
                         var claimsIdentity = context.Principal.Identity as ClaimsIdentity;
-                        foreach (var claim in claimsIdentity.Claims)
-                        {
-                            Console.WriteLine($"Claim Type: {claim.Type}, Claim Value: {claim.Value}");
-                        }
+                        // foreach (var claim in claimsIdentity.Claims)
+                        // {
+                        //     Console.WriteLine($"Claim Type: {claim.Type}, Claim Value: {claim.Value}");
+                        // }
                         return Task.CompletedTask;
                     },
                 };
