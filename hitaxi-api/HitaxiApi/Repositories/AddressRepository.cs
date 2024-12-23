@@ -13,6 +13,22 @@ public class AddressRepository : IAddressRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
+    public async Task<bool> IsDuplicatePlaceId(string placeId)
+    {
+        if (_context.Addresses == null) 
+        throw new InvalidOperationException("Addresses is not initialized.");
+
+        return await _context.Addresses.AnyAsync(a => a.PlaceId == placeId);
+    }
+
+    public async Task<bool> IsDuplicateAddressName(string AddressName)
+    {
+        if (_context.Addresses == null) 
+        throw new InvalidOperationException("Addresses is not initialized.");
+
+        return await _context.Addresses.AnyAsync(a => a.AddressName == AddressName);
+    }
+
     public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
     {
         return await _context.UserSavedAddresses!

@@ -13,4 +13,7 @@ public interface IAddressRepository
     Task<UserSavedAddress?> EditSavedAddress(string addressId, EditAddressRequest request);
     Task<UserSavedAddress?> GetSavedAddressById(string savedaddressId);
     Task<bool> DeleteSavedAddress(string addressId);
+    Task<bool> IsDuplicatePlaceId(string placeId);
+    Task<bool> IsDuplicateAddressName(string addressName);
+
 }

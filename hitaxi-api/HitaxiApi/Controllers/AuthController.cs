@@ -101,27 +101,27 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("user")]
-        public async Task<IActionResult> GetUser()
+        public IActionResult GetUser()
         {
             // Log available claims
             _logger.LogInformation("User claims: {Claims}", User.Claims.Select(c => $"{c.Type}: {c.Value}"));
-            var token = Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
-            Console.WriteLine(token);
-            if (!User.Identity.IsAuthenticated)
+            
+            if (User.Identity?.IsAuthenticated != true)
             {
                 return Unauthorized(new { message = "User is not authenticated" });
             }
 
-// Access the claims from HttpContext.User
             var claimsIdentity = User.Identity as ClaimsIdentity;
+
+            // Access the claims from HttpContext.User
 
             if (claimsIdentity == null)
             {
                 return Unauthorized(new { message = "No claims found" });
             }
-        // Extract claims (e.g., user ID, email)
+
+            // Extract claims (e.g., user ID, email)
             var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             var emailClaim = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
 
@@ -129,6 +129,7 @@ namespace HitaxiApi.Controllers
             {
                 return Unauthorized(new { message = "User ID claim is missing" });
             }
+
             // Perform business logic, such as fetching user data from the database
             var user = _userManager.FindByIdAsync(userIdClaim).Result;
 
@@ -136,7 +137,6 @@ namespace HitaxiApi.Controllers
             {
                 return NotFound(new { message = "User not found" });
             }
-
 
             return Ok(UserResponse.MapToDto(user));
         }

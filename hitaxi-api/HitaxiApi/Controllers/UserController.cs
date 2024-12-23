@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
@@ -19,9 +18,10 @@ namespace HitaxiApi.Controllers
         private readonly IUserService _userService;
 
         public UserController(
-            ILogger<UserController> logger, 
+            ILogger<UserController> logger,
             UserManager<User> userManager,
-            IUserService userService)
+            IUserService userService
+        )
         {
             _logger = logger;
             _userManager = userManager;
@@ -46,7 +46,9 @@ namespace HitaxiApi.Controllers
             }
 
             _logger.LogInformation("User profile updated successfully.");
-            return Ok(new { Success = true, Message = "Your User Data has been Updated successfully." });
+            return Ok(
+                new { Success = true, Message = "Your User Data has been Updated successfully." }
+            );
         }
 
         // Endpoint to edit user profile
@@ -67,7 +69,9 @@ namespace HitaxiApi.Controllers
             }
 
             _logger.LogInformation("User profile edited successfully.");
-            return Ok(new { Success = true, Message = "Your User Data has been edited successfully." });
+            return Ok(
+                new { Success = true, Message = "Your User Data has been edited successfully." }
+            );
         }
 
         // Endpoint to reset user password
@@ -81,7 +85,9 @@ namespace HitaxiApi.Controllers
             if (!result.Succeeded)
             {
                 _logger.LogError("Password reset failed. Errors: {Errors}", result.Errors);
-                return BadRequest(new { Message = "Failed to reset password.", Errors = result.Errors });
+                return BadRequest(
+                    new { Message = "Failed to reset password.", Errors = result.Errors }
+                );
             }
 
             _logger.LogInformation("Password reset successfully.");

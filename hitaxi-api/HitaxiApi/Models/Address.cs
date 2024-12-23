@@ -29,10 +29,10 @@ namespace HitaxiApi.Models
 
         // Change Lat and Lng to decimal (or float) for better validation
         [Required(ErrorMessage = "Latitude is required.")]
-        public string Lat { get; set; } 
+        public string Lat { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Longitude is required.")]
-        public string Lng { get; set; }
+        public string Lng { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "UserId is required.")]
         public string UserId { get; set; } = string.Empty;

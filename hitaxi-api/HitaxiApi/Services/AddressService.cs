@@ -1,8 +1,5 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 
 public class AddressService : IAddressService
 {
@@ -19,30 +16,49 @@ public class AddressService : IAddressService
     {
         return await _addressRepository.GetAllSavedAddresses(userId);
     }
+
     public async Task<UserSavedAddress?> GetSavedAddressById(string savedAddressId)
     {
         return await _addressRepository.GetSavedAddressById(savedAddressId);
     }
 
-    public async Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request)
+    public async Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request)
     {
-        var validationResults = _addressValidator.ValidateCreateAddressRequest(request);
-        if (validationResults.Any())
+        var validationResults = await _addressValidator.ValidateCreateAddressRequest(request);
+        var errors = validationResults.Select(result => result.ErrorMessage).ToList();
+        return errors;
+    }
+
+    public async Task<List<string?>> ValidateEditAddressRequest(EditAddressRequest request)
+    {
+        var validationResults = await _addressValidator.ValidateEditAddressRequest(request);
+        var errors = validationResults.Select(result => result.ErrorMessage).ToList();
+        return errors;
+    }
+
+    public async Task<UserSavedAddress?> CreateSavedAddress(
+        string userId,
+        CreateAddressRequest request
+    )
+    {
+        var validationResults = await _addressValidator.ValidateCreateAddressRequest(request);
+        if (validationResults.Any()) // Check for validation failures
         {
             return null;
         }
-
         return await _addressRepository.CreateSavedAddress(userId, request);
     }
 
-    public async Task<UserSavedAddress?> EditSavedAddress(string savedaddressId, EditAddressRequest request)
+    public async Task<UserSavedAddress?> EditSavedAddress(
+        string savedaddressId,
+        EditAddressRequest request
+    )
     {
-        var validationResults = _addressValidator.ValidateEditAddressRequest(request);
+        var validationResults = await _addressValidator.ValidateEditAddressRequest(request);
         if (validationResults.Any())
         {
             return null;
         }
-
         return await _addressRepository.EditSavedAddress(savedaddressId, request);
     }
 

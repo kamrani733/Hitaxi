@@ -7,5 +7,9 @@
         public required string Password { get; set; }
 
         public bool IsDriver { get; set; } = false;
+
+        public bool IsSupervisor { get; set; } = false;
+
     }
+
 }

@@ -17,7 +17,7 @@ public class UserService : IUserService
     public async Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal userPrincipal)
     {
         var user = await _userManager.GetUserAsync(userPrincipal);
-        return user?.Id;
+        return user?.Id ?? throw new InvalidOperationException("User not found.");
     }
 
     public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)

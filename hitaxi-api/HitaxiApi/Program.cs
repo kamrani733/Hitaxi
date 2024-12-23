@@ -40,16 +40,16 @@ public class Program
     services.AddScoped<AddressValidator>();
 
     // Add CORS Service
-    var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
-    if (corsOrigins is null || corsOrigins.Length == 0)
-    {
-        throw new InvalidOperationException("CORS:AllowedOrigins is not configured properly.");
-    }
+
     services.AddCors(options =>
     {
         options.AddPolicy("AllowSpecificOrigins", builder =>
         {
             var corsOrigins = configuration.GetSection("CORS:AllowedOrigins").Get<string[]>();
+            if (corsOrigins is null || corsOrigins.Length == 0)
+            {
+                throw new InvalidOperationException("CORS:AllowedOrigins is not configured properly.");
+            }
             builder.WithOrigins(corsOrigins)
                    .AllowAnyMethod()
                    .AllowAnyHeader()
