@@ -1,9 +1,7 @@
-using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
-using HitaxiApi.Models;
+using HitaxiApi.DTOs.Responses;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HitaxiApi.Controllers
@@ -13,85 +11,65 @@ namespace HitaxiApi.Controllers
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class FAQController : ControllerBase
     {
-        private readonly UserManager<User> _userManager;
-        private readonly ILogger<UserController> _logger;
-        private readonly IUserService _userService;
+        private readonly IFAQService _faqService;
 
-        public FAQController(
-            ILogger<UserController> logger,
-            UserManager<User> userManager,
-            IUserService userService
-        )
+        public FAQController(IFAQService faqService)
         {
-            _logger = logger;
-            _userManager = userManager;
-            _userService = userService;
+            _faqService = faqService;
         }
 
-        // Endpoint to set up the user profile
-        [HttpPut("setup-profile")]
-        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
+        [HttpGet]
+        public async Task<IActionResult> GetAllFAQs()
         {
-            if (!ModelState.IsValid)
-            {
-                _logger.LogWarning("Invalid request: {Request}", request);
-                return BadRequest("Invalid request.");
-            }
+            var faqs = await _faqService.GetAllFAQs();
+            if (!faqs.Any())
+                return Ok(new { Message = "No FAQs found." });
 
-            var result = await _userService.UpdateUserProfile(request);
-            if (!result.Succeeded)
-            {
-                _logger.LogError("User profile update failed. Errors: {Errors}", result.Errors);
-                return BadRequest(new { Message = "Update failed.", Errors = result.Errors });
-            }
-
-            _logger.LogInformation("User profile updated successfully.");
-            return Ok(
-                new { Success = true, Message = "Your User Data has been Updated successfully." }
-            );
+            var response = faqs.Select(f => FAQResponse.MapToDto(f)).ToList();
+            return Ok(response);
         }
 
-        // Endpoint to edit user profile
-        [HttpPut("edit-profile")]
-        public async Task<IActionResult> EditUser([FromBody] EditUserProfile request)
+        [HttpPost]
+        public async Task<IActionResult> CreateFAQ([FromBody] CreateFAQRequest request)
         {
-            if (!ModelState.IsValid)
-            {
-                _logger.LogWarning("Invalid request: {Request}", request);
-                return BadRequest("Invalid request.");
-            }
+            var result = await _faqService.CreateFAQ(request);
+            if (result == null)
+                return BadRequest(new { Message = "Failed to create FAQ." });
 
-            var result = await _userService.EditUserProfile(request);
-            if (!result.Succeeded)
-            {
-                _logger.LogError("User profile edit failed. Errors: {Errors}", result.Errors);
-                return BadRequest(new { Message = "Edit failed.", Errors = result.Errors });
-            }
-
-            _logger.LogInformation("User profile edited successfully.");
-            return Ok(
-                new { Success = true, Message = "Your User Data has been edited successfully." }
-            );
+            var response = FAQResponse.MapToDto(result);
+            return Ok(response);
         }
 
-        // Endpoint to reset user password
-        [HttpPost("reset-password")]
-        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+        [HttpPut("{FAQId}")]
+        public async Task<IActionResult> EditFAQ(string FAQId, [FromBody] EditFAQRequest request)
         {
-            if (!ModelState.IsValid)
-                return BadRequest("Invalid request.");
+            var result = await _faqService.EditFAQ(FAQId, request);
+            if (result == null)
+                return NotFound(new { Message = "FAQ not found or invalid data provided." });
 
-            var result = await _userService.ResetPassword(request, User);
-            if (!result.Succeeded)
-            {
-                _logger.LogError("Password reset failed. Errors: {Errors}", result.Errors);
-                return BadRequest(
-                    new { Message = "Failed to reset password.", Errors = result.Errors }
-                );
-            }
+            var response = FAQResponse.MapToDto(result);
+            return Ok(response);
+        }
 
-            _logger.LogInformation("Password reset successfully.");
-            return Ok(new { Message = "Your password has been reset successfully." });
+        [HttpGet("{FAQId}")]
+        public async Task<IActionResult> GetFAQById(string FAQId)
+        {
+            var faq = await _faqService.GetFAQById(FAQId);
+            if (faq == null)
+                return NotFound(new { Message = "FAQ not found." });
+
+            var response = FAQResponse.MapToDto(faq);
+            return Ok(response);
+        }
+
+        [HttpDelete("{FAQId}")]
+        public async Task<IActionResult> DeleteFAQ(string FAQId)
+        {
+            var result = await _faqService.DeleteFAQ(FAQId);
+            if (!result)
+                return NotFound(new { Message = "FAQ not found." });
+
+            return Ok(new { Message = "FAQ deleted successfully." });
         }
     }
 }
