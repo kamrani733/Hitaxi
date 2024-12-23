@@ -7,11 +7,10 @@ using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 
 namespace HitaxiApi.Controllers
 {
@@ -32,15 +31,13 @@ namespace HitaxiApi.Controllers
             SignInManager<User> signInManager,
             ILogger<AuthController> logger,
             JwtTokenService jwtTokenService
-            )
+        )
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
             _jwtTokenService = jwtTokenService;
-
-
         }
 
         [HttpPost("register")]
@@ -54,7 +51,27 @@ namespace HitaxiApi.Controllers
 
             if (result.Succeeded)
             {
-                await _userManager.AddToRoleAsync(user, "User");
+                // Assign the appropriate role(s) based on the registration flags
+                if (model.IsDriver)
+                {
+                    await _userManager.AddToRoleAsync(user, "Driver");
+                }
+
+                if (model.IsCustomerService)
+                {
+                    await _userManager.AddToRoleAsync(user, "CustomerService");
+                }
+
+                if (model.IsAdmin)
+                {
+                    await _userManager.AddToRoleAsync(user, "Admin");
+                }
+                else
+                {
+                    // Default role for new users
+                    await _userManager.AddToRoleAsync(user, "User");
+                }
+
                 var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
                 return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
@@ -101,12 +118,11 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("user")]
         public IActionResult GetUser()
         {
             // Log available claims
-            _logger.LogInformation("User claims: {Claims}", User.Claims.Select(c => $"{c.Type}: {c.Value}"));
-            
             if (User.Identity?.IsAuthenticated != true)
             {
                 return Unauthorized(new { message = "User is not authenticated" });
@@ -123,7 +139,6 @@ namespace HitaxiApi.Controllers
 
             // Extract claims (e.g., user ID, email)
             var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var emailClaim = claimsIdentity.FindFirst(ClaimTypes.Email)?.Value;
 
             if (userIdClaim == null)
             {
@@ -142,7 +157,9 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("telegram")]
-        public async Task<IActionResult> AuthenticateByTelegram([FromBody] TelegramAuthRequest request)
+        public async Task<IActionResult> AuthenticateByTelegram(
+            [FromBody] TelegramAuthRequest request
+        )
         {
             if (!ModelState.IsValid)
             {
@@ -154,7 +171,9 @@ namespace HitaxiApi.Controllers
                 return BadRequest("Telegram Id and Name should not be empty.");
             }
 
-            var user = _userManager.Users.Where(user => user.TelegramId == request.Id).FirstOrDefault();
+            var user = _userManager
+                .Users.Where(user => user.TelegramId == request.Id)
+                .FirstOrDefault();
             if (user != null)
             {
                 await _signInManager.SignInAsync(user, isPersistent: false);
@@ -171,7 +190,7 @@ namespace HitaxiApi.Controllers
                     ProfileImageUrl = request.PhotoUrl,
 
                     // Should be handled later, wrong email address to avoid invalid email error
-                    Email = $"{request.UserName}@example.com"
+                    Email = $"{request.UserName}@example.com",
                 };
 
                 try
@@ -213,11 +232,13 @@ namespace HitaxiApi.Controllers
             try
             {
                 var credential = GoogleCredential.FromAccessToken(request.AccessToken);
-                var service = new Oauth2Service(new BaseClientService.Initializer()
-                {
-                    HttpClientInitializer = credential,
-                    ApplicationName = "HiTaxi",
-                });
+                var service = new Oauth2Service(
+                    new BaseClientService.Initializer()
+                    {
+                        HttpClientInitializer = credential,
+                        ApplicationName = "HiTaxi",
+                    }
+                );
 
                 var userinfo = await service.Userinfo.Get().ExecuteAsync();
                 var user = new User
@@ -227,7 +248,7 @@ namespace HitaxiApi.Controllers
                     LastName = userinfo.FamilyName,
                     UserName = userinfo.Email,
                     ProfileImageUrl = userinfo.Picture,
-                    GoogleId = userinfo.Id
+                    GoogleId = userinfo.Id,
                 };
 
                 var userFromDb = await _userManager.FindByEmailAsync(user.Email);
@@ -265,6 +286,5 @@ namespace HitaxiApi.Controllers
                 return Unauthorized(ex);
             }
         }
-
     }
 }

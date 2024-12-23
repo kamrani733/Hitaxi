@@ -1,6 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
-using System.Reflection.Metadata;
-using System.Runtime.InteropServices;
+﻿// User.cs
+using Microsoft.AspNetCore.Identity;
 
 namespace HitaxiApi.Models
 {
@@ -26,5 +25,10 @@ namespace HitaxiApi.Models
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
         public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
+        public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
+            new List<PaymentMethod>();
+
+        public virtual IEnumerable<CustomerServiceConversation>? CustomerServiceConversations { get; set; } =
+            new List<CustomerServiceConversation>();
     }
 }

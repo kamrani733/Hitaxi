@@ -8,8 +8,8 @@
 
         public bool IsDriver { get; set; } = false;
 
-        public bool IsSupervisor { get; set; } = false;
+        public bool IsCustomerService { get; set; } = false;
 
+        public bool IsAdmin { get; set; } = false;
     }
-
 }

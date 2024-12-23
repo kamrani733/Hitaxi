@@ -1,10 +1,6 @@
 // IAddressRepository.cs
-using HitaxiApi.Data;
-using HitaxiApi.Models;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models;
 
 public interface IAddressRepository
 {
@@ -15,5 +11,4 @@ public interface IAddressRepository
     Task<bool> DeleteSavedAddress(string addressId);
     Task<bool> IsDuplicatePlaceId(string placeId);
     Task<bool> IsDuplicateAddressName(string addressName);
-
 }
