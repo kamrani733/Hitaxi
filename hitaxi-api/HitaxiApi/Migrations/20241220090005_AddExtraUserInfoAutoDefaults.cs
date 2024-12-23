@@ -5,20 +5,26 @@
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class userinfo : Migration
+    public partial class AddExtraUserInfoAutoDefaults : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
-                name: "DateOfBirth",
+                name: "Country",
                 table: "AspNetUsers",
                 type: "longtext",
                 nullable: true)
                 .Annotation("MySql:CharSet", "utf8mb4");
 
+            migrationBuilder.AddColumn<bool>(
+                name: "DarkModeOn",
+                table: "AspNetUsers",
+                type: "tinyint(1)",
+                nullable: true);
+
             migrationBuilder.AddColumn<string>(
-                name: "Sex",
+                name: "Language",
                 table: "AspNetUsers",
                 type: "longtext",
                 nullable: true)
@@ -29,11 +35,15 @@ namespace HitaxiApi.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "DateOfBirth",
+                name: "Country",
                 table: "AspNetUsers");
 
             migrationBuilder.DropColumn(
-                name: "Sex",
+                name: "DarkModeOn",
+                table: "AspNetUsers");
+
+            migrationBuilder.DropColumn(
+                name: "Language",
                 table: "AspNetUsers");
         }
     }

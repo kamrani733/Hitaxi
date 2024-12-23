@@ -1,0 +1,97 @@
+using HitaxiApi.DTOs.Auth;
+using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HitaxiApi.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    public class FAQController : ControllerBase
+    {
+        private readonly UserManager<User> _userManager;
+        private readonly ILogger<UserController> _logger;
+        private readonly IUserService _userService;
+
+        public FAQController(
+            ILogger<UserController> logger,
+            UserManager<User> userManager,
+            IUserService userService
+        )
+        {
+            _logger = logger;
+            _userManager = userManager;
+            _userService = userService;
+        }
+
+        // Endpoint to set up the user profile
+        [HttpPut("setup-profile")]
+        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)
+        {
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("Invalid request: {Request}", request);
+                return BadRequest("Invalid request.");
+            }
+
+            var result = await _userService.UpdateUserProfile(request);
+            if (!result.Succeeded)
+            {
+                _logger.LogError("User profile update failed. Errors: {Errors}", result.Errors);
+                return BadRequest(new { Message = "Update failed.", Errors = result.Errors });
+            }
+
+            _logger.LogInformation("User profile updated successfully.");
+            return Ok(
+                new { Success = true, Message = "Your User Data has been Updated successfully." }
+            );
+        }
+
+        // Endpoint to edit user profile
+        [HttpPut("edit-profile")]
+        public async Task<IActionResult> EditUser([FromBody] EditUserProfile request)
+        {
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("Invalid request: {Request}", request);
+                return BadRequest("Invalid request.");
+            }
+
+            var result = await _userService.EditUserProfile(request);
+            if (!result.Succeeded)
+            {
+                _logger.LogError("User profile edit failed. Errors: {Errors}", result.Errors);
+                return BadRequest(new { Message = "Edit failed.", Errors = result.Errors });
+            }
+
+            _logger.LogInformation("User profile edited successfully.");
+            return Ok(
+                new { Success = true, Message = "Your User Data has been edited successfully." }
+            );
+        }
+
+        // Endpoint to reset user password
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest("Invalid request.");
+
+            var result = await _userService.ResetPassword(request, User);
+            if (!result.Succeeded)
+            {
+                _logger.LogError("Password reset failed. Errors: {Errors}", result.Errors);
+                return BadRequest(
+                    new { Message = "Failed to reset password.", Errors = result.Errors }
+                );
+            }
+
+            _logger.LogInformation("Password reset successfully.");
+            return Ok(new { Message = "Your password has been reset successfully." });
+        }
+    }
+}

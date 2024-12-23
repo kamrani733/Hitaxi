@@ -26,10 +26,11 @@ namespace HitaxiApi.Helper
                 throw new InvalidOperationException($"{SecretKey} is missing in JwtSettings.");
             }
 
+            // Add null checks or provide defaults for user properties
             var claims = new List<Claim>
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
-                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id ?? throw new ArgumentNullException(nameof(user.Id), "User ID cannot be null")),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? throw new ArgumentNullException(nameof(user.Email), "User Email cannot be null")),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

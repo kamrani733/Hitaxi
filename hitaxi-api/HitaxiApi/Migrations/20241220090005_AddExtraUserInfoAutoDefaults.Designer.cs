@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241125082351_UpdateUserinfoNationality")]
-    partial class UpdateUserinfoNationality
+    [Migration("20241220090005_AddExtraUserInfoAutoDefaults")]
+    partial class AddExtraUserInfoAutoDefaults
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -39,6 +39,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<string>("Country")
                         .HasColumnType("longtext");
+
+                    b.Property<bool?>("DarkModeOn")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("DateOfBirth")
                         .HasColumnType("longtext");
