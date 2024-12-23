@@ -1,4 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
+import { ApiRoutes } from '../api-routs';
 
 async function EditProfile({
   email,
@@ -20,7 +21,7 @@ async function EditProfile({
   language: string;
 }) {
   try {
-    const response = await http.put('/user/edit-profile', {
+    const response = await http.put(ApiRoutes.editProfile, {
       Email: email,
       FirstName: firstName,
       LastName: lastName,

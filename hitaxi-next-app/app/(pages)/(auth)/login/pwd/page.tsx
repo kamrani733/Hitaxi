@@ -39,20 +39,7 @@ export default function SinginWithPwd(): JSX.Element {
   const { mutate } = useLogin();
 
   const handleLogin = async (values: any) => {
-    mutate(
-      { email: values.email, password: values.password },
-      {
-        onSuccess: () => {
-          setSuccess('Login successful!');
-          setError(null);
-          router.push('/home'); // Redirect to the home page
-        },
-        onError: (error: any) => {
-          setError(error.message || 'Login failed. Please try again.');
-          setSuccess(null);
-        },
-      }
-    );
+    mutate({ email: values.email, password: values.password });
   };
 
   const googleLogin = useGoogleLogin({
