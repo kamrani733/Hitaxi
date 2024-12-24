@@ -3,16 +3,31 @@ import React from 'react';
 // Icons
 import LocationIcon from '@/public/svg/address/location-icon.svg';
 import EditIcon from '@/public/svg/address/edit.svg';
+import {
+  Button,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  useDisclosure,
+} from '@nextui-org/react';
+import DeleteModal from './delete-modal';
+import { useRouter } from 'next/navigation';
 
 export const AddressItem = ({
   title,
+  AddressId,
   description,
   isBottom,
 }: {
   title: string;
+  AddressId: string;
   description: string;
   isBottom?: boolean;
 }) => {
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const router = useRouter();
+
   return (
     <>
       <div className="flex items-center justify-between">
@@ -26,12 +41,43 @@ export const AddressItem = ({
           </div>
         </div>
 
-        <EditIcon className="cursor-pointer hover:scale-105 transition-all" />
+        <Dropdown>
+          <DropdownTrigger>
+            <Button
+              isIconOnly
+              radius="full"
+              size="sm"
+              variant="light"
+              className="flex items-center justify-center"
+            >
+              <span className="text-[20px] mb-2">...</span>
+            </Button>
+          </DropdownTrigger>
+          <DropdownMenu className="font-[IRANSans]" dir="rtl">
+            <DropdownItem
+              onClick={() => {
+                router.push(`/profile/address/${AddressId}`);
+              }}
+            >
+              edit
+            </DropdownItem>
+            <DropdownItem color="danger" onClick={onOpen}>
+              delete
+            </DropdownItem>
+          </DropdownMenu>
+        </Dropdown>
       </div>
 
       {isBottom ? (
         <span className="w-full h-0 border border-[#EEEEEE]  dark:border-[#35383F] block rounded-full"></span>
       ) : null}
+
+      <DeleteModal
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        Id={AddressId}
+        Title={title}
+      />
     </>
   );
 };

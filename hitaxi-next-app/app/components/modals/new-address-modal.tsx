@@ -1,27 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CustomBT from '../common/Button/Custom-BT';
 import SwipeDownDrawer from './swipe-down-drawer';
 import { useRouter } from 'next/navigation';
+import { Address } from '@/app/core/types/Address.type';
+import { useCreateAddress } from '@/app/hooks/useCreateAddress';
 
 export default function NewAddressModal({
   openMobileModal,
   setOpenMobileModal,
+  AddressObj,
 }: {
   openMobileModal: boolean;
   setOpenMobileModal: (input: boolean) => void;
+  AddressObj: Address | undefined;
 }) {
-  const [addressName, setAddressName] = useState<string>('Apartment');
-  const [addressDetail, setAddressDetail] = useState<string>(
-    '931 Indian Summer Drive Taylor, MI 48180'
-  );
-  const [showConfirmation, setShowConfirmation] = useState<boolean>(false); // State for confirmation message
-  const router = useRouter();
+  const [addressName, setAddressName] = useState<string>('title');
+  const [addressDetail, setAddressDetail] = useState<string>('description');
+  const { mutate } = useCreateAddress();
+
+  useEffect(() => {
+    AddressObj && setAddressName(AddressObj.name);
+    AddressObj && setAddressDetail(AddressObj.description);
+  }, [AddressObj]);
 
   const finishAddAddress = () => {
-    setShowConfirmation(true); // Show confirmation message
-    setTimeout(() => {
-      router.back(); // Redirect after 2 seconds
-    }, 2000);
+    AddressObj &&
+      mutate({
+        id: AddressObj.id,
+        name: addressName,
+        description: addressDetail,
+        lat: AddressObj.lat,
+        lng: AddressObj.lng,
+      });
   };
 
   return (
@@ -67,12 +77,6 @@ export default function NewAddressModal({
               </div>
             </div>
           </div>
-
-          {showConfirmation && (
-            <div className="text-center text-green-500 font-semibold mt-4">
-              Your address has been added successfully!
-            </div>
-          )}
 
           <CustomBT
             title="Add Address"

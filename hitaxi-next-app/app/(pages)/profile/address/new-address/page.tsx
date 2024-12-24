@@ -7,19 +7,17 @@ import NewAddressModal from '@/app/components/modals/new-address-modal';
 import { useEffect, useState } from 'react';
 import { useMap } from '@/app/hooks/MapProvider.client';
 import CustomLocation from '@/app/components/maps/custom-location';
-type Address = {
-  name: string;
-  description: string;
-  lat: string;
-  lng: string;
-  id: string;
-};
+import { Address } from '@/app/core/types/Address.type';
+
 export default function Page() {
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
   const { selectedLocation, googleMapsService, getCurrentLocation } = useMap();
+  const [AddressObj, setAddressObj] = useState<Address>();
   const handleAddAddressComplete = (Address: Address) => {
+    setAddressObj(Address);
     setOpenMobileModal(true);
   };
+
   useEffect(() => {
     if (!googleMapsService) return;
     if (!selectedLocation) getCurrentLocation();
@@ -33,21 +31,21 @@ export default function Page() {
         hasChildNode
         moreOptionEnable
       />
-      <div className="w-[200px] fixed bottom-[50px] left-1/2 transform -translate-x-1/2">
-        <CustomBT
-          onclick={() => {
-            setOpenMobileModal(!openMobileModal);
-          }}
-          title="Address Detail"
-        />
-      </div>
       {selectedLocation && (
         <CustomLocation
           address={selectedLocation}
+          // {
+          //   description: 'test',
+          //   id: 'ChIJAYOxmJABjj8RLwjE-0GX6C0',
+          //   lat: '35.689391528208176',
+          //   lng: '51.41684576869011',
+          //   name: 'Tehran Province',
+          // }
           onComplete={handleAddAddressComplete}
         />
       )}
       <NewAddressModal
+        AddressObj={AddressObj}
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
       />
