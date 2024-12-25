@@ -8,6 +8,7 @@ namespace HitaxiApi.DTOs.Requests
         public required string Message { get; set; } = string.Empty;
         public NotificationType Type { get; set; } = NotificationType.General;
         public NotificationStatus Status { get; set; } = NotificationStatus.Pending;
+        public DateTime? ExpiryTime { get; set; }
         public NotificationPriority Priority { get; set; } = NotificationPriority.Medium;
     }
 }

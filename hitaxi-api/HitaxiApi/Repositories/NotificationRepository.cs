@@ -79,6 +79,7 @@ public class NotificationRepository : INotificationRepository
         existingNotification.Status = request.Status;
         existingNotification.Priority = request.Priority;
         existingNotification.UpdatedAt = DateTime.UtcNow;
+        existingNotification.ExpiryTime = request.ExpiryTime;
 
         _context.Notifications.Update(existingNotification);
         await _context.SaveChangesAsync();
@@ -153,7 +154,7 @@ public class NotificationRepository : INotificationRepository
         return newSetting;
     }
 
-    public async Task<NotificationSetting> GetSettingByUserIdAsync(string userId)
+    public async Task<NotificationSetting> GetNotificationSettingAsync(string userId)
     {
         if (_context.NotificationSettings == null)
             throw new InvalidOperationException("NotificationSettings is not initialized.");

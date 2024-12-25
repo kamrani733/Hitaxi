@@ -97,15 +97,37 @@ namespace HitaxiApi.Controllers
             return notification != null ? Ok(response) : NotFound();
         }
 
-        [HttpGet("setting/{id}")]
-        public async Task<IActionResult> GetNotificationSetting(string id)
+        [HttpGet("setting")]
+        public async Task<IActionResult> GetNotificationSetting()
         {
-            var notification = await _notificationService.GetNotificationByIdAsync(id);
-            if (notification == null)
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+
+            var notificationSetting = await _notificationService.GetNotificationSettingAsync(
+                userId
+            );
+            if (notificationSetting == null)
                 return NotFound(new { error = "Notification not found." });
 
-            var response = NotificationResponse.MapToDto(notification);
-            return notification != null ? Ok(response) : NotFound();
+            var response = NotificationSettingResponse.MapToDto(notificationSetting);
+            return notificationSetting != null ? Ok(response) : NotFound();
+        }
+
+        [HttpPut("setting")]
+        public async Task<IActionResult> CreateOrUpdateSettingsAsync(
+            [FromBody] EditNotificationSettingRequest request
+        )
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+
+            var notificationSetting = await _notificationService.CreateOrUpdateSettingsAsync(
+                userId,
+                request
+            );
+            if (notificationSetting == null)
+                return NotFound(new { error = "Notification not found." });
+
+            var response = NotificationSettingResponse.MapToDto(notificationSetting);
+            return notificationSetting != null ? Ok(response) : NotFound();
         }
     }
 }

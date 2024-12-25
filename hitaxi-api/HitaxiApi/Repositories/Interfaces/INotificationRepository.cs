@@ -17,5 +17,5 @@ public interface INotificationRepository
         string userId,
         EditNotificationSettingRequest request
     );
-    Task<NotificationSetting> GetSettingByUserIdAsync(string userId);
+    Task<NotificationSetting> GetNotificationSettingAsync(string userId);
 }

@@ -49,8 +49,8 @@ public class NotificationService : INotificationService
         return await _notificationRepository.CreateOrUpdateSettingsAsync(userId, request);
     }
 
-    public async Task<NotificationSetting> GetSettingByUserIdAsync(string userId)
+    public async Task<NotificationSetting> GetNotificationSettingAsync(string userId)
     {
-        return await _notificationRepository.GetSettingByUserIdAsync(userId);
+        return await _notificationRepository.GetNotificationSettingAsync(userId);
     }
 }
