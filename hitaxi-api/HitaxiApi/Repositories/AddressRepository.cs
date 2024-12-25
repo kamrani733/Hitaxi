@@ -154,10 +154,11 @@ public class AddressRepository : IAddressRepository
 
         try
         {
+            if (_context.UserSavedAddresses == null || _context.Addresses == null)
+                throw new InvalidOperationException("UserSavedAddresses is not initialized.");
+
             // Ensure UserSavedAddresses is not null
             var userSavedAddresses = _context.UserSavedAddresses;
-            if (userSavedAddresses == null || _context.Addresses)
-                throw new InvalidOperationException("UserSavedAddresses is not initialized.");
 
             // Find the address by ID
             var userSavedAddress = await _context

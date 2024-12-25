@@ -142,7 +142,7 @@ namespace HitaxiApi.Repositories
         {
             var conversation = await GetConversationOrThrowAsync(conversationId);
 
-            if (_context.Conversations == null)
+            if (_context.Conversations == null || _context.Messages == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
 
             _context.Conversations.Remove(conversation);

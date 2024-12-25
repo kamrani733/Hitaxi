@@ -57,7 +57,7 @@ namespace HitaxiApi.Helper
                 issuer: jwtSettings[Issuer],
                 audience: jwtSettings[Audience],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(tokenLifetime),
+                expires: DateTime.UtcNow.AddMinutes(tokenLifetimeMinutes),
                 signingCredentials: creds
             );
 

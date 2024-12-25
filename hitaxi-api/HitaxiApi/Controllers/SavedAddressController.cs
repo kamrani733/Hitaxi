@@ -5,14 +5,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/saved-address")] // Updated route to match the new domain
 [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-public class AddressController : ControllerBase
+public class SavedAddressController : ControllerBase
 {
     private readonly IAddressService _addressService;
     private readonly IUserService _userService;
 
-    public AddressController(IAddressService addressService, IUserService userService)
+    public SavedAddressController(IAddressService addressService, IUserService userService)
     {
         _addressService = addressService;
         _userService = userService;
