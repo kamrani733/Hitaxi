@@ -6,40 +6,43 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class AddChat : Migration
+    public partial class AddConversationsToUser : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_UserSavedAddresses_AspNetUsers_UserId",
+                table: "UserSavedAddresses");
+
             migrationBuilder.CreateTable(
-                name: "CustomerServiceConversations",
+                name: "Conversations",
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    EndAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    EndedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    ReceivedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     Category = table.Column<int>(type: "int", nullable: false),
-                    UserId = table.Column<string>(type: "varchar(255)", nullable: false)
+                    Participant1Id = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    CustomerServiceOperatorId = table.Column<string>(type: "varchar(255)", nullable: false)
+                    Participant2Id = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CustomerServiceConversations", x => x.Id);
+                    table.PrimaryKey("PK_Conversations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_CustomerServiceConversations_AspNetUsers_CustomerServiceOper~",
-                        column: x => x.CustomerServiceOperatorId,
+                        name: "FK_Conversations_AspNetUsers_Participant1Id",
+                        column: x => x.Participant1Id,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_CustomerServiceConversations_AspNetUsers_UserId",
-                        column: x => x.UserId,
+                        name: "FK_Conversations_AspNetUsers_Participant2Id",
+                        column: x => x.Participant2Id,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
@@ -110,23 +113,23 @@ namespace HitaxiApi.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Messages_CustomerServiceConversations_ConversationId",
+                        name: "FK_Messages_Conversations_ConversationId",
                         column: x => x.ConversationId,
-                        principalTable: "CustomerServiceConversations",
+                        principalTable: "Conversations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
-                name: "IX_CustomerServiceConversations_CustomerServiceOperatorId",
-                table: "CustomerServiceConversations",
-                column: "CustomerServiceOperatorId");
+                name: "IX_Conversations_Participant1Id",
+                table: "Conversations",
+                column: "Participant1Id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_CustomerServiceConversations_UserId",
-                table: "CustomerServiceConversations",
-                column: "UserId");
+                name: "IX_Conversations_Participant2Id",
+                table: "Conversations",
+                column: "Participant2Id");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Messages_ConversationId",
@@ -137,11 +140,23 @@ namespace HitaxiApi.Migrations
                 name: "IX_Messages_SenderId",
                 table: "Messages",
                 column: "SenderId");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_UserSavedAddresses_AspNetUsers_UserId",
+                table: "UserSavedAddresses",
+                column: "UserId",
+                principalTable: "AspNetUsers",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_UserSavedAddresses_AspNetUsers_UserId",
+                table: "UserSavedAddresses");
+
             migrationBuilder.DropTable(
                 name: "FAQs");
 
@@ -152,7 +167,15 @@ namespace HitaxiApi.Migrations
                 name: "PrivacyPolicies");
 
             migrationBuilder.DropTable(
-                name: "CustomerServiceConversations");
+                name: "Conversations");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_UserSavedAddresses_AspNetUsers_UserId",
+                table: "UserSavedAddresses",
+                column: "UserId",
+                principalTable: "AspNetUsers",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Cascade);
         }
     }
 }

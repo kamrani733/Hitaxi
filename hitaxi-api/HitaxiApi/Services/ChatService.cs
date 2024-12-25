@@ -1,22 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Repositories;
+using Microsoft.AspNetCore.SignalR;
 
-public class ChatService : IChatService
+namespace HitaxiApi.Services
 {
-    private readonly IChatRepository _repository;
-
-    public ChatService(IChatRepository repository)
+    public class ChatService : IChatService
     {
-        _repository = repository;
-    }
+        private readonly IChatRepository _repository;
+        private readonly IHubContext<ChatHub> _chatHubContext;
 
-    public async Task SendMessage(SendMessageRequest request)
-    {
-        await _repository.AddMessage(request);
-    }
+        public ChatService(IChatRepository repository, IHubContext<ChatHub> chatHubContext)
+        {
+            _repository = repository;
+            _chatHubContext = chatHubContext;
+        }
 
-    public async Task<CustomerServiceConversation?> GetConversationById(string id)
-    {
-        return await _repository.GetConversationById(id);
+        public async Task SendMessage(SendMessageRequest request)
+        {
+            var conversation = await _repository.GetConversationByUsersAsync(
+                request.SenderId,
+                request.ReceiverId
+            );
+            if (conversation == null)
+                throw new InvalidOperationException("Conversation not found.");
+
+            if (conversation.Status == ConversationStatus.Closed)
+                throw new InvalidOperationException(
+                    "Cannot send messages. The conversation is closed."
+                );
+
+            var user = await _repository.GetUserAsync(request.SenderId);
+            var message = new Message
+            {
+                Sender = user,
+                Conversation = conversation,
+                SenderId = request.SenderId,
+                MessageContent = request.Text,
+                SentAt = DateTime.UtcNow,
+                ConversationId = conversation.Id,
+            };
+            await _repository.SaveMessageAsync(message);
+        }
+
+        public async Task<Conversation?> GetConversationByUsersAsync(
+            string senderId,
+            string receiverId
+        )
+        {
+            return await _repository.GetConversationByUsersAsync(senderId, receiverId);
+        }
+
+        public async Task<List<Conversation>> GetConversationsByUserIdAsync(string userId)
+        {
+            return await _repository.GetConversationsByUserIdAsync(userId);
+        }
+
+        public async Task<Conversation?> GetConversationByIdAsync(string id)
+        {
+            return await _repository.GetConversationByIdAsync(id);
+        }
+
+        public async Task<string> StartConversation(SendMessageRequest request)
+        {
+            await _repository.CloseOldConversationsAsync(request.SenderId, request.ReceiverId);
+
+            var conversation = await _repository.CreateConversationAsync(
+                request.SenderId,
+                request.ReceiverId
+            );
+            return conversation.Id;
+        }
+
+        public async Task CloseConversationAsync(string conversationId)
+        {
+            await _repository.CloseConversationAsync(conversationId);
+        }
+
+        public async Task<List<Message>> GetMessagesByConversationId(string conversationId)
+        {
+            return await _repository.GetMessagesByConversationId(conversationId);
+        }
+
+        public async Task DeleteConversationAsync(string conversationId)
+        {
+            await _repository.DeleteConversationAsync(conversationId);
+        }
+
+        // Moved to the service
+        public async Task NotifyUsersChatStarted(SendMessageRequest request)
+        {
+            await _chatHubContext
+                .Clients.User(request.SenderId)
+                .SendAsync("StartChat", request.SenderId, request.ReceiverId, "Chat started");
+            await _chatHubContext
+                .Clients.User(request.ReceiverId)
+                .SendAsync("StartChat", request.SenderId, request.ReceiverId, "Chat started");
+        }
     }
 }

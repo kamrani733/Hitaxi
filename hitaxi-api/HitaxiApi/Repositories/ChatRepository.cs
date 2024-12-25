@@ -1,59 +1,197 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using HitaxiApi.Data;
-using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Exceptions; // Add this line to import the custom exception
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 
-public class ChatRepository : IChatRepository
+namespace HitaxiApi.Repositories
 {
-    private readonly ApplicationDbContext _context;
-
-    public ChatRepository(ApplicationDbContext context)
+    public class ChatRepository : IChatRepository
     {
-        _context = context;
-    }
+        private readonly ApplicationDbContext _context;
 
-    public async Task AddMessage(SendMessageRequest request)
-    {
-        if (_context.CustomerServiceConversations == null)
-            throw new InvalidOperationException("CustomerServiceConversations is not initialized.");
-
-        var conversation = await _context.CustomerServiceConversations.FirstOrDefaultAsync(c =>
-            c.Id == request.ConversationId
-        );
-
-        if (conversation == null)
-            throw new Exception("Conversation not found");
-
-        var sender = await _context.Users.FirstOrDefaultAsync(u => u.Id == request.SenderId);
-        if (sender == null)
-            throw new Exception("Sender not found");
-
-        var message = new Message
+        public ChatRepository(ApplicationDbContext context)
         {
-            Sender = sender,
-            SenderId = request.SenderId,
-            Conversation = conversation,
-            ConversationId = request.ConversationId,
-            MessageContent = request.Text,
-            SentAt = DateTime.UtcNow,
-        };
+            _context = context;
+        }
 
-        if (_context.Messages == null)
-            throw new InvalidOperationException("Messages is not initialized.");
+        private async Task<User> GetUserOrThrowAsync(string userId)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
 
-        _context.Messages.Add(message);
-        await _context.SaveChangesAsync();
-    }
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+                throw new EntityNotFoundException($"User with ID {userId} not found.");
+            return user;
+        }
 
-    public async Task<CustomerServiceConversation?> GetConversationById(string id)
-    {
-        if (_context.CustomerServiceConversations == null)
-            throw new InvalidOperationException("CustomerServiceConversations is not initialized.");
+        private async Task<Conversation> GetConversationOrThrowAsync(string conversationId)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
 
-        return await _context
-            .CustomerServiceConversations.Include(c => c.Cards)
-            .Include(c => c.Customer)
-            .Include(c => c.CustomerServiceOperator)
-            .FirstOrDefaultAsync(c => c.Id == id);
+            var conversation = await _context
+                .Conversations.Include(c => c.Participant1)
+                .Include(c => c.Participant2)
+                .Include(c => c.Messages)
+                .FirstOrDefaultAsync(c => c.Id == conversationId);
+
+            if (conversation == null)
+                throw new EntityNotFoundException(
+                    $"Conversation with ID {conversationId} not found."
+                );
+
+            return conversation;
+        }
+
+        public async Task<Conversation> CreateConversationAsync(string senderId, string receiverId)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            var sender = await GetUserOrThrowAsync(senderId);
+            var receiver = await GetUserOrThrowAsync(receiverId);
+
+            var conversation = new Conversation
+            {
+                Participant1 = sender,
+                Participant2 = receiver,
+                Participant1Id = senderId,
+                Participant2Id = receiverId,
+                Status = ConversationStatus.Open,
+                Category = ConversationCategory.GeneralInquiry,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+
+            _context.Conversations.Add(conversation);
+            await _context.SaveChangesAsync();
+
+            return conversation;
+        }
+
+        public async Task<Conversation?> GetConversationByIdAsync(string conversationId)
+        {
+            return await GetConversationOrThrowAsync(conversationId);
+        }
+
+        public async Task<Conversation?> GetConversationByUsersAsync(
+            string senderId,
+            string receiverId
+        )
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            return await _context.Conversations.FirstOrDefaultAsync(c =>
+                (c.Participant1Id == receiverId && c.Participant2Id == senderId)
+                || (c.Participant1Id == senderId && c.Participant2Id == receiverId)
+            );
+        }
+
+        public async Task SaveMessageAsync(Message message)
+        {
+            if (_context.Messages == null || _context.Conversations == null)
+                throw new InvalidOperationException("Messages set cannot be null.");
+
+            _context.Messages.Add(message);
+            // Update the conversation's LastMessageTime and UpdatedAt fields
+            var conversation = await _context.Conversations.FirstOrDefaultAsync(c =>
+                c.Id == message.ConversationId
+            );
+            if (conversation != null)
+            {
+                conversation.UpdatedAt = DateTime.UtcNow;
+                _context.Conversations.Update(conversation);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<User> GetUserAsync(string userId)
+        {
+            return await GetUserOrThrowAsync(userId);
+        }
+
+        public async Task CloseConversationAsync(string conversationId)
+        {
+            var conversation = await GetConversationOrThrowAsync(conversationId);
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            conversation.Status = ConversationStatus.Closed;
+            conversation.UpdatedAt = DateTime.UtcNow;
+            _context.Conversations.Update(conversation);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Message>> GetMessagesByConversationId(string conversationId)
+        {
+            var conversation = await GetConversationOrThrowAsync(conversationId);
+            if (conversation.Messages == null)
+                throw new InvalidOperationException("Messages collection cannot be null.");
+
+            return conversation.Messages.OrderBy(m => m.SentAt).ToList();
+        }
+
+        public async Task DeleteConversationAsync(string conversationId)
+        {
+            var conversation = await GetConversationOrThrowAsync(conversationId);
+
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            _context.Conversations.Remove(conversation);
+            // Find all messages associated with this conversation
+            var messagesToDelete = _context.Messages.Where(m => m.ConversationId == conversationId);
+
+            // Remove all associated messages
+            _context.Messages.RemoveRange(messagesToDelete);
+            _context.Conversations.Remove(conversation);
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Conversation>> GetConversationsByUserIdAsync(string userId)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            return await _context
+                .Conversations.Where(c => c.Participant1Id == userId || c.Participant2Id == userId)
+                .Include(c => c.Participant1)
+                .Include(c => c.Participant2)
+                .Include(c => c.Messages) // If needed
+                .ToListAsync();
+        }
+
+        public async Task CloseOldConversationsAsync(string senderId, string receiverId)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            var conversations = await _context
+                .Conversations!.Where(c =>
+                    (c.Participant1Id == senderId && c.Participant2Id == receiverId)
+                    || (c.Participant1Id == receiverId && c.Participant2Id == senderId)
+                )
+                .Where(c => c.Status == ConversationStatus.Open)
+                .ToListAsync();
+
+            foreach (var conversation in conversations)
+            {
+                if (conversation.CreatedAt.AddHours(12) < DateTime.UtcNow)
+                {
+                    conversation.Status = ConversationStatus.Closed;
+                    _context.Conversations.Update(conversation);
+                }
+            }
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

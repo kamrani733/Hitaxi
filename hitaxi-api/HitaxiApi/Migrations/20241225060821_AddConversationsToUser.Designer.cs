@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241223073831_AddChat")]
-    partial class AddChat
+    [Migration("20241225060821_AddConversationsToUser")]
+    partial class AddConversationsToUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -123,7 +123,7 @@ namespace HitaxiApi.Migrations
                     b.ToTable("Cards");
                 });
 
-            modelBuilder.Entity("HitaxiApi.Models.CustomerServiceConversation", b =>
+            modelBuilder.Entity("HitaxiApi.Models.Conversation", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("varchar(255)");
@@ -134,15 +134,16 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("CustomerServiceOperatorId")
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Participant1Id")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
-                    b.Property<DateTime?>("EndAt")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<DateTime?>("ReceivedAt")
-                        .HasColumnType("datetime(6)");
+                    b.Property<string>("Participant2Id")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -150,17 +151,13 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("varchar(255)");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomerServiceOperatorId");
+                    b.HasIndex("Participant1Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("Participant2Id");
 
-                    b.ToTable("CustomerServiceConversations");
+                    b.ToTable("Conversations");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.FAQ", b =>
@@ -554,29 +551,29 @@ namespace HitaxiApi.Migrations
                     b.Navigation("PaymentMethod");
                 });
 
-            modelBuilder.Entity("HitaxiApi.Models.CustomerServiceConversation", b =>
+            modelBuilder.Entity("HitaxiApi.Models.Conversation", b =>
                 {
-                    b.HasOne("HitaxiApi.Models.User", "CustomerServiceOperator")
-                        .WithMany()
-                        .HasForeignKey("CustomerServiceOperatorId")
+                    b.HasOne("HitaxiApi.Models.User", "Participant1")
+                        .WithMany("ConversationsAsParticipant1")
+                        .HasForeignKey("Participant1Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("HitaxiApi.Models.User", "Customer")
-                        .WithMany("CustomerServiceConversations")
-                        .HasForeignKey("UserId")
+                    b.HasOne("HitaxiApi.Models.User", "Participant2")
+                        .WithMany("ConversationsAsParticipant2")
+                        .HasForeignKey("Participant2Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Customer");
+                    b.Navigation("Participant1");
 
-                    b.Navigation("CustomerServiceOperator");
+                    b.Navigation("Participant2");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.Message", b =>
                 {
-                    b.HasOne("HitaxiApi.Models.CustomerServiceConversation", "Conversation")
-                        .WithMany("Cards")
+                    b.HasOne("HitaxiApi.Models.Conversation", "Conversation")
+                        .WithMany("Messages")
                         .HasForeignKey("ConversationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -614,7 +611,7 @@ namespace HitaxiApi.Migrations
                     b.HasOne("HitaxiApi.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Address");
@@ -673,9 +670,9 @@ namespace HitaxiApi.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("HitaxiApi.Models.CustomerServiceConversation", b =>
+            modelBuilder.Entity("HitaxiApi.Models.Conversation", b =>
                 {
-                    b.Navigation("Cards");
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.PaymentMethod", b =>
@@ -687,7 +684,9 @@ namespace HitaxiApi.Migrations
                 {
                     b.Navigation("Addresses");
 
-                    b.Navigation("CustomerServiceConversations");
+                    b.Navigation("ConversationsAsParticipant1");
+
+                    b.Navigation("ConversationsAsParticipant2");
 
                     b.Navigation("PaymentMethods");
                 });

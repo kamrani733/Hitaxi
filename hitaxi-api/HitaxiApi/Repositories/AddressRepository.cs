@@ -3,54 +3,49 @@ using HitaxiApi.Data;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
+
 public class AddressRepository : IAddressRepository
 {
     private readonly ApplicationDbContext _context;
-
 
     public AddressRepository(ApplicationDbContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public async Task<bool> IsDuplicatePlaceId(string placeId)
-    {
-        if (_context.Addresses == null) 
-        throw new InvalidOperationException("Addresses is not initialized.");
-
-        return await _context.Addresses.AnyAsync(a => a.PlaceId == placeId);
-    }
-
     public async Task<bool> IsDuplicateAddressName(string AddressName)
     {
-        if (_context.Addresses == null) 
-        throw new InvalidOperationException("Addresses is not initialized.");
+        if (_context.Addresses == null)
+            throw new InvalidOperationException("Addresses is not initialized.");
 
         return await _context.Addresses.AnyAsync(a => a.AddressName == AddressName);
     }
 
     public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
     {
-        return await _context.UserSavedAddresses!
-            .Where(x => x.UserId == userId)
+        return await _context
+            .UserSavedAddresses!.Where(x => x.UserId == userId)
             .Include(x => x.Address)
             .ToListAsync();
     }
 
-
     public async Task<UserSavedAddress?> GetSavedAddressById(string savedAddressId)
     {
-        if (_context.UserSavedAddresses == null) 
-        throw new InvalidOperationException("UserSavedAddresses is not initialized.");
+        if (_context.UserSavedAddresses == null)
+            throw new InvalidOperationException("UserSavedAddresses is not initialized.");
 
-        return await _context.UserSavedAddresses
-            .Include(sa => sa.Address)
+        return await _context
+            .UserSavedAddresses.Include(sa => sa.Address)
             .FirstOrDefaultAsync(sa => sa.Id == savedAddressId);
     }
 
-    public async Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request)
+    public async Task<UserSavedAddress?> CreateSavedAddress(
+        string userId,
+        CreateAddressRequest request
+    )
     {
-        if (request is null) throw new ArgumentNullException(nameof(request));
+        if (request is null)
+            throw new ArgumentNullException(nameof(request));
 
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -66,7 +61,7 @@ public class AddressRepository : IAddressRepository
                 Lng = request.Lng,
                 UserId = userId,
                 CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
+                UpdatedAt = DateTime.UtcNow,
             };
 
             _context.Add(address);
@@ -80,11 +75,10 @@ public class AddressRepository : IAddressRepository
             // Create a new user saved address linking to the address
             var userSavedAddress = new UserSavedAddress
             {
-                User = user,  // Set the User navigation property
-                UserId = user.Id,  // Set the User navigation property
-                Address = address,  // Set the Address navigation property
-                AddressId = address.Id,  // Set the User navigation property
-
+                User = user, // Set the User navigation property
+                UserId = user.Id, // Set the User navigation property
+                Address = address, // Set the Address navigation property
+                AddressId = address.Id, // Set the User navigation property
             };
 
             _context.Add(userSavedAddress);
@@ -102,9 +96,13 @@ public class AddressRepository : IAddressRepository
         }
     }
 
-    public async Task<UserSavedAddress?> EditSavedAddress(string savedaddressId, EditAddressRequest request)
+    public async Task<UserSavedAddress?> EditSavedAddress(
+        string savedaddressId,
+        EditAddressRequest request
+    )
     {
-        if (request is null) throw new ArgumentNullException(nameof(request));
+        if (request is null)
+            throw new ArgumentNullException(nameof(request));
 
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -117,13 +115,13 @@ public class AddressRepository : IAddressRepository
 
             // Find the UserSavedAddress by its ID
             var userSavedAddress = await userSavedAddresses
-                .Include(x => x.Address)  // Include the associated Address
+                .Include(x => x.Address) // Include the associated Address
                 .FirstOrDefaultAsync(x => x.Id == savedaddressId);
 
             if (userSavedAddress == null)
-                return null;  // Return null if the saved address is not found
+                return null; // Return null if the saved address is not found
 
-            var address = userSavedAddress.Address;  // Get the associated Address
+            var address = userSavedAddress.Address; // Get the associated Address
 
             // Update the address fields with the new data
             address.AddressName = request.AddressName;
@@ -150,7 +148,7 @@ public class AddressRepository : IAddressRepository
         }
     }
 
-    public async Task<bool> DeleteSavedAddress(string addressId)
+    public async Task<bool> DeleteSavedAddress(string savedAddressId)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -158,17 +156,21 @@ public class AddressRepository : IAddressRepository
         {
             // Ensure UserSavedAddresses is not null
             var userSavedAddresses = _context.UserSavedAddresses;
-            if (userSavedAddresses == null)
+            if (userSavedAddresses == null || _context.Addresses)
                 throw new InvalidOperationException("UserSavedAddresses is not initialized.");
 
             // Find the address by ID
-            var address = await userSavedAddresses.FirstOrDefaultAsync(x => x.Id == addressId);
+            var userSavedAddress = await _context
+                .UserSavedAddresses.Include(usa => usa.Address) // Make sure the related Address is included
+                .FirstOrDefaultAsync(x => x.Id == savedAddressId);
 
-            if (address == null)
+            if (userSavedAddress == null)
                 return false; // Address not found
 
             // Remove the user saved address
-            userSavedAddresses.Remove(address);
+            _context.UserSavedAddresses.Remove(userSavedAddress);
+            _context.Addresses.Remove(userSavedAddress.Address);
+
             await _context.SaveChangesAsync();
 
             // Commit the transaction
@@ -182,5 +184,4 @@ public class AddressRepository : IAddressRepository
             throw; // Re-throw the exception
         }
     }
-
 }

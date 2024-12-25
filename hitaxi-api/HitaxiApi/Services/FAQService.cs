@@ -30,8 +30,8 @@ public class FAQService : IFAQService
         return await _faqRepository.DeleteFAQ(faqId);
     }
 
-    public Task<FAQ?> GetFAQById(string faqId)
+    public async Task<FAQ?> GetFAQById(string faqId)
     {
-        throw new NotImplementedException();
+        return await _faqRepository.GetFAQById(faqId);
     }
 }
