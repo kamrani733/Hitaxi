@@ -14,9 +14,7 @@ public class AddressValidator
         _addressRepository = addressRepository;
     }
 
-    public async Task<List<ValidationResult>> ValidateCreateAddressRequest(
-        CreateAddressRequest request
-    )
+    public Task<List<ValidationResult>> ValidateCreateAddressRequest(CreateAddressRequest request)
     {
         var results = new List<ValidationResult>();
 
@@ -71,18 +69,19 @@ public class AddressValidator
             );
         }
 
-        // Check for duplicate AddressName
-        if (await _addressRepository.IsDuplicateAddressName(request.AddressName))
+        // Check for duplicate AddressName (this is asynchronous)
+        var duplicateAddress = _addressRepository.IsDuplicateAddressName(request.AddressName);
+        if (duplicateAddress.Result)
         {
             results.Add(
                 new ValidationResult("Address Name already exists.", new[] { "AddressName" })
             );
         }
 
-        return results;
+        return Task.FromResult(results);
     }
 
-    public async Task<List<ValidationResult>> ValidateEditAddressRequest(EditAddressRequest request)
+    public Task<List<ValidationResult>> ValidateEditAddressRequest(EditAddressRequest request)
     {
         var results = new List<ValidationResult>();
 
@@ -127,6 +126,6 @@ public class AddressValidator
             );
         }
 
-        return results;
+        return Task.FromResult(results);
     }
 }

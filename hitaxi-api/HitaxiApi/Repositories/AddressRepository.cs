@@ -75,9 +75,7 @@ public class AddressRepository : IAddressRepository
             // Create a new user saved address linking to the address
             var userSavedAddress = new UserSavedAddress
             {
-                User = user, // Set the User navigation property
                 UserId = user.Id, // Set the User navigation property
-                Address = address, // Set the Address navigation property
                 AddressId = address.Id, // Set the User navigation property
             };
 

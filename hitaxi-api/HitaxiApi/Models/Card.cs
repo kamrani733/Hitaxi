@@ -35,6 +35,7 @@ namespace HitaxiApi.Models
         public string? BillingAddressId { get; set; } // Link to billing address
 
         // Navigation property
-        public required virtual PaymentMethod PaymentMethod { get; set; }
+        [ForeignKey(nameof(PaymentMethodId))]
+        public virtual PaymentMethod PaymentMethod { get; set; } = null!;
     }
 }
