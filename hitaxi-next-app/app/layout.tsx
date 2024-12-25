@@ -4,6 +4,7 @@ import StoreProvider from './components/common/providers/store-provider';
 import './globals.css';
 import TanstackQueryProvider from './components/common/providers/tanstack-query-provider';
 import { MapProvider } from '@/app/hooks/MapProvider.client';
+import { Toaster } from 'react-hot-toast';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
@@ -36,6 +37,7 @@ export default function RootLayout({
     <html lang="en">
       <StoreProvider>
         <body className={className}>
+          <Toaster />
           <TelegramProvider>
             <AuthProvider>
               <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>

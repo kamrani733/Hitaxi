@@ -1,4 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
+import { ApiRoutes } from '../api-routs';
 
 async function SetupProfile({
   email,
@@ -16,7 +17,7 @@ async function SetupProfile({
   phoneNumber: string;
 }) {
   try {
-    const response = await http.put('/user/setup-profile', {
+    const response = await http.put(ApiRoutes.setupProfile, {
       Email: email,
       FirstName: firstName,
       LastName: lastName,

@@ -1,4 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
+import { ApiRoutes } from '../api-routs';
 
 async function ResetPassword({
   newPassword,
@@ -8,7 +9,7 @@ async function ResetPassword({
   rememberMe: boolean;
 }) {
   try {
-    const response = await http.post('/user/reset-password', {
+    const response = await http.post(ApiRoutes.resetPassword, {
       NewPassword: newPassword,
       RememberMe: rememberMe,
     });
