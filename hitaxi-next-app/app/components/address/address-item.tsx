@@ -50,7 +50,9 @@ export const AddressItem = ({
               variant="light"
               className="flex items-center justify-center"
             >
-              <span className="text-[20px] mb-2">...</span>
+              <span role="separator" className="text-[20px] mb-2">
+                ...
+              </span>
             </Button>
           </DropdownTrigger>
           <DropdownMenu className="font-[IRANSans]" dir="rtl">
