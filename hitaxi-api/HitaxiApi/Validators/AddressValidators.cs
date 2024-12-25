@@ -31,10 +31,6 @@ public class AddressValidator
         {
             results.Add(new ValidationResult("Place ID is required.", new[] { "PlaceId" }));
         }
-        else if (await _addressRepository.IsDuplicatePlaceId(request.PlaceId))
-        {
-            results.Add(new ValidationResult("Place ID already exists.", new[] { "PlaceId" }));
-        }
 
         // Validate AddressDetail
         if (string.IsNullOrWhiteSpace(request.AddressDetail))
@@ -100,10 +96,6 @@ public class AddressValidator
         if (string.IsNullOrWhiteSpace(request.PlaceId))
         {
             results.Add(new ValidationResult("Place ID is required.", new[] { "PlaceId" }));
-        }
-        else if (await _addressRepository.IsDuplicatePlaceId(request.PlaceId))
-        {
-            results.Add(new ValidationResult("Place ID already exists.", new[] { "PlaceId" }));
         }
 
         // Validate AddressDetail

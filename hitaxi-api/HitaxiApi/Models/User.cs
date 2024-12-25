@@ -28,7 +28,9 @@ namespace HitaxiApi.Models
         public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
             new List<PaymentMethod>();
 
-        public virtual IEnumerable<CustomerServiceConversation>? CustomerServiceConversations { get; set; } =
-            new List<CustomerServiceConversation>();
+        public virtual IEnumerable<Conversation> ConversationsAsParticipant1 { get; set; } =
+            new List<Conversation>();
+        public virtual IEnumerable<Conversation> ConversationsAsParticipant2 { get; set; } =
+            new List<Conversation>();
     }
 }

@@ -2,9 +2,11 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using HitaxiApi.Data;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
+using HitaxiApi.Repositories;
 using HitaxiApi.Services;
 using HitaxiApi.Utils;
 using Microsoft.AspNetCore.Authentication.Google;
@@ -42,6 +44,12 @@ public class Program
 
         services.AddScoped<IChatService, ChatService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IChatRepository, ChatRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<IFAQService, FAQService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IFAQRepository, FAQRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<IPolicyService, PolicyService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IPolicyRepository, PolicyRepository>(); // Register IUserService and its implementation UserService
 
         // Add CORS Service
 
@@ -105,7 +113,15 @@ public class Program
         });
 
         // Extra services
-        services.AddControllers();
+        // Configure JsonSerializer globally
+        services
+            .AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve;
+                options.JsonSerializerOptions.MaxDepth = 64; // Adjust this as needed
+            });
+
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
     }
@@ -176,8 +192,13 @@ public class Program
                         context.HandleResponse();
                         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                         context.Response.ContentType = "application/json";
+                        var options = new JsonSerializerOptions
+                        {
+                            ReferenceHandler = ReferenceHandler.Preserve,
+                        };
                         var result = JsonSerializer.Serialize(
-                            new { message = "You are not authorized" }
+                            new { message = "You are not authorized" },
+                            options
                         );
                         return context.Response.WriteAsync(result);
                     },

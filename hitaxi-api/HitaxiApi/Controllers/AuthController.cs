@@ -61,11 +61,6 @@ namespace HitaxiApi.Controllers
                 {
                     await _userManager.AddToRoleAsync(user, "CustomerService");
                 }
-
-                if (model.IsAdmin)
-                {
-                    await _userManager.AddToRoleAsync(user, "Admin");
-                }
                 else
                 {
                     // Default role for new users
