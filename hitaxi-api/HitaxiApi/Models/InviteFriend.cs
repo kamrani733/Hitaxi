@@ -36,7 +36,6 @@ namespace HitaxiApi.Models
 
         // Date and status fields
         public DateTime SentAt { get; set; } = DateTime.UtcNow;
-        public DateTime? JoinedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
 
         [Required(ErrorMessage = "InviterId is required.")]
@@ -44,6 +43,7 @@ namespace HitaxiApi.Models
 
         [ForeignKey(nameof(InviterId))]
         public virtual User User { get; set; } = null!;
+        public string InvitedId { get; set; } = string.Empty;
 
         // Enum field for the invite method
         [Required]

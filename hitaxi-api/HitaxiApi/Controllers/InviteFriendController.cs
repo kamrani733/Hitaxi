@@ -7,105 +7,93 @@ using Microsoft.AspNetCore.Mvc;
 namespace HitaxiApi.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/invite-friend")] // Updated route to match the new domain
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class InviteFriendController : ControllerBase
     {
-        private readonly INotificationService _notificationService;
+        private readonly IInviteFriendService _inviteFriendService;
         private readonly IUserService _userService;
 
         public InviteFriendController(
-            INotificationService notificationService,
+            IInviteFriendService inviteFriendService,
             IUserService userService
         )
         {
-            _notificationService =
-                notificationService ?? throw new ArgumentNullException(nameof(notificationService));
+            _inviteFriendService =
+                inviteFriendService ?? throw new ArgumentNullException(nameof(inviteFriendService));
             _userService = userService ?? throw new ArgumentNullException(nameof(userService));
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateNotification(
-            [FromBody] CreateNotificationRequest request
+        public async Task<IActionResult> SendInvitation(
+            [FromBody] CreateInvitationRequest request
         )
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            var notification = await _notificationService.CreateNotificationAsync(userId, request);
-            var response = NotificationResponse.MapToDto(notification);
+            var invitations = await _inviteFriendService.SendInvitation(userId, request);
+            if (invitations == null)
+                return NotFound(new { error = "Notification not found." });
+
+            var response = InvitationResponse.MapToDto(invitations);
 
             return Ok(response);
         }
 
-        [HttpPut("{Notificationid}")]
-        public async Task<IActionResult> UpdateNotification(
-            [FromBody] EditNotificationRequest request,
-            string Notificationid
+        [HttpPut("{invitationId}")]
+        public async Task<IActionResult> UpdateInvitation(
+            [FromBody] UpdateInvitationRequest request,
+            string invitationId
         )
         {
-            var notification = await _notificationService.UpdateNotificationAsync(
-                Notificationid,
+            var invitation = await _inviteFriendService.UpdateInvitation(
+                invitationId,
                 request
             );
 
-            if (notification == null)
-                return NotFound(new { error = "Notification not found." });
+            if (invitation == null)
+                return NotFound(new { error = "invitation not found." });
 
-            var response = NotificationResponse.MapToDto(notification);
+            var response = InvitationResponse.MapToDto(invitation);
             return response != null ? Ok(response) : NotFound();
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteNotification(string id)
-        {
-            var deleted = await _notificationService.DeleteNotificationAsync(id);
-            return deleted ? Ok() : NotFound();
-        }
-
         [HttpGet]
-        public async Task<IActionResult> GetNotificationsForUser()
+        public async Task<IActionResult> GetAllInvitations()
         {
             // Retrieve the userId from the authenticated user
             var userId = await _userService.GetUserIdFromTokenAsync(User);
 
             // Get the list of notifications for the user
-            var notifications = await _notificationService.GetNotificationsByUserIdAsync(userId);
+            var invitations = await _inviteFriendService.GetAllInvitations(userId);
 
             // If no notifications found, return an empty list or handle the case accordingly
-            if (notifications == null || notifications.Count == 0)
+            if (invitations == null || invitations.Count == 0)
             {
                 // Return a custom message if no notifications are available
-                return NotFound(new { Message = "No notifications available for this user." });
+                return NotFound(new { Message = "No invitations available for this user." });
             }
 
             // Map the list of notifications to a list of ConversationResponse DTOs
-            var response = notifications
-                .Select(notification => NotificationResponse.MapToDto(notification)) // Use MapToDto to map each Notification
+            var response = invitations
+                .Select(invitation => InvitationResponse.MapToDto(invitation)) // Use MapToDto to map each Notification
                 .ToList();
+ 
 
             // Return the mapped response
             return Ok(response);
         }
 
         [HttpGet("{id}")]
-        public async Task<IActionResult> GetNotificationById(string id)
+        public async Task<IActionResult> GetInvitationById(string id)
         {
-            var notification = await _notificationService.GetNotificationByIdAsync(id);
-            if (notification == null)
-                return NotFound(new { error = "Notification not found." });
+            var invitation = await _inviteFriendService.GetInvitationById(id);
+            if (invitation == null)
+                return NotFound(new { error = "Invitation not found." });
 
-            var response = NotificationResponse.MapToDto(notification);
-            return notification != null ? Ok(response) : NotFound();
+            var response = InvitationResponse.MapToDto(invitation);
+            return invitation != null ? Ok(response) : NotFound();
         }
 
-        [HttpGet("setting/{id}")]
-        public async Task<IActionResult> GetNotificationSetting(string id)
-        {
-            var notification = await _notificationService.GetNotificationByIdAsync(id);
-            if (notification == null)
-                return NotFound(new { error = "Notification not found." });
-
-            var response = NotificationResponse.MapToDto(notification);
-            return notification != null ? Ok(response) : NotFound();
-        }
+    
     }
 }

@@ -196,15 +196,16 @@ namespace HitaxiApi.Migrations
                     b.Property<int>("InviteMethod")
                         .HasColumnType("int");
 
+                    b.Property<string>("InvitedId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("InviterId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
                     b.Property<bool>("IsAccepted")
                         .HasColumnType("tinyint(1)");
-
-                    b.Property<DateTime?>("JoinedAt")
-                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("SentAt")
                         .HasColumnType("datetime(6)");
@@ -693,7 +694,7 @@ namespace HitaxiApi.Migrations
             modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
-                        .WithMany()
+                        .WithMany("InviteFriends")
                         .HasForeignKey("InviterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -902,6 +903,8 @@ namespace HitaxiApi.Migrations
                     b.Navigation("ConversationsAsParticipant1");
 
                     b.Navigation("ConversationsAsParticipant2");
+
+                    b.Navigation("InviteFriends");
 
                     b.Navigation("NotificationSetting");
 

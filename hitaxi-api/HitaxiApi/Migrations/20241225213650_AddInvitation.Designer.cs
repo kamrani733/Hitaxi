@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241225164611_AddChatAndNotificationAndInviteFriend")]
-    partial class AddChatAndNotificationAndInviteFriend
+    [Migration("20241225213650_AddInvitation")]
+    partial class AddInvitation
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -199,15 +199,16 @@ namespace HitaxiApi.Migrations
                     b.Property<int>("InviteMethod")
                         .HasColumnType("int");
 
+                    b.Property<string>("InvitedId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<string>("InviterId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
                     b.Property<bool>("IsAccepted")
                         .HasColumnType("tinyint(1)");
-
-                    b.Property<DateTime?>("JoinedAt")
-                        .HasColumnType("datetime(6)");
 
                     b.Property<DateTime>("SentAt")
                         .HasColumnType("datetime(6)");
@@ -696,7 +697,7 @@ namespace HitaxiApi.Migrations
             modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
-                        .WithMany()
+                        .WithMany("InviteFriends")
                         .HasForeignKey("InviterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -905,6 +906,8 @@ namespace HitaxiApi.Migrations
                     b.Navigation("ConversationsAsParticipant1");
 
                     b.Navigation("ConversationsAsParticipant2");
+
+                    b.Navigation("InviteFriends");
 
                     b.Navigation("NotificationSetting");
 

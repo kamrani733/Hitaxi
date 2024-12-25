@@ -58,9 +58,10 @@ namespace HitaxiApi.Migrations
                     InvitedFriend_OtherMethod = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     SentAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    JoinedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     InviterId = table.Column<string>(type: "varchar(255)", nullable: false)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    InvitedId = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     InviteMethod = table.Column<int>(type: "int", nullable: false),
                     IsAccepted = table.Column<bool>(type: "tinyint(1)", nullable: false),
