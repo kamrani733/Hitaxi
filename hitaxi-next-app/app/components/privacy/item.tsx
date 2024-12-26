@@ -1,7 +1,3 @@
-import Navbar from '@/app/components/layout/navbar';
-
-import Data from '@/app/config/mock/Privacy.json';
-
 const Item = ({
   question,
   answer,
@@ -23,10 +19,4 @@ const Item = ({
   );
 };
 
-export default function page() {
-  return (
-    <div>
-      <Navbar title="Privacy Policy" titleClassName="mt-1" hasChildNode />
-    </div>
-  );
-}
+export { Item };
