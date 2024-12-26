@@ -20,7 +20,6 @@ import { useEditProfile } from '@/app/hooks/useEditProfile';
 import Countries from '@/app/config/mock/countries.json';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
-import { error } from 'console';
 
 type Country = {
   name: string;
@@ -47,24 +46,36 @@ export default function Page() {
   const [message, setMessage] = useState<string>('');
   const [country, setCountry] = useState<string>('');
 
-  // Update states after User is loaded
   useEffect(() => {
     if (!isLoading && User) {
-      const [firstName, ...lastNameParts] = User.fullName.split(' ');
-      const lastName = lastNameParts.join(' '); // Join the rest as the last name
+      const isValidFullName = User.fullName?.trim().includes(' ');
+      const isValidEmail = User.email?.includes('@');
+      const isValidDateOfBirth =
+        User.dateOfBirth && parseDate(User.dateOfBirth);
+      const isValidCountry =
+        User.country && Countries.some((item) => item.name === User.country);
+      const isValidPhoneNumber = User.phoneNumber?.length >= 10;
+      const isValidGender = User.gender === 'Female' || User.gender === 'Male';
 
-      setName(firstName || ''); // Set first name
-      setLastName(lastName || ''); // Set last name
-      setMail(User.email || '');
-      setSelectedDate(parseDate(User.dateOfBirth));
-      setSelectedCountry(
-        Countries.find((item) => item.name === User.country) || Countries[0]
-      );
-      setCountry(User.country);
+      if (isValidFullName) {
+        const [firstName, ...lastNameParts] = User.fullName.split(' ');
+        setName(firstName);
+        setLastName(lastNameParts.join(' '));
+      }
+
+      if (isValidEmail) setMail(User.email);
+      if (isValidDateOfBirth) setSelectedDate(parseDate(User.dateOfBirth));
+      if (isValidCountry) {
+        setSelectedCountry(
+          Countries.find((item) => item.name === User.country) || Countries[0]
+        );
+        setCountry(User.country);
+      }
       setPhoneNumber(User.phoneNumber);
-
-      setGender(new Set([User.gender === 'Female' ? '1' : '0']));
+      if (isValidGender)
+        setGender(new Set([User.gender === 'Female' ? '1' : '0']));
     }
+
     if (error?.message.includes('401')) {
       router.push('/login');
     }
@@ -203,7 +214,7 @@ export default function Page() {
 
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex justify-between">
           <input
-            className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
+            className="h-full disabled w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
             type="text"
             value={mail}
             onChange={(e) => {
@@ -215,6 +226,7 @@ export default function Page() {
         <Select
           label=""
           items={Countries}
+          aria-label="Select country"
           className="w-full"
           style={{
             borderRadius: '12px',
@@ -258,6 +270,7 @@ export default function Page() {
 
         <Select
           label=""
+          aria-label="Select gender"
           className="w-full"
           style={{
             borderRadius: '12px',

@@ -4,5 +4,6 @@ export const ApiRoutes = {
   editProfile: '/user/edit-profile',
   resetPassword: '/user/reset-password',
   setupProfile: '/user/setup-profile',
-  GetAddresses: '/address',
+  GetAddresses: '/saved-address',
+  GetPrivacies: '/policy',
 };
