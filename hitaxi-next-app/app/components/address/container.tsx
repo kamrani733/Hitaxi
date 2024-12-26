@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import { AddressItem } from './address-item';
+import { Spinner } from '@nextui-org/react';
+import useGetAddresses from '@/app/hooks/useGetAddresses';
 
 type AddressObjType = {
   id: string;
@@ -11,39 +14,24 @@ type AddressObjType = {
   lng: string;
 };
 
-import { AddressItem } from './address-item';
-import { Spinner } from '@nextui-org/react';
-
-type ContainerProps = {
-  isLoading?: boolean;
-  Addresses?: {
-    data:
-      | { id: string; addressName: string; addressDetail: string }[]
-      | { message: string };
-  };
-};
-
-export default function Container({ isLoading, Addresses }: ContainerProps) {
-  const useGetAddresses = require('@/app/hooks/useGetAddresses').default;
-  const hookData = useGetAddresses();
-  const finalIsLoading = isLoading ?? hookData.isLoading;
-  const finalAddresses = Addresses ?? hookData.Addresses;
+export default function Container() {
+  const { Addresses, isLoading } = useGetAddresses();
 
   return (
     <div className="mt-[24px] flex flex-col gap-[24px] min-h-[300px]">
-      {finalIsLoading ? (
+      {isLoading ? (
         <Spinner className="m-auto" />
-      ) : finalAddresses?.data.message ? (
-        <h1 className="text-[18px] m-auto">{finalAddresses?.data.message}</h1>
+      ) : Addresses?.data.message ? (
+        <h1 className="text-[18px] m-auto">{Addresses?.data.message}</h1>
       ) : (
-        finalAddresses &&
-        finalAddresses.data.map((item: AddressObjType, index: number) => (
+        Addresses &&
+        Addresses.data.map((item: AddressObjType, index: Number) => (
           <AddressItem
             key={item.id}
             description={item.addressDetail}
             title={item.addressName}
             AddressId={item.id}
-            isBottom={index !== finalAddresses.data.length - 1}
+            isBottom={index !== Addresses.data.length - 1}
           />
         ))
       )}

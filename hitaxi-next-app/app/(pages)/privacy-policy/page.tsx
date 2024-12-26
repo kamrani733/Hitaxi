@@ -27,16 +27,6 @@ export default function page() {
   return (
     <div>
       <Navbar title="Privacy Policy" titleClassName="mt-1" hasChildNode />
-      <div className="flex flex-col gap-[24px] mt-[24px]">
-        {Data.map((item, index) => (
-          <Item
-            key={index}
-            question={item.question}
-            answer={item.answer}
-            index={index}
-          />
-        ))}
-      </div>
     </div>
   );
 }

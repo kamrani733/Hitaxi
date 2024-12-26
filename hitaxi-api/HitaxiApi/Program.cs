@@ -118,7 +118,7 @@ public class Program
             .AddControllers()
             .AddJsonOptions(options =>
             {
-                options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve;
+                options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles; // Change here
                 options.JsonSerializerOptions.MaxDepth = 64; // Adjust this as needed
             });
 
