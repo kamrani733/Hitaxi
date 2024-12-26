@@ -5,4 +5,9 @@ export const ApiRoutes = {
   resetPassword: '/user/reset-password',
   setupProfile: '/user/setup-profile',
   GetAddresses: '/address',
+  Chat: '/chat',
+  SendMessage: '/chat/send-message',
+  StartConversation: '/chat/start-conversation',
+  CloseConversation: '/chat/close-conversation',
+  GetConversation: '/chat/conversations',
 };
