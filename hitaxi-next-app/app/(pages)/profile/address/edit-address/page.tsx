@@ -49,7 +49,7 @@ export default function Page() {
   };
 
   return (
-    <Suspense>
+    <>
       <Navbar
         title="Edit Address"
         titleClassName="mt-1"
@@ -68,6 +68,6 @@ export default function Page() {
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
       />
-    </Suspense>
+    </>
   );
 }
