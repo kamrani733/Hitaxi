@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { HubConnectionBuilder, HubConnection } from '@microsoft/signalr';
 import { useGetUser } from '@/app/hooks/useUser';
+import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
+import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 
 export default function ChatDetail() {
   const [messages, setMessages] = useState<any[]>([]);
@@ -10,13 +11,39 @@ export default function ChatDetail() {
     '3312b8f8-3ea6-46a6-8aeb-c1e3b328d375'
   );
   const [newMessage, setNewMessage] = useState('');
+  const debouncedMessage = useDebounce(newMessage, 300); // Debounce with 300ms delay
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { User, isLoading } = useGetUser();
-  const connectionRef = useRef<HubConnection | null>(null);
 
   const conversationId = 'ca7e9e30-2628-420b-bb85-6bcb5dd70858';
+
+  const [isConnected, setIsConnected] = useState(false);
+  const connectionRef = useRef<HubConnection | null>(null);
+
   const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL ?? '';
+
+  // Handle received messages
+  const handleReceivedMessage = (senderId: string, text: string) => {
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      {
+        type: 'incoming',
+        content: text,
+        time: new Date().toLocaleTimeString(),
+      },
+    ]);
+  };
+
+  const { sendMessage } = useSignalR({
+    connectionRef,
+    userId,
+    receiverId: receiverId!,
+    conversationId,
+    onMessageReceived: handleReceivedMessage,
+    setIsConnected,
+  });
+
   useEffect(() => {
     if (!isLoading && User) {
       setUserId(User.id);
@@ -24,79 +51,67 @@ export default function ChatDetail() {
       if (receiverId === User.id)
         setReceiverId('2995993b-db4d-4ac3-b468-803da3d55888');
 
-      const initializeConnection = async () => {
-        if (!connectionRef.current) {
-          const hubConnection = new HubConnectionBuilder()
-            .withUrl(API_BASE_URL, {
-              accessTokenFactory: () => localStorage.getItem('token') ?? '',
-            })
-            .withAutomaticReconnect([0, 2000, 10000, 30000]) // Retry intervals
-            .build();
+      const hubConnection = new HubConnectionBuilder()
+        .withUrl(API_BASE_URL, {
+          accessTokenFactory: () => localStorage.getItem('token') ?? '',
+        })
+        .withAutomaticReconnect([0, 2000, 10000, 30000]) // Retry intervals
+        .build();
 
-          connectionRef.current = hubConnection;
+      if (hubConnection.state === 'Disconnected') {
+        connectionRef.current = hubConnection;
 
-          hubConnection.on('ReceiveMessage', (senderId, text) => {
-            console.log('Received message:', senderId, text);
-            if (senderId !== userId) {
-              setMessages((prevMessages) => [
-                ...prevMessages,
-                {
-                  type: 'incoming',
-                  content: text,
-                  time: new Date().toLocaleTimeString(),
-                },
-              ]);
-            }
-          });
+        hubConnection.on('ReceiveMessage', (senderId, text) => {
+          if (senderId !== userId) {
+            handleReceivedMessage(senderId, text); // Pass the received message to the parent component
+          }
+        });
 
-          hubConnection.onclose((error) => {
-            console.error('Connection closed:', error);
-          });
+        hubConnection.onclose((error) => {
+          console.error('Connection closed:', error);
+          setIsConnected(false);
+        });
 
+        const startConnection = async () => {
+          // if (connectionRef.current) {
           try {
+            console.log('kokkk');
             await hubConnection.start();
+            console.log('kokkk');
+
             console.log('Connection established');
             await hubConnection.invoke('JoinConversation', conversationId);
+            setIsConnected(true);
           } catch (error) {
             console.error('Failed to establish connection:', error);
           }
-        }
-      };
+        };
 
-      initializeConnection();
+        startConnection();
+        // };
+      }
 
       return () => {
         if (connectionRef.current) {
+          console.log('Cleaning up connection');
           connectionRef.current.off('ReceiveMessage');
-          connectionRef.current.stop();
+          // connectionRef.current.stop();
           connectionRef.current = null;
         }
       };
     }
-  }, [User, isLoading, userId, receiverId, conversationId, API_BASE_URL]);
+  }, [User, isLoading, receiverId, userId, conversationId]);
 
-  const sendMessage = async () => {
-    if (
-      connectionRef.current &&
-      connectionRef.current.state === 'Connected' &&
-      newMessage.trim() &&
-      !isSending
-    ) {
-      console.log('send message');
+  const sendMessageToReceiver = async () => {
+    if (debouncedMessage.trim() && !isSending && userId) {
       setIsSending(true);
       try {
-        await connectionRef.current.invoke(
-          'SendMessage',
-          userId,
-          receiverId,
-          newMessage,
-          conversationId
-        );
+        await sendMessage(userId, receiverId!, debouncedMessage); // Send message via the custom hook
         setMessages((prevMessages) => [
           ...prevMessages,
           {
             type: 'outgoing',
-            content: newMessage,
+            content: debouncedMessage,
             time: new Date().toLocaleTimeString(),
           },
         ]);
@@ -106,8 +121,6 @@ export default function ChatDetail() {
       } finally {
         setIsSending(false);
       }
-    } else {
-      console.error('Connection not established or invalid input');
     }
   };
 
@@ -143,13 +156,13 @@ export default function ChatDetail() {
           value={newMessage}
           onChange={(e) => setNewMessage(e.target.value)}
           onKeyPress={(e) => {
-            if (e.key === 'Enter') sendMessage();
+            if (e.key === 'Enter') sendMessageToReceiver();
           }}
           className="flex-1 p-2 border border-gray-300 rounded-lg"
           placeholder="Type a message..."
         />
         <button
-          onClick={sendMessage}
+          onClick={sendMessageToReceiver}
           className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
         >
           Send
