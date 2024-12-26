@@ -13,7 +13,7 @@ import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import ServiceWorkerScript from './components/common/providers/serviceworker-script';
-
+import ProtectedRoute from './hooks/ProtectedRoute';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
@@ -46,9 +46,9 @@ export default function RootLayout({
                   <ThemeScript />
                   <ServiceWorkerScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {/* <ProtectedRoute> */}
-                    <TanstackQueryProvider>{children}</TanstackQueryProvider>
-                    {/* </ProtectedRoute> */}
+                    <ProtectedRoute>
+                      <TanstackQueryProvider>{children}</TanstackQueryProvider>
+                    </ProtectedRoute>
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>

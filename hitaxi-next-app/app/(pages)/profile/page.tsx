@@ -17,6 +17,13 @@ import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
 import { removeItem } from '@/app/core/utils/storage.service';
+import {
+  isValidDate,
+  isValidEmail,
+  isValidPhoneNumber,
+  isValidString,
+  isValidUrl,
+} from '@/app/config/validation';
 
 export default function Page() {
   const router = useRouter();
@@ -28,13 +35,24 @@ export default function Page() {
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
 
-  // Update states after User is loaded
   useEffect(() => {
     if (!isLoading && User) {
-      setFullName(User.fullName || '');
-      setMail(User.email || '');
-      setPhoneNumber(User.phoneNumber || '');
-      setProfileImageUrl(User.profileImageUrl || '');
+      // Validate and set fields
+      setFullName(
+        isValidString(User.fullName) ? User.fullName : 'Not Provided'
+      );
+      setMail(User.email);
+      setPhoneNumber(
+        isValidPhoneNumber(User.phoneNumber)
+          ? User.phoneNumber
+          : 'Invalid Number'
+      );
+
+      // Profile image URL fallback
+      const isValidProfileImageUrl = isValidUrl(User.profileImageUrl || '');
+      setProfileImageUrl(
+        isValidProfileImageUrl ? User.profileImageUrl : '/img/profile-image.png'
+      );
     }
   }, [isLoading, User]);
 

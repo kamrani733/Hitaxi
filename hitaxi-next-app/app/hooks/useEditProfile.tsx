@@ -35,7 +35,6 @@ export function useEditProfile() {
         language,
       }),
     onSuccess: () => {
-      console.log('success');
       queryClient.invalidateQueries({ queryKey: ['User'] });
     },
     onError: (error) => {
