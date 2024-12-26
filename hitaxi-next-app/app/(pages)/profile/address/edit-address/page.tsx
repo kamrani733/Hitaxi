@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation'; // Use useSearchParams for query params
 import Navbar from '@/app/components/layout/navbar';
 import CustomLocation from '@/app/components/maps/custom-location';
@@ -49,7 +49,7 @@ export default function Page() {
   };
 
   return (
-    <>
+    <Suspense>
       <Navbar
         title="Edit Address"
         titleClassName="mt-1"
@@ -68,6 +68,6 @@ export default function Page() {
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
       />
-    </>
+    </Suspense>
   );
 }
