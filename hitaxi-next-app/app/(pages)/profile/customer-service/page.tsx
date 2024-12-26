@@ -1,15 +1,18 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
 import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-
+import Navbar from '@/app/components/layout/navbar';
+import TopStatusBar from '@/app/components/layout/top-status-bar';
 export default function ChatDetail() {
   const [messages, setMessages] = useState<any[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [receiverId, setReceiverId] = useState<string | null>(
     '3312b8f8-3ea6-46a6-8aeb-c1e3b328d375'
   );
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+
   const [newMessage, setNewMessage] = useState('');
   const debouncedMessage = useDebounce(newMessage, 300); // Debounce with 300ms delay
   const [isSending, setIsSending] = useState(false);
@@ -34,7 +37,13 @@ export default function ChatDetail() {
       },
     ]);
   };
-
+  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file); // Generate a temporary URL for the image
+      setUploadedImage(imageUrl);
+    }
+  };
   const { sendMessage } = useSignalR({
     connectionRef,
     userId,
@@ -112,7 +121,10 @@ export default function ChatDetail() {
           {
             type: 'outgoing',
             content: debouncedMessage,
-            time: new Date().toLocaleTimeString(),
+            time: new Date().toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
           },
         ]);
         setNewMessage('');
@@ -133,41 +145,79 @@ export default function ChatDetail() {
   }, [messages]);
 
   return (
-    <div className="flex flex-col h-screen">
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.map((message, index) => (
-          <div
-            key={index}
-            className={`${
-              message.type === 'outgoing'
-                ? 'bg-yellow-200 self-end'
-                : 'bg-black text-white self-start'
-            } p-3 rounded-lg`}
-          >
-            {message.content}
-          </div>
-        ))}
+    <>
+      <Navbar
+        title="Customer Service"
+        hasChildNode={true}
+        searchEnable={false}
+        moreOptionEnable={true}
+        callEnable={true}
+      />
+      <div className="flex flex-col h-screen">
+        <div className="flex w-auto justify-center">
+          <TopStatusBar status="Today" />
+        </div>
+        <div className="flex-1 overflow-y-hidden p-4 space-y-4 pb-8">
+          {/* Added pb-24 to prevent messages from going behind input */}
+          {messages &&
+            messages.length > 0 &&
+            messages.map((message, index) => (
+              <div
+                key={index}
+                className={`${
+                  message.type === 'outgoing'
+                    ? 'bg-primary text-dark2 self-end' // Outgoing message styles
+                    : 'bg-dark3 text-white self-start' // Incoming message styles
+                } p-4 rounded-lg relative max-w-sm shadow-md`}
+                style={{
+                  alignSelf:
+                    message.type === 'outgoing' ? 'flex-end' : 'flex-start',
+                  borderRadius:
+                    message.type === 'outgoing'
+                      ? '20px 20px 0 20px' // Rounded corners for outgoing
+                      : '20px 20px 20px 0', // Rounded corners for incoming
+                }}
+              >
+                {message.content}
+                <span className="absolute bottom-1 right-2 text-xs text-gray-400">
+                  {message.time}
+                </span>
+              </div>
+            ))}
+        </div>
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-white p-4 border-t border-gray-300 flex items-center gap-2 z-10">
-        <input
-          type="text"
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          onKeyPress={(e) => {
-            if (e.key === 'Enter') sendMessageToReceiver();
-          }}
-          className="flex-1 p-2 border border-gray-300 rounded-lg"
-          placeholder="Type a message..."
-        />
-        <button
-          onClick={sendMessageToReceiver}
-          className="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600"
-        >
-          Send
-        </button>
+      <div className="relative bottom-5 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
+        <div className="flex items-center w-full gap-4 justify-between">
+          <input
+            type="text"
+            value={newMessage}
+            onChange={(e) => setNewMessage(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === 'Enter') sendMessageToReceiver();
+            }}
+            className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50  text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
+            placeholder="Type a message..."
+          />
+          <input
+            type="file"
+            name="image-upload"
+            id="image-upload"
+            onChange={handleImageUpload}
+            className="sr-only w-[80%]"
+          />
+          {/* <div className="flex justify-center items-center duration-500 ease-in-out cursor-pointer bg-yellow-400 text-black rounded-full w-14 h-14 ml-3">
+            <MicIcon />
+          </div> */}
+          <button
+            onClick={sendMessageToReceiver}
+            className="bg-primary text-sm text-dark2 font-bold p-4 rounded-3xl hover:bg-dark6"
+          >
+            Send
+          </button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
