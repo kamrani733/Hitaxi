@@ -58,10 +58,12 @@ export const AddressItem = ({
               </span>
             </Button>
           </DropdownTrigger>
-          <DropdownMenu className="font-[IRANSans]" dir="rtl">
+          <DropdownMenu
+            className="bg-white shadow-lg rounded-lg w-24 font-medium border border-gray-200 dark:bg-dark1 p-1 transition-transform ease-in-out duration- text-left"
+            dir="rtl"
+          >
             <DropdownItem
               onClick={() => {
-                // Prepare the address object
                 const addressObj = {
                   title,
                   AddressId,
@@ -70,16 +72,21 @@ export const AddressItem = ({
                   lng,
                 };
 
-                // Navigate to the edit page and pass the address object as a query parameter
+                // Navigate to the edit page
                 router.push(
                   `/profile/address/edit-address?addressId=${AddressId}&address=${encodeURIComponent(JSON.stringify(addressObj))}`
                 );
               }}
+              className="text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-700 transition duration-150 ease-in-out rounded-md p-2"
             >
               Edit
             </DropdownItem>
-            <DropdownItem color="danger" onClick={onOpen}>
-              delete
+            <DropdownItem
+              color="danger"
+              onClick={onOpen}
+              className="text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-700 transition duration-150 ease-in-out rounded-md p-2"
+            >
+              Delete
             </DropdownItem>
           </DropdownMenu>
         </Dropdown>
