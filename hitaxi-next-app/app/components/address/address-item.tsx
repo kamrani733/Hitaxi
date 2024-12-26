@@ -19,15 +19,18 @@ export const AddressItem = ({
   AddressId,
   description,
   isBottom,
+  lat,
+  lng,
 }: {
   title: string;
   AddressId: string;
   description: string;
   isBottom?: boolean;
+  lat?: string;
+  lng?: string;
 }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const router = useRouter();
-
   return (
     <>
       <div className="flex items-center justify-between">
@@ -58,10 +61,22 @@ export const AddressItem = ({
           <DropdownMenu className="font-[IRANSans]" dir="rtl">
             <DropdownItem
               onClick={() => {
-                router.push(`/profile/address/${AddressId}`);
+                // Prepare the address object
+                const addressObj = {
+                  title,
+                  AddressId,
+                  description,
+                  lat,
+                  lng,
+                };
+
+                // Navigate to the edit page and pass the address object as a query parameter
+                router.push(
+                  `/profile/address/edit-address?addressId=${AddressId}&address=${encodeURIComponent(JSON.stringify(addressObj))}`
+                );
               }}
             >
-              edit
+              Edit
             </DropdownItem>
             <DropdownItem color="danger" onClick={onOpen}>
               delete

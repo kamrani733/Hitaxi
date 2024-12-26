@@ -31,6 +31,8 @@ export default function Container() {
             description={item.addressDetail}
             title={item.addressName}
             AddressId={item.id}
+            lat={item.lat}
+            lng={item.lng}
             isBottom={index !== Addresses.data.length - 1}
           />
         ))
