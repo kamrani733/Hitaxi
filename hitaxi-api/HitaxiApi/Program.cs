@@ -51,6 +51,12 @@ public class Program
         services.AddScoped<IPolicyService, PolicyService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IPolicyRepository, PolicyRepository>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<INotificationService, NotificationService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<INotificationRepository, NotificationRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<IInviteFriendService, InviteFriendService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IInviteFriendRepository, InviteFriendRepository>(); // Register IUserService and its implementation UserService
+
         // Add CORS Service
 
         services.AddCors(options =>

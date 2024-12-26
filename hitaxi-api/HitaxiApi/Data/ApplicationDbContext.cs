@@ -15,12 +15,19 @@ namespace HitaxiApi.Data
         public DbSet<Card>? Cards { get; set; } // Added
         public DbSet<FAQ>? FAQs { get; set; }
         public DbSet<Message>? Messages { get; set; }
-        public DbSet<Conversation>? Conversations { get; set; } // Add this line
-        public DbSet<PrivacyPolicy>? PrivacyPolicies { get; set; } // Add this line
+        public DbSet<Conversation>? Conversations { get; set; }
+        public DbSet<PrivacyPolicy>? PrivacyPolicies { get; set; }
+        public DbSet<Notification>? Notifications { get; set; }
+        public DbSet<NotificationSetting>? NotificationSettings { get; set; }
+
+        public DbSet<InviteFriend>? InviteFriends { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            // Configure InvitedFriendInfo as part of InviteFriend entity
+            modelBuilder.Entity<InviteFriend>().OwnsOne(i => i.InvitedFriend); // This tells EF Core that InvitedFriendInfo is part of InviteFriend and shouldn't be treated as a separate entity
+            modelBuilder.Entity<User>().OwnsOne(u => u.NotifKey); // NotifKeys is owned by User and will not have its own table
 
             // Automatically apply all IEntityTypeConfiguration implementations in the assembly
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

@@ -19,9 +19,9 @@ namespace HitaxiApi.Models
         public required string SenderId { get; set; }
 
         [ForeignKey(nameof(SenderId))]
-        public virtual required User Sender { get; set; } // Sender (can be a customer, driver, or customer service)
+        public virtual User Sender { get; set; } = null!; // Sender (can be a customer, driver, or customer service)
 
         [ForeignKey(nameof(ConversationId))]
-        public virtual required Conversation Conversation { get; set; } // Link to Conversation
+        public virtual Conversation Conversation { get; set; } = null!; // Link to Conversation
     }
 }

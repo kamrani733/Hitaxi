@@ -3,9 +3,20 @@ using Microsoft.AspNetCore.Identity;
 
 namespace HitaxiApi.Models
 {
+    public class NotifKey
+    {
+        public string? p256dh { get; set; }
+        public string? auth { get; set; }
+        public string? url { get; set; }
+    }
+
     public class User : IdentityUser
     {
+        public NotifKey NotifKey { get; set; } = new NotifKey(); // Owned complex type
+
         public override string? Email { get; set; }
+
+        public bool RememberMe { get; set; } = false;
 
         // Google authentication details
         public string? GoogleId { get; set; }
@@ -25,8 +36,11 @@ namespace HitaxiApi.Models
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
         public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
+
+        public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
         public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
             new List<PaymentMethod>();
+        public virtual NotificationSetting? NotificationSetting { get; set; }
 
         public virtual IEnumerable<Conversation> ConversationsAsParticipant1 { get; set; } =
             new List<Conversation>();

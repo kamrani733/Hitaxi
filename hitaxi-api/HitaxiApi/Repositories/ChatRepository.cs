@@ -53,13 +53,8 @@ namespace HitaxiApi.Repositories
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
 
-            var sender = await GetUserOrThrowAsync(senderId);
-            var receiver = await GetUserOrThrowAsync(receiverId);
-
             var conversation = new Conversation
             {
-                Participant1 = sender,
-                Participant2 = receiver,
                 Participant1Id = senderId,
                 Participant2Id = receiverId,
                 Status = ConversationStatus.Open,

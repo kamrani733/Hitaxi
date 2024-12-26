@@ -12,7 +12,7 @@ namespace HitaxiApi.DTOs.Responses
 
         public string FullName { get; set; } = string.Empty;
 
-        public string? ProfileImageUrl {  get; set; }
+        public string? ProfileImageUrl { get; set; }
 
         public string? DateOfBirth { get; internal set; }
 
@@ -21,8 +21,12 @@ namespace HitaxiApi.DTOs.Responses
         public string? PhoneNumber { get; internal set; }
 
         public string? Country { get; internal set; }
-        
+
         public string? Language { get; internal set; }
+
+        public bool RememberMe { get; set; } = false;
+
+        public NotifKey NotifKey { get; set; } = new NotifKey();
 
         public static UserResponse MapToDto(User user)
         {
@@ -34,11 +38,12 @@ namespace HitaxiApi.DTOs.Responses
                 FullName = user.FirstName + " " + user.LastName,
                 ProfileImageUrl = user.ProfileImageUrl,
                 PhoneNumber = user.PhoneNumber ?? "",
-                Gender= user.Gender ?? "",
-                DateOfBirth= user.DateOfBirth ?? "",
-                Language= user.Language ?? "",
-                Country= user.Country?? ""
-
+                Gender = user.Gender ?? "",
+                DateOfBirth = user.DateOfBirth ?? "",
+                Language = user.Language ?? "",
+                Country = user.Country ?? "",
+                RememberMe = user.RememberMe,
+                NotifKey = user.NotifKey ?? new NotifKey(),
             };
         }
     }

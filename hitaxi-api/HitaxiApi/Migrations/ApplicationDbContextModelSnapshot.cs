@@ -185,6 +185,41 @@ namespace HitaxiApi.Migrations
                     b.ToTable("FAQs");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("InviteMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InvitedId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("InviterId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InviterId");
+
+                    b.ToTable("InviteFriends");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Message", b =>
                 {
                     b.Property<string>("Id")
@@ -212,6 +247,92 @@ namespace HitaxiApi.Migrations
                     b.HasIndex("SenderId");
 
                     b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.Notification", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("ExpiryTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.NotificationSetting", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<bool>("IsAppUpdateOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsCashbackOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsGeneralNotificationOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsNewServiceAvailableOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsNewTipsAvailableOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsPaymentOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsPromosAndDiscountsOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsSpecialOffersOn")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("NotificationSettings");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.PaymentMethod", b =>
@@ -343,6 +464,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<string>("ProfileImageUrl")
                         .HasColumnType("longtext");
+
+                    b.Property<bool>("RememberMe")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("longtext");
@@ -567,6 +691,51 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Participant2");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany("InviteFriends")
+                        .HasForeignKey("InviterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("HitaxiApi.Models.InvitedFriendInfo", "InvitedFriend", b1 =>
+                        {
+                            b1.Property<string>("InviteFriendId")
+                                .HasColumnType("varchar(255)");
+
+                            b1.Property<string>("Email")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("FacebookId")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("OtherMethod")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("TelegramId")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("WhatsAppNumber")
+                                .HasColumnType("longtext");
+
+                            b1.HasKey("InviteFriendId");
+
+                            b1.ToTable("InviteFriends");
+
+                            b1.WithOwner()
+                                .HasForeignKey("InviteFriendId");
+                        });
+
+                    b.Navigation("InvitedFriend")
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Message", b =>
                 {
                     b.HasOne("HitaxiApi.Models.Conversation", "Conversation")
@@ -586,6 +755,28 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Sender");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.Notification", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.NotificationSetting", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithOne("NotificationSetting")
+                        .HasForeignKey("HitaxiApi.Models.NotificationSetting", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.PaymentMethod", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -595,6 +786,34 @@ namespace HitaxiApi.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.User", b =>
+                {
+                    b.OwnsOne("HitaxiApi.Models.NotifKey", "NotifKey", b1 =>
+                        {
+                            b1.Property<string>("UserId")
+                                .HasColumnType("varchar(255)");
+
+                            b1.Property<string>("auth")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("p256dh")
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("url")
+                                .HasColumnType("longtext");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("AspNetUsers");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.Navigation("NotifKey")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.UserSavedAddress", b =>
@@ -684,6 +903,10 @@ namespace HitaxiApi.Migrations
                     b.Navigation("ConversationsAsParticipant1");
 
                     b.Navigation("ConversationsAsParticipant2");
+
+                    b.Navigation("InviteFriends");
+
+                    b.Navigation("NotificationSetting");
 
                     b.Navigation("PaymentMethods");
                 });

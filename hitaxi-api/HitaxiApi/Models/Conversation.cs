@@ -32,12 +32,12 @@ namespace HitaxiApi.Models
         public required string Participant1Id { get; set; } // Foreign key for one participant (e.g., initiator)
 
         [ForeignKey(nameof(Participant1Id))]
-        public virtual required User Participant1 { get; set; } // Navigation property for one participant
+        public virtual User Participant1 { get; set; } = null!; // Navigation property for one participant
 
         public required string Participant2Id { get; set; } // Foreign key for the other participant (e.g., responder)
 
         [ForeignKey(nameof(Participant2Id))]
-        public virtual required User Participant2 { get; set; } // Navigation property for the other participant
+        public virtual User Participant2 { get; set; } = null!; // Navigation property for the other participant
 
         public virtual IEnumerable<Message>? Messages { get; set; } = new List<Message>(); // Messages exchanged in the conversation
     }

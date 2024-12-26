@@ -8,14 +8,17 @@ namespace HitaxiApi.Models
     {
         [Key]
         public string Id { get; set; } = Guid.NewGuid().ToString();
+
         [Required]
         public required string UserId { get; set; }
+
         [Required]
         public required string AddressId { get; set; }
 
         [ForeignKey(nameof(UserId))]
-        public required virtual User User { get; set; }
+        public virtual User User { get; set; } = null!;
+
         [ForeignKey(nameof(AddressId))]
-        public required virtual Address Address { get; set; }
+        public virtual Address Address { get; set; } = null!;
     }
 }
