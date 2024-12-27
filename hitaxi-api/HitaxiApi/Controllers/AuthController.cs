@@ -16,6 +16,7 @@ namespace HitaxiApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [EnableCors("AllowSpecificOrigins")]
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
@@ -118,8 +119,8 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("user")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         public IActionResult GetUser()
         {
             // Log available claims
