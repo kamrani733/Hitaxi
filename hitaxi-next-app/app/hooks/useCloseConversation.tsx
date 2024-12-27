@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { closeConversation } from '../core/services/api/chat';
 
-export function useStartConversation() {
+export function useCloseConversation() {
   const { mutate, isPending } = useMutation({
     mutationFn: (ConversationId: string) => closeConversation(ConversationId),
     onSuccess: () => {

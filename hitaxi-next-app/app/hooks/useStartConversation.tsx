@@ -2,23 +2,23 @@ import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { startConversation } from '../core/services/api/chat';
 import { Conversation } from '../core/types/conversation.type';
+import { setItem } from '../core/utils/storage.service';
 
-export function useStartConversation() {
-  const { mutate, isPending } = useMutation({
-    mutationFn: (ConversationObj: Conversation) =>
-      startConversation(ConversationObj),
-    onSuccess: () => {
-      toast.success('Start Conversaion');
+export default function useStartConversation() {
+  const mutation = useMutation({
+    mutationFn: (conversationObj: Conversation) =>
+      startConversation(conversationObj),
+    onSuccess: (response) => {
+      const conversationId = response.data.conversationId; // Accessing conversationId from the response data
+
+      toast.success('Conversation started successfully!');
+      setItem('conversationId', conversationId);
     },
-    onError: (error) => {
-      toast.error(error.message);
-      throw error;
+    onError: (error: any) => {
+      console.error('Error starting conversation:', error);
+      toast.error('Failed to start conversation.');
     },
   });
 
-  isPending
-    ? toast.loading('Starting Conversation ...', { id: 'LoadingToast' })
-    : toast.dismiss('LoadingToast');
-
-  return { mutate, isPending };
+  return mutation;
 }

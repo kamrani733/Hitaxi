@@ -1,42 +1,108 @@
 'use client';
 import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
+import useStartConversation from '@/app/hooks/useStartConversation';
 import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
+import useGetConversation from '@/app/hooks/useGetConversation';
+import { getItem } from '@/app/core/utils/storage.service';
+
 export default function ChatDetail() {
   const [messages, setMessages] = useState<any[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [receiverId, setReceiverId] = useState<string | null>(
-    '3312b8f8-3ea6-46a6-8aeb-c1e3b328d375'
+  const [conversationId, setConversationId] = useState<string | null>(
+    'aa93f547-2b63-414f-861f-99cbd8bb763e'
   );
+  const [isConversationLoading, setIsConversationLoading] = useState(false);
+
+  const [userId, setUserId] = useState<string | null>(null);
+  const CustmerServiceId = '3312b8f8-3ea6-46a6-8aeb-c1e3b328d375';
+  const [receiverId, setReceiverId] = useState<string | null>(CustmerServiceId);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
 
   const [newMessage, setNewMessage] = useState('');
   const debouncedMessage = useDebounce(newMessage, 300); // Debounce with 300ms delay
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const { User, isLoading } = useGetUser();
-
-  const conversationId = 'ca7e9e30-2628-420b-bb85-6bcb5dd70858';
-
+  const { User, isLoading: isUserLoading } = useGetUser();
+  const { mutate: startConversation } = useStartConversation();
+  const { mutate: getConversation } = useGetConversation();
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL ?? '';
+  const fetchOrStartConversation = async () => {
+    setIsConversationLoading(true);
+    const storedConversationId = conversationId; //For real customer getItem('conversationId');
+
+    if (storedConversationId && User) {
+      // Check if conversation exists and is open
+      getConversation(storedConversationId, {
+        onSuccess: (response) => {
+          const conversationStatus = response.data?.status;
+          if (conversationStatus == 0) {
+            setConversationId(storedConversationId);
+            setIsConversationLoading(false);
+            console.log('conversation is still open, we use it.');
+          }
+        },
+        onError: (error: any) => {
+          console.error('Failed to get conversation:', error);
+        },
+      });
+
+      // If there isn't any conversation id, create one
+    } else {
+      startConversation(
+        {
+          senderId: User.id,
+          receiverId: receiverId!, // Replace with the actual receiver ID
+          text: 'Hello, How can I help you?',
+        },
+        {
+          onSuccess: (data: any) => {
+            const newConversationId = data?.conversationId;
+            if (newConversationId) {
+              setConversationId(newConversationId);
+            }
+          },
+          onError: (error: any) => {
+            console.error('Failed to start conversation:', error);
+          },
+        }
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (!isUserLoading && User) {
+      setUserId(User.id);
+      fetchOrStartConversation();
+      if (receiverId === User.id)
+        setReceiverId('2995993b-db4d-4ac3-b468-803da3d55888');
+    }
+  }, [User, isUserLoading]);
 
   // Handle received messages
   const handleReceivedMessage = (senderId: string, text: string) => {
+    // Ignore the message if it's from the current user
+    if (senderId === User.id) return;
+    console.log('test recieve', text, senderId, userId);
+    // Add the incoming message to the state
     setMessages((prevMessages) => [
       ...prevMessages,
       {
         type: 'incoming',
         content: text,
-        time: new Date().toLocaleTimeString(),
+        time: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
       },
     ]);
   };
+
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -44,22 +110,18 @@ export default function ChatDetail() {
       setUploadedImage(imageUrl);
     }
   };
+
   const { sendMessage } = useSignalR({
     connectionRef,
-    userId,
+    userId: userId,
     receiverId: receiverId!,
-    conversationId,
+    conversationId: conversationId!,
     onMessageReceived: handleReceivedMessage,
     setIsConnected,
   });
 
   useEffect(() => {
-    if (!isLoading && User) {
-      setUserId(User.id);
-
-      if (receiverId === User.id)
-        setReceiverId('2995993b-db4d-4ac3-b468-803da3d55888');
-
+    if (!isUserLoading && User && conversationId) {
       const hubConnection = new HubConnectionBuilder()
         .withUrl(API_BASE_URL, {
           accessTokenFactory: () => localStorage.getItem('token') ?? '',
@@ -84,10 +146,7 @@ export default function ChatDetail() {
         const startConnection = async () => {
           // if (connectionRef.current) {
           try {
-            console.log('kokkk');
             await hubConnection.start();
-            console.log('kokkk');
-
             console.log('Connection established');
             await hubConnection.invoke('JoinConversation', conversationId);
             setIsConnected(true);
@@ -109,13 +168,17 @@ export default function ChatDetail() {
         }
       };
     }
-  }, [User, isLoading, receiverId, userId, conversationId]);
+  }, [User, isUserLoading, conversationId]);
 
+  // Only add the outgoing message to the state when the user sends it
   const sendMessageToReceiver = async () => {
     if (debouncedMessage.trim() && !isSending && userId) {
       setIsSending(true);
       try {
-        await sendMessage(userId, receiverId!, debouncedMessage); // Send message via the custom hook
+        // Send the message via SignalR (custom hook)
+        await sendMessage(userId, receiverId!, debouncedMessage);
+
+        // Add the outgoing message to the state only once (this happens when user sends the message)
         setMessages((prevMessages) => [
           ...prevMessages,
           {
@@ -127,6 +190,8 @@ export default function ChatDetail() {
             }),
           },
         ]);
+
+        // Clear the input field after sending
         setNewMessage('');
       } catch (error) {
         console.error('Error sending message:', error);
@@ -136,7 +201,12 @@ export default function ChatDetail() {
     }
   };
 
+  useEffect(() => {
+    scrollToBottom(); // Scroll after initial render as well
+  }, []);
+
   const scrollToBottom = () => {
+    console.log(messages);
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -157,7 +227,7 @@ export default function ChatDetail() {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        <div className="flex-1 overflow-y-hidden p-4 space-y-4 pb-8">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-8">
           {/* Added pb-24 to prevent messages from going behind input */}
           {messages &&
             messages.length > 0 &&

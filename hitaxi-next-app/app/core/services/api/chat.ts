@@ -4,41 +4,64 @@ import { Message } from '../../types/message.type';
 import { Conversation } from '../../types/conversation.type';
 
 async function startConversation(ConversationObj: Conversation) {
-  const Response = await http.post(ApiRoutes.SendMessage, {
-    ReceiverId: ConversationObj.receiverId,
-    SenderId: ConversationObj.senderId,
-    Text: ConversationObj.text,
-  });
-  return Response;
+  try {
+    const Response = await http.post(ApiRoutes.StartConversation, {
+      ReceiverId: ConversationObj.receiverId,
+      SenderId: ConversationObj.senderId,
+      Text: ConversationObj.text,
+    });
+    return Response;
+  } catch (error) {
+    throw new Error(`Failed to fetch conversations: ${error}`);
+  }
 }
 
 async function sendMessage(MessageObj: Message) {
-  const Response = await http.post(ApiRoutes.SendMessage, {
-    ReceiverId: MessageObj.receiverId,
-    SenderId: MessageObj.senderId,
-    Text: MessageObj.text,
-    ConversationId: MessageObj.conversationId,
-  });
-  return Response;
+  try {
+    const Response = await http.post(ApiRoutes.SendMessage, {
+      ReceiverId: MessageObj.receiverId,
+      SenderId: MessageObj.senderId,
+      Text: MessageObj.text,
+      ConversationId: MessageObj.conversationId,
+    });
+    return Response;
+  } catch (error) {
+    throw new Error(`Failed to fetch conversations: ${error}`);
+  }
 }
 
 async function closeConversation(ConversationId: string) {
-  const Response = await http.post(
-    ApiRoutes.CloseConversation + '/' + ConversationId
-  );
-  return Response;
+  try {
+    const Response = await http.post(
+      ApiRoutes.CloseConversation + '/' + ConversationId
+    );
+    return Response;
+  } catch (error) {
+    throw new Error(`Failed to fetch conversations: ${error}`);
+  }
 }
 
 async function getConversations() {
-  const Response = await http.get(ApiRoutes.GetConversation);
-  return Response;
+  try {
+    const response = await http.get(ApiRoutes.GetConversation);
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failed to fetch conversations: ${error}`);
+  }
 }
 
-async function getConversation(ConversationId: string) {
-  const Response = await http.get(
-    ApiRoutes.GetConversation + '/' + ConversationId
-  );
-  return Response;
+async function getConversation(conversationId: string) {
+  // Remove any leading or trailing quotes if present
+  const cleanConversationId = conversationId.replace(/^"|"$/g, '');
+  console.log(cleanConversationId);
+  try {
+    const response = await http.get(
+      `${ApiRoutes.GetConversation}/${encodeURIComponent(cleanConversationId)}`
+    );
+    return response; // Assuming the API returns the conversation data
+  } catch (error) {
+    throw new Error(`Failed to fetch conversation: ${error}`);
+  }
 }
 
 export {
