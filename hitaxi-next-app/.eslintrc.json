@@ -8,6 +8,9 @@
   "globals": {
     "React": true,
     "JSX": true,
+    "test": true,
+    "describe": true,
+    "expect": true,
     "google": true,
     "NodeJs": true,
     "jest": true,

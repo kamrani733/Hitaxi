@@ -8,6 +8,8 @@ import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
 import useGetConversation from '@/app/hooks/useGetConversation';
 import { getItem } from '@/app/core/utils/storage.service';
+import ChatInput from '@/app/components/chat/chat-input';
+import ChatMessages from '@/app/components/chat/chat-messages';
 
 export default function ChatDetail() {
   const [messages, setMessages] = useState<any[]>([]);
@@ -30,8 +32,8 @@ export default function ChatDetail() {
   const { mutate: getConversation } = useGetConversation();
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
+  const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL;
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL ?? '';
   const fetchOrStartConversation = async () => {
     setIsConversationLoading(true);
     const storedConversationId = conversationId; //For real customer getItem('conversationId');
@@ -77,12 +79,13 @@ export default function ChatDetail() {
 
   useEffect(() => {
     if (!isUserLoading && User) {
-      setUserId(User.id);
-      fetchOrStartConversation();
       if (receiverId === User.id)
         setReceiverId('2995993b-db4d-4ac3-b468-803da3d55888');
+      setUserId(User.id);
+      if (receiverId) fetchOrStartConversation();
     }
-  }, [User, isUserLoading]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [User, isUserLoading, receiverId]);
 
   // Handle received messages
   const handleReceivedMessage = (senderId: string, text: string) => {
@@ -168,6 +171,7 @@ export default function ChatDetail() {
         }
       };
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [User, isUserLoading, conversationId]);
 
   // Only add the outgoing message to the state when the user sends it
@@ -201,14 +205,13 @@ export default function ChatDetail() {
     }
   };
 
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   useEffect(() => {
     scrollToBottom(); // Scroll after initial render as well
   }, []);
-
-  const scrollToBottom = () => {
-    console.log(messages);
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
 
   useEffect(() => {
     scrollToBottom();
@@ -227,66 +230,13 @@ export default function ChatDetail() {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        <div className="flex-1 overflow-y-auto p-4 space-y-4 pb-8">
-          {/* Added pb-24 to prevent messages from going behind input */}
-          {messages &&
-            messages.length > 0 &&
-            messages.map((message, index) => (
-              <div
-                key={index}
-                className={`${
-                  message.type === 'outgoing'
-                    ? 'bg-primary text-dark2 self-end' // Outgoing message styles
-                    : 'bg-dark3 text-white self-start' // Incoming message styles
-                } p-4 rounded-lg relative max-w-sm shadow-md`}
-                style={{
-                  alignSelf:
-                    message.type === 'outgoing' ? 'flex-end' : 'flex-start',
-                  borderRadius:
-                    message.type === 'outgoing'
-                      ? '20px 20px 0 20px' // Rounded corners for outgoing
-                      : '20px 20px 20px 0', // Rounded corners for incoming
-                }}
-              >
-                {message.content}
-                <span className="absolute bottom-1 right-2 text-xs text-gray-400">
-                  {message.time}
-                </span>
-              </div>
-            ))}
-        </div>
-        <div ref={messagesEndRef} />
-      </div>
-
-      <div className="relative bottom-5 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
-        <div className="flex items-center w-full gap-4 justify-between">
-          <input
-            type="text"
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter') sendMessageToReceiver();
-            }}
-            className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50  text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
-            placeholder="Type a message..."
-          />
-          <input
-            type="file"
-            name="image-upload"
-            id="image-upload"
-            onChange={handleImageUpload}
-            className="sr-only w-[80%]"
-          />
-          {/* <div className="flex justify-center items-center duration-500 ease-in-out cursor-pointer bg-yellow-400 text-black rounded-full w-14 h-14 ml-3">
-            <MicIcon />
-          </div> */}
-          <button
-            onClick={sendMessageToReceiver}
-            className="bg-primary text-sm text-dark2 font-bold p-4 rounded-3xl hover:bg-dark6"
-          >
-            Send
-          </button>
-        </div>
+        <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
+        <ChatInput
+          newMessage={newMessage}
+          setNewMessage={setNewMessage}
+          sendMessage={sendMessageToReceiver}
+          handleImageUpload={handleImageUpload}
+        />
       </div>
     </>
   );

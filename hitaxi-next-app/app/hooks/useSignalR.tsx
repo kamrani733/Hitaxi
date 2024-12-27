@@ -1,11 +1,15 @@
 // hooks/useSignalR.ts
 import { useState, useRef } from 'react';
+import { useEffect } from 'react';
+import { HubConnection } from '@microsoft/signalr';
 
 interface UseSignalRProps {
+  connectionRef: React.MutableRefObject<HubConnection | null>;
   userId: string | null;
   receiverId: string;
   conversationId: string;
   onMessageReceived: (senderId: string, text: string) => void;
+  setIsConnected: (isConnected: boolean) => void;
 }
 
 export const useDebounce = (value: string, delay: number) => {
@@ -23,17 +27,6 @@ export const useDebounce = (value: string, delay: number) => {
 
   return debouncedValue;
 };
-import { useEffect } from 'react';
-import { HubConnection } from '@microsoft/signalr';
-
-interface UseSignalRProps {
-  connectionRef: React.MutableRefObject<HubConnection | null>;
-  userId: string | null;
-  receiverId: string;
-  conversationId: string;
-  onMessageReceived: (senderId: string, text: string) => void;
-  setIsConnected: (isConnected: boolean) => void;
-}
 
 export const useSignalR = ({
   connectionRef,
