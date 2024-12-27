@@ -126,9 +126,10 @@ export default function ChatDetail() {
   useEffect(() => {
     if (!isUserLoading && User && conversationId) {
       const hubConnection = new HubConnectionBuilder()
-        .withUrl(API_BASE_URL, {
+        .withUrl(API_BASE_URL ?? 'https://localhost:7217/chatHub', {
           accessTokenFactory: () => localStorage.getItem('token') ?? '',
         })
+
         .withAutomaticReconnect([0, 2000, 10000, 30000]) // Retry intervals
         .build();
 
