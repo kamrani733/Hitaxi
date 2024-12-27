@@ -3,6 +3,7 @@
 import { Tabs, Tab } from '@nextui-org/react';
 import FAQSection from './FAQ-section';
 import ContactUsSection from './contact-us-section';
+import { Suspense } from 'react';
 
 export default function TabSelector() {
   return (
@@ -28,7 +29,9 @@ export default function TabSelector() {
             </div>
           }
         >
-          <FAQSection />
+          <Suspense>
+            <FAQSection />
+          </Suspense>
         </Tab>
         <Tab
           key="contact-us"

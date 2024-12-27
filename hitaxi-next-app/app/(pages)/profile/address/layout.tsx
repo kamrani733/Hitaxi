@@ -1,5 +1,3 @@
-import Navbar from '@/app/components/layout/navbar';
-
 export default function AddressLayout({
   children,
 }: Readonly<{

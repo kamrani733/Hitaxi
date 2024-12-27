@@ -34,13 +34,6 @@ export default function Page() {
       {selectedLocation && (
         <CustomLocation
           address={selectedLocation}
-          // {
-          //   description: 'test',
-          //   id: 'ChIJAYOxmJABjj8RLwjE-0GX6C0',
-          //   lat: '35.689391528208176',
-          //   lng: '51.41684576869011',
-          //   name: 'Tehran Province',
-          // }
           onComplete={handleAddAddressComplete}
         />
       )}
