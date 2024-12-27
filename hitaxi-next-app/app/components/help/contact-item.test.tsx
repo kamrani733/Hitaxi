@@ -26,21 +26,4 @@ describe('ContactItem', () => {
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/contact');
   });
-  /* 
-  it('navigates to the correct link when clicked', () => {
-    const push = jest.fn(); // Mocking the push method
-
-    // Mocking useRouter to return the push method
-    (useRouter as jest.Mock).mockReturnValue({
-      push,
-    });
-
-    render(<ContactItem title="Contact Us" icon={MockIcon} link="/contact" />);
-
-    const link = screen.getByRole('link');
-    fireEvent.click(link); // Simulate a click on the link
-
-    // Check if the push function was called with the correct URL
-    expect(push).toHaveBeenCalledWith('/contact');
-  }); */
 });
