@@ -12,7 +12,6 @@ export default function ProtectedRoute({
   const pathname = usePathname(); // Get the current route
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isAuthenticated === null) {

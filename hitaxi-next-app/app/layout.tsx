@@ -15,6 +15,7 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import ServiceWorkerScript from './components/common/providers/serviceworker-script';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
+import ProtectedRoute from './hooks/ProtectedRoute';
 
 const inter = Inter({ subsets: ['latin'] });
 
