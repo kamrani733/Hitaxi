@@ -289,7 +289,11 @@ public class Program
 
         ConfigureServices(builder.Services, builder.Configuration);
 
-        builder.Services.AddSignalR(); // Register SignalR
+        builder.Services.AddSignalR(options =>
+        {
+            options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds
+            options.ClientTimeoutInterval = TimeSpan.FromMinutes(2); // Disconnect if no response within 2 minutes
+        });
 
         var app = builder.Build();
 

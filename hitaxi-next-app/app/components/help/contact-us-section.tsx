@@ -10,7 +10,11 @@ import { ContactItem } from './contact-item';
 export default function ContactUsSection() {
   return (
     <div className="flex gap-[24px] flex-col mt-[24px]">
-      <ContactItem link="/" title="Customer Service" icon={<SupportIcon />} />
+      <ContactItem
+        link="/profile/customer-service"
+        title="Customer Service"
+        icon={<SupportIcon />}
+      />
       <ContactItem link="/" title="WhatsApp" icon={<WhatsAppIcon />} />
       <ContactItem link="/" title="Website" icon={<InternetIcon />} />
       <ContactItem link="/" title="Facebook" icon={<FaceBookIcon />} />

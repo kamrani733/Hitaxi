@@ -18,6 +18,8 @@ import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
 import { removeItem } from '@/app/core/utils/storage.service';
 import {
+  isValidDate,
+  isValidEmail,
   isValidPhoneNumber,
   isValidString,
   isValidUrl,

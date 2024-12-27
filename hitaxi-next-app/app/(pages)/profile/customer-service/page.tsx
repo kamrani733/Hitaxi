@@ -1,26 +1,111 @@
 'use client';
-
-import { ChangeEvent, useState, useEffect, useRef } from 'react';
-
+import { useState, useEffect, useRef, ChangeEvent } from 'react';
+import { useGetUser } from '@/app/hooks/useUser';
+import useStartConversation from '@/app/hooks/useStartConversation';
+import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
+import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
-import chatData from '@/app/config/mock/chats.json';
-import OutgoingChatItem from '@/app/components/items/outgoing-chat-item';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import IncomingChatItem from '@/app/components/items/incoming-chat-item';
+import useGetConversation from '@/app/hooks/useGetConversation';
+import { getItem } from '@/app/core/utils/storage.service';
+import ChatInput from '@/app/components/chat/chat-input';
+import ChatMessages from '@/app/components/chat/chat-messages';
 
-import Image from 'next/image';
-import MicIcon from '@/public/svg/mic-icon.svg';
-import AddImageIcon from '@/public/svg/image-add-icon.svg';
+export default function ChatDetail() {
+  const [messages, setMessages] = useState<any[]>([]);
+  const [conversationId, setConversationId] = useState<string | null>(
+    'aa93f547-2b63-414f-861f-99cbd8bb763e'
+  );
+  const [isConversationLoading, setIsConversationLoading] = useState(false);
 
-export default function ChatDetail(): JSX.Element {
+  const [userId, setUserId] = useState<string | null>(null);
+  const CustmerServiceId = '3312b8f8-3ea6-46a6-8aeb-c1e3b328d375';
+  const [receiverId, setReceiverId] = useState<string | null>(CustmerServiceId);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+
   const [newMessage, setNewMessage] = useState('');
-
+  const debouncedMessage = useDebounce(newMessage, 300); // Debounce with 300ms delay
+  const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const chat = chatData.find((chat) => chat.id === 1);
-  const [messages, setMessages] = useState(chat?.messages);
+  const { User, isLoading: isUserLoading } = useGetUser();
+  const { mutate: startConversation } = useStartConversation();
+  const { mutate: getConversation } = useGetConversation();
+  const [isConnected, setIsConnected] = useState(false);
+  const connectionRef = useRef<HubConnection | null>(null);
+  const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL;
 
-  // Function to handle image upload
+  const fetchOrStartConversation = async () => {
+    setIsConversationLoading(true);
+    const storedConversationId = conversationId; //For real customer getItem('conversationId');
+
+    if (storedConversationId && User) {
+      // Check if conversation exists and is open
+      getConversation(storedConversationId, {
+        onSuccess: (response) => {
+          const conversationStatus = response.data?.status;
+          if (conversationStatus == 0) {
+            setConversationId(storedConversationId);
+            setIsConversationLoading(false);
+            console.log('conversation is still open, we use it.');
+          }
+        },
+        onError: (error: any) => {
+          console.error('Failed to get conversation:', error);
+        },
+      });
+
+      // If there isn't any conversation id, create one
+    } else {
+      startConversation(
+        {
+          senderId: User.id,
+          receiverId: receiverId!, // Replace with the actual receiver ID
+          text: 'Hello, How can I help you?',
+        },
+        {
+          onSuccess: (data: any) => {
+            const newConversationId = data?.conversationId;
+            if (newConversationId) {
+              setConversationId(newConversationId);
+            }
+          },
+          onError: (error: any) => {
+            console.error('Failed to start conversation:', error);
+          },
+        }
+      );
+    }
+  };
+
+  useEffect(() => {
+    if (!isUserLoading && User) {
+      if (receiverId === User.id)
+        setReceiverId('2995993b-db4d-4ac3-b468-803da3d55888');
+      setUserId(User.id);
+      if (receiverId) fetchOrStartConversation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [User, isUserLoading, receiverId]);
+
+  // Handle received messages
+  const handleReceivedMessage = (senderId: string, text: string) => {
+    // Ignore the message if it's from the current user
+    if (senderId === User.id) return;
+    console.log('test recieve', text, senderId, userId);
+    // Add the incoming message to the state
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      {
+        type: 'incoming',
+        content: text,
+        time: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      },
+    ]);
+  };
+
   const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
@@ -28,48 +113,113 @@ export default function ChatDetail(): JSX.Element {
       setUploadedImage(imageUrl);
     }
   };
+
+  const { sendMessage } = useSignalR({
+    connectionRef,
+    userId: userId,
+    receiverId: receiverId!,
+    conversationId: conversationId!,
+    onMessageReceived: handleReceivedMessage,
+    setIsConnected,
+  });
+
+  useEffect(() => {
+    if (!isUserLoading && User && conversationId) {
+      const hubConnection = new HubConnectionBuilder()
+        .withUrl(API_BASE_URL ?? 'https://localhost:7217/chatHub', {
+          accessTokenFactory: () => localStorage.getItem('token') ?? '',
+        })
+
+        .withAutomaticReconnect([0, 2000, 10000, 30000]) // Retry intervals
+        .build();
+
+      if (hubConnection.state === 'Disconnected') {
+        connectionRef.current = hubConnection;
+
+        hubConnection.on('ReceiveMessage', (senderId, text) => {
+          if (senderId !== userId) {
+            handleReceivedMessage(senderId, text); // Pass the received message to the parent component
+          }
+        });
+
+        hubConnection.onclose((error) => {
+          console.error('Connection closed:', error);
+          setIsConnected(false);
+        });
+
+        const startConnection = async () => {
+          // if (connectionRef.current) {
+          try {
+            await hubConnection.start();
+            console.log('Connection established');
+            await hubConnection.invoke('JoinConversation', conversationId);
+            setIsConnected(true);
+          } catch (error) {
+            console.error('Failed to establish connection:', error);
+          }
+        };
+
+        startConnection();
+        // };
+      }
+
+      return () => {
+        if (connectionRef.current) {
+          console.log('Cleaning up connection');
+          connectionRef.current.off('ReceiveMessage');
+          // connectionRef.current.stop();
+          connectionRef.current = null;
+        }
+      };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [User, isUserLoading, conversationId]);
+
+  // Only add the outgoing message to the state when the user sends it
+  const sendMessageToReceiver = async () => {
+    if (debouncedMessage.trim() && !isSending && userId) {
+      setIsSending(true);
+      try {
+        // Send the message via SignalR (custom hook)
+        await sendMessage(userId, receiverId!, debouncedMessage);
+
+        // Add the outgoing message to the state only once (this happens when user sends the message)
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            type: 'outgoing',
+            content: debouncedMessage,
+            time: new Date().toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          },
+        ]);
+
+        // Clear the input field after sending
+        setNewMessage('');
+      } catch (error) {
+        console.error('Error sending message:', error);
+      } finally {
+        setIsSending(false);
+      }
+    }
+  };
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
   useEffect(() => {
+    scrollToBottom(); // Scroll after initial render as well
+  }, []);
+
+  useEffect(() => {
     scrollToBottom();
-  }, [newMessage]); // Run when messages change
-
-  // Handle input change
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setNewMessage(e.target.value);
-  };
-
-  const handleInputKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && newMessage.trim()) {
-      const newOutgoingMessage = {
-        type: 'outgoing',
-        content: newMessage.trim(),
-        time: new Date().toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-      };
-
-      // Update the chat messages array here
-      messages && setMessages([...messages, newOutgoingMessage]);
-
-      // Clear the input field
-      setNewMessage('');
-    }
-  };
-  const sortedMessages =
-    messages &&
-    [...messages].sort((a, b) => {
-      // Assuming time is a string in HH:MM format
-      const timeA = a.time.split(':').map(Number);
-      const timeB = b.time.split(':').map(Number);
-      return timeA[0] - timeB[0] || timeA[1] - timeB[1];
-    });
+  }, [messages]);
 
   return (
-    <div>
+    <>
       <Navbar
         title="Customer Service"
         hasChildNode={true}
@@ -77,84 +227,18 @@ export default function ChatDetail(): JSX.Element {
         moreOptionEnable={true}
         callEnable={true}
       />
-      <div className="flex flex-col">
+      <div className="flex flex-col h-screen">
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        {sortedMessages && sortedMessages.length > 0 ? (
-          sortedMessages?.map((chat, index) => {
-            return chat.type === 'outgoing' ? (
-              <div key={index} className="flex justify-end">
-                <OutgoingChatItem
-                  message={chat.content}
-                  created_at={chat.time}
-                />
-              </div>
-            ) : (
-              <div key={index} className="flex justify-start">
-                <IncomingChatItem
-                  message={chat.content}
-                  created_at={chat.time}
-                />
-              </div>
-            );
-          })
-        ) : (
-          <span>No messages</span>
-        )}
-
-        {uploadedImage && (
-          <div className="flex justify-end mb-4">
-            <Image
-              src={uploadedImage}
-              alt="Uploaded"
-              width={140}
-              height={140}
-              className="w-32 h-32 object-cover rounded-3xl"
-            />
-          </div>
-        )}
-        <div className="flex justify-end my-8">
-          {/* {newMessage ? (
-            <OutgoingChatItem message={newMessage} created_at={'10:00'} />
-          ) : (
-            ''
-          )} */}
-        </div>
+        <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
+        <ChatInput
+          newMessage={newMessage}
+          setNewMessage={setNewMessage}
+          sendMessage={sendMessageToReceiver}
+          handleImageUpload={handleImageUpload}
+        />
       </div>
-      <div className="relative bottom-5 w-full right-1">
-        <div className=" flex justify-between">
-          <div className="relative w-full items-center">
-            <input
-              type="text"
-              name="message"
-              id="message"
-              value={newMessage}
-              onChange={handleInputChange}
-              onKeyDown={handleInputKeyPress}
-              placeholder="Message..."
-              className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50  text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
-            />
-            <label
-              htmlFor="image-upload"
-              className="absolute right-5 bottom-4 flex h-8.5 w-8.5 cursor-pointer  items-center"
-            >
-              <AddImageIcon />
-              <input
-                type="file"
-                name="image-upload"
-                id="image-upload"
-                onChange={handleImageUpload}
-                className="sr-only"
-              />
-            </label>
-          </div>
-          <div className="flex justify-center items-center duration-500 ease-in-out cursor-pointer bg-yellow-400 text-black rounded-full w-14 h-14 ml-3">
-            <MicIcon />
-          </div>
-        </div>
-      </div>
-      <div ref={messagesEndRef} />
-    </div>
+    </>
   );
 }

@@ -7,4 +7,9 @@ export const ApiRoutes = {
   GetAddresses: '/saved-address',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
+  Chat: '/chat',
+  SendMessage: '/chat/send-message',
+  StartConversation: '/chat/start-conversation',
+  CloseConversation: '/chat/close-conversation',
+  GetConversation: '/chat/conversations'
 };

@@ -35,32 +35,35 @@ namespace HitaxiApi.Models
             string conversationId
         )
         {
-            if (
-                string.IsNullOrEmpty(senderId)
-                || string.IsNullOrEmpty(receiverId)
-                || string.IsNullOrEmpty(text)
-            )
+        if (string.IsNullOrEmpty(senderId) || string.IsNullOrEmpty(receiverId) || string.IsNullOrEmpty(text))
+        {
+            throw new ArgumentException("Sender, receiver, or text cannot be null or empty");
+        }
+
+        Console.WriteLine($"Sending message: {text} from {senderId} to {receiverId}");
+
+        await _chatService.SendMessage(
+            new SendMessageRequest
             {
-                throw new ArgumentException("Sender, receiver, or text cannot be null or empty");
+                SenderId = senderId,
+                ReceiverId = receiverId,
+                Text = text,
+                ConversationId = conversationId,
             }
+        );
 
-            await _chatService.SendMessage(
-                new SendMessageRequest
-                {
-                    SenderId = senderId,
-                    ReceiverId = receiverId,
-                    Text = text,
-                    ConversationId = conversationId,
-                }
-            );
+        Console.WriteLine($"Message sent, broadcasting to group {conversationId}");
 
-            await Clients.Group(conversationId).SendAsync("ReceiveMessage", senderId, text);
+        await Clients.Group(conversationId).SendAsync("ReceiveMessage", senderId, text);
+
         }
 
         public async Task JoinConversation(string conversationId)
         {
-            await Groups.AddToGroupAsync(Context.ConnectionId, conversationId);
+        Console.WriteLine($"Joining conversation: {conversationId}");
+        await Groups.AddToGroupAsync(Context.ConnectionId, conversationId);
         }
+
 
         public async Task LeaveConversation(string conversationId)
         {
