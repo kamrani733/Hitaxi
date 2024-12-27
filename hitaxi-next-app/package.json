@@ -67,7 +67,6 @@
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
-    "@testing-library/react-hooks": "^8.0.1",
     "@types/google.maps": "^3.58.1",
     "@types/node": "20.16.12",
     "@types/react": "18.3.11",
