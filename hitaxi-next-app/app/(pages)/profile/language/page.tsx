@@ -5,8 +5,10 @@ import Item from '@/app/components/items/language-item';
 
 // data
 import Languages from '@/app/config/mock/languages.json';
+import { getUserLocale } from '@/app/core/utils/locale';
 
-export default function page() {
+export default async function page() {
+  const currLocale = await getUserLocale();
   return (
     <div>
       <Navbar title="Language" hasChildNode moreOptionEnable />
@@ -19,6 +21,8 @@ export default function page() {
             id={item.id}
             title={item.title}
             selected={item.selected}
+            short={item.short}
+            currentLocale={currLocale}
           />
         ))}
       </div>

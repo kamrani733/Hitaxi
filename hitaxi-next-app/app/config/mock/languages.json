@@ -1,8 +1,8 @@
 [
   {
     "suggested": [
-      { "id": 0, "title": "English", "selected": true },
-      { "id": 1, "title": "Ukrainian" }
+      { "id": 0, "title": "English", "short": "en", "selected": true },
+      { "id": 1, "title": "Ukrainian", "short": "uk" }
     ],
     "other": []
   }

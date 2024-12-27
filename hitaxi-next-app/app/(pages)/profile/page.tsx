@@ -22,6 +22,7 @@ import {
   isValidString,
   isValidUrl,
 } from '@/app/config/validation';
+import { useTranslations } from 'next-intl';
 
 export default function Page() {
   const router = useRouter();
@@ -66,14 +67,17 @@ export default function Page() {
     }
   };
 
+  const t = useTranslations('profilePage');
+
   if (isError) {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
   }
+
   return (
     <div className="mb-[90px]">
-      <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
+      <Navbar title={t('profile')} hasChildNode={false} moreOptionEnable />
 
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (

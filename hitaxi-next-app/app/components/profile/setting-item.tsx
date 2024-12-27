@@ -4,6 +4,8 @@ import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
+import { getUserLocale } from '@/app/core/utils/locale';
+import { useTranslations } from 'next-intl';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -19,6 +21,10 @@ type OptionObjType = {
 };
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
+  const [CurrLocale, setCurrLocale] = useState<string>();
+
+  const t = useTranslations('profilePage');
+
   const handleToggle = (newState: boolean) => {
     if (newState) {
       localStorage.setItem('theme', 'dark');
@@ -29,6 +35,15 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     }
   };
 
+  const GetLocale = async () => {
+    const response = await getUserLocale();
+    setCurrLocale(response);
+  };
+
+  useEffect(() => {
+    GetLocale();
+  }, []);
+
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
@@ -37,12 +52,14 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
         <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>
-          {OptionObj.label}
+          {t(OptionObj.label)}
         </span>
       </div>
 
       <div className="flex gap-[16px]">
-        {OptionObj.type === 'select' ? <span>English (US)</span> : null}
+        {OptionObj.type === 'select' ? (
+          <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span>
+        ) : null}
         {OptionObj.type === 'toggle' ? (
           <ThemeSwitch onToggle={handleToggle} />
         ) : null}
