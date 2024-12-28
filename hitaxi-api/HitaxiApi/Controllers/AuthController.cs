@@ -16,7 +16,6 @@ namespace HitaxiApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [EnableCors("AllowSpecificOrigins")]
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
