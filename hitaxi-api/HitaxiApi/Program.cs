@@ -267,9 +267,10 @@ public class Program
             }
         );
 
-        app.UseCors("AllowSpecificOrigins");
         app.UseHttpsRedirection();
+        app.UseStaticFiles();
         app.UseRouting();
+        app.UseCors("AllowSpecificOrigins");
 
         app.UseAuthentication();
         app.UseAuthorization();
