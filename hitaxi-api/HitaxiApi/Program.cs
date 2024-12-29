@@ -18,36 +18,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
-public class CustomCorsMiddleware
-{
-    private readonly RequestDelegate _next;
-
-    public CustomCorsMiddleware(RequestDelegate next)
-    {
-        _next = next;
-    }
-
-    public async Task Invoke(HttpContext context)
-    {
-        // Add CORS headers to all responses
-        context.Response.OnStarting(() =>
-        {
-            if (!context.Response.Headers.ContainsKey("Access-Control-Allow-Origin"))
-            {
-                context.Response.Headers.Add("Access-Control-Allow-Origin", new[] { "https://test-app.hitaxi.cab" });
-            }
-
-            // Include additional headers if needed
-            context.Response.Headers.Add("Access-Control-Allow-Headers", new[] { "Authorization", "Content-Type" });
-            context.Response.Headers.Add("Access-Control-Allow-Methods", new[] { "GET", "POST", "PUT", "DELETE" });
-            context.Response.Headers.Add("Access-Control-Allow-Credentials", "true");
-
-            return Task.CompletedTask;
-        });
-
-        await _next(context);
-    }
-}
 
 
 
@@ -284,7 +254,6 @@ public class Program
     {
         app.UseSwagger();
         app.UseSwaggerUI();
-        app.UseMiddleware<CustomCorsMiddleware>(); // Use custom CORS middleware
 
         var staticFilesPath = Path.Combine(Directory.GetCurrentDirectory(), "Public");
         if (!Directory.Exists(staticFilesPath))
