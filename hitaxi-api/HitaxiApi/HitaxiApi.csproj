@@ -31,7 +31,9 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.3.0" />
     <PackageReference Include="System.Text.Json" Version="9.0.0" />
   </ItemGroup>
-
+  <PropertyGroup>
+      <_FunctionsSkipCleanOutput>true</_FunctionsSkipCleanOutput>
+  </PropertyGroup>
   <ItemGroup>
     <Folder Include="Interfaces\" />
   </ItemGroup>
