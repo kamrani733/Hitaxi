@@ -50,10 +50,10 @@ export default async function RootLayout({
                 <MapProvider>
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
-                  <ServiceWorkerScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     {/* <ProtectedRoute> */}
                     <TanstackQueryProvider>
+                      <ServiceWorkerScript />
                       <NextIntlClientProvider messages={messages}>
                         {children}
                       </NextIntlClientProvider>

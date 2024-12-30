@@ -14,19 +14,20 @@ webPush.setVapidDetails(
 
 const pushSubscription = {
   endpoint:
-    'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnYYDc_w8uBKO4RJKIkn9v-pNuVjWbQ48wzql2sJ57llq2QNYcIG4BzOWWEK__IAAnmxWYF7XUoGlROdhyBnITRS7chll9-s5sk82mjKNytlUyStwvkUBSMdfnQg4kYQWnf03RA8FvdKlLKrwOa1hlfQSXkwwcMmToIarH7WnRsW9CcV0',
+    'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABncm4tqWIPM-Tqxbi8M0n_G0RZxZEBGu7J3Ho0yjzkhDEufchvaas9jW8ojHBKdrDQUEDshhMieSzsTUR-M0fvMfARiFNQ5oiihkxnccstFYEjrHiFDdZpCCo0Es8JskHb1NwsROmK0A9QFFifIhu3oWoziUSeTJI1EwLdtZ6u0IwsB8g',
   keys: {
     p256dh:
-      'BGGWDXfoEq2J7vUrYKPx+htr5f6NWT44BaZLq/VYqPO1ym9tFZNMsct6plYglDrgYjwa5SrDSjiXdlYdiw7SBRk=',
-    auth: 'mxppp553vU7JLMmid8sq4A==',
+      'BLse60gAybnGxVMNe0Tq0Cq/zmaJZvfUvcHwSMuL/0x9Mmh+Ho2w3wiJvbwtdyA9aDqYYieMa5keglD2mnQo8JI=',
+    auth: '08agciwpqrGjqdJ+6sBIKQ==',
   },
 };
 
 const payload = JSON.stringify({
-  title: 'Hello Mahdi',
+  title: 'Hello Mahdi test from mohi',
   body: 'This is a push notification test.',
   icon: '/public/img/favicon.png',
-  click_action: 'localhost:3000', // its just a mock notification for test
+  click_action: 'localhost:3000',
+  // its just a mock notification for test
 });
 
 webPush
