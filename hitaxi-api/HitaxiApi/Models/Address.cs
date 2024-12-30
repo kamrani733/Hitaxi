@@ -37,5 +37,8 @@ namespace HitaxiApi.Models
 
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; } = null!;
+
+        public virtual Trip? AddressAsDropoff { get; set; }
+        public virtual Trip? AddressAsPickup { get; set; } 
     }
 }

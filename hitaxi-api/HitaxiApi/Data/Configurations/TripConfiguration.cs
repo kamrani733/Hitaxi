@@ -1,0 +1,40 @@
+using HitaxiApi.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace HitaxiApi.Data.Configurations
+{
+    public class TripConfiguration : IEntityTypeConfiguration<Trip>
+    {
+    public void Configure(EntityTypeBuilder<Trip> builder)
+        {
+            // Driver and User
+            builder
+                .HasOne(c => c.Driver)
+                .WithMany(u => u.TripsAsDriver)
+                .HasForeignKey(c => c.DriverId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder
+                .HasOne(c => c.User)
+                .WithMany(u => u.TripsAsUser)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            
+            // Drop off Address
+            builder
+                .HasOne(c => c.DropOffAddress)
+                .WithOne(u => u.AddressAsDropoff)
+                .HasForeignKey<Trip>(c => c.DropOffId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Pickup Address
+            builder
+                .HasOne(c => c.PickupAddress)
+                .WithOne(u => u.AddressAsPickup)
+                .HasForeignKey<Trip>(c => c.PickupId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+        
+    }
+}
