@@ -18,6 +18,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
+
+
+
 public class Program
 {
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -267,9 +270,10 @@ public class Program
             }
         );
 
-        app.UseCors("AllowSpecificOrigins");
         app.UseHttpsRedirection();
+        app.UseStaticFiles();
         app.UseRouting();
+        app.UseCors("AllowSpecificOrigins");
 
         app.UseAuthentication();
         app.UseAuthorization();
@@ -313,6 +317,7 @@ public class Program
         }
 
         ConfigureMiddlewares(app);
+
         app.MapControllers();
         app.MapHub<ChatHub>("/chatHub"); // Map your SignalR Hub endpoint
         app.Run();
