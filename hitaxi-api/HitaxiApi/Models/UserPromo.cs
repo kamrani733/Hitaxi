@@ -15,8 +15,6 @@ namespace HitaxiApi.Models
     public required string PromoId { get; set; }
     [ForeignKey("PromoId")]
     public Promo Promo { get; set; } = null!;
-
-    public DateTime AppliedAt { get; set; } = DateTime.UtcNow;
     public bool IsUsed { get; set; } = false; // Track if the promo was used
   }
 }

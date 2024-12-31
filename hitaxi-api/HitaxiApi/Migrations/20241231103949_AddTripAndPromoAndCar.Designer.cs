@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241230144402_TripAndCarAndPromo")]
-    partial class TripAndCarAndPromo
+    [Migration("20241231103949_AddTripAndPromoAndCar")]
+    partial class AddTripAndPromoAndCar
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -440,28 +440,22 @@ namespace HitaxiApi.Migrations
                     b.Property<int>("DiscountType")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("EndAt")
+                    b.Property<DateTime?>("ExpireAt")
                         .HasColumnType("datetime(6)");
-
-                    b.Property<bool>("IsRecurring")
-                        .HasColumnType("tinyint(1)");
 
                     b.Property<decimal>("MaxUsage")
                         .HasColumnType("decimal(65,30)");
 
-                    b.Property<string>("RecurrencePattern")
-                        .HasColumnType("longtext");
-
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<int>("UsageCount")
-                        .HasColumnType("int");
-
-                    b.Property<int>("status")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -667,9 +661,6 @@ namespace HitaxiApi.Migrations
                 {
                     b.Property<string>("Id")
                         .HasColumnType("varchar(255)");
-
-                    b.Property<DateTime>("AppliedAt")
-                        .HasColumnType("datetime(6)");
 
                     b.Property<bool>("IsUsed")
                         .HasColumnType("tinyint(1)");

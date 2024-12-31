@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class TripAndCarAndPromo : Migration
+    public partial class AddTripAndPromoAndCar : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,13 +20,10 @@ namespace HitaxiApi.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     StartAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    EndAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    ExpireAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    status = table.Column<int>(type: "int", nullable: false),
-                    RecurrencePattern = table.Column<string>(type: "longtext", nullable: true)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
+                    Status = table.Column<int>(type: "int", nullable: false),
                     UsageCount = table.Column<int>(type: "int", nullable: false),
-                    IsRecurring = table.Column<bool>(type: "tinyint(1)", nullable: false),
                     Code = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     DiscountType = table.Column<int>(type: "int", nullable: false),
@@ -103,7 +100,6 @@ namespace HitaxiApi.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     PromoId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    AppliedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     IsUsed = table.Column<bool>(type: "tinyint(1)", nullable: false)
                 },
                 constraints: table =>
