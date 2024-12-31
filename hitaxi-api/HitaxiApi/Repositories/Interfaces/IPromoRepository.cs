@@ -9,5 +9,5 @@ public interface IPromoRepository
         Task<List<UserPromo>> GetAllByUserIdAsync(string userId);
         Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo);
         Task<Promo> UpdatePromoAsync(Promo promo);
-        Task DeleteAsync(string promoId);
+        Task<bool> DeleteAsync(string promoId);
     }

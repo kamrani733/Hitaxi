@@ -33,8 +33,9 @@ namespace HitaxiApi.Controllers
            var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
-
-            return Ok(await _promoService.GetUserPromosAsync(userId));
+            var result = await _promoService.GetUserPromosAsync(userId);
+            var response = result.Select(PromoResponse.MapToDto).ToList();
+            return Ok(response);
         }
 
         [HttpPost]
@@ -56,14 +57,24 @@ namespace HitaxiApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePromo([FromBody] PromoRequest request, string id)
         {
-            return Ok(await _promoService.UpdatePromoAsync(request, id));
+           var result = await _promoService.UpdatePromoAsync(request, id);
+            if (result == null)
+                return BadRequest(new { Message = "Failed to create Promo." });
+
+            var response = PromoResponse.MapToDto(result);  
+            return Ok(response);
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletePromo(string id)
         {
-            await _promoService.DeletePromoAsync(id);
-            return NoContent();
+            var result = await _promoService.DeletePromoAsync(id);
+
+            if (!result)
+                return NotFound(new { Message = "Promo not found." });
+
+            return Ok(new { Message = "Promo deleted successfully." });
+ 
         }
     }
 }

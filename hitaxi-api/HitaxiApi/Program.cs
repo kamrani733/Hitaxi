@@ -57,6 +57,9 @@ public class Program
         services.AddScoped<IInviteFriendService, InviteFriendService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IInviteFriendRepository, InviteFriendRepository>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<IPromoService, PromoService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IPromoRepository, PromoRepository>(); // Register IUserService and its implementation UserService
+
         // Add CORS Service
 
         services.AddCors(options =>

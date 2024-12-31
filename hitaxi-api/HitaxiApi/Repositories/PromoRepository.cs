@@ -73,19 +73,38 @@ namespace HitaxiApi.Repositories
             return promo;
         }
 
-        public async Task DeleteAsync(string promoId)
+
+        public async Task<bool> DeleteAsync(string promoId)
         {
+          using var transaction = await _context.Database.BeginTransactionAsync();
+
+          try
+          {
+            if (_context.Promos == null)
+              throw new InvalidOperationException("Promo is not initialized.");
+
+            // Find the FAQ by ID
             var promo = await GetByIdAsync(promoId);
-            if (promo != null)
-            {
-                if (_context.Promos == null)
-                  throw new InvalidOperationException("Promos set cannot be null.");
+            if (promo == null)
+              return false; // FAQ not found
 
-                _context.Promos.Remove(promo);
-                await _context.SaveChangesAsync();
-            }
+            // Remove the FAQ
+            _context.Promos.Remove(promo);
+            await _context.SaveChangesAsync();
+
+            // Commit the transaction
+            await transaction.CommitAsync();
+            return true;
+          }
+
+          catch (Exception)
+          {
+            // Rollback transaction in case of error
+            await transaction.RollbackAsync();
+            throw; // Re-throw the exception
+          }
         }
-
+        
         Task<List<UserPromo>> IPromoRepository.GetAllByUserIdAsync(string userId)
         {
             throw new NotImplementedException();

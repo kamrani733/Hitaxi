@@ -22,16 +22,19 @@ namespace HitaxiApi.DTOs.Requests
     
         public static PromoResponse MapToDto(UserPromo userPromo)
         {
+            if (userPromo == null)
+                throw new ArgumentNullException(nameof(userPromo), "UserPromo cannot be null.");
+
                 return new PromoResponse
                 {
-                    Id = userPromo.Promo.Id,
+                    Id = userPromo.PromoId ?? string.Empty, // Ensure no null value is passed
                     Status = userPromo.Promo.Status,
                     MaxUsage = userPromo.Promo.MaxUsage,
                     StartAt = userPromo.Promo.StartAt,
                     UsageCount = userPromo.Promo.UsageCount,
-                    UserId = userPromo.User.Id,
+                    UserId = userPromo.UserId ?? string.Empty, // Directly using the UserId
                     DiscountType = userPromo.Promo.DiscountType,
-                    Code = userPromo.Promo.Code,
+                    Code = userPromo.Promo.Code ?? string.Empty,
                     ExpireAt = userPromo.Promo.ExpireAt,
                 };
         }

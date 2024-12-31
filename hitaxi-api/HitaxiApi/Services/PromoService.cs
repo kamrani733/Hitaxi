@@ -72,11 +72,17 @@ namespace HitaxiApi.Services
 
             // Retrieve the associated UserPromo
             var userPromo = await _promoRepository.GetUserPromoByPromoIdAsync(updatedPromo.Id);
+            if (userPromo == null)
+            {
+                return null;  // Or handle the null case accordingly
+            }
             return userPromo;
         }
 
-        public async Task DeletePromoAsync(string promoId) =>
-            await _promoRepository.DeleteAsync(promoId);
+        public async Task<bool> DeletePromoAsync(string promoId)
+        {
+            return await _promoRepository.DeleteAsync(promoId);
+        }
 
     }
 }
