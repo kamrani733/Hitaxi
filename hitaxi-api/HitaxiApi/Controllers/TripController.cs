@@ -1,7 +1,5 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
-using HitaxiApi.Models;
-using HitaxiApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -33,16 +31,20 @@ namespace HitaxiApi.Controllers
             var trip = await _tripService.GetTripByIdAsync(id);
             if (trip == null)
                 return NotFound(new { Message = "Trip not found" });
-
-            return Ok(trip);
+            var response = TripResponse.MapToDto(trip);  
+            return Ok(response);
         }
 
         // Get all trips for a user
-        [HttpGet("user/{userId}")]
-        public async Task<IActionResult> GetUserTrips(string userId)
+        [HttpGet]
+        public async Task<IActionResult> GetUserTrips()
         {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
             var trips = await _tripService.GetUserTripsAsync(userId);
-            return Ok(trips);
+            var result = trips.Select(TripResponse.MapToDto).ToList();
+            return Ok(result);
         }
 
         // Create a new trip
@@ -62,19 +64,15 @@ namespace HitaxiApi.Controllers
         }
 
         // Update an existing trip
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTrip(string id, [FromBody] Trip trip)
+        [HttpPut("{tripId}")]
+        public async Task<IActionResult> UpdateTrip(string tripId, [FromBody] CreateTripRequest request)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
+            var updatedTrip = await _tripService.UpdateTripAsync(request, tripId);
+            if (updatedTrip == null)
+                return BadRequest(new { Message = "Failed to Update Trip." });
 
-            var existingTrip = await _tripService.GetTripByIdAsync(id);
-            if (existingTrip == null)
-                return NotFound(new { Message = "Trip not found" });
-
-            trip.Id = id;
-            var updatedTrip = await _tripService.UpdateTripAsync(trip);
-            return Ok(updatedTrip);
+            var response = TripResponse.MapToDto(updatedTrip);  
+            return Ok(response);
         }
 
         // Delete a trip
@@ -86,23 +84,8 @@ namespace HitaxiApi.Controllers
                 return NotFound(new { Message = "Trip not found" });
 
             await _tripService.DeleteTripAsync(id);
-            return NoContent();
+            return Ok(new { Message = "Trip deleted successfully." });
         }
 
-        // Add a promo to a trip
-        [HttpPost("{tripId}/promo/{promoId}")]
-        public async Task<IActionResult> AddPromoToTrip(string tripId, string promoId)
-        {
-            
-            return Ok();
-        }
-
-        // Remove a promo from a trip
-        [HttpDelete("{tripId}/promo/{promoId}")]
-        public async Task<IActionResult> RemovePromoFromTrip(string tripId, string promoId)
-        {
-            
-            return Ok();
-        }
     }
 }
