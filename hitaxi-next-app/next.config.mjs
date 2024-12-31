@@ -1,5 +1,5 @@
 import createNextIntlPlugin from 'next-intl/plugin';
-const withNextIntl = createNextIntlPlugin('./app/core/i18n/request.ts');
+//const withNextIntl = createNextIntlPlugin('./app/core/i18n/request.ts');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -39,4 +39,4 @@ const nextConfig = {
   output: 'standalone',
 };
 
-export default withNextIntl(nextConfig);
+export default nextConfig;
