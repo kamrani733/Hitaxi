@@ -482,7 +482,7 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
-                    b.Property<decimal>("FinalCost")
+                    b.Property<decimal?>("FinalCost")
                         .HasColumnType("decimal(65,30)");
 
                     b.Property<DateTime?>("FinshedAt")
@@ -492,17 +492,17 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
-                    b.Property<DateTime>("StartedAt")
+                    b.Property<DateTime?>("StartedAt")
                         .HasColumnType("datetime(6)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("Tip")
+                    b.Property<decimal?>("Tip")
                         .HasColumnType("decimal(65,30)");
 
-                    b.Property<decimal>("TotalCost")
-                        .HasColumnType("decimal(18, 2)");
+                    b.Property<decimal?>("TotalCost")
+                        .HasColumnType("decimal(65,30)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime(6)");
@@ -1172,8 +1172,7 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.Trip", b =>
                 {
-                    b.Navigation("Car")
-                        .IsRequired();
+                    b.Navigation("Car");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.User", b =>

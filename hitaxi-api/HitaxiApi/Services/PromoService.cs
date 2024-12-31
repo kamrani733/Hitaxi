@@ -22,7 +22,7 @@ namespace HitaxiApi.Services
             return await _promoRepository.GetAllByUserIdAsync(userId);
         }
 
-        public async Task<UserPromo> CreatePromoAsync(PromoRequest request, string userId)
+        public async Task<UserPromo?> CreatePromoAsync(PromoRequest request, string userId)
         {
             var UsageCount = 1;
             var promo = new Promo
@@ -66,6 +66,7 @@ namespace HitaxiApi.Services
             existingPromo.Status = request.Status;
             existingPromo.DiscountType = request.DiscountType;
             existingPromo.MaxUsage = request.MaxUsage;
+            existingPromo.UpdatedAt = DateTime.UtcNow;
 
             // Save the updated Promo
             var updatedPromo = await _promoRepository.UpdatePromoAsync(existingPromo);

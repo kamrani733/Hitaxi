@@ -14,39 +14,27 @@ namespace HitaxiApi.Models
     {
         [Key]
         public string Id { get; set; } = Guid.NewGuid().ToString();
-
         public TripStatus Status { get; set; } = TripStatus.NotStarted;
-
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime StartedAt { get; set; } = DateTime.UtcNow;
-
+        public DateTime? StartedAt { get; set; }
         public DateTime? DeletedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
 
-        [Required(ErrorMessage = "Distance is required.")]
         public required decimal  Distance { get; set; }
-
-        [Column(TypeName = "decimal(18, 2)")]
-        public required decimal TotalCost { get; set; }
-
-
-        [Required(ErrorMessage = "FinalCost is required.")]
-        public required decimal FinalCost { get; set; }
-
-        [Required(ErrorMessage = "Tip is required.")]
-        public required decimal Tip { get; set; }
-
+        public decimal? TotalCost { get; set; }
+        public decimal? FinalCost { get; set; }
+        public decimal? Tip { get; set; }
         public DateTime? UpdatedAt { get; set; }
-
-        [Required(ErrorMessage = "Car is required.")]
-        public virtual Car Car { get; set; } = null!;
+        public virtual Car? Car { get; set; } = null!;
 
         // Addresses
+        [Required(ErrorMessage = "DropOffId is required.")]
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
 
         [ForeignKey(nameof(DropOffId))]
         public virtual Address DropOffAddress { get; set; } = null!;
-
+        
+        [Required(ErrorMessage = "PickupId is required.")]
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
 
         [ForeignKey(nameof(PickupId))]
@@ -58,6 +46,7 @@ namespace HitaxiApi.Models
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; } = null!; // Navigation property for one participant
 
+        [Required(ErrorMessage = "DriverId is required.")]
         public required string DriverId { get; set; } // Foreign key for the other participant (e.g., responder)
 
         [ForeignKey(nameof(DriverId))]

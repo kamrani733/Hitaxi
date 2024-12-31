@@ -59,6 +59,12 @@ public class Program
 
         services.AddScoped<IPromoService, PromoService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IPromoRepository, PromoRepository>(); // Register IUserService and its implementation UserService
+        
+        services.AddScoped<ITripService, TripService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ITripRepository, TripRepository>(); // Register IUserService and its implementation UserService
+        
+        services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
 
         // Add CORS Service
 

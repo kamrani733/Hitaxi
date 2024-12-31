@@ -1,10 +1,11 @@
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 
 public interface ITripService
     {
         Task<Trip?> GetTripByIdAsync(string tripId);
         Task<IEnumerable<Trip>> GetUserTripsAsync(string userId);
-        Task<Trip> CreateTripAsync(Trip trip);
+        Task<Trip> CreateTripAsync(CreateTripRequest request, string userId);
         Task<Trip> UpdateTripAsync(Trip trip);
         Task DeleteTripAsync(string tripId);
     }
