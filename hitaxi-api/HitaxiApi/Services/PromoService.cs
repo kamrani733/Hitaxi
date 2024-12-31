@@ -27,7 +27,6 @@ namespace HitaxiApi.Services
             var UsageCount = 1;
             var promo = new Promo
             {
-                StartAt = request.StartAt,
                 ExpireAt = request.ExpireAt,
                 Code = request.Code,
                 CreatedAt = DateTime.UtcNow,
@@ -60,7 +59,6 @@ namespace HitaxiApi.Services
                 return null;
 
             // Update the Promo properties
-            existingPromo.StartAt = request.StartAt;
             existingPromo.ExpireAt = request.ExpireAt;
             existingPromo.Code = request.Code;
             existingPromo.Status = request.Status;

@@ -24,16 +24,16 @@ namespace HitaxiApi.Data.Configurations
             // Drop off Address
             builder
                 .HasOne(c => c.DropOffAddress)
-                .WithOne(u => u.AddressAsDropoff)
-                .HasForeignKey<Trip>(c => c.DropOffId)
+                .WithMany(u => u.AddressAsDropoff) // Change to WithMany
+                .HasForeignKey(c => c.DropOffId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Pickup Address
             builder
                 .HasOne(c => c.PickupAddress)
-                .WithOne(u => u.AddressAsPickup)
-                .HasForeignKey<Trip>(c => c.PickupId)
+                .WithMany(u => u.AddressAsPickup) // Change to WithMany
+                .HasForeignKey(c => c.PickupId)
                 .OnDelete(DeleteBehavior.Cascade);
+
         }
         
     }

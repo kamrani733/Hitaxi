@@ -27,7 +27,7 @@ namespace HitaxiApi.Models
         public DateTime? UpdatedAt { get; set; }
         public virtual Car? Car { get; set; } = null!;
 
-        // Addresses
+       // Addresses
         [Required(ErrorMessage = "DropOffId is required.")]
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
 

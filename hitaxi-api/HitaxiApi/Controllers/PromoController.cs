@@ -28,13 +28,20 @@ namespace HitaxiApi.Controllers
             Ok(await _promoService.GetPromoByIdAsync(id));
 
         [HttpGet]
-        public async Task<IActionResult> GetUserPromos() {
-           var userId = await _userService.GetUserIdFromTokenAsync(User);
+        public async Task<IActionResult> GetUserPromos()
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
+
             var result = await _promoService.GetUserPromosAsync(userId);
+            // Filter out null promos before mapping
+            if (!result.Any())
+                return NotFound(new { Message = "No valid promos found for the user." });
+
             var response = result.Select(PromoResponse.MapToDto).ToList();
             return Ok(response);
+
         }
 
         [HttpPost]

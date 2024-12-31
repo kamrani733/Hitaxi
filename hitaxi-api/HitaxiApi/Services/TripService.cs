@@ -1,4 +1,5 @@
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 
 namespace HitaxiApi.Services
@@ -12,11 +13,11 @@ namespace HitaxiApi.Services
             _tripRepository = tripRepository;
         }
 
-        public async Task<Trip?> GetTripByIdAsync(string tripId) =>
-            await _tripRepository.GetByIdAsync(tripId);
+        public async Task<TripResponse?> GetTripByIdAsync(string tripId) =>
+            await _tripRepository.GetFullTripByIdAsync(tripId);
 
-        public async Task<IEnumerable<Trip>> GetUserTripsAsync(string userId) =>
-            await _tripRepository.GetAllByUserIdAsync(userId);
+        public async Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId) =>
+            await _tripRepository.GetAllTripsByUserIdAsync(userId);
 
         public async Task<Trip> CreateTripAsync(CreateTripRequest request, string userId)
         {
@@ -54,7 +55,6 @@ namespace HitaxiApi.Services
             existingTrip.DropOffId = request.DropOffId;
             existingTrip.PickupId = request.PickupId;
             existingTrip.FinalCost = request.FinalCost;
-
             existingTrip.UpdatedAt = DateTime.UtcNow;
 
             var updatedTrip = await _tripRepository.UpdateAsync(existingTrip);
@@ -63,5 +63,21 @@ namespace HitaxiApi.Services
 
         public async Task DeleteTripAsync(string tripId) =>
             await _tripRepository.DeleteAsync(tripId);
+    
+        public async Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request, string tripId)
+        {
+
+            var tripPromo = new TripPromo
+            {
+                TripId = tripId,
+                PromoId = request.PromoId,
+                AppliedAmount = request.AppliedAmount,
+                AppliedAt = DateTime.UtcNow,
+            };
+
+            await _tripRepository.AddPromoToTrip(tripPromo);
+            return tripPromo;
+        }
+
     }
 }

@@ -4,7 +4,7 @@ namespace HitaxiApi.DTOs.Requests
 {
     public class AddCarRequest
     {
-        public CarType Type { get; set; } =CarType.Standard;
+        public CarType Type { get; set; } = CarType.Standard;
         public required string  TripId { get; set; }
     }
 }

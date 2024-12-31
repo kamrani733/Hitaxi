@@ -22,7 +22,6 @@ namespace HitaxiApi.Models
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public required DateTime StartAt { get; set; }
         public DateTime? DeletedAt { get; set; }
         public required DateTime? ExpireAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

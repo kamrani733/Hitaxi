@@ -5,8 +5,6 @@ namespace HitaxiApi.DTOs.Requests
     public class PromoResponse
     {
         public required string Id { get; set; }
-
-        public required DateTime StartAt { get; set; }
         public required DateTime? ExpireAt { get; set; }
         public required string Code { get; set; }
 
@@ -27,16 +25,16 @@ namespace HitaxiApi.DTOs.Requests
 
                 return new PromoResponse
                 {
-                    Id = userPromo.PromoId ?? string.Empty, // Ensure no null value is passed
-                    Status = userPromo.Promo.Status,
-                    MaxUsage = userPromo.Promo.MaxUsage,
-                    StartAt = userPromo.Promo.StartAt,
-                    UsageCount = userPromo.Promo.UsageCount,
-                    UserId = userPromo.UserId ?? string.Empty, // Directly using the UserId
-                    DiscountType = userPromo.Promo.DiscountType,
-                    Code = userPromo.Promo.Code ?? string.Empty,
-                    ExpireAt = userPromo.Promo.ExpireAt,
+                    Id = userPromo.Promo?.Id ?? string.Empty,
+                    Status = userPromo.Promo?.Status ?? PromoStatus.Active,  // Set default if null
+                    MaxUsage = userPromo.Promo?.MaxUsage ?? 1,
+                    UsageCount = userPromo.Promo?.UsageCount ?? 0,
+                    UserId = userPromo.UserId ?? string.Empty,
+                    DiscountType = userPromo.Promo?.DiscountType ?? DiscountType.General,
+                    Code = userPromo.Promo?.Code ?? string.Empty,
+                    ExpireAt = userPromo.Promo?.ExpireAt  // Or another default
                 };
+
         }
     }
 }

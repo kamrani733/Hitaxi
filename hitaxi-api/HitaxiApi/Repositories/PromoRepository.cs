@@ -32,16 +32,24 @@ namespace HitaxiApi.Repositories
                 .FirstOrDefaultAsync(up => up.PromoId == promoId);
         }
 
-        public async Task<IEnumerable<Promo>> GetAllByUserIdAsync(string userId)
+        public async Task<List<UserPromo>> GetAllByUserIdAsync(string userId)
         {
             if (_context.UserPromos == null)
-              throw new InvalidOperationException("Promos set cannot be null.");
+                throw new InvalidOperationException("UserPromos set cannot be null.");
 
-            return await _context.UserPromos
-                .Where(up => up.UserId == userId)
-                .Select(up => up.Promo)
-                .ToListAsync();
+            var promos = await _context.UserPromos
+              .Include(up => up.Promo)  // Ensure the Promo navigation property is loaded
+              .Where(t => t.UserId == userId)
+              .ToListAsync();
+
+            
+            if (promos == null || !promos.Any())
+                throw new InvalidOperationException($"No promos found for user with ID {userId}");
+            
+            return promos;
         }
+
+
         
         public async Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo)
         {
@@ -73,7 +81,6 @@ namespace HitaxiApi.Repositories
             return promo;
         }
 
-
         public async Task<bool> DeleteAsync(string promoId)
         {
           using var transaction = await _context.Database.BeginTransactionAsync();
@@ -104,11 +111,5 @@ namespace HitaxiApi.Repositories
             throw; // Re-throw the exception
           }
         }
-        
-        Task<List<UserPromo>> IPromoRepository.GetAllByUserIdAsync(string userId)
-        {
-            throw new NotImplementedException();
-        }
-
     }
 }

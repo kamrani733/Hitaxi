@@ -13,7 +13,7 @@ namespace HitaxiApi.Data.Configurations
                 .HasOne(usa => usa.Promo)
                 .WithMany() // No reverse navigation property
                 .HasForeignKey(usa => usa.PromoId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // User relationship
             builder

@@ -18,5 +18,8 @@ namespace HitaxiApi.Models
     public Promo Promo { get; set; } = null!;
 
     public decimal AppliedAmount { get; set; }
+
+    public DateTime? AppliedAt { get; set; }
+
   }
 }

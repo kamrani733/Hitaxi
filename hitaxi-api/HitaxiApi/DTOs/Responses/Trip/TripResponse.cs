@@ -14,10 +14,12 @@ namespace HitaxiApi.DTOs.Responses
         public required string UserId { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string DriverId { get; set; } // Foreign key for the other participant (e.g., responder)
 
-        public virtual Car? Car { get; set; } = null!;
+        public string? CarId { get; set; }
         public decimal? FinalCost { get; set; }
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
+        public List<string> Promos { get; set; } = new List<string>();
+
         public static TripResponse MapToDto(Trip trip)
         {
             return new TripResponse
@@ -25,7 +27,7 @@ namespace HitaxiApi.DTOs.Responses
                 Id = trip.Id, // Map UserSavedAddress ID
                 DropOffId = trip.DropOffId,
                 PickupId = trip.PickupId,
-                Car = trip.Car,
+                CarId = trip.Car != null ? trip.Car.Id : "",
                 DriverId = trip.DriverId,
                 UserId = trip.UserId,
                 FinalCost = trip.FinalCost,

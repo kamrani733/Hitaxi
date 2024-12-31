@@ -18,7 +18,6 @@ namespace HitaxiApi.Migrations
                     Id = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    StartAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     ExpireAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
@@ -154,7 +153,8 @@ namespace HitaxiApi.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     PromoId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
-                    AppliedAmount = table.Column<decimal>(type: "decimal(65,30)", nullable: false)
+                    AppliedAmount = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    AppliedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -164,7 +164,7 @@ namespace HitaxiApi.Migrations
                         column: x => x.PromoId,
                         principalTable: "Promos",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_TripPromos_Trips_TripId",
                         column: x => x.TripId,
@@ -198,14 +198,12 @@ namespace HitaxiApi.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Trips_DropOffId",
                 table: "Trips",
-                column: "DropOffId",
-                unique: true);
+                column: "DropOffId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Trips_PickupId",
                 table: "Trips",
-                column: "PickupId",
-                unique: true);
+                column: "PickupId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Trips_UserId",

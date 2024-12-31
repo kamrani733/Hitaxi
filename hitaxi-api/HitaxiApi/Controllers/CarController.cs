@@ -27,6 +27,11 @@ namespace HitaxiApi.Controllers
         )
         {
             var car = await _carService.AddCarToTripAsync(request);
+            if (car == null)
+            {
+                // Return a custom message if no notifications are available
+                return BadRequest(new { Message = "Car did not created." });
+            }
             var response = CarResponse.MapToDto(car);
 
             return Ok(response);

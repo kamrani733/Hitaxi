@@ -29,10 +29,7 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetTripById(string id)
         {
             var trip = await _tripService.GetTripByIdAsync(id);
-            if (trip == null)
-                return NotFound(new { Message = "Trip not found" });
-            var response = TripResponse.MapToDto(trip);  
-            return Ok(response);
+            return Ok(trip);
         }
 
         // Get all trips for a user
@@ -40,11 +37,18 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetUserTrips()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
+            
+            // Get all trip responses (including promos) for the user
             var trips = await _tripService.GetUserTripsAsync(userId);
-            var result = trips.Select(TripResponse.MapToDto).ToList();
-            return Ok(result);
+            
+            // If no trips are found, return an empty list
+            if (trips == null || !trips.Any())
+                return Ok(new { Message = "User has not any trip." });
+
+            return Ok(trips);
         }
 
         // Create a new trip
@@ -85,6 +89,17 @@ namespace HitaxiApi.Controllers
 
             await _tripService.DeleteTripAsync(id);
             return Ok(new { Message = "Trip deleted successfully." });
+        }
+
+        [HttpPost("{tripId}/add-promo")]
+        public async Task<IActionResult> AddPromoToTrip(string tripId, [FromBody] AddPromoToTripRequest request)
+        {
+           
+            var result = await _tripService.AddPromoToTripAsync(request,tripId);
+            if (result == null)
+                return BadRequest(new { Message = "Failed to associate promo with trip." });
+
+            return Ok(new { Message = "Promo successfully associated with trip." });
         }
 
     }

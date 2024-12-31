@@ -443,9 +443,6 @@ namespace HitaxiApi.Migrations
                     b.Property<decimal>("MaxUsage")
                         .HasColumnType("decimal(65,30)");
 
-                    b.Property<DateTime>("StartAt")
-                        .HasColumnType("datetime(6)");
-
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -515,11 +512,9 @@ namespace HitaxiApi.Migrations
 
                     b.HasIndex("DriverId");
 
-                    b.HasIndex("DropOffId")
-                        .IsUnique();
+                    b.HasIndex("DropOffId");
 
-                    b.HasIndex("PickupId")
-                        .IsUnique();
+                    b.HasIndex("PickupId");
 
                     b.HasIndex("UserId");
 
@@ -533,6 +528,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<decimal>("AppliedAmount")
                         .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime?>("AppliedAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("PromoId")
                         .IsRequired()
@@ -991,14 +989,14 @@ namespace HitaxiApi.Migrations
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.Address", "DropOffAddress")
-                        .WithOne("AddressAsDropoff")
-                        .HasForeignKey("HitaxiApi.Models.Trip", "DropOffId")
+                        .WithMany("AddressAsDropoff")
+                        .HasForeignKey("DropOffId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.Address", "PickupAddress")
-                        .WithOne("AddressAsPickup")
-                        .HasForeignKey("HitaxiApi.Models.Trip", "PickupId")
+                        .WithMany("AddressAsPickup")
+                        .HasForeignKey("PickupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1022,7 +1020,7 @@ namespace HitaxiApi.Migrations
                     b.HasOne("HitaxiApi.Models.Promo", "Promo")
                         .WithMany()
                         .HasForeignKey("PromoId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.Trip", "Trip")
