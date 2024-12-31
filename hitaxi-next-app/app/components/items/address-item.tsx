@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { ClockIcon, LocationIcon } from '../svgs';
 import { IconWithBorder } from '../svgs/Icons';
 import React, { useState } from 'react';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 
 type Props = {
   id: string; // Add id as a prop

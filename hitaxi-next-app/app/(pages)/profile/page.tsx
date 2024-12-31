@@ -10,7 +10,7 @@ import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
 //data:
 import { settingOptions } from '@/app/core/constants/setting-options';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';

@@ -7,7 +7,7 @@ import React, {
   useCallback,
   useEffect,
 } from 'react';
-import { ITelegramUser } from '../core/types/telegram-user.type';
+import { ITelegramUser } from '../../core/types/telegram-user.type';
 import {
   loginUserByEmail,
   loginUserByTelegram,
@@ -17,8 +17,8 @@ import {
   getUser,
   resetPassword,
   setupProfileUpdate,
-} from '../core/services/auth';
-import { User } from '../core/types/user.type';
+} from '../../core/services/auth';
+import { User } from '../../core/types/user.type';
 
 export interface AuthContextType {
   user: User | null | undefined;

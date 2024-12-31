@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import StoreProvider from './components/common/providers/store-provider';
+import StoreProvider from './components/providers/store-provider';
 import './globals.css';
-import TanstackQueryProvider from './components/common/providers/tanstack-query-provider';
-import { MapProvider } from '@/app/hooks/MapProvider.client';
+import TanstackQueryProvider from './components/providers/tanstack-query-provider';
+import { MapProvider } from '@/app/components/providers/MapProvider.client';
 import { Toaster } from 'react-hot-toast';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/common/providers/theme-script';
-import { TelegramProvider } from './hooks/TelegramProvider';
-import { AuthProvider } from './hooks/AuthProvider';
+import ThemeScript from './components/providers/theme-script';
+import { TelegramProvider } from './components/providers/TelegramProvider';
+import { AuthProvider } from './components/providers/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import ServiceWorkerScript from './components/common/providers/serviceworker-script';
+import ServiceWorkerScript from './components/providers/serviceworker-script';
 /* import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server'; */
-import ProtectedRoute from './hooks/ProtectedRoute';
+import ProtectedRoute from './components/providers/ProtectedRoute';
 
 const inter = Inter({ subsets: ['latin'] });
 

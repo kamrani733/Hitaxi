@@ -6,7 +6,7 @@ import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import Link from 'next/link';
 import { useGoogleLogin } from '@react-oauth/google';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 
 export default function Login(): JSX.Element {

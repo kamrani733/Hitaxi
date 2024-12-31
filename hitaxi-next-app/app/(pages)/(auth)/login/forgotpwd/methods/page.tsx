@@ -8,7 +8,7 @@ import SmsIcon from '@/public/svg/sms_inbox.svg';
 import MessageIcon from '@/public/svg/message_icon.svg';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useAuth } from '@/app/components/providers/AuthProvider';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
 import { getUser } from '@/app/core/services/auth';

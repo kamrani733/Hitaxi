@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 
 type AddressProp = {
   name: string;

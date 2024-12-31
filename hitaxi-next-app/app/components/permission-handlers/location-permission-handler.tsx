@@ -1,4 +1,4 @@
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 import { useAmp } from 'next/amp';
 import React, { useEffect } from 'react';
 

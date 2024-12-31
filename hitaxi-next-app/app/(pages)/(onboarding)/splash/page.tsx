@@ -5,8 +5,8 @@ import LoaderIcon from '@/public/svg/loader.svg';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import LogoSvg from './LogoSvg';
-import { useTelegram } from '@/app/hooks/TelegramProvider';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useTelegram } from '@/app/components/providers/TelegramProvider';
+import { useAuth } from '@/app/components/providers/AuthProvider';
 
 export default function Splash() {
   const router = useRouter();

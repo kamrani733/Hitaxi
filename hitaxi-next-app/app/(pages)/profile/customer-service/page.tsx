@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
 import useStartConversation from '@/app/hooks/useStartConversation';
-import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
+import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';

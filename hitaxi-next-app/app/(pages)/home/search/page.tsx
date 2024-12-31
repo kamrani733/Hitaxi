@@ -7,7 +7,7 @@ import AddressPrediction from '@/app/components/maps/address-prediction';
 import NoSearchMatch from '@/app/components/status/no-search-match';
 import SearchResultBar from '@/app/components/layout/search-result-bar';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 
 type location = {
   id: string;

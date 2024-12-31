@@ -5,7 +5,7 @@ import Navbar from '@/app/components/layout/navbar';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import NewAddressModal from '@/app/components/modals/new-address-modal';
 import { useEffect, useState } from 'react';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 import CustomLocation from '@/app/components/maps/custom-location';
 import { Address } from '@/app/core/types/Address.type';
 
