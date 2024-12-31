@@ -5,7 +5,7 @@ import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
-import { useTranslations } from 'next-intl';
+// import { useTranslations } from 'next-intl';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -23,7 +23,7 @@ type OptionObjType = {
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
 
-  const t = useTranslations('profilePage');
+  // const t = useTranslations('profilePage');
 
   const handleToggle = (newState: boolean) => {
     if (newState) {
@@ -52,7 +52,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
         <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>
-          {t(OptionObj.label)}
+          {/* t(OptionObj.label) */ OptionObj.label}
         </span>
       </div>
 

@@ -13,8 +13,8 @@ import { TelegramProvider } from './hooks/TelegramProvider';
 import { AuthProvider } from './hooks/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import ServiceWorkerScript from './components/common/providers/serviceworker-script';
-import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+/* import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './hooks/ProtectedRoute';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -34,13 +34,13 @@ export default async function RootLayout({
   const className = `${inter.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
-  const locale = await getLocale();
-  const messages = await getMessages();
+  /* const locale = await getLocale();
+  const messages = await getMessages(); */
 
   config.autoAddCss = false;
 
   return (
-    <html lang={locale}>
+    <html lang={'en'}>
       <StoreProvider>
         <body className={className}>
           <Toaster />
@@ -54,9 +54,9 @@ export default async function RootLayout({
                     {/* <ProtectedRoute> */}
                     <TanstackQueryProvider>
                       <ServiceWorkerScript />
-                      <NextIntlClientProvider messages={messages}>
-                        {children}
-                      </NextIntlClientProvider>
+                      {/* <NextIntlClientProvider messages={messages}> */}
+                      {children}
+                      {/* </NextIntlClientProvider> */}
                     </TanstackQueryProvider>
                     {/* </ProtectedRoute> */}
                   </div>
