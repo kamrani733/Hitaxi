@@ -51,14 +51,14 @@ export default async function RootLayout({
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {/* <ProtectedRoute> */}
-                    <TanstackQueryProvider>
-                      <ServiceWorkerScript />
-                      {/* <NextIntlClientProvider messages={messages}> */}
-                      {children}
-                      {/* </NextIntlClientProvider> */}
-                    </TanstackQueryProvider>
-                    {/* </ProtectedRoute> */}
+                    <ProtectedRoute>
+                      <TanstackQueryProvider>
+                        <ServiceWorkerScript />
+                        {/* <NextIntlClientProvider messages={messages}> */}
+                        {children}
+                        {/* </NextIntlClientProvider> */}
+                      </TanstackQueryProvider>
+                    </ProtectedRoute>
                   </div>
                 </MapProvider>
               </GoogleOAuthProvider>
