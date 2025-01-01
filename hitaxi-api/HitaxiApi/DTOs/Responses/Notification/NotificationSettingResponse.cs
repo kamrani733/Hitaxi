@@ -30,6 +30,7 @@ namespace HitaxiApi.DTOs.Responses
                 IsCashbackOn = notificationSetting.IsCashbackOn,
                 IsNewServiceAvailableOn = notificationSetting.IsNewServiceAvailableOn,
                 UserId = notificationSetting.UserId,
+                IsNewTipsAvailableOn = notificationSetting.IsNewTipsAvailableOn
             };
         }
     }

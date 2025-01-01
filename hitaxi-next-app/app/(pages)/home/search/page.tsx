@@ -64,6 +64,7 @@ export default function Search() {
         .catch((err) => console.error('Error fetching current location:', err));
     }
   }, [selectedLocation]);
+
   const handleFocus = () => {
     setShowList(true);
   };
@@ -115,7 +116,6 @@ export default function Search() {
         <>
           <AddressPrediction
             query={searchValue}
-            currentLocation={currentLocation}
             clearHistory={clearSearchHistory}
             finishedSearch={finishSearch}
           />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressItem from '../items/address-item';
+import { useMap } from '@/app/hooks/MapProvider.client';
 
 type location = {
   id: string;
@@ -13,14 +14,12 @@ type location = {
 type AddressPredictionProps = {
   query: string;
   finishedSearch: boolean;
-  currentLocation: location | null; // Pass current location
   clearHistory: () => void; // Add clearHistory prop
 };
 
 export default function AddressPrediction({
   query,
   finishedSearch,
-  currentLocation,
   clearHistory,
 }: AddressPredictionProps) {
   const onSelectAddress = (
@@ -34,10 +33,7 @@ export default function AddressPrediction({
     // You can update state or perform any action on address selection
   };
 
-  useEffect(() => {
-    // Whenever clearHistory is called, reset founded addresses
-    setFoundedAddresses([]);
-  }, [clearHistory]);
+  const { selectedLocation } = useMap();
 
   const [foundedAddresses, setFoundedAddresses] = useState<
     {
@@ -63,7 +59,11 @@ export default function AddressPrediction({
   }, []);
 
   useEffect(() => {
-    if (query && autocompleteService && currentLocation) {
+    // Whenever clearHistory is called, reset founded addresses
+    setFoundedAddresses([]);
+  }, [clearHistory]);
+  useEffect(() => {
+    if (query && autocompleteService && selectedLocation) {
       autocompleteService.getPlacePredictions(
         { input: query },
         async (predictions, status) => {
@@ -85,7 +85,7 @@ export default function AddressPrediction({
                   if (lat && lng) {
                     const distance =
                       await GoogleMapsService.getInstance().calculateDistance(
-                        currentLocation,
+                        selectedLocation,
                         { lat, lng }
                       );
                     const distanceString =
@@ -132,7 +132,7 @@ export default function AddressPrediction({
         }
       );
     }
-  }, [query, autocompleteService, currentLocation]);
+  }, [query, autocompleteService, selectedLocation]);
 
   return (
     <ul className="max-w-screen-sm w-full gap-y-4 mt-2 max-h-[calc(100vh-5rem-200px)] overflow-y-auto bg-transparent rounded-md shadow-lg">

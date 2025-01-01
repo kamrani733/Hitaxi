@@ -1,10 +1,4 @@
-import React, {
-  useEffect,
-  useRef,
-  useCallback,
-  useState,
-  useMemo,
-} from 'react';
+import React, { useEffect, useCallback, useState } from 'react';
 import RouteModal from '../modals/route-modal';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -13,7 +7,7 @@ interface GoogleMapProps {
   location: {
     lat: number;
     lng: number;
-  };
+  } | null;
   recenterView: boolean;
 }
 
@@ -43,6 +37,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     toAddress,
     fromAddress,
     setUserLocationMarker,
+    SelectedLocation,
   } = useMap();
 
   useEffect(() => {
@@ -140,15 +135,35 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   }, [isMapInitialized, recenterView]);
 
   const fetchPlaceDetails = async () => {
+    if (!location && !SelectedLocation) {
+      console.log('Waiting for user to select a location...');
+      // Wait for SelectedLocation to be populated
+      const interval = setInterval(() => {
+        if (SelectedLocation) {
+          clearInterval(interval);
+          const { lat, lng } = SelectedLocation;
+          fetchPlaceDetailsByCoords(lat, lng);
+        }
+      }, 500); // Polling interval in milliseconds
+      return;
+    }
+
+    if (location) {
+      fetchPlaceDetailsByCoords(location.lat, location.lng);
+    }
+  };
+
+  const fetchPlaceDetailsByCoords = async (lat: number, lng: number) => {
     if (googleMapsService) {
       const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
-        location.lat,
-        location.lng
+        lat,
+        lng
       );
       if (placeDetails?.length > 0) {
-        const { formatted_address, place_id, name } = placeDetails[0];
+        const { formatted_address, place_id } = placeDetails[0];
         setCurrentLocation({
-          ...location,
+          lat,
+          lng,
           id: place_id,
           description: formatted_address,
         });

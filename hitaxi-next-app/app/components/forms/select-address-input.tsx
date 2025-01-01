@@ -4,14 +4,7 @@ import AddressInput from '../items/address-input';
 import AddressItemList from '../maps/address-item-list';
 import { useDispatch } from 'react-redux';
 import { addAddress } from '@/app/lib/features/AddressSlice';
-import {
-  ArrowRight,
-  FromIcon,
-  LocationGray,
-  LocationPointerGray,
-  LocationYellow,
-  SaveIcon,
-} from '../svgs';
+import { ArrowRight, SaveIcon } from '../svgs';
 import AddreessSelectInput from './address-select-input';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 
@@ -27,7 +20,6 @@ const SelectAddressInput = ({
   const [inputValueFrom, setInputValueFrom] = useState('');
   const { updateAddresses, selectedLocation } = useMap();
   const [inputValueTo, setInputValueTo] = useState('');
-
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
       name: string;
@@ -252,9 +244,10 @@ const SelectAddressInput = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
     if (finalValueFrom && finalValueTo && onSubmit) {
       updateAddresses(finalValueFrom.address, finalValueTo.address);
-
+      console.log(finalValueFrom.address, finalValueTo.address);
       onSubmit();
     }
   };

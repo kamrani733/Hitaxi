@@ -18,6 +18,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
+
+
+
 public class Program
 {
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -56,6 +59,15 @@ public class Program
 
         services.AddScoped<IInviteFriendService, InviteFriendService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IInviteFriendRepository, InviteFriendRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<IPromoService, PromoService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IPromoRepository, PromoRepository>(); // Register IUserService and its implementation UserService
+        
+        services.AddScoped<ITripService, TripService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ITripRepository, TripRepository>(); // Register IUserService and its implementation UserService
+        
+        services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
 
         // Add CORS Service
 
@@ -267,9 +279,10 @@ public class Program
             }
         );
 
-        app.UseCors("AllowSpecificOrigins");
         app.UseHttpsRedirection();
+        app.UseStaticFiles();
         app.UseRouting();
+        app.UseCors("AllowSpecificOrigins");
 
         app.UseAuthentication();
         app.UseAuthorization();
@@ -313,6 +326,7 @@ public class Program
         }
 
         ConfigureMiddlewares(app);
+
         app.MapControllers();
         app.MapHub<ChatHub>("/chatHub"); // Map your SignalR Hub endpoint
         app.Run();

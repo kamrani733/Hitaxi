@@ -17,7 +17,6 @@ export default function AddressPage() {
     updateAddresses,
     fromAddress,
     selectedLocation,
-    getCurrentLocation,
   } = useMap();
 
   const [location, setLocation] = useState<{
@@ -65,7 +64,7 @@ export default function AddressPage() {
 
       // Create the destination icon
       const destinationLocationIcon = document.createElement('img');
-      destinationLocationIcon.src = '/svg/destination-icon.svg';
+      destinationLocationIcon.src = '/svg/trip/destination-icon.svg';
 
       // Add the marker
       new AdvancedMarkerElement({

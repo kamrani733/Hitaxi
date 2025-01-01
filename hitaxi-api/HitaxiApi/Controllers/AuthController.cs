@@ -118,8 +118,8 @@ namespace HitaxiApi.Controllers
             return Ok("Logout successful");
         }
 
-        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         [HttpGet("user")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         public IActionResult GetUser()
         {
             // Log available claims

@@ -7,11 +7,10 @@ public interface IAddressService
 {
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
-    Task<UserSavedAddress?> EditSavedAddress(string addressId, EditAddressRequest request);
-    Task<UserSavedAddress?> GetSavedAddressById(string savedaddressId);
+    Task<Address?> EditAddress(string addressId, EditAddressRequest request);
     Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request);
-
     Task<List<string?>> ValidateEditAddressRequest(EditAddressRequest request);
+    Task<bool> DeleteAddress(string addressId);
+    Task<Address?> GetAddressById(string addressId);
 
-    Task<bool> DeleteSavedAddress(string addressId);
 }

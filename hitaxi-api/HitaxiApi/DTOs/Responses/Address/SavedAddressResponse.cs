@@ -15,7 +15,7 @@ namespace HitaxiApi.DTOs.Responses
         {
             return new AddressResponse
             {
-                Id = userSavedAddress.Id, // Map UserSavedAddress ID
+                Id = userSavedAddress.Address.Id, // Map UserSavedAddress ID
                 AddressName = userSavedAddress.Address.AddressName ?? "",
                 AddressDetail = userSavedAddress.Address.AddressDetail,
                 Lat = userSavedAddress.Address.Lat ?? "",

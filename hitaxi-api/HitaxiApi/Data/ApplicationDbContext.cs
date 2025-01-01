@@ -22,6 +22,13 @@ namespace HitaxiApi.Data
 
         public DbSet<InviteFriend>? InviteFriends { get; set; }
 
+        public DbSet<Promo>? Promos { get; set; }
+        public DbSet<Car>? Cars { get; set; }
+        public DbSet<Trip>? Trips { get; set; }
+        public DbSet<UserPromo>? UserPromos { get; set; }
+        public DbSet<TripPromo>? TripPromos { get; set; }
+
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
