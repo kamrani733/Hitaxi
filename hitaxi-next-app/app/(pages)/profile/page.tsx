@@ -68,6 +68,7 @@ export default function Page() {
 
   useEffect(() => {
     handleSendNotification(); // Automatically trigger the notification when the page renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Empty dependency
 
   useEffect(() => {
