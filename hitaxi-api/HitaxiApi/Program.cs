@@ -328,19 +328,19 @@ public class Program
         }
 
     // Example: Sending a notification on application start
-        using (var scope = app.Services.CreateScope())
-        {
-            var services = scope.ServiceProvider;
-            var webPushService = services.GetRequiredService<WebPushService>();
+        // using (var scope = app.Services.CreateScope())
+        // {
+        //     var services = scope.ServiceProvider;
+        //     var webPushService = services.GetRequiredService<WebPushService>();
 
-            // Example subscription details (replace with actual values)
-            var endpoint = "https://fcm.googleapis.com/fcm/send/cOIjb2wNi7c:APA91bFPUwOo1K8oAzKkokQqhFbgMV7EMXG7Ef_31OBqv96ZMMmQdi7HQCe4nqDvzufeuDB9sSUBU6DjrPASp1b4YnkbChf8-AJZHgeUVdZCopE5HwsnBJxf01kMiZPmLRb_Z_BwqHkF";
-            var p256dh = "BNUoWP6Cf3idG9vmcXMnu/rxx82KfqT6WW/UBDoSWJNT4hVFy5l+iuCJaw8wg46Fj0zTLM1opuB0+2kGk+NstlI=";
-            var auth = "YM7G7zU6KiZO5ySvTFO37Q==";
-            var payload = "Hello! This is a test notification.";
+        //     // Example subscription details (replace with actual values)
+        //     var endpoint = "https://fcm.googleapis.com/fcm/send/cOIjb2wNi7c:APA91bFPUwOo1K8oAzKkokQqhFbgMV7EMXG7Ef_31OBqv96ZMMmQdi7HQCe4nqDvzufeuDB9sSUBU6DjrPASp1b4YnkbChf8-AJZHgeUVdZCopE5HwsnBJxf01kMiZPmLRb_Z_BwqHkF";
+        //     var p256dh = "BNUoWP6Cf3idG9vmcXMnu/rxx82KfqT6WW/UBDoSWJNT4hVFy5l+iuCJaw8wg46Fj0zTLM1opuB0+2kGk+NstlI=";
+        //     var auth = "YM7G7zU6KiZO5ySvTFO37Q==";
+        //     var payload = "Hello! This is a test notification.";
 
-            webPushService.SendNotification(endpoint, p256dh, auth, payload);
-        }
+        //     webPushService.SendNotification(User, p256dh, auth, payload);
+        // }
 
         ConfigureMiddlewares(app);
 

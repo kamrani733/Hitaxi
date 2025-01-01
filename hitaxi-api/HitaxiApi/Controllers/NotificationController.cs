@@ -1,26 +1,32 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HitaxiApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    // [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class NotificationController : ControllerBase
     {
         private readonly WebPushService _webPushService;
         private readonly INotificationService _notificationService;
         private readonly IUserService _userService;
 
+        private readonly UserManager<User> _userManager;
+
         public NotificationController(
+            UserManager<User> userManager,
             INotificationService notificationService,
             IUserService userService,
             WebPushService webPushService
         )
         {
+            _userManager = userManager;
              _webPushService = webPushService;
             _notificationService =
                 notificationService ?? throw new ArgumentNullException(nameof(notificationService));
@@ -29,12 +35,18 @@ namespace HitaxiApi.Controllers
 
         [HttpPost]
         [Route("send")]
-        public IActionResult SendNotification([FromBody] NotificationRequest request)
+        public async Task<IActionResult> SendNotification([FromBody] NotificationRequest request)
         {
-
             try
             {
-                _webPushService.SendNotification(request.Endpoint, request.P256dh, request.Auth, request.Payload);
+                // Await the asynchronous call to get the user
+                var user = await _userManager.GetUserAsync(User);       
+                if (user == null){
+                    return BadRequest($"Error:User Is not Authenticated");
+                }
+                // Pass the user to the WebPushService
+                _webPushService.SendNotification(user, request.Payload);
+
                 return Ok("Notification sent successfully.");
             }
             catch (Exception ex)
