@@ -14,3 +14,16 @@ export type StatusResponseType = {
   isNewServiceAvailableOn: boolean | undefined;
   isNewTipsAvailableOn: boolean | undefined;
 };
+
+export type NotificationRequest = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  payload: {
+    title: string;
+    body: string;
+    icon?: string;
+    badge?: string;
+    clickAction?: string;
+  };
+};

@@ -24,6 +24,8 @@ import {
   isValidString,
   isValidUrl,
 } from '@/app/config/validation';
+import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
+import { sendNotification } from '@/app/core/services/api/notification-api';
 // import { useTranslations } from 'next-intl';
 
 export default function Page() {
@@ -39,43 +41,34 @@ export default function Page() {
   const [notificationStatus, setNotificationStatus] = useState('');
 
   const handleSendNotification = async () => {
-    const requestData = {
-      endpoint:
-        'https://fcm.googleapis.com/fcm/send/cOIjb2wNi7c:APA91bFPUwOo1K8oAzKkokQqhFbgMV7EMXG7Ef_31OBqv96ZMMmQdi7HQCe4nqDvzufeuDB9sSUBU6DjrPASp1b4YnkbChf8-AJZHgeUVdZCopE5HwsnBJxf01kMiZPmLRb_Z_BwqHkF', // Replace with actual endpoint from user subscription
-      p256dh:
-        'BNUoWP6Cf3idG9vmcXMnu/rxx82KfqT6WW/UBDoSWJNT4hVFy5l+iuCJaw8wg46Fj0zTLM1opuB0+2kGk+NstlI=', // Replace with actual p256dh key
-      auth: 'YM7G7zU6KiZO5ySvTFO37Q==', // Replace with actual auth key
-      payload: {
-        notification: {
-          title: 'Test Notification Title',
-          body: 'This is a test notification body',
-          icon: '/path/to/icon.png',
-          badge: '/path/to/badge.png',
-          click_action: '/path/to/action',
+    if (User) {
+      const requestData: NotificationRequest = {
+        endpoint: User.notifKey.url,
+        p256dh: User.notifKey.p256dh,
+        auth: User.notifKey.auth,
+        payload: {
+          title: 'HiTaxi', // Required field
+          body: 'Welcome to HiTaxi!', // Required field
+          icon: '/img/favicon.png', // Required field
+          badge: '/img/favicon.png', // Required field
+          clickAction: '/path/to/action', // Required field
         },
-      },
-    };
+      };
 
-    try {
-      const response = await fetch(
-        'https://localhost:7217/api/notification/send',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(requestData),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('Notification send error:', errorData);
-      } else {
+      try {
+        const result = await sendNotification(requestData);
         setNotificationStatus('Notification sent successfully.');
+        console.log('Notification sent:', result);
+      } catch (error) {
+        console.error('Error sending notification:', error);
+        setNotificationStatus('Error: ' + error);
       }
-    } catch (error) {
-      setNotificationStatus('Error: ' + error);
     }
   };
+
+  useEffect(() => {
+    handleSendNotification(); // Automatically trigger the notification when the page renders.
+  }, []); // Empty dependency
 
   useEffect(() => {
     if (!isLoading && User) {
@@ -138,10 +131,6 @@ export default function Page() {
             }
           />
         )}{' '}
-        <div>
-          <button onClick={handleSendNotification}>Send Notification</button>
-          <p>{notificationStatus}</p>
-        </div>
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
