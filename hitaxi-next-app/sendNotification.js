@@ -14,11 +14,11 @@ webPush.setVapidDetails(
 
 const pushSubscription = {
   endpoint:
-    'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABncm4tqWIPM-Tqxbi8M0n_G0RZxZEBGu7J3Ho0yjzkhDEufchvaas9jW8ojHBKdrDQUEDshhMieSzsTUR-M0fvMfARiFNQ5oiihkxnccstFYEjrHiFDdZpCCo0Es8JskHb1NwsROmK0A9QFFifIhu3oWoziUSeTJI1EwLdtZ6u0IwsB8g',
+    'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABndQH63KJ-v9U6HFMKScIT-mkUKKmQlBJNMnSaHONq4W4MkSjGQfLoS_X63szYycnUfbImsdGRTFInLGm4n05F_ieaxf1EOWgwRJwCJsr6f6BcITwGweFD3VuWnk07H2OcbkJTVGpMiuB5gSv2vS7A9hOrHKysvLFLSXCM_R-Y18HiGnk',
   keys: {
     p256dh:
-      'BLse60gAybnGxVMNe0Tq0Cq/zmaJZvfUvcHwSMuL/0x9Mmh+Ho2w3wiJvbwtdyA9aDqYYieMa5keglD2mnQo8JI=',
-    auth: '08agciwpqrGjqdJ+6sBIKQ==',
+      'BEqtkM/Vyv6Gsttd6jrQmZeehLla+y5mW/S3ONk5y88anxay3W9Zii4s8D2fBSnoMlVBxT0A+FOHoGGL8vu4EH0=',
+    auth: 'B1DXo7BGCKVeoqDiMBMq1Q==',
   },
 };
 
