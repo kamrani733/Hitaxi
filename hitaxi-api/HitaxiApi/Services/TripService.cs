@@ -64,12 +64,12 @@ namespace HitaxiApi.Services
         public async Task DeleteTripAsync(string tripId) =>
             await _tripRepository.DeleteAsync(tripId);
     
-        public async Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request, string tripId)
+        public async Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request)
         {
 
             var tripPromo = new TripPromo
             {
-                TripId = tripId,
+                TripId = request.TripId,
                 PromoId = request.PromoId,
                 AppliedAmount = request.AppliedAmount,
                 AppliedAt = DateTime.UtcNow,

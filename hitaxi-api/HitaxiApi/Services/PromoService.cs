@@ -34,6 +34,7 @@ namespace HitaxiApi.Services
                 UsageCount = UsageCount,
                 DiscountType = request.DiscountType,
                 MaxUsage = request.MaxUsage,
+                OffPercentage = request.OffPercentage,
             };
             var createdPromo = await _promoRepository.CreatePromoAsync(promo);
 
@@ -65,6 +66,7 @@ namespace HitaxiApi.Services
             existingPromo.DiscountType = request.DiscountType;
             existingPromo.MaxUsage = request.MaxUsage;
             existingPromo.UpdatedAt = DateTime.UtcNow;
+            existingPromo.OffPercentage = request.OffPercentage;
 
             // Save the updated Promo
             var updatedPromo = await _promoRepository.UpdatePromoAsync(existingPromo);

@@ -1,3 +1,4 @@
+using System.Drawing.Printing;
 using HitaxiApi.Models;
 
 namespace HitaxiApi.DTOs.Requests
@@ -16,8 +17,8 @@ namespace HitaxiApi.DTOs.Requests
 
         public required string UserId = null!;
         public PromoStatus Status { get; set; } = PromoStatus.Active;
-    
-    
+
+        public required decimal OffPercentage { get; set; } = 15;
         public static PromoResponse MapToDto(UserPromo userPromo)
         {
             if (userPromo == null)
@@ -32,7 +33,8 @@ namespace HitaxiApi.DTOs.Requests
                     UserId = userPromo.UserId ?? string.Empty,
                     DiscountType = userPromo.Promo?.DiscountType ?? DiscountType.General,
                     Code = userPromo.Promo?.Code ?? string.Empty,
-                    ExpireAt = userPromo.Promo?.ExpireAt  // Or another default
+                    ExpireAt = userPromo.Promo?.ExpireAt,  // Or another default
+                    OffPercentage = userPromo.Promo?.OffPercentage ?? 15
                 };
 
         }

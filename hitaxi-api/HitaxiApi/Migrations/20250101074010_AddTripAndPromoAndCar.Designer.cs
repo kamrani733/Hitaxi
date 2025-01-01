@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20241231170107_AddTripAndPromoAndCar")]
+    [Migration("20250101074010_AddTripAndPromoAndCar")]
     partial class AddTripAndPromoAndCar
     {
         /// <inheritdoc />
@@ -444,6 +444,9 @@ namespace HitaxiApi.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.Property<decimal>("MaxUsage")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<decimal>("OffPercentage")
                         .HasColumnType("decimal(65,30)");
 
                     b.Property<int>("Status")

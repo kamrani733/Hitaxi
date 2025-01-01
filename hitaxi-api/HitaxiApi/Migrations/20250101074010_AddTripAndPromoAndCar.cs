@@ -26,7 +26,8 @@ namespace HitaxiApi.Migrations
                     Code = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     DiscountType = table.Column<int>(type: "int", nullable: false),
-                    MaxUsage = table.Column<decimal>(type: "decimal(65,30)", nullable: false)
+                    MaxUsage = table.Column<decimal>(type: "decimal(65,30)", nullable: false),
+                    OffPercentage = table.Column<decimal>(type: "decimal(65,30)", nullable: false)
                 },
                 constraints: table =>
                 {

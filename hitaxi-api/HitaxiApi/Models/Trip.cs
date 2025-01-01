@@ -46,8 +46,7 @@ namespace HitaxiApi.Models
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; } = null!; // Navigation property for one participant
 
-        [Required(ErrorMessage = "DriverId is required.")]
-        public required string DriverId { get; set; } // Foreign key for the other participant (e.g., responder)
+        public string DriverId { get; set; } = null!; // Foreign key for the other participant (e.g., responder)
 
         [ForeignKey(nameof(DriverId))]
         public virtual User Driver { get; set; } = null!; // Navigation property for the other participant

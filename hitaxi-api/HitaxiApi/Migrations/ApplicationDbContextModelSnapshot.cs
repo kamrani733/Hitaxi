@@ -443,6 +443,9 @@ namespace HitaxiApi.Migrations
                     b.Property<decimal>("MaxUsage")
                         .HasColumnType("decimal(65,30)");
 
+                    b.Property<decimal>("OffPercentage")
+                        .HasColumnType("decimal(65,30)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 

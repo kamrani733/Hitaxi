@@ -91,11 +91,11 @@ namespace HitaxiApi.Controllers
             return Ok(new { Message = "Trip deleted successfully." });
         }
 
-        [HttpPost("{tripId}/add-promo")]
-        public async Task<IActionResult> AddPromoToTrip(string tripId, [FromBody] AddPromoToTripRequest request)
+        [HttpPost("add-promo")]
+        public async Task<IActionResult> AddPromoToTrip([FromBody] AddPromoToTripRequest request)
         {
            
-            var result = await _tripService.AddPromoToTripAsync(request,tripId);
+            var result = await _tripService.AddPromoToTripAsync(request);
             if (result == null)
                 return BadRequest(new { Message = "Failed to associate promo with trip." });
 

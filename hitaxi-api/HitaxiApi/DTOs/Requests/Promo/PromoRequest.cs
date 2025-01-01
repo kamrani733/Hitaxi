@@ -12,6 +12,8 @@ namespace HitaxiApi.DTOs.Requests
 
         public decimal MaxUsage { get; set; } = 1;
 
+        public decimal OffPercentage { get; set; } = 1;
+
         public PromoStatus Status { get; set; } = PromoStatus.Active;
     }
 }

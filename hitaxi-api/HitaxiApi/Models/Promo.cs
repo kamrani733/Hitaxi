@@ -33,6 +33,6 @@ namespace HitaxiApi.Models
 
         public decimal MaxUsage { get; set; } = 1;
 
-       
+        public required decimal OffPercentage { get; set; } = 15;
     }
 }

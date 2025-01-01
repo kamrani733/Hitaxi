@@ -9,7 +9,7 @@ public interface ITripService
         Task<Trip> CreateTripAsync(CreateTripRequest request, string userId);
         Task<Trip?> UpdateTripAsync(CreateTripRequest request,  string tripId);
         Task DeleteTripAsync(string tripId);
-        Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request, string tripId);
+        Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request);
 
     }
 
