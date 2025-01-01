@@ -11,7 +11,7 @@ export default function ProtectedRoute({
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname(); // Get the current route
+  const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [UserStatus, setUserStatus] = useState<Number>(0);
@@ -50,7 +50,7 @@ export default function ProtectedRoute({
         router.push('/login');
       }
     }
-  }, [UserStatus]);
+  }, [UserStatus, pathname, router]);
 
   if (isAuthenticated === null) {
     return (
