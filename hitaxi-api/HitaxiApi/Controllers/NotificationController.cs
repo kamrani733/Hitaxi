@@ -8,20 +8,39 @@ namespace HitaxiApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    // [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class NotificationController : ControllerBase
     {
+        private readonly WebPushService _webPushService;
         private readonly INotificationService _notificationService;
         private readonly IUserService _userService;
 
         public NotificationController(
             INotificationService notificationService,
-            IUserService userService
+            IUserService userService,
+            WebPushService webPushService
         )
         {
+             _webPushService = webPushService;
             _notificationService =
                 notificationService ?? throw new ArgumentNullException(nameof(notificationService));
             _userService = userService ?? throw new ArgumentNullException(nameof(userService));
+        }
+
+        [HttpPost]
+        [Route("send")]
+        public IActionResult SendNotification([FromBody] NotificationRequest request)
+        {
+
+            try
+            {
+                _webPushService.SendNotification(request.Endpoint, request.P256dh, request.Auth, request.Payload);
+                return Ok("Notification sent successfully.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"Error: {ex.Message}");
+            }
         }
 
         [HttpPost]
