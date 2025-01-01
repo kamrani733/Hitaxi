@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 
 import BottomButtonBar from '@/app/components/layout/bottom-button-bar';
 import BackNav from '@/app/components/navbars/back-nav';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 
 export default function AddressPage() {
   const params = useParams<{ id: string }>();

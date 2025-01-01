@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 import TripToDestinationModal from '../modals/trip-to-destination-modal';
 import mockLocations from '@/public/mock_data/trip.json';
 import mockDriver from '@/public/mock_data/driver.json';

@@ -10,7 +10,7 @@ import LocationPermissionHandler from '@/app/components/permission-handlers/loca
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
 import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
-import { useMap } from '@/app/hooks/MapProvider.client'; // Adjust the path as needed
+import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';
 import { useSearchParams } from 'next/navigation';
 

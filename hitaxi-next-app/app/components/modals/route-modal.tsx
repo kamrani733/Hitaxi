@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
 import CustomLocation from '../maps/custom-location';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
-import { useMap } from '@/app/hooks/MapProvider.client';
+
+import { useMap } from '@/app/components/providers/MapProvider.client';
+import { isEqual } from 'lodash';
+
 import { useRouter } from 'next/navigation';
 type Address = {
   name: string;

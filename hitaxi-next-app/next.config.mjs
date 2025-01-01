@@ -1,3 +1,6 @@
+//import createNextIntlPlugin from 'next-intl/plugin';
+//const withNextIntl = createNextIntlPlugin('./app/core/i18n/request.ts');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -30,28 +33,10 @@ const nextConfig = {
           },
         ],
       },
-      {
-        source: '/sw.js',
-        headers: [
-          {
-            key: 'Content-Type',
-            value: 'application/javascript; charset=utf-8',
-          },
-          {
-            key: 'Cache-Control',
-            value: 'no-cache, no-store, must-revalidate',
-          },
-          {
-            key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self'",
-          },
-        ],
-      },
     ];
   },
-   // Add the standalone option here
-   output: 'standalone',
-
+  // Add the standalone option here
+  output: 'standalone',
 };
 
 export default nextConfig;

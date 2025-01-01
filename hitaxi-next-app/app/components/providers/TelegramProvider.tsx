@@ -2,8 +2,8 @@
 
 import Script from 'next/script';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { ITelegramUser } from '../core/types/telegram-user.type';
-import { IWebApp } from '../core/types/wep-app.type';
+import { ITelegramUser } from '../../core/types/telegram-user.type';
+import { IWebApp } from '../../core/types/wep-app.type';
 
 export interface ITelegramContext {
   webApp?: IWebApp;

@@ -10,7 +10,7 @@ import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
 //data:
 import { settingOptions } from '@/app/core/constants/setting-options';
-import { useAuth } from '@/app/hooks/AuthProvider';
+import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
@@ -24,6 +24,7 @@ import {
   isValidString,
   isValidUrl,
 } from '@/app/config/validation';
+// import { useTranslations } from 'next-intl';
 
 export default function Page() {
   const router = useRouter();
@@ -68,14 +69,21 @@ export default function Page() {
     }
   };
 
+  // const t = useTranslations('profilePage');
+
   if (isError) {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
   }
+
   return (
     <div className="mb-[90px]">
-      <Navbar title="Profile" hasChildNode={false} moreOptionEnable />
+      <Navbar
+        title={/* t('profile') */ 'profile'}
+        hasChildNode={false}
+        moreOptionEnable
+      />
 
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (

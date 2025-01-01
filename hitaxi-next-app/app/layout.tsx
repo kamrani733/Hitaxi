@@ -1,19 +1,22 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
-import StoreProvider from './components/common/providers/store-provider';
+import StoreProvider from './components/providers/store-provider';
 import './globals.css';
-import TanstackQueryProvider from './components/common/providers/tanstack-query-provider';
-import { MapProvider } from '@/app/hooks/MapProvider.client';
+import TanstackQueryProvider from './components/providers/tanstack-query-provider';
+import { MapProvider } from '@/app/components/providers/MapProvider.client';
 import { Toaster } from 'react-hot-toast';
 
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
-import ThemeScript from './components/common/providers/theme-script';
-import { TelegramProvider } from './hooks/TelegramProvider';
-import { AuthProvider } from './hooks/AuthProvider';
+import ThemeScript from './components/providers/theme-script';
+import { TelegramProvider } from './components/providers/TelegramProvider';
+import { AuthProvider } from './components/providers/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import ServiceWorkerScript from './components/common/providers/serviceworker-script';
-import ProtectedRoute from './hooks/ProtectedRoute';
+import ServiceWorkerScript from './components/providers/serviceworker-script';
+/* import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages } from 'next-intl/server'; */
+import ProtectedRoute from './components/providers/ProtectedRoute';
+
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
   icons: { icon: '/img/favicon.png' },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -31,10 +34,13 @@ export default function RootLayout({
   const className = `${inter.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
 
+  /* const locale = await getLocale();
+  const messages = await getMessages(); */
+
   config.autoAddCss = false;
 
   return (
-    <html lang="en">
+    <html lang={'en'}>
       <StoreProvider>
         <body className={className}>
           <Toaster />
@@ -44,10 +50,14 @@ export default function RootLayout({
                 <MapProvider>
                   {/* Wrap the children with Redux Provider */}
                   <ThemeScript />
-                  <ServiceWorkerScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     <ProtectedRoute>
-                      <TanstackQueryProvider>{children}</TanstackQueryProvider>
+                      <TanstackQueryProvider>
+                        <ServiceWorkerScript />
+                        {/* <NextIntlClientProvider messages={messages}> */}
+                        {children}
+                        {/* </NextIntlClientProvider> */}
+                      </TanstackQueryProvider>
                     </ProtectedRoute>
                   </div>
                 </MapProvider>

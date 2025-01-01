@@ -1,0 +1,16 @@
+{
+  "profilePage": {
+    "profile": "Profile",
+    "Notification": "Notification",
+    "Address": "Address",
+    "Edit Profile": "Edit Profile",
+    "Payment": "Payment",
+    "Security": "Security",
+    "Language": "Language",
+    "Dark Mode": "Dark Mode",
+    "Logout": "Logout",
+    "Privacy Policy": "Privacy Policy",
+    "Help Center": "Help Center",
+    "Invite Friend": "Invite Friend"
+  }
+}

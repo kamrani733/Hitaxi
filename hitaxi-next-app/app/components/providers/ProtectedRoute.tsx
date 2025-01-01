@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { getItem } from '../core/utils/storage.service';
+import { getItem } from '../../core/utils/storage.service';
 
 export default function ProtectedRoute({
   children,

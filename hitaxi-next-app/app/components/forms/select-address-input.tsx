@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addAddress } from '@/app/lib/features/AddressSlice';
 import { ArrowRight, SaveIcon } from '../svgs';
 import AddreessSelectInput from './address-select-input';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '@/app/components/providers/MapProvider.client';
 
 type SelectAddressInputProps = {
   onSubmit?: () => void;
