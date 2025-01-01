@@ -1,0 +1,115 @@
+using HitaxiApi.Data;
+using HitaxiApi.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace HitaxiApi.Repositories
+{
+   
+
+    public class PromoRepository : IPromoRepository
+    {
+        private readonly ApplicationDbContext _context;
+
+        public PromoRepository(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<Promo?> GetByIdAsync(string promoId)
+        {
+            if (_context.Promos == null)
+              throw new InvalidOperationException("Promos set cannot be null.");
+
+            return await _context.Promos.FindAsync(promoId);
+        }
+
+        public async Task<UserPromo?> GetUserPromoByPromoIdAsync(string promoId)
+        {
+            if (_context.UserPromos == null)
+                throw new InvalidOperationException("UserPromos set cannot be null.");
+
+            return await _context.UserPromos
+                .FirstOrDefaultAsync(up => up.PromoId == promoId);
+        }
+
+        public async Task<List<UserPromo>> GetAllByUserIdAsync(string userId)
+        {
+            if (_context.UserPromos == null)
+                throw new InvalidOperationException("UserPromos set cannot be null.");
+
+            var promos = await _context.UserPromos
+              .Include(up => up.Promo)  // Ensure the Promo navigation property is loaded
+              .Where(t => t.UserId == userId)
+              .ToListAsync();
+
+            
+            if (promos == null || !promos.Any())
+                throw new InvalidOperationException($"No promos found for user with ID {userId}");
+            
+            return promos;
+        }
+
+
+        
+        public async Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo)
+        {
+            if (_context.UserPromos == null)
+              throw new InvalidOperationException("UserPromos set cannot be null.");
+
+            _context.UserPromos.Add(userPromo);
+            await _context.SaveChangesAsync();
+            return userPromo;
+        }
+
+        public async Task<Promo> CreatePromoAsync(Promo Promo)
+        {
+            if (_context.Promos == null)
+              throw new InvalidOperationException("Promos set cannot be null.");
+
+            _context.Promos.Add(Promo);
+            await _context.SaveChangesAsync();
+            return Promo;
+        }
+
+        public async Task<Promo> UpdatePromoAsync(Promo promo)
+        {
+            if (_context.Promos == null)
+                throw new InvalidOperationException("Promos set cannot be null.");
+
+            _context.Promos.Update(promo);
+            await _context.SaveChangesAsync();
+            return promo;
+        }
+
+        public async Task<bool> DeleteAsync(string promoId)
+        {
+          using var transaction = await _context.Database.BeginTransactionAsync();
+
+          try
+          {
+            if (_context.Promos == null)
+              throw new InvalidOperationException("Promo is not initialized.");
+
+            // Find the FAQ by ID
+            var promo = await GetByIdAsync(promoId);
+            if (promo == null)
+              return false; // FAQ not found
+
+            // Remove the FAQ
+            _context.Promos.Remove(promo);
+            await _context.SaveChangesAsync();
+
+            // Commit the transaction
+            await transaction.CommitAsync();
+            return true;
+          }
+
+          catch (Exception)
+          {
+            // Rollback transaction in case of error
+            await transaction.RollbackAsync();
+            throw; // Re-throw the exception
+          }
+        }
+    }
+}

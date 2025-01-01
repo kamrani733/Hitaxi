@@ -78,33 +78,33 @@ public class SavedAddressController : ControllerBase
             );
         }
 
-        var result = await _addressService.EditSavedAddress(savedAddressId, request);
+        var result = await _addressService.EditAddress(savedAddressId, request);
         if (result == null)
             return NotFound(new { Message = "Address not found or invalid data provided." });
 
-        var response = SavedAddressResponse.MapToDto(result);
+        var response = AddressResponse.MapToDto(result);
         return Ok(response);
     }
 
-    [HttpGet("{savedAddressId}")]
-    public async Task<IActionResult> GetSavedAddressById(string savedAddressId)
+    [HttpGet("{addressId}")]
+    public async Task<IActionResult> GetAddressById(string addressId)
     {
         var userId = await _userService.GetUserIdFromTokenAsync(User);
         if (string.IsNullOrEmpty(userId))
             return Unauthorized(new { Message = "User not authenticated." });
 
-        var savedAddress = await _addressService.GetSavedAddressById(savedAddressId);
-        if (savedAddress == null)
-            return NotFound(new { Message = "Saved address not found." });
-
-        var response = SavedAddressResponse.MapToDto(savedAddress);
+        var address = await _addressService.GetAddressById(addressId);
+        if (address == null)
+            return NotFound(new { Message = "Address not found." });
+        var response = AddressResponse.MapToDto(address);
+    
         return Ok(response);
     }
 
     [HttpDelete("{addressId}")]
     public async Task<IActionResult> DeleteAddress(string addressId)
     {
-        var result = await _addressService.DeleteSavedAddress(addressId);
+        var result = await _addressService.DeleteAddress(addressId);
         if (!result)
             return NotFound(new { Message = "Address not found." });
 

@@ -1,0 +1,14 @@
+using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models;
+
+public interface ITripRepository
+    {
+        Task<Trip?> GetByIdAsync(string tripId);
+        Task<TripResponse?> GetFullTripByIdAsync(string tripId);
+        Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId);
+        Task<Trip> CreateAsync(Trip trip);
+        Task<Trip> UpdateAsync(Trip trip);
+        Task DeleteAsync(string tripId);
+        Task<TripPromo?> AddPromoToTrip(TripPromo tripPromo);
+
+    }

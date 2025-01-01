@@ -35,16 +35,29 @@ namespace HitaxiApi.Models
         public string? Language { get; internal set; }
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
-        public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
-
-        public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
-        public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
-            new List<PaymentMethod>();
+        
         public virtual NotificationSetting? NotificationSetting { get; set; }
 
+        
+        // Address and payment details
+        public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
+        public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
+            new List<PaymentMethod>();
+
+
+        // Conversation
         public virtual IEnumerable<Conversation> ConversationsAsParticipant1 { get; set; } =
             new List<Conversation>();
         public virtual IEnumerable<Conversation> ConversationsAsParticipant2 { get; set; } =
             new List<Conversation>();
+
+        // User's trips
+        public virtual IEnumerable<Trip> TripsAsUser { get; set; } =
+            new List<Trip>();
+        public virtual IEnumerable<Trip> TripsAsDriver { get; set; } =
+            new List<Trip>();
+
+        //Invites
+        public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
     }
 }

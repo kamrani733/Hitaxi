@@ -12,14 +12,15 @@ public class AddressService : IAddressService
         _addressValidator = addressValidator;
     }
 
+    public async Task<Address?> GetAddressById(string addressId)
+    {
+
+        return await _addressRepository.GetAddressById(addressId);
+    }
+
     public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
     {
         return await _addressRepository.GetAllSavedAddresses(userId);
-    }
-
-    public async Task<UserSavedAddress?> GetSavedAddressById(string savedAddressId)
-    {
-        return await _addressRepository.GetSavedAddressById(savedAddressId);
     }
 
     public async Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request)
@@ -49,7 +50,7 @@ public class AddressService : IAddressService
         return await _addressRepository.CreateSavedAddress(userId, request);
     }
 
-    public async Task<UserSavedAddress?> EditSavedAddress(
+    public async Task<Address?> EditAddress(
         string savedaddressId,
         EditAddressRequest request
     )
@@ -59,11 +60,11 @@ public class AddressService : IAddressService
         {
             return null;
         }
-        return await _addressRepository.EditSavedAddress(savedaddressId, request);
+        return await _addressRepository.EditAddress(savedaddressId, request);
     }
 
-    public async Task<bool> DeleteSavedAddress(string addressId)
+    public async Task<bool> DeleteAddress(string addressId)
     {
-        return await _addressRepository.DeleteSavedAddress(addressId);
+        return await _addressRepository.DeleteAddress(addressId);
     }
 }
