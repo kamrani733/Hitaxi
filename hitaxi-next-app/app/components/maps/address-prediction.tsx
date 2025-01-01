@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressItem from '../items/address-item';
-import { useMap } from '@/app/hooks/MapProvider.client';
+import { useMap } from '../providers/MapProvider.client';
 
 type location = {
   id: string;
