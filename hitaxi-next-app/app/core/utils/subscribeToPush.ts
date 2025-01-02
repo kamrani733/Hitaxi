@@ -1,7 +1,10 @@
-import http from '@/app/core/services/interceptor/index.interceptor';
-import { ApiRoutes } from '../services/api-routs';
-
-export const subscribeToPush = async () => {
+export const subscribeToPush = async ({
+  User,
+  UpdateUser,
+}: {
+  User: any;
+  UpdateUser: any;
+}) => {
   if ('serviceWorker' in navigator && 'PushManager' in window) {
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -24,25 +27,23 @@ export const subscribeToPush = async () => {
         console.error('Failed to extract keys from subscription');
         return null;
       } else {
-        console.log('Push Subscription:', {
-          endpoint: pushSubscription.endpoint,
-          keys: {
-            p256dh,
-            auth,
-          },
-        });
-      }
+        // Saving NotifKey :
 
-      // Here we can send the subscription object to our server
-      // for saving and sending notifications later
-      /* const response = await http.put(ApiRoutes.editProfile, {
-        notifKey: {
-          url: pushSubscription.endpoint,
+        UpdateUser({
+          email: User.email,
+          fullName: User.fullName,
+          profileImageUrl: User.profileImageUrl,
+          dateOfBirth: User.dateOfBirth,
+          gender: User.gender,
+          phoneNumber: User.phoneNumber,
+          country: User.country,
+          language: User.language,
+          rememberMe: User.rememberMe,
           p256dh: p256dh,
           auth: auth,
-        },
-      });
-      console.log(response); */
+          url: pushSubscription.endpoint,
+        });
+      }
     } catch (error) {
       console.error('Push subscription failed', error);
     }
