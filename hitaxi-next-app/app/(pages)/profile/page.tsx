@@ -24,6 +24,8 @@ import {
   isValidString,
   isValidUrl,
 } from '@/app/config/validation';
+import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
+import { sendNotification } from '@/app/core/services/api/notification-api';
 // import { useTranslations } from 'next-intl';
 
 export default function Page() {
@@ -35,6 +37,39 @@ export default function Page() {
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
+
+  const [notificationStatus, setNotificationStatus] = useState('');
+
+  const handleSendNotification = async () => {
+    if (User) {
+      const requestData: NotificationRequest = {
+        endpoint: User.notifKey.url,
+        p256dh: User.notifKey.p256dh,
+        auth: User.notifKey.auth,
+        payload: {
+          title: 'HiTaxi', // Required field
+          body: 'Welcome to HiTaxi!', // Required field
+          icon: '/img/favicon.png', // Required field
+          badge: '/img/favicon.png', // Required field
+          clickAction: '/path/to/action', // Required field
+        },
+      };
+
+      try {
+        const result = await sendNotification(requestData);
+        setNotificationStatus('Notification sent successfully.');
+        console.log('Notification sent:', result);
+      } catch (error) {
+        console.error('Error sending notification:', error);
+        setNotificationStatus('Error: ' + error);
+      }
+    }
+  };
+
+  useEffect(() => {
+    handleSendNotification(); // Automatically trigger the notification when the page renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty dependency
 
   useEffect(() => {
     if (!isLoading && User) {
@@ -96,7 +131,7 @@ export default function Page() {
               profileImageUrl ? profileImageUrl : '/img/profile-image.png'
             }
           />
-        )}
+        )}{' '}
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>

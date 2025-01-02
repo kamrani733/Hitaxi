@@ -3,15 +3,28 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { getItem } from '../../core/utils/storage.service';
+import { ApiRoutes } from '@/app/core/services/api-routs';
+import http from '@/app/core/services/interceptor/index.interceptor';
 
 export default function ProtectedRoute({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname(); // Get the current route
+  const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [UserStatus, setUserStatus] = useState<Number>(0);
+
+  const GetUserStatus = async () => {
+    const response = await http.get(ApiRoutes.getUser);
+    setUserStatus(response.status);
+  };
+
+  useEffect(() => {
+    GetUserStatus();
+  }, []);
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isAuthenticated === null) {
@@ -23,25 +36,22 @@ export default function ProtectedRoute({
   }, [isAuthenticated, router]);
 
   useEffect(() => {
-    // Check token only on the client side
-    const token = getItem('token'); // Replace with your token storage key
+    const token = getItem('token');
     setIsAuthenticated(!!token);
 
-    // Redirect logic
-    if (!token) {
+    if (!token || UserStatus === 401) {
       if (pathname === '/') {
-        router.push('/welcome'); // Redirect to /welcome if unauthenticated on root path
+        router.push('/welcome');
       } else if (
         !['login', 'signup', 'splash', 'welcome', 'carousel', 'swagger'].some(
           (route) => pathname.includes(route)
         )
       ) {
-        router.push('/login'); // Redirect to login for other protected routes
+        router.push('/login');
       }
     }
-  }, [pathname, router]);
+  }, [UserStatus, pathname, router]);
 
-  // Show a loading state until authentication is checked
   if (isAuthenticated === null) {
     return (
       <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
@@ -50,6 +60,5 @@ export default function ProtectedRoute({
     );
   }
 
-  // Render children if authenticated, or unprotected routes for unauthenticated users
   return <>{children}</>;
 }

@@ -3,13 +3,14 @@
 
 self.addEventListener('push', (event) => {
   const data = event.data ? JSON.parse(event.data.text()) : {};
+  console.log('Service Worker Received Payload:', data);
 
-  const title = data.title || 'Notification Title';
+  const title = data.notification?.title || 'HiTaxi'; // Fallback if no title
   const options = {
-    body: data.body || 'Notification body text',
-    icon: data.icon || '/',
-    badge: data.badge || '/',
-    data: data.click_action || '/',
+    body: data.notification?.body || 'Welcome To Hi Taxi', // Fallback if no body
+    icon: data.notification?.icon || '/',
+    badge: data.notification?.badge || '/',
+    data: data.notification?.click_action || '/',
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
