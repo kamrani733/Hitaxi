@@ -46,6 +46,8 @@ namespace HitaxiApi.Models
         [ForeignKey(nameof(UserId))]
         public virtual User User { get; set; } = null!; // Navigation property for one participant
 
+        public bool IsDeleted { get; set; } = false;
+
         public string DriverId { get; set; } = null!; // Foreign key for the other participant (e.g., responder)
 
         [ForeignKey(nameof(DriverId))]

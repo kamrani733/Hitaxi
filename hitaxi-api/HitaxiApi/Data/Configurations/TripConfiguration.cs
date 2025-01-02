@@ -26,13 +26,13 @@ namespace HitaxiApi.Data.Configurations
                 .HasOne(c => c.DropOffAddress)
                 .WithMany(u => u.AddressAsDropoff) // Change to WithMany
                 .HasForeignKey(c => c.DropOffId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder
                 .HasOne(c => c.PickupAddress)
                 .WithMany(u => u.AddressAsPickup) // Change to WithMany
                 .HasForeignKey(c => c.PickupId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
         }
         

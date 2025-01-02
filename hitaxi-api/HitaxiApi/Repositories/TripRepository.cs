@@ -64,7 +64,7 @@ namespace HitaxiApi.Repositories
 
             // Fetch all trips for the given user
             var trips = await _context.Trips
-                .Where(t => t.UserId == userId)
+                .Where(t => t.UserId == userId && !t.IsDeleted)
                 .Include(t => t.Car) // Include the related Car entity
                 .ToListAsync();
 
@@ -133,6 +133,20 @@ namespace HitaxiApi.Repositories
                 await _context.SaveChangesAsync();
             }
         }
+
+        public async Task DeleteSoftTrip(string tripId)
+        {
+            if (_context.Trips == null)
+                throw new InvalidOperationException("Trips set cannot be null.");
+
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip == null) throw new KeyNotFoundException("Trip not found.");
+
+            trip.IsDeleted = true;
+            trip.DeletedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+
     
         public async Task<TripPromo?> AddPromoToTrip(
             TripPromo tripPromo

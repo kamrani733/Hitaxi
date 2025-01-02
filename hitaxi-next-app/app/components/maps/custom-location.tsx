@@ -79,11 +79,9 @@ export default function CustomLocation({ address, onComplete }: Props) {
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
-      console.log('sdjojj');
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
       if (isNewAddressInPath) AddCustomLocationMarker(address);
-      console.log('sdjojjjjjjjj');
 
       map.addListener('click', async (event: google.maps.MapMouseEvent) => {
         if (event.latLng) {

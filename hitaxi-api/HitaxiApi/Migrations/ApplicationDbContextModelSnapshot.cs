@@ -41,6 +41,9 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<DateTime?>("LastSearchedAt")
                         .HasColumnType("datetime(6)");
 
@@ -487,6 +490,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<DateTime?>("FinshedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("PickupId")
                         .IsRequired()
@@ -994,13 +1000,13 @@ namespace HitaxiApi.Migrations
                     b.HasOne("HitaxiApi.Models.Address", "DropOffAddress")
                         .WithMany("AddressAsDropoff")
                         .HasForeignKey("DropOffId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.Address", "PickupAddress")
                         .WithMany("AddressAsPickup")
                         .HasForeignKey("PickupId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.User", "User")

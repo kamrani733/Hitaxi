@@ -10,5 +10,7 @@ public interface ITripRepository
         Task<Trip> UpdateAsync(Trip trip);
         Task DeleteAsync(string tripId);
         Task<TripPromo?> AddPromoToTrip(TripPromo tripPromo);
+        Task DeleteSoftTrip(string tripId);
+
 
     }
