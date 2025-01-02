@@ -18,8 +18,11 @@ namespace HitaxiApi.Models
         public string AddressName { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
+        
         public DateTime? DeletedAt { get; set; }
+
+        [Required]
+        public bool IsDeleted { get; set; } = false;
 
         public DateTime? UpdatedAt { get; set; }
 

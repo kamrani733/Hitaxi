@@ -71,7 +71,7 @@ export const AddressItem = ({
                   lat,
                   lng,
                 };
-
+                console.log('address', addressObj);
                 // Navigate to the edit page
                 router.push(
                   `/profile/address/edit-address?addressId=${AddressId}&address=${encodeURIComponent(JSON.stringify(addressObj))}`

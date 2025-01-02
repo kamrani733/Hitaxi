@@ -32,7 +32,7 @@ public class AddressRepository : IAddressRepository
     public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
     {
         return await _context
-            .UserSavedAddresses!.Where(x => x.UserId == userId)
+            .UserSavedAddresses!.Where(x => x.UserId == userId && !x.Address.IsDeleted)
             .Include(x => x.Address)
             .ToListAsync();
     }
@@ -170,6 +170,26 @@ public class AddressRepository : IAddressRepository
             await transaction.RollbackAsync();
             throw; // Re-throw the exception
         }
+    }
+
+
+    public async Task<bool> SoftDeleteAddress(string addressId)
+    {
+        if (_context.Addresses == null)
+                throw new InvalidOperationException("Address is not initialized.");
+
+        // Ensure UserSavedAddresses is not null
+        var address = _context.Addresses;
+
+        // Find the address by ID
+        var userAddress = await _context.Addresses.FirstOrDefaultAsync(sa => sa.Id == addressId);
+
+        if (userAddress == null)
+            return false; // Address not found
+        userAddress.IsDeleted = true;
+        userAddress.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
     }
 
 }

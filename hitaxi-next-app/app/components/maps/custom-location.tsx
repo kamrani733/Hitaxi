@@ -62,7 +62,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
 
       const latitude = parseFloat(address.lat);
       const longitude = parseFloat(address.lng);
-
+      console.log(latitude, longitude);
       if (isNaN(latitude) || isNaN(longitude)) {
         console.error('Invalid coordinates: lat or lng is not a number');
         return;
@@ -79,10 +79,12 @@ export default function CustomLocation({ address, onComplete }: Props) {
         fullscreenControl: false,
         mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
       };
-
+      console.log('sdjojj');
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
       if (isNewAddressInPath) AddCustomLocationMarker(address);
+      console.log('sdjojjjjjjjj');
+
       map.addListener('click', async (event: google.maps.MapMouseEvent) => {
         if (event.latLng) {
           clearMarkers();
@@ -106,6 +108,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
               await google.maps.importLibrary('marker');
             const UserLocationIcon = document.createElement('img');
             UserLocationIcon.src = '/svg/address/add-address-icon.svg';
+
             const marker = new AdvancedMarkerElement({
               map: mapInstance.current,
               position: { lat, lng },
