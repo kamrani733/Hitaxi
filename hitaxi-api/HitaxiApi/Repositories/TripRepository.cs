@@ -147,7 +147,6 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-    
         public async Task<TripPromo?> AddPromoToTrip(
             TripPromo tripPromo
         )

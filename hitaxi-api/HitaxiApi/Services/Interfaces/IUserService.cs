@@ -9,5 +9,5 @@ public interface IUserService
     Task<IdentityResult> EditUserProfile(EditUserProfile request);
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
     Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal user);
-
+    Task<bool> UpdateHeartbeat(ClaimsPrincipal user);
 }

@@ -2,7 +2,7 @@ using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 
 public interface ITripRepository
-    {
+{
         Task<Trip?> GetByIdAsync(string tripId);
         Task<TripResponse?> GetFullTripByIdAsync(string tripId);
         Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId);
@@ -11,6 +11,4 @@ public interface ITripRepository
         Task DeleteAsync(string tripId);
         Task<TripPromo?> AddPromoToTrip(TripPromo tripPromo);
         Task DeleteSoftTrip(string tripId);
-
-
-    }
+}

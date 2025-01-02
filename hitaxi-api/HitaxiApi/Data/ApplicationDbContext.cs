@@ -27,8 +27,11 @@ namespace HitaxiApi.Data
         public DbSet<Trip>? Trips { get; set; }
         public DbSet<UserPromo>? UserPromos { get; set; }
         public DbSet<TripPromo>? TripPromos { get; set; }
+        public DbSet<DriverProfile>? DriverProfiles { get; set; }
+        public DbSet<DriverLocation>? DriverLocations { get; set; }
+        public DbSet<Vehicle>? Vehicles { get; set; }
 
-        
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

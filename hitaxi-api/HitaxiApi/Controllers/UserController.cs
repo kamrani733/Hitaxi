@@ -93,5 +93,16 @@ namespace HitaxiApi.Controllers
             _logger.LogInformation("Password reset successfully.");
             return Ok(new { Message = "Your password has been reset successfully." });
         }
+
+
+        [HttpPost("heartbeat")]
+        public async Task<IActionResult> UpdateDriverStatusAsync()
+        {
+            var result = await _userService.UpdateHeartbeat(User);
+            if (!result)
+                return NotFound("User did not found.");
+
+            return Ok("Driver status updated");
+        }
     }
 }

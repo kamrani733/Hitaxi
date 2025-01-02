@@ -9,8 +9,11 @@ public class UserService : IUserService
     private readonly UserManager<User> _userManager;
     private readonly ILogger<UserService> _logger;
 
-    public UserService(UserManager<User> userManager, ILogger<UserService> logger)
+    private readonly IUserRepository _userRepository;
+
+    public UserService(UserManager<User> userManager, ILogger<UserService> logger,  IUserRepository userRepository)
     {
+        _userRepository = userRepository;
         _userManager = userManager;
         _logger = logger;
     }
@@ -129,4 +132,14 @@ public class UserService : IUserService
 
         return await _userManager.AddPasswordAsync(user, request.NewPassword);
     }
+
+    public async Task<bool> UpdateHeartbeat(ClaimsPrincipal userClaims){
+        var user = await _userManager.GetUserAsync(userClaims);
+        if (user == null)
+            return false;
+        user.IsOnline = true;
+        user.LastActiveAt = DateTime.UtcNow;
+        return await _userRepository.UpdateHeartbeat(user);
+    }
+
 }

@@ -36,9 +36,12 @@ namespace HitaxiApi.Models
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
         
+        public DateTime LastActiveAt = DateTime.UtcNow;
+
         public virtual NotificationSetting? NotificationSetting { get; set; }
 
-        
+        public virtual DriverProfile? DriverProfile { get; set; }
+
         // Address and payment details
         public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
         public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
@@ -56,6 +59,8 @@ namespace HitaxiApi.Models
             new List<Trip>();
         public virtual IEnumerable<Trip> TripsAsDriver { get; set; } =
             new List<Trip>();
+
+        public bool IsOnline { get; set; } = false; // Default is offline
 
         //Invites
         public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
