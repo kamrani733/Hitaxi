@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
@@ -13,6 +13,9 @@ import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useLogin } from '@/app/hooks/useLogin';
+import { TelegramContext } from '@/app/components/providers/TelegramProvider';
+import toast from 'react-hot-toast';
+import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
@@ -21,6 +24,8 @@ export default function SinginWithPwd(): JSX.Element {
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { webApp, user } = useContext(TelegramContext); // Directly access context
+  const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
 
   const formik = useFormik({
     initialValues: {
@@ -61,6 +66,31 @@ export default function SinginWithPwd(): JSX.Element {
     },
   });
 
+  const handleTelegramLogin = async () => {
+    if (!user || !webApp) {
+      toast.error('Telegram user data not available');
+      return;
+    }
+
+    try {
+      const body = {
+        user: {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          username: user.username,
+          language_code: user.language_code,
+          photo_url: user.photo_url,
+          allows_write_to_pm: user.allows_write_to_pm,
+        },
+        hash: webApp.initDataUnsafe.hash, // Use hash from the Telegram WebApp
+      };
+
+      telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+    }
+  };
   const handleRememberMeChange = (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -149,7 +179,10 @@ export default function SinginWithPwd(): JSX.Element {
 
         <div className="flex flex-row justify-center w-full space-x-5">
           <div className="flex flex-col items-center justify-center">
-            <button className="default-btn">
+            <button
+              onClick={() => handleTelegramLogin()}
+              className="default-btn"
+            >
               <TelegramIcon />
             </button>
           </div>
