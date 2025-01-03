@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
@@ -13,13 +13,19 @@ import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useRegister } from '@/app/hooks/useRegister';
+import toast from 'react-hot-toast';
+import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
+import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
 
 export default function Signup(): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { mutate } = useRegister();
+  const { mutate: registerMutate } = useRegister(); // Renamed to avoid conflict
+  const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
+
+  const { webApp, user } = useContext(TelegramContext); // Directly access context
 
   const formik = useFormik({
     initialValues: {
@@ -38,7 +44,7 @@ export default function Signup(): JSX.Element {
         .required('Password is required'),
     }),
     onSubmit: (values) => {
-      mutate(values);
+      registerMutate(values);
     },
   });
 
@@ -60,6 +66,32 @@ export default function Signup(): JSX.Element {
       setError('Login Failed');
     },
   });
+
+  const handleTelegramLogin = async () => {
+    if (!user || !webApp) {
+      toast.error('Telegram user data not available');
+      return;
+    }
+
+    try {
+      const body = {
+        user: {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          username: user.username,
+          language_code: user.language_code,
+          photo_url: user.photo_url,
+          allows_write_to_pm: user.allows_write_to_pm,
+        },
+        hash: webApp.initDataUnsafe.hash, // Use hash from the Telegram WebApp
+      };
+
+      telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+    }
+  };
 
   return (
     <div className="w-full flex flex-col flex-grow">
@@ -136,7 +168,10 @@ export default function Signup(): JSX.Element {
 
           <div className="flex flex-row justify-center w-full space-x-5">
             <div className="flex flex-col items-center justify-center">
-              <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base ">
+              <button
+                onClick={() => handleTelegramLogin()}
+                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base "
+              >
                 <TelegramIcon />
               </button>
             </div>
