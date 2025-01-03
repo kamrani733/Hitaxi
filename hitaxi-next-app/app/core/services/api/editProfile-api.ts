@@ -1,12 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
 
-type notifKeyType = {
-  p256dh: string;
-  auth: string;
-  url: string;
-};
-
 async function EditProfile({
   email,
   firstName,
@@ -28,9 +22,9 @@ async function EditProfile({
   phoneNumber: string;
   country: string;
   language: string;
-  p256dh: string;
-  auth: string;
-  url: string;
+  p256dh?: string;
+  auth?: string;
+  url?: string;
 }) {
   try {
     const response = await http.put(ApiRoutes.editProfile, {
@@ -42,7 +36,7 @@ async function EditProfile({
       PhoneNumber: phoneNumber,
       Country: country,
       Language: language,
-      notifKey: { p256dh: p256dh, auth: auth, url: url },
+      NotifKeys: { p256dh: p256dh, auth: auth, url: url },
     });
     console.log(response);
     return response.data;

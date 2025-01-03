@@ -20,7 +20,6 @@ export function useEditProfile() {
       phoneNumber,
       country,
       language,
-      notifKey,
     }: {
       email: string;
       firstName: string;
@@ -30,7 +29,6 @@ export function useEditProfile() {
       phoneNumber: string;
       country: string;
       language: string;
-      notifKey?: notifKeyType;
     }) =>
       EditProfile({
         email,
@@ -41,7 +39,6 @@ export function useEditProfile() {
         phoneNumber,
         country,
         language,
-        notifKey,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['User'] });

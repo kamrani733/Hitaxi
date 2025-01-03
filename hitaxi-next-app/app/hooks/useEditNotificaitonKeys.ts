@@ -2,17 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { EditProfile } from '../core/services/api/editProfile-api';
 import toast from 'react-hot-toast';
 
-type notifKeyType = {
-  p256dh: string;
-  auth: string;
-  url: string;
-};
-
 export function useEditNotificationKeys() {
   const queryClient = useQueryClient();
 
   const { mutate, isPending } = useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       email,
       firstName,
       lastName,
@@ -53,19 +47,23 @@ export function useEditNotificationKeys() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['User'] });
-      toast.success('Notification Permission Informations saved successfully!');
+      toast.success(
+        'Notification Permission Informations Updated successfully!'
+      );
     },
     onError: (error) => {
-      toast.error('Error saving Notification Permission Informations!');
+      toast.error('Error Updating Notification Permission Informations!');
       throw error;
     },
   });
 
-  isPending
-    ? toast.loading('saving Your Notification Permission Informations ...', {
-        id: 'LoadingToast',
-      })
-    : toast.dismiss('LoadingToast');
+  if (isPending) {
+    toast.loading('Saving your Notification Permission Informations ...', {
+      id: 'LoadingToast',
+    });
+  } else {
+    toast.dismiss('LoadingToast');
+  }
 
   return { mutate };
 }
