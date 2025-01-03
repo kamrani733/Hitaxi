@@ -86,7 +86,7 @@ public class UserService : IUserService
             user.Country = request.Country;
         if (!string.IsNullOrWhiteSpace(request.Language))
             user.Language = request.Language;
-
+        user.DarkModeOn = request.IsDarkModeOn;
         // Handle RememberMe
         user.RememberMe = request.RememberMe;
 

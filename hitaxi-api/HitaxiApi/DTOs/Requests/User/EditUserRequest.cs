@@ -11,7 +11,7 @@ namespace HitaxiApi.DTOs.Requests
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
-
+        public bool IsDarkModeOn { get; set; } = false;
         public string ProfileImageUrl { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string DateOfBirth { get; set; } = string.Empty;
