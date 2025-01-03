@@ -13,10 +13,11 @@ async function EditProfile({
   p256dh,
   auth,
   url,
+  IsDarkModeOn,
 }: {
   email: string;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   profileImageUrl: string;
   gender: string;
   phoneNumber: string;
@@ -25,6 +26,7 @@ async function EditProfile({
   p256dh?: string;
   auth?: string;
   url?: string;
+  IsDarkModeOn?: boolean;
 }) {
   try {
     const response = await http.put(ApiRoutes.editProfile, {
@@ -36,6 +38,7 @@ async function EditProfile({
       PhoneNumber: phoneNumber,
       Country: country,
       Language: language,
+      IsDarkModeOn: IsDarkModeOn,
       NotifKeys: { p256dh: p256dh, auth: auth, url: url },
     });
     console.log(response);
