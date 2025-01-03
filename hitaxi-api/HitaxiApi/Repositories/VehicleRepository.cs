@@ -101,7 +101,6 @@ namespace HitaxiApi.Repositories
               Guid.TryParse(existingActiveVehicle.Id.ToString(), out var existingActiveVehicleGuid) && 
               vehicleGuid != existingActiveVehicleGuid)
           {
-              Console.WriteLine("A vehicle with status 'Active' already exists for this driver.");
               throw new InvalidOperationException("A vehicle with status 'Active' already exists for this driver.");
           }
         }
