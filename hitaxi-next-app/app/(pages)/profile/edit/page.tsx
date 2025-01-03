@@ -110,40 +110,17 @@ export default function Page() {
   };
 
   const handleUpdate = async () => {
-    try {
-      const genderValue = Array.from(gender)[0] as string;
-      mutate(
-        {
-          email: mail,
-          firstName: name,
-          lastName,
-          profileImageUrl: '',
-          gender: genderValue === '1' ? 'Female' : 'Male',
-          phoneNumber: phoneNumber,
-          country: selectedCountry.name,
-          language: 'English',
-        },
-        {
-          onSuccess: () => {
-            setMessage('Profile updated successfully!');
-            setIsMessageVisible(true);
-            setTimeout(() => setIsMessageVisible(false), 3000); // Hide after 3 seconds
-          },
-          onError: (error) => {
-            setMessage(`Error updating profile: ${error.message || error}`);
-            setIsMessageVisible(true);
-            setTimeout(() => setIsMessageVisible(false), 5000); // Hide after 5 seconds
-            if (error.message.includes('401')) {
-              router.push('/login'); // Redirect to login page
-            }
-          },
-        }
-      );
-    } catch (error) {
-      setMessage('Unexpected error occurred!');
-      setIsMessageVisible(true);
-      setTimeout(() => setIsMessageVisible(false), 5000);
-    }
+    const genderValue = Array.from(gender)[0] as string;
+    mutate({
+      email: mail,
+      firstName: name,
+      lastName,
+      profileImageUrl: '',
+      gender: genderValue === '1' ? 'Female' : 'Male',
+      phoneNumber: phoneNumber,
+      country: selectedCountry.name,
+      language: 'English',
+    });
   };
 
   if (isLoading) {
