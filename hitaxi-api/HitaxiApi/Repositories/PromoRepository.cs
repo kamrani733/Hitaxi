@@ -49,8 +49,6 @@ namespace HitaxiApi.Repositories
             return promos;
         }
 
-
-        
         public async Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo)
         {
             if (_context.UserPromos == null)

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250102104950_DriverAndVehicleAndLocation")]
-    partial class DriverAndVehicleAndLocation
+    [Migration("20250103092351_AddLastActiveAtToUser")]
+    partial class AddLastActiveAtToUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -227,6 +227,9 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("LicenseNo")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<double>("NumTrips")
+                        .HasColumnType("double");
 
                     b.Property<double>("Rating")
                         .HasColumnType("double");
@@ -664,8 +667,14 @@ namespace HitaxiApi.Migrations
                     b.Property<bool>("IsOnline")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Language")
                         .HasColumnType("longtext");
+
+                    b.Property<DateTime>("LastActiveAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastName")
                         .HasColumnType("longtext");

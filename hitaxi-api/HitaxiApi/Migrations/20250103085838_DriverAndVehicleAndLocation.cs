@@ -27,6 +27,7 @@ namespace HitaxiApi.Migrations
                     LicenseNo = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Status = table.Column<int>(type: "int", nullable: false),
+                    NumTrips = table.Column<double>(type: "double", nullable: false),
                     Rating = table.Column<double>(type: "double", nullable: false),
                     UserId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),

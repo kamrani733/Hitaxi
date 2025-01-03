@@ -225,6 +225,9 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<double>("NumTrips")
+                        .HasColumnType("double");
+
                     b.Property<double>("Rating")
                         .HasColumnType("double");
 
@@ -661,8 +664,14 @@ namespace HitaxiApi.Migrations
                     b.Property<bool>("IsOnline")
                         .HasColumnType("tinyint(1)");
 
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Language")
                         .HasColumnType("longtext");
+
+                    b.Property<DateTime>("LastActiveAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastName")
                         .HasColumnType("longtext");

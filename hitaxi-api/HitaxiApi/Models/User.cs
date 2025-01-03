@@ -36,7 +36,9 @@ namespace HitaxiApi.Models
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
         
-        public DateTime LastActiveAt = DateTime.UtcNow;
+        public DateTime JoinedAt { get; set; }  = DateTime.UtcNow;
+
+        public DateTime LastActiveAt { get; set; } = DateTime.UtcNow; // Default value
 
         public virtual NotificationSetting? NotificationSetting { get; set; }
 
@@ -46,7 +48,6 @@ namespace HitaxiApi.Models
         public virtual IEnumerable<Address>? Addresses { get; set; } = new List<Address>();
         public virtual IEnumerable<PaymentMethod>? PaymentMethods { get; set; } =
             new List<PaymentMethod>();
-
 
         // Conversation
         public virtual IEnumerable<Conversation> ConversationsAsParticipant1 { get; set; } =

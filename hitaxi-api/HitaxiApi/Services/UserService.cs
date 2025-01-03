@@ -3,7 +3,8 @@ using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
-
+using Microsoft.AspNetCore.Authorization;
+using System;
 public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
@@ -133,6 +134,12 @@ public class UserService : IUserService
         return await _userManager.AddPasswordAsync(user, request.NewPassword);
     }
 
+    public async Task<User?> GetUserById(string userId){
+        var user = await _userRepository.GetUserById(userId);
+        if (user == null)
+            return null;
+        return user;
+    }
     public async Task<bool> UpdateHeartbeat(ClaimsPrincipal userClaims){
         var user = await _userManager.GetUserAsync(userClaims);
         if (user == null)
@@ -142,4 +149,27 @@ public class UserService : IUserService
         return await _userRepository.UpdateHeartbeat(user);
     }
 
+    public async Task<DriverProfile?> CreateDriverProfile(CreateDirverProfileRequest request, ClaimsPrincipal userPrincipal){
+        var user = await _userManager.GetUserAsync(userPrincipal);
+        if (user == null)
+            return null;
+        var driverProfile = new DriverProfile
+        {
+            LicenseNo = request.LicenseNo,
+            Status = request.Status,
+            Rating = 0,
+            UpdatedAt = DateTime.UtcNow,
+            UserId = user.Id,
+        };    
+        return await _userRepository.CreateDriverProfile(driverProfile);
+     }
+    public async Task<DriverProfile?> EditDriverProfile(CreateDirverProfileRequest request, string profileId)
+    {
+      return await _userRepository.UpdateAsync(request, profileId);
+    }  
+
+    public async Task<DriverProfile?> GetProfileByUserId(string userId)
+    {
+      return await _userRepository.GetDriverProfileByUserId(userId);
+    }  
 }

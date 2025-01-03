@@ -70,6 +70,9 @@ public class Program
         services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<IVehicleService, VehicleService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IVehicleRepository, VehicleRepository>(); // Register IUserService and its implementation UserService
+
         services.AddScoped<WebPushService>();
 
         // Add CORS Service
@@ -304,6 +307,7 @@ public class Program
             .AddEnvironmentVariables();
 
         ConfigureServices(builder.Services, builder.Configuration);
+        builder.Services.AddHostedService<HeartbeatMonitor>();
 
         builder.Services.AddSignalR(options =>
         {

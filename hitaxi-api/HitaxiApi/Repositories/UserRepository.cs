@@ -1,4 +1,5 @@
 using HitaxiApi.Data;
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,13 +17,100 @@ namespace HitaxiApi.Repositories
       User user
     )
     {
-        if (_context.Users == null)
-          throw new InvalidOperationException("Users is not initialized.");
-        // Save the changes to the Address
-        _context.Update(user);
-        await _context.SaveChangesAsync();
-        // Commit the transaction
-        return true;      
+      if (_context.Users == null)
+        throw new InvalidOperationException("Users is not initialized.");
+      // Save the changes to the Address
+      _context.Update(user);
+      
+      await _context.SaveChangesAsync();
+      // Commit the transaction
+      return true;
     }
-  }
+    public async Task<DriverProfile?> CreateDriverProfile(DriverProfile profile)
+    {
+      if (_context.DriverProfiles == null)
+        throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+      _context.DriverProfiles.Add(profile);
+      await _context.SaveChangesAsync();
+      return profile;
+    }
+
+    public async Task<DriverProfile?> GetDriverProfileById(string profileId)
+    {
+      if (_context.DriverProfiles == null)
+        throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+      return await _context.DriverProfiles
+                         .Include(dp => dp.Vehicles) // Include the related vehicles
+                         .FirstOrDefaultAsync(t => t.Id == profileId);
+    }
+
+    public async Task<User?> GetUserById(string userId)
+    {
+      if (_context.Users == null)
+        throw new InvalidOperationException("Users set cannot be null.");
+
+      return await _context.Users.FirstOrDefaultAsync(t => t.Id == userId);
+    }
+
+    public async Task MarkInactiveUsersAsync(TimeSpan inactivityThreshold)
+    {
+        if (_context.Users == null)
+            throw new InvalidOperationException("Users set is not initialized.");
+
+        var cutoffTime = DateTime.UtcNow - inactivityThreshold;
+
+        var inactiveUsers = _context.Users
+            .Where(user => user.IsOnline && user.LastActiveAt < cutoffTime);
+
+        foreach (var user in inactiveUsers)
+        {
+            user.IsOnline = false;
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<DriverProfile?> GetDriverProfileByUserId(string userId)
+    {
+        if (_context.Users == null)
+            throw new InvalidOperationException("Users set cannot be null.");
+
+        var user = await _context.Users
+            .Where(u => u.Id == userId)
+            .Include(u => u.DriverProfile)
+            .ThenInclude(dp => dp!.Vehicles)
+            .Include(u => u.DriverProfile!.User)
+            .FirstOrDefaultAsync();
+
+        if (user?.DriverProfile == null)
+            return null;
+
+        return user.DriverProfile;
+    }
+
+    public async Task<DriverProfile?> UpdateAsync(CreateDirverProfileRequest request, string userId)
+    {
+        if (_context.DriverProfiles == null)
+          throw new InvalidOperationException("Vehicles set cannot be null.");
+        var existingProfile = await _context.Users
+            .Where(u => u.Id == userId)
+            .Include(u => u.DriverProfile) // Ensure the DriverProfile is included
+            .ThenInclude(dp => dp!.Vehicles) // Ensure Vehicles related to DriverProfile are included
+            .Select(u => u.DriverProfile) // Select the DriverProfile from the user
+            .FirstOrDefaultAsync();
+        if (existingProfile == null)
+            return null;
+
+        // Update the Promo properties
+        existingProfile.UpdatedAt =  DateTime.UtcNow;
+        existingProfile.Status = request.Status;
+        existingProfile.LicenseNo = request.LicenseNo;
+        existingProfile.UpdatedAt = DateTime.UtcNow;
+        _context.DriverProfiles.Update(existingProfile);
+        await _context.SaveChangesAsync();
+      return existingProfile;
+    }
+    }
 }

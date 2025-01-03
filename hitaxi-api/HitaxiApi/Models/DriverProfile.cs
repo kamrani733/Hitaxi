@@ -19,6 +19,8 @@ namespace HitaxiApi.Models
 
         public DriverStatus Status { get; set; } = DriverStatus.Active;
 
+        public double NumTrips { get; set; } = 0.0;
+
         public double Rating { get; set; } = 0.0;
 
         [Required]
@@ -32,8 +34,8 @@ namespace HitaxiApi.Models
         [ForeignKey("UserId")]
         public virtual User User { get; set; } = null!;
 
-        public virtual ICollection<DriverLocation> Locations { get; set; } = new List<DriverLocation>();
+        public virtual IEnumerable<DriverLocation> Locations { get; set; } = new List<DriverLocation>();
 
-        public virtual ICollection<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
+        public virtual IEnumerable<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
     }
 }

@@ -7,7 +7,7 @@ public interface ITripRepository
         Task<TripResponse?> GetFullTripByIdAsync(string tripId);
         Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId);
         Task<Trip> CreateAsync(Trip trip);
-        Task<Trip> UpdateAsync(Trip trip);
+        Task<Trip?> UpdateAsync(Trip trip);
         Task DeleteAsync(string tripId);
         Task<TripPromo?> AddPromoToTrip(TripPromo tripPromo);
         Task DeleteSoftTrip(string tripId);
