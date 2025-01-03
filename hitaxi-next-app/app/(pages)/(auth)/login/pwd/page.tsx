@@ -68,6 +68,7 @@ export default function SinginWithPwd(): JSX.Element {
   });
 
   const handleTelegramLogin = async () => {
+    console.log('Clicked tg');
     if (!user || !webApp) {
       toast.error('Telegram user data not available');
       return;
