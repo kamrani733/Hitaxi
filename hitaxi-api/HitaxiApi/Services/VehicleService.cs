@@ -24,7 +24,7 @@ namespace HitaxiApi.Services
 
             if (existingVehicle == null)
             {
-                Console.WriteLine("A vehicle with status 'Active' already exists for this driver.");
+                Console.WriteLine("Vehicle is null");
                 return null;
             }
             // Update the Promo properties
