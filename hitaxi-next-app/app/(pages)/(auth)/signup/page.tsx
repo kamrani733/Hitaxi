@@ -12,14 +12,14 @@ import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useGoogleLogin } from '@react-oauth/google';
+import { useRegister } from '@/app/hooks/useRegister';
 
 export default function Signup(): JSX.Element {
   const router = useRouter();
-  const { registerByEmail, loginByGoogle } = useAuth();
-
-  const [rememberMe, setRememberMe] = useState<boolean>(false);
+  const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { mutate } = useRegister();
 
   const formik = useFormik({
     initialValues: {
@@ -38,29 +38,9 @@ export default function Signup(): JSX.Element {
         .required('Password is required'),
     }),
     onSubmit: (values) => {
-      handleRegister(values);
+      mutate(values);
     },
   });
-
-  const handleRememberMeChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setRememberMe(event.target.checked);
-  };
-
-  const handleRegister = async (values: any) => {
-    try {
-      await registerByEmail(values.email, values.password, rememberMe, false);
-      setSuccess('Successfully registered');
-      setError(null);
-
-      // Redirect to Profile page
-      router.push('/profilesetup');
-    } catch (error: any) {
-      setError(error.message || 'Registration Failed');
-      setSuccess(null);
-    }
-  };
 
   const googleLogin = useGoogleLogin({
     onSuccess: async (response: any) => {
@@ -88,7 +68,6 @@ export default function Signup(): JSX.Element {
           Create your Account
         </h1>
 
-        {/* Show validation errors if any */}
         <div className="text-red-500">
           {formik.errors.password && formik.touched.password && (
             <>
@@ -119,19 +98,6 @@ export default function Signup(): JSX.Element {
               onBlur={formik.handleBlur}
               errors={formik.errors.password}
             />
-
-            <div className="flex items-center space-x-2">
-              <input
-                id="rememberMe"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={handleRememberMeChange}
-                className="leading-tight border-primary accent-primary bg-transparent border-1 rounded-lg w-6 h-6"
-              />
-              <label htmlFor="rememberMe" className="text-sm text-gray-500">
-                Remember me
-              </label>
-            </div>
 
             <div className="flex flex-row items-center justify-center w-full">
               <button

@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast';
-import { subscribeToPush } from './subscribeToPush';
+import { getItem } from './storage.service';
 
 const CheckPermissionStatus = (permission: string) => {
   if (permission === 'granted') {
@@ -11,7 +11,7 @@ const CheckPermissionStatus = (permission: string) => {
 };
 
 export const requestNotificationPermission = async () => {
-  if ('Notification' in window) {
+  if ('Notification' in window && getItem('token')) {
     try {
       const permission = await Notification.requestPermission();
       return CheckPermissionStatus(permission);

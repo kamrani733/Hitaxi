@@ -7,10 +7,16 @@ import CustomBT from '../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/hooks/useEditNotificationSetting';
+import { requestNotificationPermission } from '@/app/core/utils/requestNotificationPermission';
+import { subscribeToPush } from '@/app/core/utils/subscribeToPush';
+import { useGetUser } from '@/app/hooks/useUser';
+import { useEditNotificationKeys } from '@/app/hooks/useEditNotificaitonKeys';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
   const { mutate } = useEditNotificationSetting();
+  const { User } = useGetUser();
+  const { mutate: UpdateUser } = useEditNotificationKeys();
 
   const [ChangableData, setChangableData] =
     useState<NotificationSettingOptionType[]>();
@@ -92,6 +98,15 @@ export default function Container() {
     };
     mutate(StatusData);
   };
+
+  // requesing notification permission
+  useEffect(() => {
+    requestNotificationPermission().then((response) => {
+      if (response === 'granted') {
+        subscribeToPush({ User, UpdateUser });
+      }
+    });
+  }, [UpdateUser, User]);
 
   return (
     <>
