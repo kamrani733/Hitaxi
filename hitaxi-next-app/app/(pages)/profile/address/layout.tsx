@@ -3,5 +3,5 @@ export default function AddressLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>): JSX.Element {
-  return <div className="px-5 pb-10">{children}</div>;
+  return <div className="pb-10">{children}</div>;
 }

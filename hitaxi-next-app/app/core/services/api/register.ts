@@ -1,0 +1,26 @@
+import http from '@/app/core/services/interceptor/index.interceptor';
+import { ApiRoutes } from '../api-routs';
+import toast from 'react-hot-toast';
+import { setItem } from '../../utils/storage.service';
+
+async function Register({
+  email,
+  password,
+}: {
+  email: string;
+  password: string;
+}) {
+  const response = await http.post(ApiRoutes.register, {
+    Email: email,
+    Password: password,
+    rememberMe: false,
+  });
+
+  if (response.data && response.data.token) {
+    setItem('token', response.data.token); // Save token
+  }
+
+  return response.data;
+}
+
+export { Register };

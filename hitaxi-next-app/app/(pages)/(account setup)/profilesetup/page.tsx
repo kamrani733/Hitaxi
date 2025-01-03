@@ -1,16 +1,9 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import FacbookIcon from '@/public/svg/facebook-icon.svg';
-import GoogleIcon from '@/public/svg/google-icon.svg';
-import AppleIcon from '@/public/svg/apple-icon.svg';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import EmailInput from '@/app/components/forms/email-input';
-import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import Router from 'next/router'; // Ensure Router is properly imported
 import TextInput from '@/app/components/forms/text-input';
 import DateInput from '@/app/components/forms/date-input';
 import PhoneInput from '@/app/components/forms/phone-input';
@@ -19,15 +12,15 @@ import { genderOptions } from '@/app/core/constants/gender-options';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { getUser } from '@/app/core/services/auth';
 import { useSetupProfile } from '@/app/hooks/useSetupProfile';
+import { useGetUser } from '@/app/hooks/useUser';
 
 export default function ProfileSetup(): JSX.Element {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const { mutate } = useSetupProfile();
-
   const [userEmail, setUserEmail] = useState<string>('');
+  const { User, isSuccess } = useGetUser();
+
   const formik = useFormik({
     initialValues: {
       firstName: '',
@@ -38,49 +31,25 @@ export default function ProfileSetup(): JSX.Element {
       avatar: undefined,
     },
     validationSchema: Yup.object().shape({
-      firstName: Yup.string().required('Required'),
-      lastName: Yup.string().required('Required'),
-      phoneNumber: Yup.string().required('Required'),
-      gender: Yup.string().required('Required'),
+      firstName: Yup.string(),
+      lastName: Yup.string(),
+      gender: Yup.string(),
     }),
     onSubmit: async (values) => {
       try {
-        const currentUser = getUser();
-        if (!currentUser) {
+        if (!User) {
           setError('User not found. Please log in again.');
           return;
         }
 
-        mutate(
-          {
-            firstName: values.firstName,
-            lastName: values.lastName,
-            dateOfBirth: values.dateOfBirth,
-            email: userEmail,
-            gender: values.gender,
-            phoneNumber: values.phoneNumber,
-          },
-          {
-            onSuccess: () => {
-              openCongratulationsModal();
-              router.push('/home'); // Redirect to login page
-            },
-            onError: (error) => {
-              setError('User not found. Please log in again.');
-              if (error.message.includes('401')) {
-                router.push('/login'); // Redirect to login page
-              }
-            },
-          }
-        );
-        // Call setupProfile with the form values and userEmail
-
-        // Open the congratulations modal
-
-        // Delay navigation to Home for a few seconds to allow the modal to be shown
-        setTimeout(() => {
-          // router.push('/home'); // Redirect to the home page
-        }, 3000); // 3 seconds delay (adjust as needed)
+        mutate({
+          firstName: values.firstName,
+          lastName: values.lastName,
+          dateOfBirth: values.dateOfBirth,
+          email: userEmail,
+          gender: values.gender,
+          phoneNumber: values.phoneNumber,
+        });
       } catch (error) {
         console.error('Profile setup failed:', error);
       }
@@ -88,11 +57,8 @@ export default function ProfileSetup(): JSX.Element {
   });
 
   useEffect(() => {
-    const userInfo = getUser();
-    if (userInfo) {
-      setUserEmail(userInfo.email);
-    }
-  }, []);
+    isSuccess && setUserEmail(User.email);
+  }, [isSuccess, User]);
 
   const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] =
     useState<boolean>(false);
