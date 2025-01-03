@@ -88,8 +88,7 @@ namespace HitaxiApi.Repositories
 
         return user.DriverProfile;
     }
-
-
+    
     public async Task<DriverProfile?> UpdateAsync(CreateDirverProfileRequest request, string userId)
     {
         if (_context.DriverProfiles == null)

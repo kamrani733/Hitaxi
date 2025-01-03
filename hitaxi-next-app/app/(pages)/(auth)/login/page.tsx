@@ -8,6 +8,11 @@ import Link from 'next/link';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
+import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
+import { TelegramContext } from '@/app/components/providers/TelegramProvider';
+import { useContext } from 'react';
+import toast from 'react-hot-toast';
+import { useTelegramLogin } from '@/app/hooks/useTelegramLogin';
 
 export default function Login(): JSX.Element {
   const router = useRouter();
@@ -25,6 +30,34 @@ export default function Login(): JSX.Element {
       console.log('Login Failed');
     },
   });
+  const { webApp, user } = useContext(TelegramContext); // Directly access context
+  const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
+
+  const handleTelegramLogin = async () => {
+    if (!user || !webApp) {
+      toast.error('Telegram user data not available');
+      return;
+    }
+
+    try {
+      const body = {
+        user: {
+          id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          username: user.username,
+          language_code: user.language_code,
+          photo_url: user.photo_url,
+          allows_write_to_pm: user.allows_write_to_pm,
+        },
+        hash: webApp.initDataUnsafe.hash, // Use hash from the Telegram WebApp
+      };
+
+      telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
+    } catch (err: any) {
+      toast.error(err.message || 'Something went wrong');
+    }
+  };
 
   return (
     <div className="w-full flex flex-col flex-grow">
@@ -33,7 +66,10 @@ export default function Login(): JSX.Element {
         <h1 className="text-center">Let&apos;s you in</h1>
         <div className="flex flex-col flex-grow justify-center space-y-4 w-full">
           <div className="flex flex-col items-center justify-center w-full">
-            <button className="default-btn">
+            <button
+              className="default-btn"
+              onClick={() => handleTelegramLogin()}
+            >
               <TelegramIcon className="mr-3" /> Continue with Telegram
             </button>
           </div>

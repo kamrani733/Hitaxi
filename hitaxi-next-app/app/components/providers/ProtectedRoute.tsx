@@ -15,10 +15,17 @@ export default function ProtectedRoute({
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [UserStatus, setUserStatus] = useState<Number>(0);
+  const [error, setError] = useState<string | null>(null); // Track error
 
   const GetUserStatus = async () => {
-    const response = await http.get(ApiRoutes.getUser);
-    setUserStatus(response.status);
+    try {
+      const response = await http.get(ApiRoutes.getUser);
+      setUserStatus(response.status);
+      setError(null); // Clear any previous errors on success
+    } catch (err: any) {
+      setError(err.message || 'Network or server error');
+      setUserStatus(0); // Ensure userStatus is reset
+    }
   };
 
   useEffect(() => {

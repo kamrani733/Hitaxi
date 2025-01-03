@@ -178,7 +178,9 @@ namespace HitaxiApi.Controllers
             if (user != null)
             {
                 await _signInManager.SignInAsync(user, isPersistent: false);
-                return Ok(UserResponse.MapToDto(user));
+                var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+
+                return Ok(new { token=token.Result, user = UserResponse.MapToDto(user) });
             }
             else
             {
@@ -223,7 +225,8 @@ namespace HitaxiApi.Controllers
                     Console.WriteLine(ex);
                 }
 
-                return Ok(UserResponse.MapToDto(newUser));
+                var token = _jwtTokenService.GenerateJwtTokenAsync(newUser, _configuration);
+                return Ok(new { token=token.Result, user = UserResponse.MapToDto(newUser) });
             }
         }
 

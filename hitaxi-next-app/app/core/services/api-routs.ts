@@ -9,6 +9,7 @@ export const ApiRoutes = {
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
   Chat: '/chat',
+  Telegram: '/auth/telegram',
   SendMessage: '/chat/send-message',
   StartConversation: '/chat/start-conversation',
   CloseConversation: '/chat/close-conversation',
