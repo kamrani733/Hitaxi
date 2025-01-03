@@ -16,6 +16,7 @@ import { useLogin } from '@/app/hooks/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
 import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
+import { useTelegramLogin } from '@/app/hooks/useTelegramLogin';
 
 export default function SinginWithPwd(): JSX.Element {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function SinginWithPwd(): JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const { webApp, user } = useContext(TelegramContext); // Directly access context
-  const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
+  const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
 
   const formik = useFormik({
     initialValues: {

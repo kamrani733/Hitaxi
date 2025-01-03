@@ -12,6 +12,7 @@ import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import { useContext } from 'react';
 import toast from 'react-hot-toast';
+import { useTelegramLogin } from '@/app/hooks/useTelegramLogin';
 
 export default function Login(): JSX.Element {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function Login(): JSX.Element {
     },
   });
   const { webApp, user } = useContext(TelegramContext); // Directly access context
-  const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
+  const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
 
   const handleTelegramLogin = async () => {
     if (!user || !webApp) {
