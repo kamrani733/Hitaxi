@@ -1,9 +1,11 @@
 import { configureStore } from '@reduxjs/toolkit';
 import AddressSlice from './features/AddressSlice';
+import TripSlice from './features/Tripslice';
 export const makeStore = () => {
   return configureStore({
     reducer: {
       recentAddress: AddressSlice,
+      TripInformations: TripSlice,
     },
   });
 };
