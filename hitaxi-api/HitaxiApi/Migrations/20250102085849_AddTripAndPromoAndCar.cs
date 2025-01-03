@@ -11,6 +11,13 @@ namespace HitaxiApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<bool>(
+                name: "IsDeleted",
+                table: "Addresses",
+                type: "tinyint(1)",
+                nullable: false,
+                defaultValue: false);
+
             migrationBuilder.CreateTable(
                 name: "Promos",
                 columns: table => new
@@ -57,6 +64,7 @@ namespace HitaxiApi.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     UserId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
+                    IsDeleted = table.Column<bool>(type: "tinyint(1)", nullable: false),
                     DriverId = table.Column<string>(type: "varchar(255)", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4")
                 },
@@ -68,13 +76,13 @@ namespace HitaxiApi.Migrations
                         column: x => x.DropOffId,
                         principalTable: "Addresses",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Trips_Addresses_PickupId",
                         column: x => x.PickupId,
                         principalTable: "Addresses",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Trips_AspNetUsers_DriverId",
                         column: x => x.DriverId,
@@ -239,6 +247,10 @@ namespace HitaxiApi.Migrations
 
             migrationBuilder.DropTable(
                 name: "Promos");
+
+            migrationBuilder.DropColumn(
+                name: "IsDeleted",
+                table: "Addresses");
         }
     }
 }

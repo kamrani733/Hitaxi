@@ -51,6 +51,7 @@ namespace HitaxiApi.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 RememberMe = model.RememberMe,
+                JoinedAt = DateTime.Now
             };
             var result = await _userManager.CreateAsync(user, model.Password);
 
@@ -62,7 +63,7 @@ namespace HitaxiApi.Controllers
                     await _userManager.AddToRoleAsync(user, "Driver");
                 }
 
-                if (model.IsCustomerService)
+                else if (model.IsCustomerService)
                 {
                     await _userManager.AddToRoleAsync(user, "CustomerService");
                 }
@@ -72,7 +73,7 @@ namespace HitaxiApi.Controllers
                     await _userManager.AddToRoleAsync(user, "User");
                 }
 
-                var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
+                var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
                 return Ok(new { token, user = UserResponse.MapToDto(user) });
             }
 
@@ -105,7 +106,7 @@ namespace HitaxiApi.Controllers
             }
 
             // Generate JWT token
-            var token = _jwtTokenService.GenerateJwtToken(user, _configuration);
+            var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
 
             // Return the token and user details
             return Ok(new { token, user = UserResponse.MapToDto(user) });

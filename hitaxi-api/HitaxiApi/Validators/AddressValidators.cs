@@ -70,13 +70,13 @@ public class AddressValidator
         }
 
         // Check for duplicate AddressName (this is asynchronous)
-        var duplicateAddress = _addressRepository.IsDuplicateAddressName(request.AddressName);
-        if (duplicateAddress.Result)
-        {
-            results.Add(
-                new ValidationResult("Address Name already exists.", new[] { "AddressName" })
-            );
-        }
+        // var duplicateAddress = _addressRepository.IsDuplicateAddressName(request.AddressName);
+        // if (duplicateAddress.Result)
+        // {
+        //     results.Add(
+        //         new ValidationResult("Address Name already exists.", new[] { "AddressName" })
+        //     );
+        // }
 
         return Task.FromResult(results);
     }

@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -93,5 +95,75 @@ namespace HitaxiApi.Controllers
             _logger.LogInformation("Password reset successfully.");
             return Ok(new { Message = "Your password has been reset successfully." });
         }
+
+        [Authorize(Roles = "Driver")]
+        [HttpPost("driver/profile")]
+        public async Task<IActionResult> CreateDriverProfile([FromBody] CreateDirverProfileRequest request)
+        {
+            var userProfile = await _userService.CreateDriverProfile(request, User);
+            if (userProfile == null)
+                return NotFound("User not found.");
+            var response = DriverProfileResponse.MapToDto(userProfile);   
+
+            return Ok(response);
+        }
+
+        [Authorize(Roles = "Driver")]
+        [HttpPut("driver/profile")]
+        public async Task<IActionResult> EditDriverProfile([FromBody] CreateDirverProfileRequest request)
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (userId == null)
+                return NotFound("User not found.");
+
+            var updatedProf = await _userService.EditDriverProfile(request, userId);
+             if (updatedProf == null)
+                return NotFound("Could not update profile.");
+
+            var response = DriverProfileResponse.MapToDto(updatedProf);   
+
+            return Ok(response);
+        }
+
+        [HttpPost("heartbeat")]
+        public async Task<IActionResult> UpdateDriverStatusAsync()
+        {
+            var result = await _userService.UpdateHeartbeat(User);
+            if (!result)
+                return NotFound("User did not found.");
+
+            return Ok(new{ Message = "Driver status updated"});
+        }
+    
+        [HttpGet("driver/{driverId}")]
+        public async Task<IActionResult> GetDriverProfile(string driverId)
+        {
+            var result = await _userService.GetProfileByUserId(driverId);
+            if (result == null)
+            {
+                return NotFound("Driver profile not found.");
+            }
+            // Check if the result isnull before proceeding with mapping to DTO
+            var response = DriverProfileResponse.MapToDto(result);   
+            return Ok(response);       
+        }
+
+        [HttpGet("status")]
+        public async Task<IActionResult> GetUserStatus()
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            var user =  await _userService.GetUserById(userId);
+            if (user == null)
+                return NotFound("User did not found.");
+
+             var response = new UserStatusResponse
+            {
+                IsOnline = user.IsOnline,
+                LastActiveAt = user.LastActiveAt
+            };
+
+            return Ok(response);
+        }
+
     }
 }

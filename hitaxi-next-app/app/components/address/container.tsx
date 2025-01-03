@@ -16,7 +16,6 @@ type AddressObjType = {
 
 export default function Container() {
   const { Addresses, isLoading } = useGetAddresses();
-
   return (
     <div className="mt-[24px] flex flex-col gap-[24px] min-h-[300px]">
       {isLoading ? (

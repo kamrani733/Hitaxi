@@ -10,5 +10,6 @@ public interface IAddressRepository
     Task<bool> DeleteAddress(string addressId);
     Task<bool> IsDuplicateAddressName(string addressName);
     Task<Address?> GetAddressById(string addressId);
+    Task<bool> SoftDeleteAddress(string addressId);
 
 }

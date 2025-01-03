@@ -26,6 +26,8 @@ namespace HitaxiApi.DTOs.Responses
 
         public bool RememberMe { get; set; } = false;
 
+        public bool IsDarkModeOn { get; set; } = false;
+
         public NotifKey NotifKey { get; set; } = new NotifKey();
 
         public static UserResponse MapToDto(User user)
@@ -43,6 +45,7 @@ namespace HitaxiApi.DTOs.Responses
                 Language = user.Language ?? "",
                 Country = user.Country ?? "",
                 RememberMe = user.RememberMe,
+                IsDarkModeOn = user.DarkModeOn ?? false,
                 NotifKey = user.NotifKey ?? new NotifKey(),
             };
         }

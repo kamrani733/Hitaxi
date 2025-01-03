@@ -64,7 +64,7 @@ namespace HitaxiApi.Repositories
 
             // Fetch all trips for the given user
             var trips = await _context.Trips
-                .Where(t => t.UserId == userId)
+                .Where(t => t.UserId == userId && !t.IsDeleted)
                 .Include(t => t.Car) // Include the related Car entity
                 .ToListAsync();
 
@@ -73,7 +73,6 @@ namespace HitaxiApi.Repositories
 
             // Initialize a list to store trip responses with promos
             var tripResponses = new List<TripResponse>();
-            Console.WriteLine($"**************trips: {trips}");
 
             // For each trip, fetch the associated promo codes
             foreach (var trip in trips)
@@ -111,14 +110,41 @@ namespace HitaxiApi.Repositories
             return trip;
         }
 
-        public async Task<Trip> UpdateAsync(Trip trip)
+        public async Task<Trip?> UpdateAsync(Trip trip)
         {
-            if (_context.Trips == null)
-              throw new InvalidOperationException("Trips set cannot be null.");
+            if (_context.Trips == null ||  _context.DriverProfiles==null)
+                throw new InvalidOperationException("Trips set cannot be null.");
 
+            // Retrieve the existing trip
+            var existingTrip = await _context.Trips.FindAsync(trip.Id);
+            if (existingTrip == null)
+                return null; // Return null if the trip is not found
+
+            // Check if the trip status is being updated to Completed
+            if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
+            {
+                // Retrieve the driver profile using the DriverId from the trip
+                var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp => dp.UserId == trip.DriverId);
+                if (driverProfile == null)
+                    throw new KeyNotFoundException("Driver profile not found.");
+
+                // Count the number of completed trips for the driver
+                var completedTripsCount = await _context.Trips.CountAsync(t => 
+                    t.DriverId == trip.DriverId && t.Status == TripStatus.Completed);
+
+                // Check if NumTrips in DriverProfile is less than the number of completed trips
+                if (driverProfile.NumTrips < completedTripsCount)
+                {
+                    driverProfile.NumTrips += 1; // Increment NumTrips
+                    _context.DriverProfiles.Update(driverProfile); // Update the driver profile
+                }
+            }
+
+            // Update the trip
             _context.Trips.Update(trip);
             await _context.SaveChangesAsync();
-            return trip;
+
+            return trip; // Ensure a Trip object is returned
         }
 
         public async Task DeleteAsync(string tripId)
@@ -133,7 +159,20 @@ namespace HitaxiApi.Repositories
                 await _context.SaveChangesAsync();
             }
         }
-    
+
+        public async Task DeleteSoftTrip(string tripId)
+        {
+            if (_context.Trips == null)
+                throw new InvalidOperationException("Trips set cannot be null.");
+
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip == null) throw new KeyNotFoundException("Trip not found.");
+
+            trip.IsDeleted = true;
+            trip.DeletedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<TripPromo?> AddPromoToTrip(
             TripPromo tripPromo
         )

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250101074010_AddTripAndPromoAndCar")]
-    partial class AddTripAndPromoAndCar
+    [Migration("20250103092351_AddLastActiveAtToUser")]
+    partial class AddLastActiveAtToUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -43,6 +43,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime?>("LastSearchedAt")
                         .HasColumnType("datetime(6)");
@@ -184,6 +187,69 @@ namespace HitaxiApi.Migrations
                     b.HasIndex("Participant2Id");
 
                     b.ToTable("Conversations");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.DriverLocation", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("DriverId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("LastUpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Lat")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Lng")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId");
+
+                    b.ToTable("DriverLocations");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("LicenseNo")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<double>("NumTrips")
+                        .HasColumnType("double");
+
+                    b.Property<double>("Rating")
+                        .HasColumnType("double");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("DriverProfiles");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.FAQ", b =>
@@ -491,6 +557,9 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("FinshedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("PickupId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -595,8 +664,17 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("GoogleId")
                         .HasColumnType("longtext");
 
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Language")
                         .HasColumnType("longtext");
+
+                    b.Property<DateTime>("LastActiveAt")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<string>("LastName")
                         .HasColumnType("longtext");
@@ -703,6 +781,48 @@ namespace HitaxiApi.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserSavedAddresses");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.Vehicle", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("DriverId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("NumTrip")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PlateNum")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("VehicleType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DriverId");
+
+                    b.ToTable("Vehicles");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -889,6 +1009,28 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Participant2");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.DriverLocation", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.DriverProfile", "Driver")
+                        .WithMany("Locations")
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithOne("DriverProfile")
+                        .HasForeignKey("HitaxiApi.Models.DriverProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -997,13 +1139,13 @@ namespace HitaxiApi.Migrations
                     b.HasOne("HitaxiApi.Models.Address", "DropOffAddress")
                         .WithMany("AddressAsDropoff")
                         .HasForeignKey("DropOffId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.Address", "PickupAddress")
                         .WithMany("AddressAsPickup")
                         .HasForeignKey("PickupId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -1106,6 +1248,17 @@ namespace HitaxiApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.Vehicle", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.DriverProfile", "Driver")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("DriverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Driver");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -1169,6 +1322,13 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Messages");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
+                {
+                    b.Navigation("Locations");
+
+                    b.Navigation("Vehicles");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.PaymentMethod", b =>
                 {
                     b.Navigation("Cards");
@@ -1186,6 +1346,8 @@ namespace HitaxiApi.Migrations
                     b.Navigation("ConversationsAsParticipant1");
 
                     b.Navigation("ConversationsAsParticipant2");
+
+                    b.Navigation("DriverProfile");
 
                     b.Navigation("InviteFriends");
 

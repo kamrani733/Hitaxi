@@ -186,13 +186,26 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const AddCustomLocationMarker = async (Address: Address) => {
     if (!mapInstance.current) return;
+
+    // Check if lat and lng are strings and convert them to floats
+    const lat =
+      typeof Address.lat === 'string' ? parseFloat(Address.lat) : Address.lat;
+    const lng =
+      typeof Address.lng === 'string' ? parseFloat(Address.lng) : Address.lng;
+
+    // Ensure that lat and lng are valid numbers
+    if (isNaN(lat) || isNaN(lng)) {
+      console.error('Invalid latitude or longitude values:', { lat, lng });
+      return;
+    }
+
     const { AdvancedMarkerElement }: any =
       await google.maps.importLibrary('marker');
     const UserLocationIcon = document.createElement('img');
     UserLocationIcon.src = '/svg/address/add-address-icon.svg';
     const userMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
-      position: { lat: Address.lat, lng: Address.lng },
+      position: { lat, lng },
       title: 'You are here!',
       content: UserLocationIcon,
     });

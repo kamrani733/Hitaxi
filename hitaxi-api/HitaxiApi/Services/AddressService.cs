@@ -65,6 +65,6 @@ public class AddressService : IAddressService
 
     public async Task<bool> DeleteAddress(string addressId)
     {
-        return await _addressRepository.DeleteAddress(addressId);
+        return await _addressRepository.SoftDeleteAddress(addressId);
     }
 }
