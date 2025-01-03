@@ -79,9 +79,8 @@ namespace HitaxiApi.Repositories
 
         var user = await _context.Users
             .Where(u => u.Id == userId)
-            .Include(u => u.DriverProfile)
-            .ThenInclude(dp => dp!.Vehicles)
-            .Include(u => u.DriverProfile!.User)
+            .Include(u => u.DriverProfile) // Include only DriverProfile
+            .ThenInclude(dp => dp!.Vehicles) // Include Vehicles within DriverProfile
             .FirstOrDefaultAsync();
 
         if (user?.DriverProfile == null)
@@ -89,6 +88,7 @@ namespace HitaxiApi.Repositories
 
         return user.DriverProfile;
     }
+
 
     public async Task<DriverProfile?> UpdateAsync(CreateDirverProfileRequest request, string userId)
     {

@@ -109,7 +109,7 @@ namespace HitaxiApi.Controllers
             var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
 
             // Return the token and user details
-            return Ok(new { token, user = UserResponse.MapToDto(user) });
+            return Ok(new { token=token.Result, user = UserResponse.MapToDto(user) });
         }
 
         [HttpPost("logout")]

@@ -93,11 +93,17 @@ namespace HitaxiApi.Repositories
         var existingActiveVehicle = await _context.Vehicles
           .Where(v => v.Status == VehicleStatus.Active)
           .FirstOrDefaultAsync();
+       
         if (existingActiveVehicle != null)
         {
-          if (vehicle.Status == VehicleStatus.Active && vehicle.Id != existingActiveVehicle.Id)
-            Console.WriteLine("A vehicle with status 'Active' already exists for this driver.");
-            throw new InvalidOperationException("A vehicle with status 'Active' already exists for this driver.");
+          if (vehicle.Status == VehicleStatus.Active && 
+              Guid.TryParse(vehicle.Id.ToString(), out var vehicleGuid) && 
+              Guid.TryParse(existingActiveVehicle.Id.ToString(), out var existingActiveVehicleGuid) && 
+              vehicleGuid != existingActiveVehicleGuid)
+          {
+              Console.WriteLine("A vehicle with status 'Active' already exists for this driver.");
+              throw new InvalidOperationException("A vehicle with status 'Active' already exists for this driver.");
+          }
         }
         _context.Vehicles.Update(vehicle);
         await _context.SaveChangesAsync();
