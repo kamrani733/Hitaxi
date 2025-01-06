@@ -43,7 +43,6 @@ export default async function RootLayout({
     <html lang={'en'}>
       <StoreProvider>
         <body className={className}>
-          <Toaster />
           <TelegramProvider>
             <AuthProvider>
               <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
@@ -55,6 +54,11 @@ export default async function RootLayout({
                       <TanstackQueryProvider>
                         <ServiceWorkerScript />
                         {/* <NextIntlClientProvider messages={messages}> */}
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
                         {children}
                         {/* </NextIntlClientProvider> */}
                       </TanstackQueryProvider>
