@@ -186,33 +186,6 @@ namespace HitaxiApi.Migrations
                     b.ToTable("Conversations");
                 });
 
-            modelBuilder.Entity("HitaxiApi.Models.DriverLocation", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<string>("DriverId")
-                        .IsRequired()
-                        .HasColumnType("varchar(255)");
-
-                    b.Property<DateTime?>("LastUpdatedAt")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("Lat")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<string>("Lng")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DriverId");
-
-                    b.ToTable("DriverLocations");
-                });
-
             modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
                 {
                     b.Property<string>("Id")
@@ -310,6 +283,33 @@ namespace HitaxiApi.Migrations
                     b.HasIndex("InviterId");
 
                     b.ToTable("InviteFriends");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.Location", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("LastUpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Lat")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Lng")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Locations");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.Message", b =>
@@ -1006,17 +1006,6 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Participant2");
                 });
 
-            modelBuilder.Entity("HitaxiApi.Models.DriverLocation", b =>
-                {
-                    b.HasOne("HitaxiApi.Models.DriverProfile", "Driver")
-                        .WithMany("Locations")
-                        .HasForeignKey("DriverId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Driver");
-                });
-
             modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -1068,6 +1057,17 @@ namespace HitaxiApi.Migrations
                         });
 
                     b.Navigation("InvitedFriend")
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.Location", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany("Locations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("User");
@@ -1321,8 +1321,6 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.DriverProfile", b =>
                 {
-                    b.Navigation("Locations");
-
                     b.Navigation("Vehicles");
                 });
 
@@ -1347,6 +1345,8 @@ namespace HitaxiApi.Migrations
                     b.Navigation("DriverProfile");
 
                     b.Navigation("InviteFriends");
+
+                    b.Navigation("Locations");
 
                     b.Navigation("NotificationSetting");
 

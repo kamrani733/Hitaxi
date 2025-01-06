@@ -36,8 +36,10 @@ namespace HitaxiApi.Controllers
 
             var result = await _promoService.GetUserPromosAsync(userId);
             // Filter out null promos before mapping
+                // Return an empty list if no promos are found
             if (!result.Any())
-                return NotFound(new { Message = "No valid promos found for the user." });
+                return Ok(new List<PromoResponse>());
+
 
             var response = result.Select(PromoResponse.MapToDto).ToList();
             return Ok(response);

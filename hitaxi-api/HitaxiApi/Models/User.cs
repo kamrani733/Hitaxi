@@ -65,5 +65,9 @@ namespace HitaxiApi.Models
 
         //Invites
         public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
+
+        //Locations
+        public virtual IEnumerable<Location> Locations { get; set; } = new List<Location>();
+
     }
 }
