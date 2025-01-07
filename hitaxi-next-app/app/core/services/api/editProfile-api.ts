@@ -5,6 +5,7 @@ async function EditProfile({
   email,
   firstName,
   lastName,
+  dateOfBirth,
   profileImageUrl,
   gender,
   phoneNumber,
@@ -24,12 +25,14 @@ async function EditProfile({
   language: string;
   p256dh?: string;
   auth?: string;
+  dateOfBirth?: string;
   url?: string;
 }) {
   try {
     const response = await http.put(ApiRoutes.editProfile, {
       Email: email,
       FirstName: firstName,
+      dateOfBirth: dateOfBirth,
       LastName: lastName,
       ProfileImageUrl: profileImageUrl == null ? '' : profileImageUrl,
       Gender: gender,

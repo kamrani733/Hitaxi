@@ -8,4 +8,6 @@ export type User = {
   telegramId: string;
   telegramUsername: string;
   profileImageUrl: string;
+  isDriver: boolean;
+  dateOfBirth: string;
 };

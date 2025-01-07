@@ -14,6 +14,7 @@ export function useEditProfile() {
       phoneNumber,
       country,
       language,
+      dateOfBirth,
     }: {
       email: string;
       firstName: string;
@@ -23,11 +24,13 @@ export function useEditProfile() {
       phoneNumber: string;
       country: string;
       language: string;
+      dateOfBirth: string;
     }) =>
       EditProfile({
         email,
         firstName,
         lastName,
+        dateOfBirth,
         profileImageUrl,
         gender,
         phoneNumber,
