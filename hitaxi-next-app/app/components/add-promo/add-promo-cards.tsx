@@ -1,52 +1,51 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import AddPromoOptions from '@/app/config/mock/add-promo.json';
 import { PromoCard } from '../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../common/Button/Custom-BT';
 import { useGetPromo } from '@/app/hooks/useGetPromo';
+import { PromoType } from '@/app/core/types/promos.type';
+import { Spinner } from '@nextui-org/react';
+import { useDispatch } from 'react-redux';
+import { AddPromos } from '@/app/lib/features/Tripslice';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/app/lib/store';
 
 export default function AddPromoCards() {
   const router = useRouter();
-  const { Promos } = useGetPromo();
+  const dispatch = useDispatch();
+  const promos = useSelector(
+    (state: RootState) => state.TripInformations.promos
+  );
 
-  const [promo, setPromo] = useState({
-    title: '',
-    description: '',
-    img: '',
-    id: '',
-  });
+  useEffect(() => {
+    console.log(promos);
+  }, []);
+
+  const { Promos, isLoading } = useGetPromo();
+  const [promo, setPromo] = useState<PromoType>();
 
   const handlePromoselection = () => {
-    if (promo.title && promo.description && promo.img) {
-      console.log('promo', promo);
-      router.push(
-        `/select-car?promoTitle=${promo.title}&promoDescription=${promo.description}&promoImg=${promo.img}&promoId=${promo.id}`
-      );
-    } else {
-      console.log('Promo not selected properly');
-    }
-  };
-
-  const handleSelectPromo = (
-    title: string,
-    description: string,
-    img: string,
-    id: string
-  ) => {
-    setPromo({ title, description, img, id });
+    console.log(promo);
+    //dispatch(AddPromos(promo));
   };
 
   return (
     <div className="flex flex-col gap-5">
-      {AddPromoOptions.map((item) => (
-        <PromoCard
-          key={item.id}
-          {...item}
-          handleSelectPromo={handleSelectPromo} // Pass handleSelectPromo with arguments
-        />
-      ))}
+      {isLoading ? (
+        <Spinner />
+      ) : (
+        Promos &&
+        Promos.data.map((item: PromoType) => (
+          <PromoCard
+            key={item.id}
+            PromoObj={item}
+            handleSelectPromo={setPromo}
+          />
+        ))
+      )}
       <CustomBT title="Apply Promo" onclick={handlePromoselection} />
     </div>
   );

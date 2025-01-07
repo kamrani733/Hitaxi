@@ -1,32 +1,33 @@
+import { PromoType } from '@/app/core/types/promos.type';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface Basics {
   DropOffId: string | null;
   PickUpId: string | null;
   Distance: string | null;
-  TripId: string | null;
 }
 
-const initialState: { Basics: Basics } = {
+const initialState: { Basics: Basics; promos: PromoType[] } = {
   Basics: {
     DropOffId: null,
     PickUpId: null,
     Distance: null,
-    TripId: null,
   },
+  promos: [],
 };
 
 export const TripSlice = createSlice({
-  name: 'recentAddress',
+  name: 'TripFlow',
   initialState,
   reducers: {
     AddBasics: (state, action: PayloadAction<Basics>) => {
       state.Basics = action.payload;
     },
+    AddPromos: (state, action: PayloadAction<any>) => {
+      state.promos.push(action.payload);
+    },
   },
 });
 
-// Action creators are generated for each case reducer function
-export const { AddBasics } = TripSlice.actions;
-
+export const { AddBasics, AddPromos } = TripSlice.actions;
 export default TripSlice.reducer;
