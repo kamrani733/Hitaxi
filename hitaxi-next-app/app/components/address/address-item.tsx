@@ -1,18 +1,11 @@
-import React from 'react';
+'use client';
 
 // Icons
 import LocationIcon from '@/public/svg/address/location-icon.svg';
-import EditIcon from '@/public/svg/address/edit.svg';
-import {
-  Button,
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownTrigger,
-  useDisclosure,
-} from '@nextui-org/react';
+import { useDisclosure } from '@nextui-org/react';
 import DeleteModal from './delete-modal';
 import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
 
 export const AddressItem = ({
   title,
@@ -30,7 +23,30 @@ export const AddressItem = ({
   lng?: string;
 }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const [isDropOpen, setIsDropOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const toggleDropdown = () => {
+    setIsDropOpen(!isDropOpen);
+  };
+
+  // Handle clicks outside the dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
   return (
     <>
       <div className="flex items-center justify-between">
@@ -44,52 +60,60 @@ export const AddressItem = ({
           </div>
         </div>
 
-        <Dropdown>
-          <DropdownTrigger>
-            <Button
-              isIconOnly
-              radius="full"
-              size="sm"
-              variant="light"
-              className="flex items-center justify-center"
+        <div className="relative inline-block text-left">
+          <div ref={dropdownRef}>
+            <button
+              className="flex items-center justify-center hover:scale-105 transition-all mt-5"
+              onClick={toggleDropdown}
             >
               <span role="separator" className="text-[20px] mb-2">
                 ...
               </span>
-            </Button>
-          </DropdownTrigger>
-          <DropdownMenu
-            className="bg-white shadow-lg rounded-lg w-24 font-medium border border-gray-200 dark:bg-dark1 p-1 transition-transform ease-in-out duration- text-left"
-            dir="rtl"
-          >
-            <DropdownItem className="text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-700 transition duration-150 ease-in-out rounded-md p-2">
-              <div
-                onClick={() => {
-                  const addressObj = {
-                    title,
-                    AddressId,
-                    description,
-                    lat,
-                    lng,
-                  };
+            </button>
+          </div>
 
-                  // Navigate to the edit page
-                  router.push(
-                    `/profile/address/edit-address?addressId=${AddressId}&address=${encodeURIComponent(JSON.stringify(addressObj))}`
-                  );
-                }}
-              >
-                Edit
-              </div>
-            </DropdownItem>
-            <DropdownItem
-              color="danger"
-              className="text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-700 transition duration-150 ease-in-out rounded-md p-2"
+          {isDropOpen && (
+            <div
+              className="origin-top-right absolute right-0 mt-2 w-fit text-center rounded-md shadow-lg dark:bg-dark1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+              role="menu"
+              aria-orientation="vertical"
+              aria-labelledby="menu-button"
+              ref={dropdownRef}
             >
-              <div onClick={onOpen}>Delete</div>
-            </DropdownItem>
-          </DropdownMenu>
-        </Dropdown>
+              <div className="py-1" role="none">
+                <div
+                  onClick={() => {
+                    const addressObj = {
+                      title,
+                      AddressId,
+                      description,
+                      lat,
+                      lng,
+                    };
+                    // Navigate to the edit page
+                    router.push(
+                      `/profile/address/edit-address?addressId=${AddressId}&address=${encodeURIComponent(
+                        JSON.stringify(addressObj)
+                      )}`
+                    );
+                  }}
+                  className="cursor-pointer text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:text-white dark:hover:bg-blue-500 transition duration-150 ease-in-out rounded-md p-2"
+                >
+                  Edit
+                </div>
+                <div
+                  onClick={() => {
+                    onOpen();
+                    toggleDropdown();
+                  }}
+                  className="cursor-pointer text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-500 dark:hover:text-white transition duration-150 ease-in-out rounded-md p-2"
+                >
+                  Delete
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {isBottom ? (
