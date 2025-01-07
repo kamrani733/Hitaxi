@@ -69,7 +69,7 @@ export default function Page() {
       let phoneNumberWithoutCode = User.phoneNumber;
       let countryCode: string = ''; // Default country code
       if (phoneNumberWithoutCode.startsWith('+')) {
-        countryCode = `${User.phoneNumber.slice(0, 3)}`; // Get the first 2 digits for US (+1)
+        countryCode = User.phoneNumber.split(' ')[0].replace(/[^\d+]/g, ''); // Get the part before the space and remove any non-digit/non-plus characters
         phoneNumberWithoutCode = User.phoneNumber
           .replace(countryCode, '')
           .trim();
