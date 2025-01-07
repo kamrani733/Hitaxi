@@ -38,6 +38,7 @@ export default function Page() {
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
+  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
 
   // Filtered Country Options based on available codes
   const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
@@ -73,6 +74,7 @@ export default function Page() {
           .replace(countryCode, '')
           .trim();
       }
+      setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
       setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
@@ -108,6 +110,7 @@ export default function Page() {
       email: mail,
       firstName: name,
       lastName,
+      IsDarkModeOn: isDarkModeOn,
       profileImageUrl: '',
       gender: genderValue,
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
