@@ -73,6 +73,9 @@ public class Program
         services.AddScoped<IVehicleService, VehicleService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IVehicleRepository, VehicleRepository>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<ILocationService, LocationService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
+
         services.AddScoped<WebPushService>();
 
         // Add CORS Service
