@@ -5,6 +5,10 @@ import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
+import { useEditNotificationKeys } from '@/app/hooks/useEditNotificaitonKeys';
+import { useGetUser } from '@/app/hooks/useUser';
+import { useEditProfile } from '@/app/hooks/useEditProfile';
+import toast from 'react-hot-toast';
 // import { useTranslations } from 'next-intl';
 
 interface propTypes {
@@ -22,17 +26,39 @@ type OptionObjType = {
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
+  const { User } = useGetUser();
+  const { mutate } = useEditProfile();
 
   // const t = useTranslations('profilePage');
 
+  let SaveTimeout: any = null;
   const handleToggle = (newState: boolean) => {
+    if (SaveTimeout) {
+      clearTimeout(SaveTimeout);
+    }
+
+    var IsDark = false;
     if (newState) {
       localStorage.setItem('theme', 'dark');
       document.body.classList.add('dark');
+      IsDark = true;
     } else {
       localStorage.setItem('theme', 'light');
       document.body.classList.remove('dark');
+      IsDark = false;
     }
+
+    SaveTimeout = setTimeout(() => {
+      mutate({
+        email: User.email,
+        profileImageUrl: User.profileImageUrl,
+        gender: User.gender,
+        phoneNumber: User.phoneNumber,
+        country: User.country,
+        language: User.language,
+        IsDarkModeOn: IsDark,
+      });
+    }, 1500);
   };
 
   const GetLocale = async () => {
