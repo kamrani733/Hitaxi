@@ -89,6 +89,7 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
   const handleCountryChange = (selectedOption: SingleValue<Country>) => {
