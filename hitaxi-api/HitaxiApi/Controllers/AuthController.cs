@@ -107,10 +107,22 @@ namespace HitaxiApi.Controllers
 
             // Generate JWT token
             var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+            // Get roles for the user
+            var roles = await _userManager.GetRolesAsync(user);
+            
+            // Determine if the user is a driver (you can implement your logic for this)
+            var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
+             // Map user details to DTO, passing roles and IsDriver flag separately
+            var userResponse = UserResponse.MapToDto(user);
+            userResponse.IsDriver = isDriver;
 
             // Return the token and user details
-            return Ok(new { token=token.Result, user = UserResponse.MapToDto(user) });
-        }
+            return Ok(new 
+                { 
+                    token = token, 
+                    user = userResponse // The DTO now includes roles and IsDriver
+                });        
+            }
 
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
@@ -121,7 +133,7 @@ namespace HitaxiApi.Controllers
 
         [HttpGet("user")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-        public IActionResult GetUser()
+        public async Task<IActionResult> GetUserAsync()
         {
             // Log available claims
             if (User.Identity?.IsAuthenticated != true)
@@ -154,8 +166,20 @@ namespace HitaxiApi.Controllers
                 return NotFound(new { message = "User not found" });
             }
 
-            return Ok(UserResponse.MapToDto(user));
-        }
+            var roles = await _userManager.GetRolesAsync(user);
+            // Determine if the user is a driver (you can implement your logic for this)
+            var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
+
+             // Map user details to DTO, passing roles and IsDriver flag separately
+            var userResponse = UserResponse.MapToDto(user);
+            userResponse.IsDriver = isDriver;
+            // Return the token and user details
+            return Ok(new 
+                { 
+                    user = userResponse 
+                });        
+        }        
+
 
         [HttpPost("telegram")]
         public async Task<IActionResult> AuthenticateByTelegram(
