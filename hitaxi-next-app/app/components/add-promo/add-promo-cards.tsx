@@ -5,11 +5,12 @@ import AddPromoOptions from '@/app/config/mock/add-promo.json';
 import { PromoCard } from '../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../common/Button/Custom-BT';
+import { useGetPromo } from '@/app/hooks/useGetPromo';
 
 export default function AddPromoCards() {
   const router = useRouter();
+  const { Promos } = useGetPromo();
 
-  // Use separate states for title, description, and img
   const [promo, setPromo] = useState({
     title: '',
     description: '',
@@ -18,7 +19,6 @@ export default function AddPromoCards() {
   });
 
   const handlePromoselection = () => {
-    // Ensure promo is valid (non-empty)
     if (promo.title && promo.description && promo.img) {
       console.log('promo', promo);
       router.push(
@@ -35,7 +35,6 @@ export default function AddPromoCards() {
     img: string,
     id: string
   ) => {
-    // Update the state with the selected promo
     setPromo({ title, description, img, id });
   };
 
