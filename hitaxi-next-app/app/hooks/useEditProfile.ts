@@ -15,6 +15,7 @@ export function useEditProfile() {
       country,
       language,
       dateOfBirth,
+      IsDarkModeOn,
     }: {
       email: string;
       firstName: string;
@@ -25,6 +26,7 @@ export function useEditProfile() {
       country: string;
       language: string;
       dateOfBirth: string;
+      IsDarkModeOn: boolean;
     }) =>
       EditProfile({
         email,
@@ -34,6 +36,7 @@ export function useEditProfile() {
         profileImageUrl,
         gender,
         phoneNumber,
+        IsDarkModeOn,
         country,
         language,
       }),
