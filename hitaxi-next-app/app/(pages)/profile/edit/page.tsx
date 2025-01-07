@@ -152,16 +152,14 @@ export default function Page() {
               ...base,
               height: 56,
               borderRadius: 12,
-              backgroundColor: '#1F222A', // White background for the control (main select)
-              color: 'white', // White text for the control
+              backgroundColor: '#1F222A', // Background color of the control
+              color: 'white', // Default text color for the control
+              borderColor: '#444', // Optional: Border color for better appearance
             }),
             singleValue: (base) => ({
               ...base,
               fontSize: '14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              color: 'white', // White text for selected value
+              color: 'white', // Text color for the selected value
             }),
             option: (base, state) => ({
               ...base,
@@ -170,16 +168,20 @@ export default function Page() {
               gap: '8px',
               backgroundColor:
                 state.isSelected || state.isFocused
-                  ? '#333' // Dark background for selected/focused options
-                  : '#fff', // Light background for normal options
+                  ? '#333' // Background for selected/focused options
+                  : '#fff', // Background for normal options
               color:
                 state.isSelected || state.isFocused
-                  ? 'white' // White text for selected/focused options
-                  : 'black', // Black text for normal options
+                  ? 'white' // Text color for selected/focused options
+                  : 'black', // Text color for normal options
             }),
             menu: (base) => ({
               ...base,
-              backgroundColor: '#fff', // White background for dropdown (menu)
+              backgroundColor: '#fff', // Background for dropdown menu
+            }),
+            input: (base) => ({
+              ...base,
+              color: 'white', // White text in the input box when typing
             }),
           }}
           formatOptionLabel={(country: Country) => (
