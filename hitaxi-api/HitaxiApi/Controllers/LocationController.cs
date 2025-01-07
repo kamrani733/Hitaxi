@@ -61,6 +61,8 @@ namespace HitaxiApi.Controllers
                 return Unauthorized(new { Message = "User not authenticated." });
 
             var location = await _locationService.GetUserLastAsync(userId);
+            if (location == null)
+                return NotFound(new { Message = "Location not found." });
             var response = LocationResponse.MapToDto(location);
 
             return Ok(

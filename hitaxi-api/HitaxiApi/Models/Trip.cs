@@ -5,7 +5,8 @@ namespace HitaxiApi.Models
 {
   public enum TripStatus
 {
-    NotStarted,
+    Pending,
+    SearchingForDriver,
     InProgress,
     Completed,
     Canceled
@@ -14,7 +15,7 @@ namespace HitaxiApi.Models
     {
         [Key]
         public string Id { get; set; } = Guid.NewGuid().ToString();
-        public TripStatus Status { get; set; } = TripStatus.NotStarted;
+        public TripStatus Status { get; set; } = TripStatus.Pending;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? StartedAt { get; set; }
         public DateTime? DeletedAt { get; set; }

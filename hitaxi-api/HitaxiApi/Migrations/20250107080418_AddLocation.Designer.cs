@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250106105759_AddLocation")]
+    [Migration("20250107080418_AddLocation")]
     partial class AddLocation
     {
         /// <inheritdoc />
