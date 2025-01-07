@@ -7,6 +7,7 @@ export type User = {
   fullName: string;
   telegramId: string;
   telegramUsername: string;
+  IsDarkModeOn: boolean;
   profileImageUrl: string;
   isDriver: boolean;
   dateOfBirth: string;
