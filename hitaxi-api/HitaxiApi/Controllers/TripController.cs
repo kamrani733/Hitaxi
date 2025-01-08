@@ -103,7 +103,7 @@ namespace HitaxiApi.Controllers
         }
 
 
-        [HttpPut("cancel/{tripId}")]
+        [HttpPost("cancel/{tripId}")]
         public async Task<IActionResult> CancelTrip(string tripId, [FromBody] CancelTripRequest request)
         {
             var cancelResponse = await _tripService.CancelTrip(request, tripId);
