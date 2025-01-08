@@ -2,17 +2,19 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
 import emojiFlags from 'emoji-flags';
+
 // Icons
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import MyCalendar from '@/app/components/profile/custom-react-calendar';
 
 // Types
 type Country = {
@@ -247,11 +249,13 @@ export default function Page() {
         />
 
         {/* Date of Birth */}
-        <MyCalendar
-          selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
+        <DatePicker
+          selected={selectedDate}
+          onChange={(date: Date | null) => setSelectedDate(date)}
+          placeholderText="Select Date of Birth"
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+          dateFormat="yyyy-MM-dd"
         />
-
         {/* Email */}
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center">
           <input
