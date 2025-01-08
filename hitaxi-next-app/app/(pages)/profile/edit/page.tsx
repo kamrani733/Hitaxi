@@ -216,12 +216,12 @@ export default function Page() {
 
         {/* Phone Number */}
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-3">
-          <span>{selectedCountry?.dialCode}</span>
+          <span>{selectedCountry?.dialCode} |</span>
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
             placeholder="Phone Number"
-            value={`| ${phoneNumber}`}
+            value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
           />
         </div>
