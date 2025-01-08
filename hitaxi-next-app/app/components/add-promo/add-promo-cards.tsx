@@ -31,22 +31,31 @@ export default function AddPromoCards() {
     console.log(promo);
     //dispatch(AddPromos(promo));
   };
+  const handleSkip = () => {
+    router.push('/select-car');
+  };
 
   return (
     <div className="flex flex-col gap-5">
       {isLoading ? (
         <Spinner />
+      ) : Promos?.data.length > 0 && Promos ? (
+        <>
+          {Promos.data.map((item: PromoType) => (
+            <PromoCard
+              key={item.id}
+              PromoObj={item}
+              handleSelectPromo={setPromo}
+            />
+          ))}
+          <CustomBT title="Apply Promo" onclick={handlePromoselection} />
+        </>
       ) : (
-        Promos &&
-        Promos.data.map((item: PromoType) => (
-          <PromoCard
-            key={item.id}
-            PromoObj={item}
-            handleSelectPromo={setPromo}
-          />
-        ))
+        <h1 className="text-[26px] text-center mt-10">
+          You Dont Have Any Available Promotion
+        </h1>
       )}
-      <CustomBT title="Apply Promo" onclick={handlePromoselection} />
+      <CustomBT className="mt-[0px]" title="Skip" onclick={handleSkip} />
     </div>
   );
 }
