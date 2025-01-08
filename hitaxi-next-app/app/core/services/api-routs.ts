@@ -16,4 +16,5 @@ export const ApiRoutes = {
   GetConversation: '/chat/conversations',
   GetSettingNotification: '/notification/setting',
   StartNotification: '/notification/send',
+  HeartBeat: '/user/heartbeat',
 };

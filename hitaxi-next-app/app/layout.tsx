@@ -16,6 +16,7 @@ import ServiceWorkerScript from './components/providers/serviceworker-script';
 /* import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './components/providers/ProtectedRoute';
+import HeartBeatScript from './components/providers/HeartBeatScript';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -53,6 +54,7 @@ export default async function RootLayout({
                     <ProtectedRoute>
                       <TanstackQueryProvider>
                         <ServiceWorkerScript />
+                        <HeartBeatScript />
                         {/* <NextIntlClientProvider messages={messages}> */}
                         <Toaster
                           toastOptions={{
