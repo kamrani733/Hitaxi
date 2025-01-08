@@ -42,6 +42,7 @@ export default function Page() {
 
   const handleSendNotification = async () => {
     if (User) {
+      console.log('User form first page', User)
       const requestData: NotificationRequest = {
         endpoint: User.notifKey.url,
         p256dh: User.notifKey.p256dh,
@@ -72,6 +73,7 @@ export default function Page() {
   }, []); // Empty dependency
 
   useEffect(() => {
+    console.log('Here at use effect', User, isLoading)
     if (!isLoading && User) {
       console.log('User:', User, User.fullName);
       // Validate and set fields

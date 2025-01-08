@@ -7,7 +7,6 @@ export function useGetUser() {
     queryFn: GetUser,
     staleTime: Infinity, // Data is always fresh unless explicitly invalidated
   });
-
   const User = data?.user; // Extract the user object
 
   return { User, isLoading, isError, error, isSuccess };

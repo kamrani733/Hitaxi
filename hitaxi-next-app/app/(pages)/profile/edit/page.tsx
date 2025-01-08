@@ -2,17 +2,20 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
 import emojiFlags from 'emoji-flags';
+
 // Icons
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import CustomCalendar from '@/app/components/profile/custom-calendar-react';
+
 // Types
 type Country = {
   label: string;
@@ -57,7 +60,6 @@ export default function Page() {
       };
     });
 
-  // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
       const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
@@ -74,25 +76,11 @@ export default function Page() {
       }
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
-
-      // Handling the date of birth, ensuring it's in a valid format
-      const parseDate = (dateStr: string) => {
-        const date = new Date(dateStr);
-        // If the date is valid, return it, otherwise return the 1st day of the month
-        if (!isNaN(date.getTime())) {
-          return date;
-        }
-        // Handle invalid or non-ISO 8601 dates by picking the first of the month
-        const [year, month] = dateStr.split('-');
-        return new Date(`${year}-${month}-01`);
-      };
-
-      // If User.dateOfBirth exists, use the parsed date, otherwise set it as null
-      setSelectedDate(User.dateOfBirth ? parseDate(User.dateOfBirth) : null);
-
+      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
-      if (userCountry) setSelectedCountry(userCountry);
 
+      console.log('userCountry', userCountry);
+      if (userCountry) setSelectedCountry(userCountry);
       setGender(
         User.gender === 'Female'
           ? { value: '1', label: 'Female' }
@@ -205,13 +193,13 @@ export default function Page() {
         />
 
         {/* Phone Number */}
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-3">
-          <span>{selectedCountry?.dialCode}</span>
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-2">
+          <span>{selectedCountry?.dialCode} |</span>{' '}
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
             placeholder="Phone Number"
-            value={`| ${phoneNumber}`}
+            value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
           />
         </div>
@@ -260,11 +248,13 @@ export default function Page() {
         />
 
         {/* Date of Birth */}
-        <CustomCalendar
-          selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
+        <DatePicker
+          selected={selectedDate}
+          onChange={(date: Date | null) => setSelectedDate(date)}
+          placeholderText="Select Date of Birth"
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+          dateFormat="yyyy-MM-dd"
         />
-
         {/* Email */}
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center">
           <input
