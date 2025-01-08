@@ -4,18 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { DestinationIcon, EditIcon, OriginIcon } from '../svgs';
 import CustomLocation from '../maps/custom-location';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
-
 import { useMap } from '@/app/components/providers/MapProvider.client';
-import { isEqual } from 'lodash';
-
 import { useRouter } from 'next/navigation';
-type Address = {
-  name: string;
-  description: string;
-  lat: string;
-  lng: string;
-  id: string;
-};
+import { Address } from '@/app/core/types/Address.type';
+
+//Redux:
+import { useDispatch } from 'react-redux';
+import { SetBasics } from '@/app/lib/features/TripSlice';
+import toast from 'react-hot-toast';
 
 type RouteModalProps = {
   initialFromAddress: Address;
@@ -37,12 +33,22 @@ export default function RouteModal({
   const [toAddress, setToAddress] = useState<Address>(initialToAddress);
   const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
   const router = useRouter();
+  const dispatch = useDispatch();
   console.log('render');
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
   };
+
   const handleSubmitRoute = () => {
+    dispatch(
+      SetBasics({
+        DropOfArray: toAddress,
+        PickUpArray: fromAddress,
+        Distance: distanceInKm,
+      })
+    );
+    toast.success('Location Informations Saved', { duration: 1500 });
     router.push('/add-promo');
   };
 

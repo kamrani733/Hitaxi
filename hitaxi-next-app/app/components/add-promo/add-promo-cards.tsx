@@ -1,54 +1,73 @@
 'use client';
 
-import React, { useState } from 'react';
-import AddPromoOptions from '@/app/config/mock/add-promo.json';
+import React, { useEffect, useState } from 'react';
 import { PromoCard } from '../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../common/Button/Custom-BT';
+import { useGetPromo } from '@/app/hooks/useGetPromo';
+import { PromoType } from '@/app/core/types/promos.type';
+import { Spinner } from '@nextui-org/react';
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/app/lib/store';
+import { AddPromos } from '@/app/lib/features/TripSlice';
+import toast from 'react-hot-toast';
 
 export default function AddPromoCards() {
   const router = useRouter();
-
-  // Use separate states for title, description, and img
-  const [promo, setPromo] = useState({
-    title: '',
-    description: '',
-    img: '',
-    id: '',
-  });
+  const dispatch = useDispatch();
+  const SavedPromos = useSelector(
+    (state: RootState) => state.TripInformations.promos
+  );
+  const { Promos, isLoading } = useGetPromo();
+  const [selectedPromo, setSelectedPromo] = useState<PromoType | null>();
 
   const handlePromoselection = () => {
-    // Ensure promo is valid (non-empty)
-    if (promo.title && promo.description && promo.img) {
-      console.log('promo', promo);
-      router.push(
-        `/select-car?promoTitle=${promo.title}&promoDescription=${promo.description}&promoImg=${promo.img}&promoId=${promo.id}`
-      );
-    } else {
-      console.log('Promo not selected properly');
+    const AddingProcess = () => {
+      dispatch(AddPromos(selectedPromo));
+      router.push('/select-car');
+      toast.success('Promotion Added sucessfully', { duration: 1500 });
+    };
+
+    if (selectedPromo) {
+      if (SavedPromos.length === 0) {
+        AddingProcess();
+      } else {
+        const found = SavedPromos.find((obj) => obj.id === selectedPromo?.id);
+        found
+          ? toast.error('You Already Selected this Promotion', {
+              duration: 3000,
+            })
+          : AddingProcess();
+      }
     }
   };
 
-  const handleSelectPromo = (
-    title: string,
-    description: string,
-    img: string,
-    id: string
-  ) => {
-    // Update the state with the selected promo
-    setPromo({ title, description, img, id });
+  const handleSkip = () => {
+    router.push('/select-car');
   };
 
   return (
     <div className="flex flex-col gap-5">
-      {AddPromoOptions.map((item) => (
-        <PromoCard
-          key={item.id}
-          {...item}
-          handleSelectPromo={handleSelectPromo} // Pass handleSelectPromo with arguments
-        />
-      ))}
-      <CustomBT title="Apply Promo" onclick={handlePromoselection} />
+      {isLoading ? (
+        <Spinner />
+      ) : Promos?.data.length > 0 && Promos ? (
+        <>
+          {Promos.data.map((item: PromoType) => (
+            <PromoCard
+              key={item.id}
+              PromoObj={item}
+              handleSelectPromo={setSelectedPromo}
+            />
+          ))}
+          <CustomBT title="Apply Promo" onclick={handlePromoselection} />
+        </>
+      ) : (
+        <h1 className="text-[26px] text-center mt-10">
+          You Dont Have Any Available Promotion
+        </h1>
+      )}
+      <CustomBT className="mt-[0px]" title="Next" onclick={handleSkip} />
     </div>
   );
 }
