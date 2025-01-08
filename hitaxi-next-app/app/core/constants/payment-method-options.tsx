@@ -18,16 +18,7 @@ export const PaymentMethodOptions = [
     status: true,
     img: <PaypalIcon />,
   },
-  {
-    title: 'Google Pay',
-    status: true,
-    img: <GoogleIcon />,
-  },
-  {
-    title: 'Apple Pay',
-    status: true,
-    img: <AppleIcon className="dark:fill-white fill-black" />,
-  },
+
   {
     title: '•••• •••• •••• •••• 4679',
     status: true,

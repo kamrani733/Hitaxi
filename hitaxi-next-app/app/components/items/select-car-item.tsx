@@ -10,6 +10,9 @@ export const SelectCarCard = ({
   img,
   value,
   id,
+  set,
+  code,
+  selectedCarType,
 }: {
   title: string;
   nearbies: number;
@@ -17,6 +20,9 @@ export const SelectCarCard = ({
   status?: boolean;
   img: string;
   id: number;
+  code: number;
+  set: (N: number) => void;
+  selectedCarType: number;
 }) => {
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
@@ -36,7 +42,8 @@ export const SelectCarCard = ({
             type="radio"
             name="lang"
             className="accent-primary w-[20px] h-[20px] cursor-pointer"
-            defaultChecked={true}
+            onClick={() => set(code)}
+            defaultChecked={code === selectedCarType ? true : false}
           />
         </div>
       </div>

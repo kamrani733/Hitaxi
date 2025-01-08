@@ -3,115 +3,72 @@
 import React, { useEffect, useState } from 'react';
 import SelectCarOptions from '@/app/config/mock/select-car.json';
 import { SelectCarCard } from '../items/select-car-item';
-import PromoCodeInput from '../forms/promo-code-input';
 import AddIcon from '@/public/svg/car/add.svg';
 import { useRouter } from 'next/navigation';
-import AddPromoOptions from '@/app/config/mock/add-promo.json';
-import { PromoCard } from '../items/promo-item';
 
-type PromoType = {
-  id: string;
-  title: string;
-  description: string;
-  img: string;
-};
+// redux
+import { useSelector } from 'react-redux';
+import { RootState } from '@/app/lib/store';
+import { useDispatch } from 'react-redux';
+import { DeletePromo, SetCarType } from '@/app/lib/features/TripSlice';
+import toast from 'react-hot-toast';
+import CustomBT from '../common/Button/Custom-BT';
 
 export default function SelectCarCards() {
   const router = useRouter();
-  const [promoCode, setPromoCode] = useState<string>('');
-  const [selectedPromos, setSelectedPromos] = useState<PromoType[]>([]);
-  const [showPromoContainer, setShowPromoContainer] = useState(false);
+  const dispatch = useDispatch();
+  const SavedPromos = useSelector(
+    (state: RootState) => state.TripInformations.promos
+  );
+  const SelectedCarType = useSelector(
+    (state: RootState) => state.TripInformations.carType
+  );
+  const [selectedCarType, setselectedCarType] = useState<number>(
+    Number(SelectedCarType)
+  );
 
-  useEffect(() => {
-    // Get the query params from the URL when the component mounts
-    const queryParams = new URLSearchParams(window.location.search);
-    const promoTitle = queryParams.get('promoTitle');
-    const promoDescription = queryParams.get('promoDescription');
-    const promoImg = queryParams.get('promoImg');
-    const promoId = queryParams.get('promoId');
-
-    if (promoTitle && promoDescription && promoImg && promoId) {
-      setSelectedPromos((prevSelectedPromos) => {
-        const promoExists = prevSelectedPromos.some(
-          (promo) => promo.title === promoTitle
-        );
-        if (!promoExists) {
-          return [
-            ...prevSelectedPromos,
-            {
-              title: promoTitle,
-              description: promoDescription,
-              img: promoImg,
-              id: promoId,
-            },
-          ];
-        }
-        return prevSelectedPromos;
-      });
-    }
-  }, []); // The empty dependency array ensures this effect runs only once.
-
-  const handleSelectPromoCar = (
-    title: string,
-    description: string,
-    img: string,
-    id: string
-  ) => {
-    setSelectedPromos((prevSelectedPromos) => [
-      ...prevSelectedPromos,
-      { title, description, img, id },
-    ]);
-    setShowPromoContainer(false);
+  const handleDeletePromo = (id: string, off: number) => {
+    dispatch(DeletePromo(id));
+    toast.success(`Discount ${off}% Off Deleted`);
   };
 
-  const handleRemovePromo = (index: number) => {
-    setSelectedPromos((prevSelectedPromos) =>
-      prevSelectedPromos.filter((_, i) => i !== index)
-    );
-  };
-
-  const togglePromoContainer = () => {
-    setShowPromoContainer((prev) => !prev);
+  const handleContinue = () => {
+    dispatch(SetCarType(selectedCarType));
+    toast.success(`Selected Car Type Setted`);
+    router.push('payment-method');
   };
 
   return (
     <div className="flex flex-col gap-5">
-      {showPromoContainer ? (
-        <div className="flex flex-col gap-5">
-          {AddPromoOptions.map((item) => (
-            <PromoCard
-              key={item.id}
-              {...item}
-              handleSelectPromo={handleSelectPromoCar}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col gap-5">
-          {SelectCarOptions.map((item, index) => (
-            <SelectCarCard key={index} id={index} {...item} />
-          ))}
-        </div>
-      )}
+      <div className="flex flex-col gap-5">
+        {SelectCarOptions.map((item, index) => (
+          <SelectCarCard
+            key={index}
+            id={index}
+            set={setselectedCarType}
+            selectedCarType={selectedCarType}
+            {...item}
+          />
+        ))}
+      </div>
 
       <hr className="my-2" />
       <p>Promo Code</p>
       <div className="flex justify-between items-start">
         <div className="flex flex-wrap gap-2">
-          {selectedPromos.map((promo, index) => (
+          {SavedPromos.map((promo, index) => (
             <div
               key={promo.id}
-              className="flex items-center bg-primary p-2 rounded-full mb-2"
+              className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2"
             >
-              <PromoCodeInput
-                className="w-[130px]"
-                value={promo.title}
-                handleInputChange={(value: string) => setPromoCode(value)}
-              />
+              <h3 className="text-dark4">
+                Discount {promo.offPercentage}% Off
+              </h3>
               <button
-                className="text-dark2 font-bold text-[8px] rounded-[5px] border px-1 py-[1px] border-dark2"
-                onClick={() => handleRemovePromo(index)}
-                aria-label={`Remove promo ${promo.title}`}
+                className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
+                onClick={() => {
+                  handleDeletePromo(promo.id, promo.offPercentage);
+                }}
               >
                 X
               </button>
@@ -119,10 +76,17 @@ export default function SelectCarCards() {
           ))}
         </div>
 
-        <button onClick={togglePromoContainer} aria-label="Add promo">
+        <button
+          onClick={() => {
+            router.push('add-promo');
+          }}
+          aria-label="Add promo"
+        >
           <AddIcon className="mr-2" />
         </button>
       </div>
+
+      <CustomBT title="Continue" onclick={handleContinue} />
     </div>
   );
 }
