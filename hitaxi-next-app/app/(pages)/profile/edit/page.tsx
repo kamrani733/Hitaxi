@@ -57,6 +57,7 @@ export default function Page() {
       };
     });
 
+  // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
       const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
@@ -73,11 +74,25 @@ export default function Page() {
       }
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
-      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
-      const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
 
-      console.log('userCountry', userCountry);
+      // Handling the date of birth, ensuring it's in a valid format
+      const parseDate = (dateStr: string) => {
+        const date = new Date(dateStr);
+        // If the date is valid, return it, otherwise return the 1st day of the month
+        if (!isNaN(date.getTime())) {
+          return date;
+        }
+        // Handle invalid or non-ISO 8601 dates by picking the first of the month
+        const [year, month] = dateStr.split('-');
+        return new Date(`${year}-${month}-01`);
+      };
+
+      // If User.dateOfBirth exists, use the parsed date, otherwise set it as null
+      setSelectedDate(User.dateOfBirth ? parseDate(User.dateOfBirth) : null);
+
+      const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
       if (userCountry) setSelectedCountry(userCountry);
+
       setGender(
         User.gender === 'Female'
           ? { value: '1', label: 'Female' }
