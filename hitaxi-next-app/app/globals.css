@@ -245,20 +245,3 @@ input {
   border: none;
   outline: none;
 }
-
-/* Phone number input styling */
-@media (max-width: 768px) {
-  .phone-input-wrapper {
-    display: flex;
-    flex-direction: row; /* Ensure horizontal layout */
-    align-items: center;
-  }
-
-  .phone-input-wrapper span {
-    margin-right: 8px; /* Space between country code and phone number input */
-  }
-
-  .phone-input-wrapper input {
-    flex-grow: 1; /* Ensure the input takes the remaining space */
-  }
-}
