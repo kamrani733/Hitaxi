@@ -3,16 +3,16 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
-    public class DriverLocation
+    public class Location
     {
         [Key]
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [Required]
-        public string DriverId { get; set; } = string.Empty;
+        public string UserId { get; set; } = string.Empty;
 
-        [ForeignKey("DriverId")]
-        public DriverProfile Driver { get; set; } = null!;
+        [ForeignKey("UserId")]
+        public User User { get; set; } = null!;
 
         [Required]
         public string Lng { get; set; } = string.Empty;

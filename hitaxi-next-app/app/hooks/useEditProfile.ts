@@ -14,28 +14,31 @@ export function useEditProfile() {
       phoneNumber,
       country,
       language,
+      dateOfBirth,
       IsDarkModeOn,
     }: {
       email: string;
-      firstName?: string;
-      lastName?: string;
+      firstName: string;
+      lastName: string;
       profileImageUrl: string;
       gender: string;
       phoneNumber: string;
       country: string;
       language: string;
-      IsDarkModeOn?: boolean;
+      dateOfBirth: string;
+      IsDarkModeOn: boolean;
     }) =>
       EditProfile({
         email,
         firstName,
         lastName,
+        dateOfBirth,
         profileImageUrl,
         gender,
         phoneNumber,
+        IsDarkModeOn,
         country,
         language,
-        IsDarkModeOn,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['User'] });
