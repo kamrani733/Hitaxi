@@ -56,7 +56,21 @@ export default function Page() {
         dialCode, // Manually added dialCode
       };
     });
+  // Function to parse and handle date format
+  const parseAndFormatDate = (dateStr: string): Date | null => {
+    // Check if it's in YYYY-MM-DD format and parse it
+    const regex = /^\d{4}-\d{2}-\d{2}$/;
+    if (regex.test(dateStr)) {
+      const parsedDate = new Date(dateStr);
+      if (!isNaN(parsedDate.getTime())) return parsedDate;
+    }
 
+    // Handle invalid or non-ISO 8601 dates by falling back to a default value
+    return null;
+  };
+  const formatDateForBackend = (date: Date): string => {
+    return date.toISOString().split('T')[0];
+  };
   // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
@@ -75,20 +89,9 @@ export default function Page() {
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
 
-      // Handling the date of birth, ensuring it's in a valid format
-      const parseDate = (dateStr: string) => {
-        const date = new Date(dateStr);
-        // If the date is valid, return it, otherwise return the 1st day of the month
-        if (!isNaN(date.getTime())) {
-          return date;
-        }
-        // Handle invalid or non-ISO 8601 dates by picking the first of the month
-        const [year, month] = dateStr.split('-');
-        return new Date(`${year}-${month}-01`);
-      };
-
       // If User.dateOfBirth exists, use the parsed date, otherwise set it as null
-      setSelectedDate(User.dateOfBirth ? parseDate(User.dateOfBirth) : null);
+      const parsedDate = parseAndFormatDate(User.dateOfBirth || '');
+      setSelectedDate(parsedDate);
 
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
       if (userCountry) setSelectedCountry(userCountry);
@@ -117,7 +120,11 @@ export default function Page() {
       return;
     }
     const genderValue = gender?.value === '1' ? 'Female' : 'Male';
-
+    // Validate and format dateOfBirth
+    let formattedDateOfBirth = '';
+    if (selectedDate) {
+      formattedDateOfBirth = formatDateForBackend(selectedDate);
+    }
     mutate({
       email: mail,
       firstName: name,
@@ -128,7 +135,7 @@ export default function Page() {
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
       country: selectedCountry.value,
       language: 'English',
-      dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
+      dateOfBirth: formattedDateOfBirth,
     });
     setMessage('Profile updated successfully.');
     setIsMessageVisible(true);
