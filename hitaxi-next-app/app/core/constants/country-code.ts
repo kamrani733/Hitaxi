@@ -1,6 +1,5 @@
 // Mapping country codes to dial codes
 export const countryDialCodes: { [key: string]: string } = {
-  // Existing countries
   PL: '+48', // Poland
   US: '+1', // United States
   CA: '+1', // Canada
@@ -13,9 +12,7 @@ export const countryDialCodes: { [key: string]: string } = {
   SE: '+46', // Sweden
   NO: '+47', // Norway
   DK: '+45', // Denmark,
-  // Ukraine
   UA: '+380', // Ukraine
-  // EU Countries
   AT: '+43', // Austria
   BE: '+32', // Belgium
   BG: '+359', // Bulgaria
@@ -35,8 +32,6 @@ export const countryDialCodes: { [key: string]: string } = {
   RO: '+40', // Romania
   SI: '+386', // Slovenia
   SK: '+421', // Slovakia
-
-  // 50 Most Common Countries
   AR: '+54', // Argentina
   AU: '+61', // Australia
   BR: '+55', // Brazil
