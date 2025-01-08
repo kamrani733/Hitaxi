@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import AddPromoOptions from '@/app/config/mock/add-promo.json';
 import { PromoCard } from '../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../common/Button/Custom-BT';
@@ -9,28 +8,41 @@ import { useGetPromo } from '@/app/hooks/useGetPromo';
 import { PromoType } from '@/app/core/types/promos.type';
 import { Spinner } from '@nextui-org/react';
 import { useDispatch } from 'react-redux';
-import { AddPromos } from '@/app/lib/features/Tripslice';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
+import { AddPromos } from '@/app/lib/features/TripSlice';
+import toast from 'react-hot-toast';
 
 export default function AddPromoCards() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const promos = useSelector(
+  const SavedPromos = useSelector(
     (state: RootState) => state.TripInformations.promos
   );
-
-  useEffect(() => {
-    console.log(promos);
-  }, []);
-
   const { Promos, isLoading } = useGetPromo();
-  const [promo, setPromo] = useState<PromoType>();
+  const [selectedPromo, setSelectedPromo] = useState<PromoType | null>();
 
   const handlePromoselection = () => {
-    console.log(promo);
-    //dispatch(AddPromos(promo));
+    const AddingProcess = () => {
+      dispatch(AddPromos(selectedPromo));
+      router.push('/select-car');
+      toast.success('Promotion Added sucessfully', { duration: 1500 });
+    };
+
+    if (selectedPromo) {
+      if (SavedPromos.length === 0) {
+        AddingProcess();
+      } else {
+        const found = SavedPromos.find((obj) => obj.id === selectedPromo?.id);
+        found
+          ? toast.error('You Already Selected this Promotion', {
+              duration: 3000,
+            })
+          : AddingProcess();
+      }
+    }
   };
+
   const handleSkip = () => {
     router.push('/select-car');
   };
@@ -45,7 +57,7 @@ export default function AddPromoCards() {
             <PromoCard
               key={item.id}
               PromoObj={item}
-              handleSelectPromo={setPromo}
+              handleSelectPromo={setSelectedPromo}
             />
           ))}
           <CustomBT title="Apply Promo" onclick={handlePromoselection} />
@@ -55,7 +67,7 @@ export default function AddPromoCards() {
           You Dont Have Any Available Promotion
         </h1>
       )}
-      <CustomBT className="mt-[0px]" title="Skip" onclick={handleSkip} />
+      <CustomBT className="mt-[0px]" title="Next" onclick={handleSkip} />
     </div>
   );
 }

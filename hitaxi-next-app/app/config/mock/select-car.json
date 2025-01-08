@@ -3,18 +3,21 @@
     "title": "Bike",
     "nearbies": 7,
     "img": "/svg/car/bike.svg",
-    "value": "$10.00"
+    "value": "$10.00",
+    "code": 0
   },
   {
     "title": "Standard",
     "nearbies": 9,
     "img": "/svg/car/standard.svg",
-    "value": "$20.00"
+    "value": "$20.00",
+    "code": 1
   },
   {
     "title": "Premium",
     "nearbies": 7,
     "img": "/svg/car/premium.svg",
-    "value": "$30.00"
+    "value": "$30.00",
+    "code": 2
   }
 ]

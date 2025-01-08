@@ -7,27 +7,39 @@ interface Basics {
   Distance: string | null;
 }
 
-const initialState: { Basics: Basics; promos: PromoType[] } = {
+const initialState: {
+  Basics: Basics;
+  promos: PromoType[];
+  carType: Number;
+} = {
   Basics: {
     DropOffId: null,
     PickUpId: null,
     Distance: null,
   },
   promos: [],
+  carType: 1,
 };
 
 export const TripSlice = createSlice({
-  name: 'TripFlow',
+  name: 'TripSlice',
   initialState,
   reducers: {
-    AddBasics: (state, action: PayloadAction<Basics>) => {
+    SetBasics: (state, action: PayloadAction<Basics>) => {
       state.Basics = action.payload;
     },
     AddPromos: (state, action: PayloadAction<any>) => {
       state.promos.push(action.payload);
     },
+    DeletePromo: (state, action: PayloadAction<string>) => {
+      state.promos = state.promos.filter((obj) => obj.id !== action.payload);
+    },
+    SetCarType: (state, action: PayloadAction<number>) => {
+      state.carType = action.payload;
+    },
   },
 });
 
-export const { AddBasics, AddPromos } = TripSlice.actions;
+export const { SetBasics, AddPromos, DeletePromo, SetCarType } =
+  TripSlice.actions;
 export default TripSlice.reducer;

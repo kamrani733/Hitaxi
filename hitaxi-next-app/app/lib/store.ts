@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import AddressSlice from './features/AddressSlice';
-import TripSlice from './features/Tripslice';
+import TripSlice from './features/TripSlice';
 export const makeStore = () => {
   return configureStore({
     reducer: {
