@@ -1,0 +1,98 @@
+using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+public class AddressController : ControllerBase
+{
+    private readonly IAddressService _addressService;
+    private readonly IUserService _userService;
+
+    public AddressController(IAddressService addressService, IUserService userService)
+    {
+        _addressService = addressService;
+        _userService = userService;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateAddress([FromBody] CreateAddressRequest request)
+    {
+        var userId = await _userService.GetUserIdFromTokenAsync(User);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized(new { Message = "User not authenticated." });
+
+        var validationResults = await _addressService.ValidateCreateAddressRequest(request);
+        if (validationResults.Any())
+        {
+            return BadRequest(
+                new
+                {
+                    Message = "Address creation failed due to validation errors.",
+                    Errors = validationResults,
+                }
+            );
+        }
+
+        var result = await _addressService.CreateAddress(userId, request);
+        if (result == null)
+            return BadRequest(new { Message = "Failed to create address." });
+
+        var response = AddressResponse.MapToDto(result);
+    return Ok(response);
+    }
+
+    [HttpPut("{AddressId}")]
+    public async Task<IActionResult> EditAddress(
+        string AddressId,
+        [FromBody] EditAddressRequest request
+    )
+    {
+        var validationResults = await _addressService.ValidateEditAddressRequest(request);
+        if (validationResults.Any())
+        {
+            return BadRequest(
+                new
+                {
+                    Message = "Address update failed due to validation errors.",
+                    Errors = validationResults,
+                }
+            );
+        }
+
+        var result = await _addressService.EditAddress(AddressId, request);
+        if (result == null)
+            return NotFound(new { Message = "Address not found or invalid data provided." });
+
+        var response = AddressResponse.MapToDto(result);
+        return Ok(response);
+    }
+
+    [HttpGet("{addressId}")]
+    public async Task<IActionResult> GetAddressById(string addressId)
+    {
+        var userId = await _userService.GetUserIdFromTokenAsync(User);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized(new { Message = "User not authenticated." });
+
+        var address = await _addressService.GetAddressById(addressId);
+        if (address == null)
+            return NotFound(new { Message = "Address not found." });
+        var response = AddressResponse.MapToDto(address);
+    
+        return Ok(response);
+    }
+
+    [HttpDelete("{addressId}")]
+    public async Task<IActionResult> DeleteAddress(string addressId)
+    {
+        var result = await _addressService.DeleteAddress(addressId);
+        if (!result)
+            return NotFound(new { Message = "Address not found." });
+
+        return Ok(new { Message = "Address deleted successfully." });
+    }
+}

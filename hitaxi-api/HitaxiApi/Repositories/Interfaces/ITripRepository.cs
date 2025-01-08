@@ -3,6 +3,7 @@ using HitaxiApi.Models;
 
 public interface ITripRepository
 {
+        Task<CancelTrip> CancelTripAsync(CancelTrip cancelTrip);
         Task<Trip?> GetByIdAsync(string tripId);
         Task<TripResponse?> GetFullTripByIdAsync(string tripId);
         Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId);

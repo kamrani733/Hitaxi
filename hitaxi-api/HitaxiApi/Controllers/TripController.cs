@@ -102,5 +102,17 @@ namespace HitaxiApi.Controllers
             return Ok(new { Message = "Promo successfully associated with trip." });
         }
 
+
+        [HttpPut("cancel/{tripId}")]
+        public async Task<IActionResult> CancelTrip(string tripId, [FromBody] CancelTripRequest request)
+        {
+            var cancelResponse = await _tripService.CancelTrip(request, tripId);
+            if (cancelResponse == null)
+                return BadRequest(new { Message = "Failed to Cancel Trip." });
+
+            var response = CancelReasonResponse.MapToDto(cancelResponse);  
+            return Ok(response);
+        }
+
     }
 }

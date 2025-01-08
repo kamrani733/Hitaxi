@@ -5,6 +5,10 @@ using HitaxiApi.Models;
 
 public interface IAddressService
 {
+    Task<Address?> CreateAddress(
+        string userId,
+        CreateAddressRequest request
+    );
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);

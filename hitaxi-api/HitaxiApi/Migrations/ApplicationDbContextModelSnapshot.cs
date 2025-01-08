@@ -73,6 +73,29 @@ namespace HitaxiApi.Migrations
                     b.ToTable("Addresses");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.CancelTrip", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Others")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TripId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .IsUnique();
+
+                    b.ToTable("CancelTrips");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Car", b =>
                 {
                     b.Property<string>("Id")
@@ -965,6 +988,48 @@ namespace HitaxiApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.CancelTrip", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.Trip", "Trip")
+                        .WithOne("CancelTrip")
+                        .HasForeignKey("HitaxiApi.Models.CancelTrip", "TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("HitaxiApi.Models.CancelReason", "CancelReason", b1 =>
+                        {
+                            b1.Property<string>("CancelTripId")
+                                .HasColumnType("varchar(255)");
+
+                            b1.Property<bool>("DriverDeniedGoDestination")
+                                .HasColumnType("tinyint(1)");
+
+                            b1.Property<bool>("DriverDeniedPickup")
+                                .HasColumnType("tinyint(1)");
+
+                            b1.Property<bool>("PriceNotReasonable")
+                                .HasColumnType("tinyint(1)");
+
+                            b1.Property<bool>("UnableContactDriver")
+                                .HasColumnType("tinyint(1)");
+
+                            b1.Property<bool>("WaitingLong")
+                                .HasColumnType("tinyint(1)");
+
+                            b1.HasKey("CancelTripId");
+
+                            b1.ToTable("CancelTrips");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CancelTripId");
+                        });
+
+                    b.Navigation("CancelReason")
+                        .IsRequired();
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Car", b =>
                 {
                     b.HasOne("HitaxiApi.Models.Trip", "Trip")
@@ -1331,6 +1396,8 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.Trip", b =>
                 {
+                    b.Navigation("CancelTrip");
+
                     b.Navigation("Car");
                 });
 

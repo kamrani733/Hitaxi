@@ -36,7 +36,30 @@ public class AddressService : IAddressService
         var errors = validationResults.Select(result => result.ErrorMessage).ToList();
         return errors;
     }
-
+    public async Task<Address?> CreateAddress(
+        string userId,
+        CreateAddressRequest request
+    )
+    {
+        var validationResults = await _addressValidator.ValidateCreateAddressRequest(request);
+        if (validationResults.Any()) // Check for validation failures
+        {
+            return null;
+        }
+            var address = new Address
+        {
+            AddressName = request.AddressName,
+            PlaceId = request.PlaceId,
+            AddressDetail = request.AddressDetail,
+            Lat = request.Lat,
+            Lng = request.Lng,
+            UserId = userId,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+        };
+        return await _addressRepository.CreateAddress(address);
+    }
+        
     public async Task<UserSavedAddress?> CreateSavedAddress(
         string userId,
         CreateAddressRequest request
