@@ -1,9 +1,10 @@
+import { Address } from '@/app/core/types/Address.type';
 import { PromoType } from '@/app/core/types/promos.type';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface Basics {
-  DropOffId: string | null;
-  PickUpId: string | null;
+  DropOfObj: Address | null;
+  PickUpObj: Address | null;
   Distance: string | null;
 }
 
@@ -13,8 +14,8 @@ const initialState: {
   carType: Number;
 } = {
   Basics: {
-    DropOffId: null,
-    PickUpId: null,
+    DropOfObj: null,
+    PickUpObj: null,
     Distance: null,
   },
   promos: [],
@@ -25,7 +26,7 @@ export const TripSlice = createSlice({
   name: 'TripSlice',
   initialState,
   reducers: {
-    SetBasics: (state, action: PayloadAction<Basics>) => {
+    SetBasics: (state, action: PayloadAction<any>) => {
       state.Basics = action.payload;
     },
     AddPromos: (state, action: PayloadAction<any>) => {
