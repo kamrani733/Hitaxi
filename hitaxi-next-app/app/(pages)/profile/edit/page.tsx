@@ -74,6 +74,7 @@ export default function Page() {
   // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
+      console.log('USer from edit profile', User)
       const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
       setName(firstName || '');
       setLastName(lastNameParts.join(' ') || '');
@@ -106,6 +107,8 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
+    console.log('USer from edit profile end', User)
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
