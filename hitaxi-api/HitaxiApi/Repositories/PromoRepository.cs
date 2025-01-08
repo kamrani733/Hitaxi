@@ -32,7 +32,7 @@ namespace HitaxiApi.Repositories
                 .FirstOrDefaultAsync(up => up.PromoId == promoId);
         }
 
-        public async Task<List<UserPromo>> GetAllByUserIdAsync(string userId)
+        public async Task<List<UserPromo>?> GetAllByUserIdAsync(string userId)
         {
             if (_context.UserPromos == null)
                 throw new InvalidOperationException("UserPromos set cannot be null.");
@@ -42,9 +42,9 @@ namespace HitaxiApi.Repositories
               .Where(t => t.UserId == userId)
               .ToListAsync();
 
-            
+
             if (promos == null || !promos.Any())
-                throw new InvalidOperationException($"No promos found for user with ID {userId}");
+              return [];
             
             return promos;
         }

@@ -5,10 +5,8 @@ import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
-import { useEditNotificationKeys } from '@/app/hooks/useEditNotificaitonKeys';
 import { useGetUser } from '@/app/hooks/useUser';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
-import toast from 'react-hot-toast';
 // import { useTranslations } from 'next-intl';
 
 interface propTypes {
@@ -51,11 +49,14 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     SaveTimeout = setTimeout(() => {
       mutate({
         email: User.email,
+        firstName: User.firstName,
+        lastName: User.lastName,
         profileImageUrl: User.profileImageUrl,
         gender: User.gender,
         phoneNumber: User.phoneNumber,
         country: User.country,
         language: User.language,
+        dateOfBirth: User.dateOfBirth,
         IsDarkModeOn: IsDark,
       });
     }, 1500);

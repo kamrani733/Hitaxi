@@ -1,272 +1,284 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import CustomCalendar from '@/app/components/profile/custom-calendar';
 import { useEffect, useState } from 'react';
-import { CalendarDate, DateValue } from '@nextui-org/calendar';
-import { parseDate } from '@internationalized/date';
-import { Select, SelectItem } from '@nextui-org/select';
-import { Selection } from '@nextui-org/react';
-
-//icons
-import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
-import CloseIcon from '@/public/svg/setting/setting-close.svg';
-import MailIcon from '@/public/svg/setting/setting-mail.svg';
-import SelectorIcon from '@/public/svg/setting/setting-selector.svg';
-import CustomBT from '@/app/components/common/Button/Custom-BT';
+import Select, { SingleValue } from 'react-select';
+import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
-
-// data:
-import Countries from '@/app/config/mock/countries.json';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
-
+import emojiFlags from 'emoji-flags';
+// Icons
+import MailIcon from '@/public/svg/setting/setting-mail.svg';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
+import { countryDialCodes } from '@/app/core/constants/country-code';
+import CustomCalendar from '@/app/components/profile/custom-calendar-react';
+// Types
 type Country = {
-  name: string;
-  code: string;
-  emoji: string;
-  unicode: string;
-  image: string;
-  dial_code: string;
+  label: string;
+  value: string;
+  dialCode: string;
+  flag: string;
 };
 
 export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
   const { User, isLoading, error } = useGetUser();
+
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
-  const [gender, setGender] = useState<Selection>(new Set(['0']));
-  const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
-  const [selectedDate, setSelectedDate] = useState<DateValue | undefined>();
+  const [gender, setGender] = useState<any>(null); // Using react-select format
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
-  const [selectedCountry, setSelectedCountry] = useState<Country>(Countries[0]);
   const [message, setMessage] = useState<string>('');
-  const [country, setCountry] = useState<string>('');
+  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
 
+  // Filtered Country Options based on available codes
+  const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
+  const countryOptions = countryList()
+    .getData()
+    .filter((c) => availableCountryCodes.includes(c.value)) // Only show countries with available data
+    .map((c) => {
+      const flag =
+        emojiFlags.data.find((flag: { code: string }) => flag.code === c.value)
+          ?.emoji || '';
+
+      const dialCode = countryDialCodes[c.value] || ''; // Lookup dialCode from the mapping
+
+      return {
+        label: `${c.label}`, // Only country name
+        value: c.value,
+        flag,
+        dialCode, // Manually added dialCode
+      };
+    });
+
+  // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
-      const isValidFullName = User.fullName?.trim().includes(' ');
-      const isValidEmail = User.email?.includes('@');
-      const isValidDateOfBirth =
-        User.dateOfBirth && parseDate(User.dateOfBirth);
-      const isValidCountry =
-        User.country && Countries.some((item) => item.name === User.country);
-      const isValidPhoneNumber = User.phoneNumber?.length >= 10;
-      const isValidGender = User.gender === 'Female' || User.gender === 'Male';
-
-      if (isValidFullName) {
-        const [firstName, ...lastNameParts] = User.fullName.split(' ');
-        setName(firstName);
-        setLastName(lastNameParts.join(' '));
+      const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
+      setName(firstName || '');
+      setLastName(lastNameParts.join(' ') || '');
+      setMail(User.email || '');
+      let phoneNumberWithoutCode = User.phoneNumber;
+      let countryCode: string = ''; // Default country code
+      if (phoneNumberWithoutCode.startsWith('+')) {
+        countryCode = User.phoneNumber.split(' ')[0].replace(/[^\d+]/g, ''); // Get the part before the space and remove any non-digit/non-plus characters
+        phoneNumberWithoutCode = User.phoneNumber
+          .replace(countryCode, '')
+          .trim();
       }
+      setIsDarkModeOn(User.isDarkModeOn);
+      setPhoneNumber(phoneNumberWithoutCode);
 
-      if (isValidEmail) setMail(User.email);
-      if (isValidDateOfBirth) setSelectedDate(parseDate(User.dateOfBirth));
-      if (isValidCountry) {
-        setSelectedCountry(
-          Countries.find((item) => item.name === User.country) || Countries[0]
-        );
-        setCountry(User.country);
-      }
-      setPhoneNumber(User.phoneNumber);
-      if (isValidGender)
-        setGender(new Set([User.gender === 'Female' ? '1' : '0']));
+      // Handling the date of birth, ensuring it's in a valid format
+      const parseDate = (dateStr: string) => {
+        const date = new Date(dateStr);
+        // If the date is valid, return it, otherwise return the 1st day of the month
+        if (!isNaN(date.getTime())) {
+          return date;
+        }
+        // Handle invalid or non-ISO 8601 dates by picking the first of the month
+        const [year, month] = dateStr.split('-');
+        return new Date(`${year}-${month}-01`);
+      };
+
+      // If User.dateOfBirth exists, use the parsed date, otherwise set it as null
+      setSelectedDate(User.dateOfBirth ? parseDate(User.dateOfBirth) : null);
+
+      const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
+      if (userCountry) setSelectedCountry(userCountry);
+
+      setGender(
+        User.gender === 'Female'
+          ? { value: '1', label: 'Female' }
+          : { value: '0', label: 'Male' }
+      );
     }
 
     if (error?.message.includes('401')) {
       router.push('/login');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
-  const showCalendar = () => {
-    setIsShowCalendar(!isShowCalendar);
-  };
-
-  const renderSelectedDate = () => {
-    if (!selectedDate) return 'None';
-
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-    if (Array.isArray(selectedDate)) {
-      return selectedDate.length > 0
-        ? selectedDate.map((date: CalendarDate, index) => (
-            <span key={index}>
-              {new Date(date.toDate(timeZone)).toDateString()}
-            </span>
-          ))
-        : 'None';
-    }
-
-    return new Date(
-      (selectedDate as CalendarDate).toDate(timeZone)
-    ).toDateString();
-  };
-
-  const SelectorIconCustom = () => {
-    return <SelectorIcon className="dark:fill-white fill-black" />;
+  const handleCountryChange = (selectedOption: SingleValue<Country>) => {
+    setSelectedCountry(selectedOption);
   };
 
   const handleUpdate = async () => {
-    const genderValue = Array.from(gender)[0] as string;
+    if (!selectedCountry) {
+      setMessage('Please select a country.');
+      setIsMessageVisible(true);
+      return;
+    }
+    const genderValue = gender?.value === '1' ? 'Female' : 'Male';
+
     mutate({
       email: mail,
       firstName: name,
       lastName,
+      IsDarkModeOn: isDarkModeOn,
       profileImageUrl: '',
-      gender: genderValue === '1' ? 'Female' : 'Male',
-      phoneNumber: phoneNumber,
-      country: selectedCountry.name,
+      gender: genderValue,
+      phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
+      country: selectedCountry.value,
       language: 'English',
+      dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
     });
+    setMessage('Profile updated successfully.');
+    setIsMessageVisible(true);
   };
-
-  if (isLoading) {
-    // Display a loading spinner or placeholder while the user data is loading
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div>Loading...</div>
-      </div>
-    );
-  }
 
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
         <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
-
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
-          <input
-            className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-            type="text"
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-            }}
-          />
-        </div>
-
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px]">
-          <input
-            className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-            type="text"
-            value={lastName}
-            onChange={(e) => {
-              setLastName(e.target.value);
-            }}
-          />
-        </div>
-
-        <div
-          onClick={showCalendar}
-          className="cursor-pointer w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] text-[14px] flex justify-between relative"
-        >
-          <span className="hover:scale-105 transition-all cursor-pointer">
-            {!selectedDate ? 'Wed Nov 06 2024' : renderSelectedDate()}
-          </span>
-
-          {isShowCalendar ? (
-            <CloseIcon
-              className="hover:scale-105 transition-all cursor-pointer dark:stroke-white stroke-black"
-              onClick={showCalendar}
-            />
-          ) : (
-            <CalendarIcon
-              className="hover:scale-105 transition-all cursor-pointe dark:stroke-white stroke-black"
-              onClick={showCalendar}
-            />
-          )}
-
-          {isShowCalendar ? (
-            <div className="absolute left-1/2 transform -translate-x-1/2 z-50">
-              <CustomCalendar
-                selectedDate={selectedDate}
-                setSelectedDate={setSelectedDate}
-              />
+        {/* Full Name */}
+        <input
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+          type="text"
+          placeholder="First Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <input
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+          type="text"
+          placeholder="Last Name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+        />
+        {/* Country Selector */}
+        <Select
+          value={selectedCountry}
+          onChange={handleCountryChange}
+          options={countryOptions}
+          className="w-full"
+          styles={{
+            control: (base) => ({
+              ...base,
+              height: 56,
+              borderRadius: 12,
+              backgroundColor: '#1F222A', // Background color of the control
+              color: 'white', // Default text color for the control
+              borderColor: '#444', // Optional: Border color for better appearance
+            }),
+            singleValue: (base) => ({
+              ...base,
+              fontSize: '14px',
+              color: 'white', // Text color for the selected value
+            }),
+            option: (base, state) => ({
+              ...base,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor:
+                state.isSelected || state.isFocused
+                  ? '#333' // Background for selected/focused options
+                  : '#fff', // Background for normal options
+              color:
+                state.isSelected || state.isFocused
+                  ? 'white' // Text color for selected/focused options
+                  : 'black', // Text color for normal options
+            }),
+            menu: (base) => ({
+              ...base,
+              backgroundColor: '#fff', // Background for dropdown menu
+            }),
+            input: (base) => ({
+              ...base,
+              color: 'white', // White text in the input box when typing
+            }),
+          }}
+          formatOptionLabel={(country: Country) => (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>{country.flag}</span>
+              <span>{country.label}</span>
             </div>
-          ) : null}
+          )}
+        />
+
+        {/* Phone Number */}
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-3">
+          <span>{selectedCountry?.dialCode}</span>
+          <input
+            className="flex-1 outline-none bg-transparent text-[14px]"
+            type="text"
+            placeholder="Phone Number"
+            value={`| ${phoneNumber}`}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+          />
         </div>
 
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex justify-between">
+        {/* Gender Selector */}
+        <Select
+          value={gender}
+          onChange={(e) => setGender(e)}
+          options={[
+            { value: '0', label: 'Male' },
+            { value: '1', label: 'Female' },
+          ]}
+          className="w-full"
+          styles={{
+            control: (base) => ({
+              ...base,
+              height: 56,
+              borderRadius: 12,
+              backgroundColor: '#1F222A', // White background for the control (main select)
+              color: 'white', // White text for the control
+            }),
+            singleValue: (base) => ({
+              ...base,
+              fontSize: '14px',
+              color: 'white', // White text for selected value
+            }),
+            option: (base, state) => ({
+              ...base,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              backgroundColor:
+                state.isSelected || state.isFocused
+                  ? '#333' // Dark background for selected/focused options
+                  : '#fff', // Light background for normal options
+              color:
+                state.isSelected || state.isFocused
+                  ? 'white' // White text for selected/focused options
+                  : 'black', // Black text for normal options
+            }),
+            menu: (base) => ({
+              ...base,
+              backgroundColor: '#fff', // White background for dropdown (menu)
+            }),
+          }}
+        />
+
+        {/* Date of Birth */}
+        <CustomCalendar
+          selectedDate={selectedDate}
+          onDateChange={setSelectedDate}
+        />
+
+        {/* Email */}
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center">
           <input
-            className="h-full disabled w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-            type="text"
+            className="flex-1 outline-none bg-transparent text-[14px]"
+            type="email"
+            placeholder="Email"
             value={mail}
-            onChange={(e) => {
-              setMail(e.target.value);
-            }}
+            onChange={(e) => setMail(e.target.value)}
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
-        <Select
-          label=""
-          items={Countries}
-          aria-label="Select country"
-          className="w-full"
-          style={{
-            borderRadius: '12px',
-            height: '56px',
-            outline: 'none',
-            paddingRight: '20px',
-            paddingLeft: '20px',
-          }}
-          classNames={{ selectorIcon: 'mr-2' }}
-          selectorIcon={<SelectorIconCustom />}
-          selectedKeys={new Set([selectedCountry.code])} // Set the default value here
-        >
-          {(countryItem) => (
-            <SelectItem
-              onClick={() => {
-                setSelectedCountry(countryItem); // Set both name and code when selected
-                setCountry(countryItem.code); // Update the country code
-              }}
-              key={countryItem.code}
-              startContent={
-                <span className="text-[28px]">{countryItem.emoji}</span>
-              }
-            >
-              {countryItem.name}
-            </SelectItem>
-          )}
-        </Select>
-
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex gap-2 items-center">
-          <span className="text-[26px]">{selectedCountry.emoji}</span>
-          <span className="">{selectedCountry.dial_code}</span> -
-          <input
-            className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-            type="text"
-            value={phoneNumber}
-            onChange={(e) => {
-              setPhoneNumber(e.target.value);
-            }}
-          />
-        </div>
-
-        <Select
-          label=""
-          aria-label="Select gender"
-          className="w-full"
-          style={{
-            borderRadius: '12px',
-            height: '56px',
-            outline: 'none',
-            paddingRight: '20px',
-            paddingLeft: '20px',
-          }}
-          classNames={{ selectorIcon: 'mr-2' }}
-          selectorIcon={<SelectorIconCustom />}
-          onSelectionChange={setGender}
-          selectedKeys={gender}
-        >
-          <SelectItem key={0}> Male </SelectItem>
-          <SelectItem key={1}> Female </SelectItem>
-        </Select>
-
+        {/* Update Button */}
         <CustomBT title="Update" onclick={handleUpdate} />
-        {/* Notification Message */}
+        {/* Notification */}
         {isMessageVisible && (
           <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">
             {message}

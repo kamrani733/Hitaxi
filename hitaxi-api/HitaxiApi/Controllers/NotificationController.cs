@@ -61,6 +61,9 @@ namespace HitaxiApi.Controllers
         )
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
+
             var notification = await _notificationService.CreateNotificationAsync(userId, request);
             var response = NotificationResponse.MapToDto(notification);
 
@@ -97,6 +100,8 @@ namespace HitaxiApi.Controllers
         {
             // Retrieve the userId from the authenticated user
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                            return Unauthorized(new { Message = "User not authenticated." });
 
             // Get the list of notifications for the user
             var notifications = await _notificationService.GetNotificationsByUserIdAsync(userId);
@@ -132,6 +137,8 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetNotificationSetting()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
 
             var notificationSetting = await _notificationService.GetNotificationSettingAsync(
                 userId
@@ -149,6 +156,8 @@ namespace HitaxiApi.Controllers
         )
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
 
             var notificationSetting = await _notificationService.CreateOrUpdateSettingsAsync(
                 userId,

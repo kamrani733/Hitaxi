@@ -4,7 +4,7 @@ namespace HitaxiApi.DTOs.Requests
 {
     public class CreateTripRequest
     {
-        public TripStatus Status { get; set; } = TripStatus.NotStarted;
+        public TripStatus Status { get; set; } = TripStatus.Pending;
         public DateTime? StartedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
 

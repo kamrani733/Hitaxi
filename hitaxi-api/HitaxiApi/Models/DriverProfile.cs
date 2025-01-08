@@ -34,8 +34,6 @@ namespace HitaxiApi.Models
         [ForeignKey("UserId")]
         public virtual User User { get; set; } = null!;
 
-        public virtual IEnumerable<DriverLocation> Locations { get; set; } = new List<DriverLocation>();
-
         public virtual IEnumerable<Vehicle> Vehicles { get; set; } = new List<Vehicle>();
     }
 }

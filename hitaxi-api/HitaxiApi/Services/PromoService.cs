@@ -17,7 +17,7 @@ namespace HitaxiApi.Services
         {
             return await _promoRepository.GetByIdAsync(promoId);
         }
-        public async Task<List<UserPromo>> GetUserPromosAsync(string userId)
+        public async Task<List<UserPromo>?> GetUserPromosAsync(string userId)
         {
             return await _promoRepository.GetAllByUserIdAsync(userId);
         }

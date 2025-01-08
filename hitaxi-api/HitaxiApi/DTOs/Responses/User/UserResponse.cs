@@ -30,7 +30,8 @@ namespace HitaxiApi.DTOs.Responses
 
         public NotifKey NotifKey { get; set; } = new NotifKey();
 
-        public static UserResponse MapToDto(User user)
+        public bool? IsDriver { get; set; } = false;
+       public static UserResponse MapToDto(User user)
         {
             return new UserResponse
             {

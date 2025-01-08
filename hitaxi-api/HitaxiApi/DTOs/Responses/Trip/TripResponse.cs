@@ -5,7 +5,7 @@ namespace HitaxiApi.DTOs.Responses
     public class TripResponse
     {
         public string Id { get; set; } = string.Empty; // New field for UserSavedAddress ID
-        public TripStatus Status { get; set; } = TripStatus.NotStarted;
+        public TripStatus Status { get; set; } = TripStatus.Pending;
         public DateTime? StartedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
         public required decimal  Distance { get; set; }
