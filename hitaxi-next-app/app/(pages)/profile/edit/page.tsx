@@ -2,17 +2,20 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 import { useRouter } from 'next/navigation';
 import { useGetUser } from '@/app/hooks/useUser';
 import emojiFlags from 'emoji-flags';
+
 // Icons
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import CustomCalendar from '@/app/components/profile/custom-calendar-react';
+
 // Types
 type Country = {
   label: string;
@@ -56,25 +59,9 @@ export default function Page() {
         dialCode, // Manually added dialCode
       };
     });
-  // Function to parse and handle date format
-  const parseAndFormatDate = (dateStr: string): Date | null => {
-    // Check if it's in YYYY-MM-DD format and parse it
-    const regex = /^\d{4}-\d{2}-\d{2}$/;
-    if (regex.test(dateStr)) {
-      const parsedDate = new Date(dateStr);
-      if (!isNaN(parsedDate.getTime())) return parsedDate;
-    }
 
-    // Handle invalid or non-ISO 8601 dates by falling back to a default value
-    return null;
-  };
-  const formatDateForBackend = (date: Date): string => {
-    return date.toISOString().split('T')[0];
-  };
-  // Inside your useEffect
   useEffect(() => {
     if (!isLoading && User) {
-      console.log('USer from edit profile', User)
       const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
       setName(firstName || '');
       setLastName(lastNameParts.join(' ') || '');
@@ -89,14 +76,11 @@ export default function Page() {
       }
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
-
-      // If User.dateOfBirth exists, use the parsed date, otherwise set it as null
-      const parsedDate = parseAndFormatDate(User.dateOfBirth || '');
-      setSelectedDate(parsedDate);
-
+      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
-      if (userCountry) setSelectedCountry(userCountry);
 
+      console.log('userCountry', userCountry);
+      if (userCountry) setSelectedCountry(userCountry);
       setGender(
         User.gender === 'Female'
           ? { value: '1', label: 'Female' }
@@ -107,8 +91,6 @@ export default function Page() {
     if (error?.message.includes('401')) {
       router.push('/login');
     }
-    console.log('USer from edit profile end', User)
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
@@ -123,11 +105,7 @@ export default function Page() {
       return;
     }
     const genderValue = gender?.value === '1' ? 'Female' : 'Male';
-    // Validate and format dateOfBirth
-    let formattedDateOfBirth = '';
-    if (selectedDate) {
-      formattedDateOfBirth = formatDateForBackend(selectedDate);
-    }
+
     mutate({
       email: mail,
       firstName: name,
@@ -138,7 +116,7 @@ export default function Page() {
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
       country: selectedCountry.value,
       language: 'English',
-      dateOfBirth: formattedDateOfBirth,
+      dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
     });
     setMessage('Profile updated successfully.');
     setIsMessageVisible(true);
@@ -215,8 +193,8 @@ export default function Page() {
         />
 
         {/* Phone Number */}
-        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-3">
-          <span>{selectedCountry?.dialCode} |</span>
+        <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center gap-2">
+          <span>{selectedCountry?.dialCode} |</span>{' '}
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
@@ -270,11 +248,13 @@ export default function Page() {
         />
 
         {/* Date of Birth */}
-        <CustomCalendar
-          selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
+        <DatePicker
+          selected={selectedDate}
+          onChange={(date: Date | null) => setSelectedDate(date)}
+          placeholderText="Select Date of Birth"
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+          dateFormat="yyyy-MM-dd"
         />
-
         {/* Email */}
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center">
           <input
