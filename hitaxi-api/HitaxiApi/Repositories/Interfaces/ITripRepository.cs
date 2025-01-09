@@ -3,6 +3,8 @@ using HitaxiApi.Models;
 
 public interface ITripRepository
 {
+        Task<Trip?> AcceptTripQuest(string tripId, string userId);
+        Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId);
         Task<CancelTrip> CancelTripAsync(CancelTrip cancelTrip);
         Task<Trip?> GetByIdAsync(string tripId);
         Task<TripResponse?> GetFullTripByIdAsync(string tripId);

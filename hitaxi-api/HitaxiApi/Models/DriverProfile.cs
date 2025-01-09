@@ -9,6 +9,12 @@ namespace HitaxiApi.Models
         Inactive,
         OffDuty
     }
+    public enum DriverSubscription
+    {
+        Primary,
+        Advanced,
+        Professional
+    }
 
     public class DriverProfile
     {
@@ -16,6 +22,8 @@ namespace HitaxiApi.Models
 
         [Required]
         public string LicenseNo { get; set; } = string.Empty;
+
+        public DriverSubscription DriverSubscription { get; set; } = DriverSubscription.Primary;
 
         public DriverStatus Status { get; set; } = DriverStatus.Active;
 

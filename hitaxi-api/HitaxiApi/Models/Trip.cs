@@ -3,14 +3,15 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
-  public enum TripStatus
-{
-    Pending,
-    SearchingForDriver,
-    InProgress,
-    Completed,
-    Canceled
-}
+    public enum TripStatus
+    {
+        Pending,
+        SearchingForDriver,
+        NotFoundDriver,
+        InProgress,
+        Completed,
+        Canceled
+    }
     public class Trip
     {
         [Key]
@@ -51,7 +52,7 @@ namespace HitaxiApi.Models
 
         public virtual CancelTrip? CancelTrip { get; set; }
 
-        public string DriverId { get; set; } = null!; // Foreign key for the other participant (e.g., responder)
+        public string? DriverId { get; set; } 
 
         [ForeignKey(nameof(DriverId))]
         public virtual User Driver { get; set; } = null!; // Navigation property for the other participant
