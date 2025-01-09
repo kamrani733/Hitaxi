@@ -37,6 +37,30 @@ public class AddressRepository : IAddressRepository
             .ToListAsync();
     }
 
+    public async Task<Address?> CreateAddress(
+        Address address
+    )
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            
+            if (_context.Addresses == null)
+            throw new InvalidOperationException("Addresses is not initialized.");
+
+            _context.Addresses.Add(address);
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+        }
+        catch (Exception)
+        {
+            // Rollback transaction in case of error
+            await transaction.RollbackAsync();
+            throw new InvalidOperationException("Addresses is not initialized.");
+        }
+        return address;
+    }
+
     public async Task<UserSavedAddress?> CreateSavedAddress(
         string userId,
         CreateAddressRequest request
@@ -171,8 +195,6 @@ public class AddressRepository : IAddressRepository
             throw; // Re-throw the exception
         }
     }
-
-
     public async Task<bool> SoftDeleteAddress(string addressId)
     {
         if (_context.Addresses == null)

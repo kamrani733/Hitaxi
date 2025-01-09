@@ -20,6 +20,8 @@ namespace HitaxiApi.Data
         public DbSet<Notification>? Notifications { get; set; }
         public DbSet<NotificationSetting>? NotificationSettings { get; set; }
 
+        public DbSet<CancelTrip>? CancelTrips { get; set; }
+
         public DbSet<InviteFriend>? InviteFriends { get; set; }
 
         public DbSet<Promo>? Promos { get; set; }
@@ -38,6 +40,7 @@ namespace HitaxiApi.Data
             // Configure InvitedFriendInfo as part of InviteFriend entity
             modelBuilder.Entity<InviteFriend>().OwnsOne(i => i.InvitedFriend); // This tells EF Core that InvitedFriendInfo is part of InviteFriend and shouldn't be treated as a separate entity
             modelBuilder.Entity<User>().OwnsOne(u => u.NotifKey); // NotifKeys is owned by User and will not have its own table
+            modelBuilder.Entity<CancelTrip>().OwnsOne(u => u.CancelReason); // NotifKeys is owned by User and will not have its own table
 
             // Automatically apply all IEntityTypeConfiguration implementations in the assembly
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);

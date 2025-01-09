@@ -49,6 +49,8 @@ namespace HitaxiApi.Models
 
         public bool IsDeleted { get; set; } = false;
 
+        public virtual CancelTrip? CancelTrip { get; set; }
+
         public string DriverId { get; set; } = null!; // Foreign key for the other participant (e.g., responder)
 
         [ForeignKey(nameof(DriverId))]

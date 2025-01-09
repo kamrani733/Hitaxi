@@ -79,5 +79,15 @@ namespace HitaxiApi.Services
             return tripPromo;
         }
 
+        public async Task<CancelTrip> CancelTrip(CancelTripRequest request, string tripId)
+        {
+            var cancelTrip = new CancelTrip
+            {
+                TripId = tripId,
+                CancelReason = request.CancelReason,
+                CreatedAt = DateTime.UtcNow,
+            };
+            return  await _tripRepository.CancelTripAsync(cancelTrip);;
+        }
     }
 }

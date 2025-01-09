@@ -200,5 +200,29 @@ namespace HitaxiApi.Repositories
             }
         }
 
+        public async Task<CancelTrip> CancelTripAsync(CancelTrip cancelTrip)
+        {
+            using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                // Create a new trip promo
+               
+                if (_context.CancelTrips == null)
+                throw new InvalidOperationException("CancelTrips is not initialized.");
+
+                _context.CancelTrips.Add(cancelTrip);
+                await _context.SaveChangesAsync();
+                // Commit the transaction
+                await transaction.CommitAsync();
+                return cancelTrip;
+            }
+            catch (Exception)
+            {
+                // Rollback transaction in case of error
+                await transaction.RollbackAsync();
+                throw; // Re-throw the exception to propagate it
+            }        
+            }
     }
 }
