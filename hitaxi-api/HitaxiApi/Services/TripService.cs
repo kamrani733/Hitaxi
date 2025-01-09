@@ -19,6 +19,9 @@ namespace HitaxiApi.Services
         public async Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId) =>
             await _tripRepository.GetAllTripsByUserIdAsync(userId);
 
+       public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId) =>
+            await _tripRepository.GetDriverTripQuestsAsync(userId);
+
         public async Task<Trip> CreateTripAsync(CreateTripRequest request, string userId)
         {
              var trip = new Trip
@@ -56,6 +59,8 @@ namespace HitaxiApi.Services
             existingTrip.PickupId = request.PickupId;
             existingTrip.FinalCost = request.FinalCost;
             existingTrip.UpdatedAt = DateTime.UtcNow;
+            existingTrip.Status = request.Status;
+            existingTrip.DriverId = request.DriverId;
 
             var updatedTrip = await _tripRepository.UpdateAsync(existingTrip);
             return updatedTrip;
@@ -88,6 +93,11 @@ namespace HitaxiApi.Services
                 CreatedAt = DateTime.UtcNow,
             };
             return  await _tripRepository.CancelTripAsync(cancelTrip);;
+        }
+
+        public async Task<Trip?> AcceptTripQuest(string tripId, string userId)
+        {
+           return  await _tripRepository.AcceptTripQuest(tripId, userId);
         }
     }
 }
