@@ -9,13 +9,13 @@ interface Basics {
 }
 
 const initialState: {
-  Basics: Basics;
+  Basics: any;
   promos: PromoType[];
   carType: Number;
 } = {
   Basics: {
-    DropOfObj: null,
-    PickUpObj: null,
+    DropOffObj: {},
+    PickUpObj: {},
     Distance: null,
   },
   promos: [],
@@ -27,7 +27,9 @@ export const TripSlice = createSlice({
   initialState,
   reducers: {
     SetBasics: (state, action: PayloadAction<any>) => {
-      state.Basics = action.payload;
+      state.Basics.Distance = action.payload.Distance;
+      state.Basics.DropOffObj = action.payload.DropOffObj;
+      state.Basics.PickUpObj = action.payload.PickUpObj;
     },
     AddPromos: (state, action: PayloadAction<any>) => {
       state.promos.push(action.payload);
