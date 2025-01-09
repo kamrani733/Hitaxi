@@ -24,14 +24,13 @@ namespace HitaxiApi.Services
 
         public async Task<UserPromo?> CreatePromoAsync(PromoRequest request, string userId)
         {
-            var UsageCount = 1;
             var promo = new Promo
             {
                 ExpireAt = request.ExpireAt,
                 Code = request.Code,
                 CreatedAt = DateTime.UtcNow,
                 Status = request.Status,
-                UsageCount = UsageCount,
+                UsageCount = request.UsageCount,
                 DiscountType = request.DiscountType,
                 MaxUsage = request.MaxUsage,
                 OffPercentage = request.OffPercentage,

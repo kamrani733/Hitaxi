@@ -31,6 +31,7 @@ namespace HitaxiApi.Controllers
             var trip = await _tripService.GetTripByIdAsync(id);
             return Ok(trip);
         }
+        
 
         // Get all trips for a user
         [HttpGet]
@@ -49,6 +50,43 @@ namespace HitaxiApi.Controllers
                 return Ok(new { Message = "User has not any trip." });
 
             return Ok(trips);
+        }
+
+       [HttpGet("trip-quests")]
+        public async Task<IActionResult> GetDriverTripQuests()
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
+            
+            // Get all trip responses (including promos) for the user
+            var trips= await _tripService.GetDriverTripQuestsAsync(userId);
+            
+            // If no trips are found, return an empty list
+            if (trips == null || !trips.Any())
+                return Ok(new List<TripResponse>());
+
+            return Ok(trips);
+        }
+        
+        [Authorize(Roles = "Driver")]
+        [HttpPost("trip-quests/{tripId}")]
+        public async Task<IActionResult> AcceptTripQuest(string tripId)
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
+            
+            // Get all trip responses (including promos) for the user
+            var trip= await _tripService.AcceptTripQuest(tripId, userId);
+            
+            // If no trips are found, return an empty list
+            if (trip == null)
+                return BadRequest(new { Message = "Failed to accept trip quest." });
+
+            return Ok(trip);
         }
 
         // Create a new trip

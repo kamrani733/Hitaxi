@@ -19,7 +19,7 @@ namespace HitaxiApi.Data
         public DbSet<PrivacyPolicy>? PrivacyPolicies { get; set; }
         public DbSet<Notification>? Notifications { get; set; }
         public DbSet<NotificationSetting>? NotificationSettings { get; set; }
-
+        public DbSet<TripQuest>? TripQuests { get; set; }
         public DbSet<CancelTrip>? CancelTrips { get; set; }
 
         public DbSet<InviteFriend>? InviteFriends { get; set; }
