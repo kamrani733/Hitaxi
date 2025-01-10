@@ -1,0 +1,20 @@
+[
+  {
+    "description": "Waiting for long time"
+  },
+  {
+    "description": "Unable to contact driver"
+  },
+  {
+    "description": "Driver denied to go to destination"
+  },
+  {
+    "description": "Driver denied to come to pickup"
+  },
+  {
+    "description": "Wrong address shown"
+  },
+  {
+    "description": "The price is not reasonable"
+  }
+]
