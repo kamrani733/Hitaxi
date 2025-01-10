@@ -79,6 +79,33 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
+  const changeCurrentLocation = async () => {
+    if (!mapInstance.current || !googleMapsService || !selectedLocation) return;
+    clearMap();
+    // Set the map center to the current location
+    mapInstance.current?.setCenter(selectedLocation);
+
+    // Set the zoom level (you can adjust this based on your needs)
+    mapInstance.current?.setZoom(15); // Example zoom level (15)
+
+    const { AdvancedMarkerElement }: any =
+      await google.maps.importLibrary('marker');
+
+    // Create the user location marker
+    const UserLocationIcon = document.createElement('img');
+    UserLocationIcon.src = '/svg/user-location-icon.svg';
+
+    const userMarker = new AdvancedMarkerElement({
+      map: mapInstance.current,
+      position: selectedLocation,
+      title: 'You are here!',
+      content: UserLocationIcon,
+    });
+
+    markersRef.current.push(userMarker);
+    userLocationMarkerRef.current = userMarker; // Update the reference
+  };
+
   const getCurrentLocation = async () => {
     if (googleMapsService) {
       try {
@@ -277,6 +304,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         clearMarkers,
         setCurrentLocation,
         AddCustomLocationMarker,
+        changeCurrentLocation,
       }}
     >
       {children}
