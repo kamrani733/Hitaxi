@@ -5,7 +5,7 @@ import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import useGetAddresses from '@/app/hooks/useGetAddresses';
 import { Spinner } from '@nextui-org/react';
 import { useMap } from '../providers/MapProvider.client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 type AddressObjType = {
   id: string;
@@ -20,14 +20,21 @@ export default function SlidingFab() {
   const { setCurrentLocation, selectedLocation, changeCurrentLocation } =
     useMap();
   const { Addresses, isLoading } = useGetAddresses();
+  const [isClicked, setIsClicked] = useState(false); // Tracks if a location button was clicked
 
   const setLocation = (location: { lat: number; lng: number; id: string }) => {
     setCurrentLocation(location);
+    setIsClicked(true); // Set the flag when a location button is clicked
   };
 
   useEffect(() => {
     // Check if the selected location is the same as the clicked location
-    if (selectedLocation && selectedLocation.lat && selectedLocation.lng) {
+    if (
+      isClicked &&
+      selectedLocation &&
+      selectedLocation.lat &&
+      selectedLocation.lng
+    ) {
       // Compare lat and lng of selected location and the clicked location
       Addresses?.data.forEach((item: AddressObjType) => {
         const clickedLocation = {
@@ -35,7 +42,6 @@ export default function SlidingFab() {
           lng: parseFloat(item.lng),
           id: item.id,
         };
-
         if (
           selectedLocation.lat === clickedLocation.lat &&
           selectedLocation.lng === clickedLocation.lng
@@ -44,8 +50,9 @@ export default function SlidingFab() {
           changeCurrentLocation();
         }
       });
+      setIsClicked(false); // Reset the flag after handling the click
     }
-  }, [selectedLocation, Addresses, changeCurrentLocation]);
+  }, [selectedLocation, Addresses, changeCurrentLocation, isClicked]);
 
   return (
     <>
@@ -59,7 +66,7 @@ export default function SlidingFab() {
           <div className="flex overflow-x-auto space-x-2 max-w-[100vw] whitespace-nowrap">
             {/* Button 1 */}
             {Addresses &&
-              Addresses.data.map((item: AddressObjType, index: Number) => (
+              Addresses.data.map((item: AddressObjType, index: number) => (
                 <button
                   key={index}
                   onClick={() =>

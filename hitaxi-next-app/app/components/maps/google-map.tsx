@@ -20,16 +20,15 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   const paramName = isClient ? searchParams.get('name') : null;
   const paramId = isClient ? searchParams.get('id') : null;
   const paramDescription = isClient ? searchParams.get('description') : null;
-  const [currentLocation, setCurrentLocation] = useState({
+  const [currentLocation, setCustomCurrentLocation] = useState({
     lat: 0,
     lng: 0,
     id: '',
     description: '',
   });
   const [showRouteModal, setShowRouteModal] = useState(false);
-  const [clearMap, setClearMap] = useState(false);
-  const [isMapInitialized, setIsMapInitialized] = useState(false);
 
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
   const {
     googleMapsService,
     mapInstance,
@@ -37,8 +36,9 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     toAddress,
     fromAddress,
     setUserLocationMarker,
-    SelectedLocation,
+    selectedLocation,
   } = useMap();
+  const [clearMap, setClearMap] = useState(false);
 
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
@@ -84,27 +84,27 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     if (googleMapsService && !isMapInitialized) {
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
-
       if (location && googleMapsService) {
         fetchPlaceDetails();
       }
+      if (selectedLocation) {
+        const mapOptions = {
+          zoom: 16,
+          disableDefaultUI: true,
+          center: { lat: selectedLocation.lat, lng: selectedLocation.lng },
+          mapTypeId: 'roadmap',
+          streetViewControl: false,
+          mapTypeControl: false,
+          zoomControl: false,
+          fullscreenControl: false,
+          mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+        };
 
-      const mapOptions = {
-        zoom: 16,
-        disableDefaultUI: true,
-        center: location,
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-      };
-
-      const map = new google.maps.Map(mapInstance.current, mapOptions);
-      mapInstance.current = map;
-      if (!paramLat) setUserLocationMarker();
-      setIsMapInitialized(true); // Set the map as initialized
+        const map = new google.maps.Map(mapInstance.current, mapOptions);
+        mapInstance.current = map;
+        if (!paramLat) setUserLocationMarker();
+        setIsMapInitialized(true); // Set the map as initialized
+      }
     }
   };
 
@@ -115,19 +115,19 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     isClient,
+    selectedLocation,
     isMapInitialized,
     googleMapsService,
-    location,
     setUserLocationMarker,
   ]);
 
   useEffect(() => {
     if (isMapInitialized) {
       if (mapInstance.current) {
-        if (location)
+        if (selectedLocation)
           mapInstance.current.setCenter({
-            lat: location.lat,
-            lng: location.lng,
+            lat: selectedLocation.lat,
+            lng: selectedLocation.lng,
           });
       }
     }
@@ -135,13 +135,13 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   }, [isMapInitialized, recenterView]);
 
   const fetchPlaceDetails = async () => {
-    if (!location && !SelectedLocation) {
+    if (!location && !selectedLocation) {
       console.log('Waiting for user to select a location...');
       // Wait for SelectedLocation to be populated
       const interval = setInterval(() => {
-        if (SelectedLocation) {
+        if (selectedLocation) {
           clearInterval(interval);
-          const { lat, lng } = SelectedLocation;
+          const { lat, lng } = selectedLocation;
           fetchPlaceDetailsByCoords(lat, lng);
         }
       }, 500); // Polling interval in milliseconds
@@ -161,7 +161,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       );
       if (placeDetails?.length > 0) {
         const { formatted_address, place_id } = placeDetails[0];
-        setCurrentLocation({
+        setCustomCurrentLocation({
           lat,
           lng,
           id: place_id,

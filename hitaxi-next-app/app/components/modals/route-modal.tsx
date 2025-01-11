@@ -34,7 +34,6 @@ export default function RouteModal({
   const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
   const router = useRouter();
   const dispatch = useDispatch();
-  console.log('render');
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);

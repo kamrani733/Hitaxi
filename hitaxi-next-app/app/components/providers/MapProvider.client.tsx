@@ -83,10 +83,26 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!mapInstance.current || !googleMapsService || !selectedLocation) return;
     clearMap();
     // Set the map center to the current location
-    mapInstance.current?.setCenter(selectedLocation);
+    if (
+      mapInstance.current &&
+      typeof mapInstance.current.setCenter === 'function'
+    ) {
+      mapInstance.current.setCenter({
+        lat: selectedLocation.lat,
+        lng: selectedLocation.lng,
+      });
+      mapInstance.current?.setZoom(15); // Example zoom level (15)
+    } else {
+      mapInstance.current.setCenter(
+        new google.maps.LatLng({
+          lat: selectedLocation.lat,
+          lng: selectedLocation.lng,
+        })
+      );
+      mapInstance.current?.setZoom(15); // Example zoom level (15)
 
-    // Set the zoom level (you can adjust this based on your needs)
-    mapInstance.current?.setZoom(15); // Example zoom level (15)
+      console.warn('Map instance is not available.');
+    }
 
     const { AdvancedMarkerElement }: any =
       await google.maps.importLibrary('marker');
