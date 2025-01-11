@@ -104,6 +104,23 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
         mapInstance.current = map;
         if (!paramLat) setUserLocationMarker();
         setIsMapInitialized(true); // Set the map as initialized
+      } else {
+        const mapOptions = {
+          zoom: 16,
+          disableDefaultUI: true,
+          center: location,
+          mapTypeId: 'roadmap',
+          streetViewControl: false,
+          mapTypeControl: false,
+          zoomControl: false,
+          fullscreenControl: false,
+          mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+        };
+
+        const map = new google.maps.Map(mapInstance.current, mapOptions);
+        mapInstance.current = map;
+        if (!paramLat) setUserLocationMarker();
+        setIsMapInitialized(true); // Set the map as initialized
       }
     }
   };
