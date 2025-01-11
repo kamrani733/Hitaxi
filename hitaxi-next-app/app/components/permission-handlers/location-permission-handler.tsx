@@ -48,29 +48,31 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
         fallbackToModal();
       }
     };
-
     const requestLocation = () => {
       console.log('Requesting current location...');
-      if (!selectedLocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const location = {
-              lat: position.coords.latitude,
-              lng: position.coords.longitude,
-            };
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const location = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+
+          if (!selectedLocation) {
             setCurrentLocation(location);
-            setLocation(location);
-            setModalOpen(false);
-            setBannerVisible(false);
-            console.log('Location successfully retrieved:', location);
-          },
-          (error) => {
-            console.error('Geolocation error:', error);
-            handleGeolocationError(error);
-          },
-          { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
-        );
-      }
+          }
+
+          setLocation(location);
+          setModalOpen(false);
+          setBannerVisible(false);
+          console.log('Location successfully retrieved:', location);
+        },
+        (error) => {
+          console.error('Geolocation error:', error);
+          handleGeolocationError(error);
+        },
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+      );
     };
 
     const handleGeolocationError = (error: GeolocationPositionError) => {
