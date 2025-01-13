@@ -1,14 +1,26 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
+import { getItem } from '@/app/core/utils/storage.service';
 import { useHeartBeats } from '@/app/hooks/useHeartBeats';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 export default function HeartBeatScript() {
   const { mutate: postBeat } = useHeartBeats();
-  useEffect(() => {
-    console.log('HeartBeat:', 'HeartBeat Process Started');
-  }, []);
-  setInterval(() => {
+  var Sum = 0;
+  const HeartBeat = () => {
     postBeat();
-  }, 45000);
+    console.log('HeartBeat -', Sum);
+    Sum++;
+  };
+  useEffect(() => {
+    if (getItem('token')) {
+      console.log('HeartBeat:', 'HeartBeat Process Started');
+      HeartBeat();
+      setInterval(() => {
+        HeartBeat();
+      }, 45000);
+    }
+  }, []);
+
   return null;
 }
