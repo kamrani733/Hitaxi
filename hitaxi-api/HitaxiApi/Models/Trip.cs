@@ -56,5 +56,9 @@ namespace HitaxiApi.Models
 
         [ForeignKey(nameof(DriverId))]
         public virtual User Driver { get; set; } = null!; // Navigation property for the other participant
+    
+        public virtual UserReview? UserReview { get; set; }
+        public virtual DriverReview? DriverReview { get; set; }
+
     }
 }

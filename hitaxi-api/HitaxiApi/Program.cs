@@ -30,8 +30,9 @@ public class Program
 
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseMySql(connectionString, new MySqlServerVersion("8.0.40"))
+            options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 40)))
         );
+
 
         // Configure Authentication
         ConfigureAuthentication(services, configuration);
