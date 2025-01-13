@@ -13,6 +13,11 @@ namespace HitaxiApi.Models
 
         [ForeignKey("UserId")]
         public User User { get; set; } = null!;
+        
+        public string? TripId { get; set; } = string.Empty;
+
+        [ForeignKey("TripId")]
+        public Trip Trip { get; set; } = null!;
 
         [Required]
         public string Lng { get; set; } = string.Empty;
