@@ -77,6 +77,9 @@ public class Program
         services.AddScoped<ILocationService, LocationService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<IReviewService, ReviewService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
+
         services.AddScoped<WebPushService>();
 
         // Add CORS Service

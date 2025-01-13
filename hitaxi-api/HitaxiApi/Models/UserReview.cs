@@ -24,7 +24,7 @@ namespace HitaxiApi.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? DeletedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
-        public Mood Status { get; set; } = Mood.Happy;
+        public Mood Mood { get; set; } = Mood.Happy;
         public required int Score { get; set; } = 5;
         public string? Text { get; set; }
         public required string TripId { get; set; }

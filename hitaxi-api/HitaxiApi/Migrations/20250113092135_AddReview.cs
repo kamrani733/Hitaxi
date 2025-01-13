@@ -11,6 +11,13 @@ namespace HitaxiApi.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<string>(
+                name: "TripId",
+                table: "Locations",
+                type: "varchar(255)",
+                nullable: true)
+                .Annotation("MySql:CharSet", "utf8mb4");
+
             migrationBuilder.CreateTable(
                 name: "DriverReviews",
                 columns: table => new
@@ -47,7 +54,7 @@ namespace HitaxiApi.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
+                    Mood = table.Column<int>(type: "int", nullable: false),
                     Score = table.Column<int>(type: "int", nullable: false),
                     Text = table.Column<string>(type: "longtext", nullable: true)
                         .Annotation("MySql:CharSet", "utf8mb4"),
@@ -67,6 +74,11 @@ namespace HitaxiApi.Migrations
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Locations_TripId",
+                table: "Locations",
+                column: "TripId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DriverReviews_TripId",
                 table: "DriverReviews",
                 column: "TripId",
@@ -77,16 +89,35 @@ namespace HitaxiApi.Migrations
                 table: "UserReviews",
                 column: "TripId",
                 unique: true);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Locations_Trips_TripId",
+                table: "Locations",
+                column: "TripId",
+                principalTable: "Trips",
+                principalColumn: "Id");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropForeignKey(
+                name: "FK_Locations_Trips_TripId",
+                table: "Locations");
+
             migrationBuilder.DropTable(
                 name: "DriverReviews");
 
             migrationBuilder.DropTable(
                 name: "UserReviews");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Locations_TripId",
+                table: "Locations");
+
+            migrationBuilder.DropColumn(
+                name: "TripId",
+                table: "Locations");
         }
     }
 }

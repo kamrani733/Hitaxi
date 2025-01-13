@@ -359,11 +359,16 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("TripId")
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TripId");
 
                     b.HasIndex("UserId");
 
@@ -854,10 +859,10 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<int>("Score")
+                    b.Property<int>("Mood")
                         .HasColumnType("int");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("Score")
                         .HasColumnType("int");
 
                     b.Property<string>("Text")
@@ -1237,11 +1242,17 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.Location", b =>
                 {
+                    b.HasOne("HitaxiApi.Models.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId");
+
                     b.HasOne("HitaxiApi.Models.User", "User")
                         .WithMany("Locations")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Trip");
 
                     b.Navigation("User");
                 });
