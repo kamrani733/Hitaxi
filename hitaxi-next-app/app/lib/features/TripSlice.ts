@@ -12,6 +12,7 @@ const initialState: {
   Basics: any;
   promos: PromoType[];
   carType: Number;
+  tripCost: Number;
 } = {
   Basics: {
     DropOffObj: {},
@@ -20,6 +21,7 @@ const initialState: {
   },
   promos: [],
   carType: 1,
+  tripCost: 0,
 };
 
 export const TripSlice = createSlice({
@@ -40,9 +42,12 @@ export const TripSlice = createSlice({
     SetCarType: (state, action: PayloadAction<number>) => {
       state.carType = action.payload;
     },
+    SetTripCost: (state, action: PayloadAction<number>) => {
+      state.tripCost = action.payload;
+    },
   },
 });
 
-export const { SetBasics, AddPromos, DeletePromo, SetCarType } =
+export const { SetBasics, AddPromos, DeletePromo, SetCarType, SetTripCost } =
   TripSlice.actions;
 export default TripSlice.reducer;

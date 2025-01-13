@@ -10,7 +10,11 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useDispatch } from 'react-redux';
-import { DeletePromo, SetCarType } from '@/app/lib/features/TripSlice';
+import {
+  DeletePromo,
+  SetCarType,
+  SetTripCost,
+} from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import CustomBT from '../common/Button/Custom-BT';
 
@@ -34,6 +38,7 @@ export default function SelectCarCards() {
 
   const handleContinue = () => {
     dispatch(SetCarType(selectedCarType));
+    dispatch(SetTripCost(20));
     toast.success(`Selected Car Type Setted`);
     router.push('payment-method');
   };
