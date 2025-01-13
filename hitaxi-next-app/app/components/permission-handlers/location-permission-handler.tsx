@@ -1,4 +1,5 @@
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import { select } from '@nextui-org/theme';
 import { useAmp } from 'next/amp';
 import React, { useEffect } from 'react';
 
@@ -13,7 +14,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
   setModalOpen,
   setBannerVisible,
 }) => {
-  const { setCurrentLocation } = useMap();
+  const { setCurrentLocation, selectedLocation } = useMap();
   useEffect(() => {
     const checkLocationPermission = async () => {
       // Check current permissions (if supported)
@@ -47,16 +48,20 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
         fallbackToModal();
       }
     };
-
     const requestLocation = () => {
       console.log('Requesting current location...');
+
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const location = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
           };
-          setCurrentLocation(location);
+
+          if (!selectedLocation) {
+            setCurrentLocation(location);
+          }
+
           setLocation(location);
           setModalOpen(false);
           setBannerVisible(false);
