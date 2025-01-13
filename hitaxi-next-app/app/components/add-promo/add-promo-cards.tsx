@@ -67,7 +67,7 @@ export default function AddPromoCards() {
           You Dont Have Any Available Promotion
         </h1>
       )}
-      <CustomBT className="mt-[0px]" title="Next" onclick={handleSkip} />
+      <CustomBT style={{ marginTop: 0 }} title="Next" onclick={handleSkip} />
     </div>
   );
 }

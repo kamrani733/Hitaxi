@@ -42,8 +42,8 @@ export default function RouteModal({
   const handleSubmitRoute = () => {
     dispatch(
       SetBasics({
-        DropOfArray: toAddress,
-        PickUpArray: fromAddress,
+        DropOffObj: toAddress,
+        PickUpObj: fromAddress,
         Distance: distanceInKm,
       })
     );

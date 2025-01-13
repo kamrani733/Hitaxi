@@ -47,7 +47,7 @@ const DragCancel: React.FC = () => {
       >
         <CloseIcon />
       </div>
-      <p className="absolute right-4 top-2 mb-5 dark:text-black text-white">
+      <p className="absolute right-4 top-2 mb-5  text-white">
         Slide to Cancels
       </p>
       <div
