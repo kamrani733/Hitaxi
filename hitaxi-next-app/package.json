@@ -19,6 +19,7 @@
     "@googlemaps/js-api-loader": "^1.16.8",
     "@headlessui/react": "^2.1.10",
     "@microsoft/signalr": "^8.0.7",
+    "@next/font": "^14.2.15",
     "@nextui-org/button": "^2.0.38",
     "@nextui-org/calendar": "^2.0.12",
     "@nextui-org/checkbox": "^2.1.5",
