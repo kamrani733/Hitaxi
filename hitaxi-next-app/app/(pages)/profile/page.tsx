@@ -116,7 +116,7 @@ export default function Page() {
   return (
     <div className="mb-[90px]">
       <Navbar
-        title={/* t('profile') */ 'profile'}
+        title={/* t('profile') */ 'Profile'}
         hasChildNode={false}
         moreOptionEnable
       />

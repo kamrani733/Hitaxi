@@ -7,7 +7,7 @@ export default function CustomBT({
   className,
   style,
 }: {
-  title: string;
+  title: any;
   onclick?: () => void;
   link?: string;
   className?: string;
@@ -20,9 +20,7 @@ export default function CustomBT({
       style={style}
     >
       {title}
-      {link ? (
-        <Link className="absolute w-full h-full top-0" href={link}></Link>
-      ) : null}
+      {link ? <Link className="absolute w-full h-full top-0" href={link}></Link> : null}
     </button>
   );
 }
