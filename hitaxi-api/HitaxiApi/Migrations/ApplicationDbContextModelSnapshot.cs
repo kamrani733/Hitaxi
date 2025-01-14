@@ -248,6 +248,38 @@ namespace HitaxiApi.Migrations
                     b.ToTable("DriverProfiles");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.DriverReview", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TripId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .IsUnique();
+
+                    b.ToTable("DriverReviews");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.FAQ", b =>
                 {
                     b.Property<string>("Id")
@@ -327,11 +359,16 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("TripId")
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TripId");
 
                     b.HasIndex("UserId");
 
@@ -811,6 +848,41 @@ namespace HitaxiApi.Migrations
                     b.ToTable("UserPromos");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.UserReview", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("Mood")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("TripId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId")
+                        .IsUnique();
+
+                    b.ToTable("UserReviews");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.UserSavedAddress", b =>
                 {
                     b.Property<string>("Id")
@@ -1112,6 +1184,17 @@ namespace HitaxiApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.DriverReview", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.Trip", "Trip")
+                        .WithOne("DriverReview")
+                        .HasForeignKey("HitaxiApi.Models.DriverReview", "TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.InviteFriend", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -1159,11 +1242,17 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.Location", b =>
                 {
+                    b.HasOne("HitaxiApi.Models.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId");
+
                     b.HasOne("HitaxiApi.Models.User", "User")
                         .WithMany("Locations")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Trip");
 
                     b.Navigation("User");
                 });
@@ -1339,6 +1428,17 @@ namespace HitaxiApi.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.UserReview", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.Trip", "Trip")
+                        .WithOne("UserReview")
+                        .HasForeignKey("HitaxiApi.Models.UserReview", "TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.UserSavedAddress", b =>
                 {
                     b.HasOne("HitaxiApi.Models.Address", "Address")
@@ -1447,6 +1547,10 @@ namespace HitaxiApi.Migrations
                     b.Navigation("CancelTrip");
 
                     b.Navigation("Car");
+
+                    b.Navigation("DriverReview");
+
+                    b.Navigation("UserReview");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.User", b =>

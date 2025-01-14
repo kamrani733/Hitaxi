@@ -21,9 +21,9 @@ namespace HitaxiApi.Data
         public DbSet<NotificationSetting>? NotificationSettings { get; set; }
         public DbSet<TripQuest>? TripQuests { get; set; }
         public DbSet<CancelTrip>? CancelTrips { get; set; }
-
+        public DbSet<DriverReview>? DriverReviews { get; set; }
+        public DbSet<UserReview>? UserReviews { get; set; }
         public DbSet<InviteFriend>? InviteFriends { get; set; }
-
         public DbSet<Promo>? Promos { get; set; }
         public DbSet<Car>? Cars { get; set; }
         public DbSet<Trip>? Trips { get; set; }

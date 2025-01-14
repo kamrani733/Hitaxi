@@ -6,6 +6,7 @@ export const ApiRoutes = {
   resetPassword: '/user/reset-password',
   setupProfile: '/user/setup-profile',
   GetAddresses: '/saved-address',
+  CreateTripAddress: '/address',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
   Chat: '/chat',
@@ -16,6 +17,10 @@ export const ApiRoutes = {
   GetConversation: '/chat/conversations',
   GetSettingNotification: '/notification/setting',
   StartNotification: '/notification/send',
+  HeartBeat: '/user/heartbeat',
   GetPromos: '/promo',
   CancelTaxi: '/trip/cancel',
+  CreateTrip: '/trip',
+  AssignPromo: '/trip/add-promo',
+  AssignCar: '/car',
 };

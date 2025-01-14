@@ -30,8 +30,9 @@ public class Program
 
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseMySql(connectionString, new MySqlServerVersion("8.0.40"))
+            options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 40)))
         );
+
 
         // Configure Authentication
         ConfigureAuthentication(services, configuration);
@@ -75,6 +76,9 @@ public class Program
 
         services.AddScoped<ILocationService, LocationService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<IReviewService, ReviewService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
 
         services.AddScoped<WebPushService>();
 
