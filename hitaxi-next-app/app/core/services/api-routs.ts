@@ -17,4 +17,5 @@ export const ApiRoutes = {
   GetSettingNotification: '/notification/setting',
   StartNotification: '/notification/send',
   GetPromos: '/promo',
+  CancelTaxi: '/trip/cancel',
 };

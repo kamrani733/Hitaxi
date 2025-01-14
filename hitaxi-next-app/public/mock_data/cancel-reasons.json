@@ -1,20 +1,26 @@
 [
   {
-    "description": "Waiting for long time"
+    "description": "Waiting for long time",
+    "key": "WaitingLong"
   },
   {
-    "description": "Unable to contact driver"
+    "description": "Unable to contact driver",
+    "key": "UnableContactDriver"
   },
   {
-    "description": "Driver denied to go to destination"
+    "description": "Driver denied to go to destination",
+    "key": "DriverDeniedGoDestination"
   },
   {
-    "description": "Driver denied to come to pickup"
+    "description": "Driver denied to come to pickup",
+    "key": "DriverDeniedPickup"
   },
   {
-    "description": "Wrong address shown"
+    "description": "Wrong address shown",
+    "key": "WrongAddressShown"
   },
   {
-    "description": "The price is not reasonable"
+    "description": "The price is not reasonable",
+    "key": "PriceNotReasonable"
   }
 ]
