@@ -19,6 +19,7 @@ export const ApiRoutes = {
   StartNotification: '/notification/send',
   HeartBeat: '/user/heartbeat',
   GetPromos: '/promo',
+  CancelTaxi: '/trip/cancel',
   CreateTrip: '/trip',
   AssignPromo: '/trip/add-promo',
   AssignCar: '/car',
