@@ -43,9 +43,7 @@ export default function Navbar({
             />
           )}
         </button>
-        <p className={`font-urbanist font-bold text-xl ${titleClassName}`}>
-          {title}
-        </p>
+        <p className={`font-bold text-xl ${titleClassName}`}>{title}</p>
       </div>
       <div className="flex items-center space-x-4">
         {callEnable ? (

@@ -25,8 +25,7 @@ const urbanist = Urbanist({
 
 export const metadata: Metadata = {
   title: 'HiTaxi',
-  description:
-    'Your friendly and reliable daily taxi service for seamless, safe, and affordable rides.',
+  description: 'Your friendly and reliable daily taxi service for seamless, safe, and affordable rides.',
   icons: { icon: '/img/favicon.png' },
 };
 
@@ -57,7 +56,7 @@ export default async function RootLayout({
                     <ProtectedRoute>
                       <TanstackQueryProvider>
                         <ServiceWorkerScript />
-                        <HeartBeatScript />
+                        {/* <HeartBeatScript /> */}
                         {/* <NextIntlClientProvider messages={messages}> */}
                         <Toaster
                           toastOptions={{
