@@ -8,7 +8,7 @@ type Props = {
 
 export default function SideNavItems({ children }: Props) {
   return (
-    <ul className="dark:text-light1 dark:bg-dark1 z-250 light:bg-light1  light:text-dark1 flex-grow  bottom-5 text-center flex justify-between px-8 items-center gap-x-4">
+    <ul className="dark:text-light1 dark:bg-dark1 z-250 light:bg-light1  light:text-dark1 flex-grow  bottom-5 text-center  flex justify-between px-8 items-center gap-x-4">
       {children}
     </ul>
   );
