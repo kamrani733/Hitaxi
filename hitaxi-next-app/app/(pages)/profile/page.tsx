@@ -4,7 +4,6 @@ import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
 import ImageSection from '@/app/components/profile/image-section';
 import SettingItem from '@/app/components/profile/setting-item';
-
 //icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
@@ -39,7 +38,6 @@ export default function Page() {
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
 
   const [notificationStatus, setNotificationStatus] = useState('');
-
   const handleSendNotification = async () => {
     if (User) {
       console.log('User form first page', User);
@@ -162,7 +160,6 @@ export default function Page() {
           />
         </div>
       </div>
-
       <div className="flex justify-center">
         <SideNav />
       </div>

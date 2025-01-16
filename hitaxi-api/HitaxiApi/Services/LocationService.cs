@@ -18,13 +18,15 @@ public class LocationService : ILocationService
     public async Task<Location> SendLocation(SendLocationRequest request, string userId)
     {
 
-       var location = new Location
-        {
-            UserId = userId,
-            Lat = request.lat,
-            Lng = request.lng,
-            LastUpdatedAt = DateTime.UtcNow,
-        };
+    var location = new Location
+    {
+        UserId = userId,
+        Lat = request.lat,
+        Lng = request.lng,
+        TripId = string.IsNullOrEmpty(request.tripId) ? null : request.tripId, // Assign NULL if tripId is not provided
+        LastUpdatedAt = DateTime.UtcNow,
+    };
+
     return await _locationRepository.CreateAsync(location);
     }
 }
