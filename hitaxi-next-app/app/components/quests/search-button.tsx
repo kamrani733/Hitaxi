@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import QuestItem from './quest-item';
+import { useSendLocation } from '@/app/hooks/useSendLocation';
 
 const ItemObj = {
   id: '1',
@@ -15,22 +16,56 @@ const ItemObj = {
 };
 
 export default function SearchButton() {
-  const [lat, setLat] = useState<number>();
-  const [lng, setLng] = useState<number>();
+  const [lat, setLat] = useState<number | undefined>();
+  const [lng, setLng] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
+  const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
+  const { mutate: SendLocation, data, isPending } = useSendLocation();
 
   const handleSearchQuest = () => {
     setLoading(true);
-    lat == null && toast('Please Access the Location');
     navigator.geolocation.getCurrentPosition((position) => {
       setLat(position.coords.latitude);
       setLng(position.coords.longitude);
     });
+    setTimeout(() => {
+      lat == null && toast.error('Please Access the Location And Check your Connection');
+      setLoading(false);
+      /* setTimeout(() => {
+        window.location.reload();
+      }, 2000); */
+    }, 10000);
+  };
+
+  const handleCancelSearch = () => {
+    setLat(undefined);
+    setLng(undefined);
+    setIsRefetchEnabled(false);
+    toast.success('Now you or Offline');
   };
 
   useEffect(() => {
-    setLoading(false);
+    if (lat) {
+      setLoading(false);
+      setIsRefetchEnabled(true);
+    }
   }, [lat]);
+
+  useEffect(() => {
+    let intervalId: number | undefined;
+
+    if (isRefetchEnabled) {
+      intervalId = window.setInterval(async () => {
+        SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
+      }, 5000);
+    }
+
+    return () => clearInterval(intervalId);
+  }, [isRefetchEnabled]);
+
+  useEffect(() => {
+    console.log('SendLocation Data:', data);
+  }, [data]);
 
   return (
     <>
@@ -40,13 +75,22 @@ export default function SearchButton() {
           <Spinner />
         </div>
       ) : lat ? (
-        <QuestItem ItemObj={ItemObj} type="active" />
+        // <QuestItem ItemObj={ItemObj} type="active" />
+        <div className="flex items-center gap-5 justify-center mt-3 text-[18px]">
+          <div className="flex gap-2 items-center">
+            You Are Online <div className="bg-green-500 text-white rounded-full w-3 h-3 animate-blink"></div>
+          </div>
+
+          <button className="text-[12px] bg-red-500 px-3 py-1 rounded-[6px]" onClick={handleCancelSearch}>
+            Be Offline
+          </button>
+        </div>
       ) : (
-        <CustomBT title="Search For Quest" style={{ marginTop: '10px' }} onclick={handleSearchQuest} />
+        <CustomBT title="Search For Quests" style={{ marginTop: '10px' }} onclick={handleSearchQuest} />
       )}
 
-      <p>lng : {lng}</p>
-      <p>lat : {lat}</p>
+      {/* <p>lng : {lng}</p>
+      <p>lat : {lat}</p> */}
     </>
   );
 }

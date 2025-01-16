@@ -23,4 +23,5 @@ export const ApiRoutes = {
   CreateTrip: '/trip',
   AssignPromo: '/trip/add-promo',
   AssignCar: '/car',
+  SendLocation: '/location',
 };
