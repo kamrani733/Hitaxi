@@ -107,7 +107,7 @@ namespace HitaxiApi.Controllers
 
         // Update an existing trip
         [HttpPut("{tripId}")]
-        public async Task<IActionResult> UpdateTrip(string tripId, [FromBody] CreateTripRequest request)
+        public async Task<IActionResult> UpdateTrip(string tripId, [FromBody] EditTripRequest request)
         {
             var updatedTrip = await _tripService.UpdateTripAsync(request, tripId);
             if (updatedTrip == null)

@@ -7,7 +7,7 @@ namespace HitaxiApi.DTOs.Requests
 
         public required string lat { get; set; } = string.Empty;
 
-        public string? tripId { get; set; } = string.Empty;
+        public string? tripId { get; set; } 
         public required string lng { get; set; } = string.Empty;
     }
 }

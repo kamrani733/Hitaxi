@@ -18,7 +18,7 @@ export default function page() {
           <PulsatingDots />
         </span>
         <span className="text-[18px] relative flex gap-2 text-white">
-          This may take a few seconds
+          This may take a few minutes
           <PulsatingDots />
         </span>
         <div className="absolute left-0 right-0 bottom-0 top-[380px] m-auto">

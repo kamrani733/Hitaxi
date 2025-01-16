@@ -38,7 +38,7 @@ export default function RouteModal({
     setEditingAddress(address);
     setIsEditing(true);
   };
-
+  console.log(fromAddress, toAddress);
   const handleSubmitRoute = () => {
     dispatch(
       SetBasics({
@@ -51,10 +51,7 @@ export default function RouteModal({
     router.push('/add-promo');
   };
 
-  const handleComplete = async (
-    updatedAddress: Address,
-    type: 'from' | 'to'
-  ) => {
+  const handleComplete = async (updatedAddress: Address, type: 'from' | 'to') => {
     let newFromAddress = fromAddress;
     let newToAddress = toAddress;
     if (type === 'from') {
@@ -73,9 +70,7 @@ export default function RouteModal({
       { lat: parseFloat(newToAddress.lat), lng: parseFloat(newToAddress.lng) }
     );
     if (distance) {
-      const distanceKm = parseFloat(
-        (parseFloat(distance.distance) / 1000).toFixed(2)
-      );
+      const distanceKm = parseFloat((parseFloat(distance.distance) / 1000).toFixed(2));
       setdistanceInKm(distanceKm);
 
       // Ensure address updates are complete before calling `onRendeRoute`
@@ -105,10 +100,7 @@ export default function RouteModal({
           e.preventDefault();
         }}
       >
-        <div
-          className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
-          onClick={toggleAddressInput}
-        />
+        <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleAddressInput} />
         <div className="w-full p-2 pt-4 flex justify-between items-center">
           <p className="text-left">Distance</p>
           <p className="dark:text-dark7 pr-2">{distanceInKm} km</p>
@@ -118,22 +110,13 @@ export default function RouteModal({
           <div className="flex flex-col items-center gap-1">
             <OriginIcon />
             <span>
-              <div
-                className="text-[0.15rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
+              <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                 |
               </div>
-              <div
-                className="text-[0.25rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
+              <div className="text-[0.25rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                 |
               </div>
-              <div
-                className="text-[0.15rem] text-dark7"
-                style={{ lineHeight: '0.4rem', margin: '0' }}
-              >
+              <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                 |
               </div>
             </span>
@@ -145,10 +128,7 @@ export default function RouteModal({
                 <h3 className="font-bold">{fromAddress.name}</h3>
                 <p className="dark:text-dark7">{fromAddress.description}</p>
               </div>
-              <button
-                onClick={() => handleEditClick(fromAddress)}
-                className="cursor-pointer"
-              >
+              <button onClick={() => handleEditClick(fromAddress)} className="cursor-pointer">
                 <EditIcon />
               </button>
             </div>
@@ -157,10 +137,7 @@ export default function RouteModal({
                 <h3>{toAddress.name}</h3>
                 <p className="dark:text-dark7">{toAddress.description}</p>
               </div>
-              <button
-                onClick={() => handleEditClick(toAddress)}
-                className="cursor-pointer"
-              >
+              <button onClick={() => handleEditClick(toAddress)} className="cursor-pointer">
                 <EditIcon />
               </button>
             </div>
@@ -178,10 +155,7 @@ export default function RouteModal({
         <CustomLocation
           address={editingAddress}
           onComplete={(updatedAddress: Address) =>
-            handleComplete(
-              updatedAddress,
-              editingAddress.name === fromAddress.name ? 'from' : 'to'
-            )
+            handleComplete(updatedAddress, editingAddress.name === fromAddress.name ? 'from' : 'to')
           }
         />
       )}

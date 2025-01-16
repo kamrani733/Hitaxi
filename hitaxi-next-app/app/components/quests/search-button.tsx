@@ -23,7 +23,7 @@ export default function SearchButton() {
       /* setTimeout(() => {
         window.location.reload();
       }, 2000); */
-    }, 10000);
+    }, 100000);
   };
 
   const handleCancelSearch = () => {
