@@ -33,8 +33,7 @@ const config: Config = {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
       colors: {
         primary: '#FEBB1B',
@@ -73,12 +72,17 @@ const config: Config = {
         'opacity-show': 'opacity-show 1s ease-in-out',
         'spin-infinite': 'spin 9s linear infinite',
         'spin-infinite-reverse': 'spin 9s linear infinite reverse',
+        blink: 'blink 2s infinite ',
       },
       keyframes: {
         'opacity-show': {
           '0%': { transform: 'scale(1)', opacity: '0' },
           '80%': { transform: 'scale(1)', opacity: '0.8' },
           '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
         },
       },
     },
