@@ -50,7 +50,7 @@ export default function SearchButton() {
     }
 
     return () => clearInterval(intervalId);
-  }, [isRefetchEnabled]);
+  }, [isRefetchEnabled, lat, lng, SendLocation]);
 
   useEffect(() => {
     console.log('SendLocation Data:', data);
