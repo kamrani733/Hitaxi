@@ -17,6 +17,7 @@ import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
 import { removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
+import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification-api';
 // import { useTranslations } from 'next-intl';
@@ -101,7 +102,7 @@ export default function Page() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar title={/* t('profile') */ 'profile'} hasChildNode={false} moreOptionEnable />
+      <Navbar title={/* t('profile') */ 'Profile'} hasChildNode={false} moreOptionEnable />
 
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import SideNavItems from '@/app/components/navbars/side-nav-items';
 import SideNavItem from '@/app/components/navbars/side-nav-item';
-import { NAV_ITEMS } from '@/app/core/constants/navItems';
+import { NAV_ITEMS_User, NAV_ITEMS_Driver } from '@/app/core/constants/navItems';
+import { getItem } from '@/app/core/utils/storage.service';
 
 export default function SideNav() {
   const pathname = usePathname();
@@ -24,7 +25,7 @@ export default function SideNav() {
       style={{ height: '4.5rem' }} // Toggle height based on state
     >
       <SideNavItems>
-        {NAV_ITEMS.map((item, index) => (
+        {(getItem('isDriver') ? NAV_ITEMS_Driver : NAV_ITEMS_User).map((item, index) => (
           <SideNavItem
             key={index}
             item={item}
