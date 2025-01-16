@@ -16,13 +16,7 @@ import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
 import { removeItem } from '@/app/core/utils/storage.service';
-import {
-  isValidDate,
-  isValidEmail,
-  isValidPhoneNumber,
-  isValidString,
-  isValidUrl,
-} from '@/app/config/validation';
+import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification-api';
 // import { useTranslations } from 'next-intl';
@@ -75,21 +69,13 @@ export default function Page() {
     if (!isLoading && User) {
       console.log('User:', User, User.fullName);
       // Validate and set fields
-      setFullName(
-        isValidString(User.fullName) ? User.fullName : 'Not Provided'
-      );
+      setFullName(isValidString(User.fullName) ? User.fullName : 'Not Provided');
       setMail(User.email);
-      setPhoneNumber(
-        isValidPhoneNumber(User.phoneNumber)
-          ? User.phoneNumber
-          : 'Invalid Number'
-      );
+      setPhoneNumber(isValidPhoneNumber(User.phoneNumber) ? User.phoneNumber : 'Invalid Number');
 
       // Profile image URL fallback
       const isValidProfileImageUrl = isValidUrl(User.profileImageUrl || '');
-      setProfileImageUrl(
-        isValidProfileImageUrl ? User.profileImageUrl : '/img/profile-image.png'
-      );
+      setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '/img/profile-image.png');
     }
   }, [isLoading, User]);
 
@@ -115,11 +101,7 @@ export default function Page() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar
-        title={/* t('profile') */ 'Profile'}
-        hasChildNode={false}
-        moreOptionEnable
-      />
+      <Navbar title={/* t('profile') */ 'profile'} hasChildNode={false} moreOptionEnable />
 
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
@@ -128,20 +110,14 @@ export default function Page() {
           <ImageSection
             fullName={fullName ? fullName : 'not found'}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
-            imageAddress={
-              profileImageUrl ? profileImageUrl : '/img/profile-image.png'
-            }
+            imageAddress={profileImageUrl ? profileImageUrl : '/img/profile-image.png'}
           />
         )}{' '}
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
             item.type === 'logout' ? (
-              <SettingItem
-                key={index}
-                OptionObj={item}
-                onClick={() => handleLogout()}
-              />
+              <SettingItem key={index} OptionObj={item} onClick={() => handleLogout()} />
             ) : (
               <SettingItem key={index} OptionObj={item} />
             )
