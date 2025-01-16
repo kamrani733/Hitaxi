@@ -4,7 +4,6 @@ import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
 import ImageSection from '@/app/components/profile/image-section';
 import SettingItem from '@/app/components/profile/setting-item';
-
 //icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
@@ -39,10 +38,9 @@ export default function Page() {
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
 
   const [notificationStatus, setNotificationStatus] = useState('');
-
   const handleSendNotification = async () => {
     if (User) {
-      console.log('User form first page', User)
+      console.log('User form first page', User);
       const requestData: NotificationRequest = {
         endpoint: User.notifKey.url,
         p256dh: User.notifKey.p256dh,
@@ -73,7 +71,7 @@ export default function Page() {
   }, []); // Empty dependency
 
   useEffect(() => {
-    console.log('Here at use effect', User, isLoading)
+    console.log('Here at use effect', User, isLoading);
     if (!isLoading && User) {
       console.log('User:', User, User.fullName);
       // Validate and set fields
@@ -162,7 +160,6 @@ export default function Page() {
           />
         </div>
       </div>
-
       <div className="flex justify-center">
         <SideNav />
       </div>
