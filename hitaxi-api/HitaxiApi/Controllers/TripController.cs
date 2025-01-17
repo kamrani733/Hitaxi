@@ -44,12 +44,13 @@ namespace HitaxiApi.Controllers
             
             // Get all trip responses (including promos) for the user
             var trips = await _tripService.GetUserTripsAsync(userId);
-            
+            var response = trips.ToList();
+
             // If no trips are found, return an empty list
             if (trips == null || !trips.Any())
                 return Ok(new { Message = "User has not any trip." });
 
-            return Ok(trips);
+            return Ok(response);
         }
 
        [HttpGet("trip-quests")]
@@ -62,12 +63,13 @@ namespace HitaxiApi.Controllers
             
             // Get all trip responses (including promos) for the user
             var trips= await _tripService.GetDriverTripQuestsAsync(userId);
-            
+            var response = trips.ToList();
+
             // If no trips are found, return an empty list
             if (trips == null || !trips.Any())
                 return Ok(new List<TripResponse>());
 
-            return Ok(trips);
+            return Ok(response);
         }
         
         [Authorize(Roles = "Driver")]
@@ -81,12 +83,12 @@ namespace HitaxiApi.Controllers
             
             // Get all trip responses (including promos) for the user
             var trip= await _tripService.AcceptTripQuest(tripId, userId);
-            
-            // If no trips are found, return an empty list
             if (trip == null)
                 return BadRequest(new { Message = "Failed to accept trip quest." });
 
-            return Ok(trip);
+            var response = TripResponse.MapToDto(trip);  
+
+            return Ok(response);
         }
 
         // Create a new trip

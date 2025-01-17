@@ -28,7 +28,7 @@ namespace HitaxiApi.DTOs.Responses
                 DropOffId = trip.DropOffId,
                 PickupId = trip.PickupId,
                 CarId = trip.Car != null ? trip.Car.Id : "",
-                DriverId = trip.DriverId,
+                DriverId = trip.DriverId ?? string.Empty,
                 UserId = trip.UserId,
                 FinalCost = trip.FinalCost,
                 TotalCost = trip.TotalCost,

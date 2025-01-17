@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace HitaxiApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250116110432_MakeTripIdNullable")]
-    partial class MakeTripIdNullable
+    [Migration("20250117003559_LocationNullAndTripStatus")]
+    partial class LocationNullAndTripStatus
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

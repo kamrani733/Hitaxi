@@ -136,6 +136,25 @@ namespace HitaxiApi.Repositories
             return false;
         }
 
+        public async Task InvalidateAcceptedQuestsAsync(string tripId)
+        {
+            // Fetch and invalidate quests for the given tripId
+            if (_context.TripQuests == null)
+                throw new InvalidOperationException("TripQuests set cannot be null.");
+
+            var quests = await _context.TripQuests
+                .Where(q => q.TripId == tripId && q.QuestStatus == QuestStatus.Valid)
+                .ToListAsync();
+
+            foreach (var quest in quests)
+            {
+                quest.QuestStatus = QuestStatus.NotValid;
+            }
+
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Invalidated quests for tripId: {TripId}", tripId);
+        }
+
         private async Task CheckDriverEligibility(User driver, Address userLocation, string tripId, HashSet<string> sentRequests)
         {
             
@@ -184,14 +203,17 @@ namespace HitaxiApi.Repositories
         }
 
         public async Task CleanupOldRequestsAsync()
-            {
-                var outdatedTrips = await _context.Trips
-                    .Where(t => t.Status == TripStatus.NotFoundDriver)
-                    .ToListAsync();
+        {
+            if (_context.Trips == null)
+                throw new InvalidOperationException("Trips set cannot be null.");
 
-                _context.Trips.RemoveRange(outdatedTrips);
-                await _context.SaveChangesAsync();
-            }
+            var outdatedTrips = await _context.Trips
+                .Where(t => t.Status == TripStatus.NotFoundDriver || t.Status == TripStatus.Pending)
+                .ToListAsync();
+
+            _context.Trips.RemoveRange(outdatedTrips);
+            await _context.SaveChangesAsync();
+        }
         private double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
         private double CalculateDistance(double lat1, double lon1, double lat2, double lon2)
             {
@@ -293,7 +315,7 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Trips == null)
               throw new InvalidOperationException("Trips set cannot be null.");
-
+            await CleanupOldRequestsAsync();
             _context.Trips.Add(trip);
             await _context.SaveChangesAsync();
             return trip;

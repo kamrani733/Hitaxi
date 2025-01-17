@@ -5,7 +5,7 @@
 namespace HitaxiApi.Migrations
 {
     /// <inheritdoc />
-    public partial class MakeTripIdNullable : Migration
+    public partial class LocationNullAndTripStatus : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
