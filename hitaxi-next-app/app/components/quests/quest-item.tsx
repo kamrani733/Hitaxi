@@ -1,0 +1,116 @@
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+
+// icons:
+import ArrowIcon from '@/public/svg/quest/arrow.svg';
+import FromIcon from '@/public/svg/quest/from.svg';
+import ToIcon from '@/public/svg/quest/to.svg';
+import MapIcon from '@/public/svg/quest/map.svg';
+import LocationIcon from '@/public/svg/quest/location.svg';
+import PriceIcon from '@/public/svg/quest/price.svg';
+import TimeIcon from '@/public/svg/quest/time.svg';
+import DashedIcon from '@/public/svg/quest/dashed-border.svg';
+import CustomBT from '../common/Button/Custom-BT';
+
+type Props = {
+  ItemObj: any;
+  type: 'active' | 'completed' | 'cancelled';
+};
+
+export default function QuestItem({ ItemObj, type }: Props) {
+  const [isClose, setIsClose] = useState<boolean>(true);
+  const [maxHeight, setMaxHeight] = useState<number>(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setMaxHeight(contentRef.current.scrollHeight);
+    }
+  }, [isClose]);
+
+  const CloseHandler = () => {
+    setIsClose(!isClose);
+  };
+
+  return (
+    <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
+      <div className="flex justify-between items-center">
+        <div className="flex gap-[20px] items-center">
+          <Image
+            src={ItemObj.image == null ? '/img/friends/06.png' : ItemObj.image}
+            className="rounded-full"
+            width={60}
+            height={60}
+            alt="Client Image"
+          />
+          <p className="text-[18px] font-bold">{ItemObj.ClientName}</p>
+        </div>
+        <div
+          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
+        >
+          {type == 'active' && 'Available'}
+          {type == 'cancelled' && 'Cancelled'}
+          {type == 'completed' && 'Completed'}
+        </div>
+      </div>
+      <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200  rounded-full mt-4"></div>
+
+      <div
+        ref={contentRef}
+        className={`w-full overflow-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-4'} `}
+        style={{
+          maxHeight: isClose ? '0px' : `${maxHeight}px`,
+        }}
+      >
+        <div className="flex gap-5 justify-between text-[16px]  font-[600]">
+          <div className="flex items-center gap-[8px]">
+            <LocationIcon className="stroke-black dark:stroke-gray-300" />
+            <h3>{ItemObj.distance} km</h3>
+          </div>
+          <div className="flex items-center gap-[8px]">
+            <TimeIcon className="stroke-black dark:stroke-gray-300" />
+            <h3>{ItemObj.time}</h3>
+          </div>
+          <div className="flex items-center gap-[8px]">
+            <PriceIcon className="stroke-black dark:stroke-gray-300" />
+            <h3>${ItemObj.cost}</h3>
+          </div>
+        </div>
+        <div className="flex justify-between mt-4">
+          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
+          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.date}</h3>
+        </div>
+        <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
+        <div className="mt-4 flex gap-5">
+          <FromIcon />
+          <div className="felx flex-col gap-[6px]">
+            <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
+            <h3 className="dark:text-gray-300 text-gray-800 font-medium text-[14px]">Address Information Details</h3>
+          </div>
+        </div>
+        <DashedIcon className="ml-6" />
+        <div className="flex gap-5">
+          <ToIcon />
+          <div className="felx flex-col gap-[6px]">
+            <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
+            <h3 className="dark:text-gray-300 text-gray-800 font-medium text-[14px]">Address Information Details</h3>
+          </div>
+        </div>
+
+        {type == 'active' && (
+          <>
+            <MapIcon className="m-auto mt-5 min-w-0 cursor-pointer hover:scale-105 transition-all" />
+
+            <CustomBT title="Accept Quest" style={{ height: '32px' }} />
+          </>
+        )}
+      </div>
+
+      <div className="w-full h-[40px] cursor-pointer" onClick={CloseHandler}>
+        <ArrowIcon
+          className={`mt-4 m-auto cursor-pointer transition-all duration-700 transform ${isClose ? 'rotate-0' : 'rotate-180'} stroke-black dark:stroke-white`}
+        />
+      </div>
+    </div>
+  );
+}

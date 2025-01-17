@@ -9,6 +9,7 @@ namespace HitaxiApi.Models
         SearchingForDriver,
         NotFoundDriver,
         InProgress,
+        Started,
         Completed,
         Canceled
     }
