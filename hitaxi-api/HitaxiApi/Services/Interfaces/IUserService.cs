@@ -1,12 +1,16 @@
 using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
+using HitaxiApi.Models; // Assuming RefreshToken is defined in this namespace
 using HitaxiApi.DTOs.Requests;
-using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
+using HitaxiApi.Helper;
 
 public interface IUserService
 {
+    Task<RefreshToken?> GetRefreshToken(string refreshToken);
 
+    Task<string> GenerateRefreshToken(RefreshToken refreshToken);
+    Task RemoveRefreshToken(string token);
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetProfileByUserId(string userId);
     Task<DriverProfile?> CreateDriverProfile(CreateDirverProfileRequest request, ClaimsPrincipal userPrincipal);

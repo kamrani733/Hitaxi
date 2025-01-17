@@ -3,9 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using HitaxiApi.Models; // Adjust to the namespace where your User class is located
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-
 namespace HitaxiApi.Helper
 {
     public class JwtTokenService
@@ -13,12 +11,42 @@ namespace HitaxiApi.Helper
         private const string SecretKey = "SecretKey";
         private const string Issuer = "Issuer";
         private const string Audience = "Audience";
-        private const string TokenLifetimeMinutes = "TokenLifetimeMinutes";
+        private readonly IUserService _userService;
 
         private readonly UserManager<User> _userManager;
-        public JwtTokenService(UserManager<User> userManager)
+        public JwtTokenService(UserManager<User> userManager, IUserService userService
+)
         {
+            _userService = userService;
             _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
+        }
+
+        public async Task<string> GenerateRefreshTokenAsync(string userId, IConfiguration configuration)
+        {
+            var jwtSettings = configuration.GetSection("JwtSettings");
+
+            var refreshTokenLifetime = jwtSettings.GetValue<int>("RefreshTokenLifetimeMinutes", 1440);
+
+            var refreshToken = new RefreshToken
+            {
+                Token = Guid.NewGuid().ToString(), // Generate a unique token
+                UserId = userId,
+                Created = DateTime.UtcNow,
+                Expires = DateTime.UtcNow.AddMinutes(refreshTokenLifetime), // Set token expiry
+            };
+            return await _userService.GenerateRefreshToken(refreshToken);
+        }
+
+        public async Task<User?> ValidateRefreshTokenAsync(string refreshToken, IConfiguration configuration)
+        {
+            var refreshTokenEntity = await _userService.GetRefreshToken(refreshToken);
+
+            if (refreshTokenEntity == null || refreshTokenEntity.Expires < DateTime.UtcNow)
+            {
+                return null; // Token is invalid or expired
+            }
+            var user = await _userManager.FindByIdAsync(refreshTokenEntity.UserId);
+            return user;
         }
 
         public async Task<(string AccessToken, string RefreshToken)> GenerateJwtTokenAsync(User user, IConfiguration configuration)
@@ -78,16 +106,14 @@ namespace HitaxiApi.Helper
                 signingCredentials: creds
             );
 
-                var refreshToken = new JwtSecurityToken(
-                issuer: jwtSettings["Issuer"],
-                audience: jwtSettings["Audience"],
-                claims: [new Claim(JwtRegisteredClaimNames.Sub, user.Id)],
-                expires: DateTime.UtcNow.AddMinutes(refreshTokenLifetime),
-                signingCredentials: creds
+            var refreshToken = await GenerateRefreshTokenAsync(user.Id, configuration);
+
+
+            return (
+                AccessToken: new JwtSecurityTokenHandler().WriteToken(accessToken),
+                RefreshToken: refreshToken
             );
-        return (
-            AccessToken: new JwtSecurityTokenHandler().WriteToken(accessToken),
-            RefreshToken: new JwtSecurityTokenHandler().WriteToken(refreshToken)
-        );        }
+        }
     }
+
 }
