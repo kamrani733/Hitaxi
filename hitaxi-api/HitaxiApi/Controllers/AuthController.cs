@@ -119,7 +119,6 @@ namespace HitaxiApi.Controllers
                 // Remove the old refresh token from the database
                 await _userService.RemoveRefreshToken(refreshToken);
 
-
                 // Generate new tokens
                 var (newAccessToken, newRefreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
 
