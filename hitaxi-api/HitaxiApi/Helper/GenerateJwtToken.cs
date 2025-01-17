@@ -21,14 +21,15 @@ namespace HitaxiApi.Helper
             _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
         }
 
-        public async Task<string> GenerateJwtTokenAsync(User user, IConfiguration configuration)
+        public async Task<(string AccessToken, string RefreshToken)> GenerateJwtTokenAsync(User user, IConfiguration configuration)
         {
             if (user == null)
                 throw new ArgumentNullException(nameof(user));
 
             var jwtSettings = configuration.GetSection("JwtSettings");
             var secretKey = jwtSettings.GetValue<string>(SecretKey);
-            var tokenLifetimeMinutes = jwtSettings.GetValue<int>("ExpiresInMinutes", 60); // Default 30 minutes
+            var accessTokenLifetime = jwtSettings.GetValue<int>("AccessTokenLifetimeMinutes", 15);
+            var refreshTokenLifetime = jwtSettings.GetValue<int>("RefreshTokenLifetimeMinutes", 1440);
 
             if (string.IsNullOrEmpty(secretKey))
             {
@@ -58,7 +59,7 @@ namespace HitaxiApi.Helper
                 ),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             };
-                        // Remove "User" role if other roles are present
+            // Claims for Access Token
             if (userRoles.Count > 1 && userRoles.Contains("User"))
             {
                 userRoles.Remove("User");
@@ -69,15 +70,24 @@ namespace HitaxiApi.Helper
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var token = new JwtSecurityToken(
+            var accessToken = new JwtSecurityToken(
                 issuer: jwtSettings[Issuer],
                 audience: jwtSettings[Audience],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(tokenLifetimeMinutes),
+                expires: DateTime.UtcNow.AddMinutes(accessTokenLifetime),
                 signingCredentials: creds
             );
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
+                var refreshToken = new JwtSecurityToken(
+                issuer: jwtSettings["Issuer"],
+                audience: jwtSettings["Audience"],
+                claims: [new Claim(JwtRegisteredClaimNames.Sub, user.Id)],
+                expires: DateTime.UtcNow.AddMinutes(refreshTokenLifetime),
+                signingCredentials: creds
+            );
+        return (
+            AccessToken: new JwtSecurityTokenHandler().WriteToken(accessToken),
+            RefreshToken: new JwtSecurityTokenHandler().WriteToken(refreshToken)
+        );        }
     }
 }
