@@ -1,5 +1,6 @@
 export const ApiRoutes = {
   login: '/auth/login',
+  refreshToken: '/auth/refresh-token',
   register: '/auth/register',
   getUser: '/auth/user',
   editProfile: '/user/edit-profile',
