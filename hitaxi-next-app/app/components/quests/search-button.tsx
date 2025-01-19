@@ -3,13 +3,17 @@ import { useEffect, useState } from 'react';
 import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useSendLocation } from '@/app/hooks/useSendLocation';
+import { useGetQuests } from '@/app/hooks/useGetQuests';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function SearchButton() {
+  const queryClient = useQueryClient();
   const [lat, setLat] = useState<number | undefined>();
   const [lng, setLng] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
   const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const { mutate: SendLocation, data, isPending } = useSendLocation();
+  const { Quests } = useGetQuests();
 
   const handleSearchQuest = () => {
     setLoading(true);
@@ -18,7 +22,6 @@ export default function SearchButton() {
       setLng(position.coords.longitude);
     });
     setTimeout(() => {
-      lat == null && toast.error('Please Access the Location And Check your Connection');
       setLoading(false);
       /* setTimeout(() => {
         window.location.reload();
@@ -30,11 +33,12 @@ export default function SearchButton() {
     setLat(undefined);
     setLng(undefined);
     setIsRefetchEnabled(false);
-    toast.success('Now you or Offline');
+    toast("Now you're Offline", { duration: 1500 });
   };
 
   useEffect(() => {
     if (lat) {
+      toast.success("Now you're Online", { duration: 1500 });
       setLoading(false);
       setIsRefetchEnabled(true);
     }
@@ -46,6 +50,7 @@ export default function SearchButton() {
     if (isRefetchEnabled) {
       intervalId = window.setInterval(async () => {
         SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
+        queryClient.invalidateQueries({ queryKey: ['Quests'] });
       }, 5000);
     }
 
