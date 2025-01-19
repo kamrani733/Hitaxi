@@ -5,11 +5,14 @@ import { useAssignPromo } from '@/app/hooks/useAssignPromo';
 import { useCreateTrip } from '@/app/hooks/useCreateTrip';
 import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
+import useGetTripById from '@/app/hooks/useGetTripById';
 import { RootState } from '@/app/lib/store';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 
 export default function TripConnectionScripts() {
+  const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const [pickupId, setPickupId] = useState<string>();
   const [dropOffId, setDropOffId] = useState<string>();
@@ -19,6 +22,8 @@ export default function TripConnectionScripts() {
   const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
   const { mutate: CreateTrip, isPending: isCreatingTrip, data: TripData } = useCreateTrip();
   const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
+  const [isWaitingForDriver, setIsWaitingForDriver] = useState(false);
+  const { Trip } = useGetTripById(TripData ? TripData.data.id : '00');
 
   // 1 - Getting Addresses Id From Createing them:
   const CreateAddresses = async () => {
@@ -49,7 +54,7 @@ export default function TripConnectionScripts() {
     }
   }, [dropOffId, pickupId]);
 
-  // 3 - Adding Promo To Trip:
+  // 3 - Adding Promo and Car To Trip:
   const AssignPromosOperation = () => {
     if (TripData) {
       console.log(`setp 2 completed with ${TripData.data.id} Trip Id`);
@@ -77,12 +82,12 @@ export default function TripConnectionScripts() {
       });
     }
   };
-
   useEffect(() => {
     AssignPromosOperation();
     AssignCarOperation();
   }, [TripData]);
 
+  // 4 - Setting Trip to Searching for driver
   useEffect(() => {
     if (TripData && !isAddingCar) {
       console.log('Step final, change trip status');
@@ -96,8 +101,18 @@ export default function TripConnectionScripts() {
         },
         tripId: TripData.data.id,
       });
+      setIsWaitingForDriver(true);
     }
   }, [isAddingCar]);
+
+  // 5 - Waiting for Driver:
+  useEffect(() => {
+    if (isWaitingForDriver) {
+      setInterval(() => {
+        queryClient.invalidateQueries({ queryKey: ['Trip', TripData?.data.id] });
+      }, 5000);
+    }
+  }, [isWaitingForDriver]);
 
   return null;
 }
