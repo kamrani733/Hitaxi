@@ -5,7 +5,9 @@ import { profileToTrip } from '../core/types/promo.type';
 export function useAssignPromo() {
   const { mutate, isPending, data } = useMutation({
     mutationFn: (PromoObj: profileToTrip) => AssignPromo(PromoObj),
-    onSuccess: () => {},
+    onSuccess: () => {
+      console.log('Promo added successfully');
+    },
     onError: (error) => {
       throw error;
     },

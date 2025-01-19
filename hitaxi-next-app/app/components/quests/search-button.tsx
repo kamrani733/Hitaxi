@@ -2,18 +2,7 @@ import { Spinner } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
 import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
-import QuestItem from './quest-item';
 import { useSendLocation } from '@/app/hooks/useSendLocation';
-
-const ItemObj = {
-  id: '1',
-  image: null,
-  ClientName: 'Daniel Austin',
-  distance: 4.5,
-  time: '4 mins',
-  cost: '7.00',
-  date: 'Dec 20, 2024 | 10:00 AM',
-};
 
 export default function SearchButton() {
   const [lat, setLat] = useState<number | undefined>();
@@ -61,7 +50,7 @@ export default function SearchButton() {
     }
 
     return () => clearInterval(intervalId);
-  }, [isRefetchEnabled]);
+  }, [isRefetchEnabled, lat, lng, SendLocation]);
 
   useEffect(() => {
     console.log('SendLocation Data:', data);

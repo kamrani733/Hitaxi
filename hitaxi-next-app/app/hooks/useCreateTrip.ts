@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { TripType } from '../core/types/trip.type';
 import { CreateTrip } from '../core/services/api/create-trip';
 
 export function useCreateTrip() {

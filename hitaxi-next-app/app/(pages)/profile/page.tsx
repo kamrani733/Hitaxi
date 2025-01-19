@@ -92,7 +92,6 @@ export default function Page() {
   return (
     <div className="mb-[90px]">
       <Navbar title={/* t('profile') */ 'Profile'} hasChildNode={false} moreOptionEnable />
-
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
           <Spinner className="h-[200px]" />
