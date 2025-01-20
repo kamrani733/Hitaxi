@@ -64,10 +64,13 @@ namespace HitaxiApi.Controllers
 
             if (result.Succeeded)
             {
+                var userResponse = UserResponse.MapToDto(user);
                 // Assign the appropriate role(s) based on the registration flags
                 if (model.IsDriver)
                 {
                     await _userManager.AddToRoleAsync(user, "Driver");
+                    userResponse.IsDriver = true;
+
                 }
 
                 else if (model.IsCustomerService)
@@ -81,7 +84,6 @@ namespace HitaxiApi.Controllers
                 }
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
-
                 var cookieOptions = new CookieOptions
                     {
                         HttpOnly = true,
@@ -176,7 +178,7 @@ namespace HitaxiApi.Controllers
             Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
 
             return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
-    
+ 
             }
 
         [HttpPost("logout")]

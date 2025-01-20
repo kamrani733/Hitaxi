@@ -4,12 +4,9 @@ import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
 import ImageSection from '@/app/components/profile/image-section';
 import SettingItem from '@/app/components/profile/setting-item';
-//icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
 
-//data:
 import { settingOptions } from '@/app/core/constants/setting-options';
-import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
@@ -19,19 +16,19 @@ import { removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification-api';
+import LogOut from '@/app/core/utils/LogOut';
 // import { useTranslations } from 'next-intl';
 
 export default function Page() {
   const router = useRouter();
-  const { logout } = useAuth();
   const { User, isLoading, isError, error } = useGetUser();
   const [openMobileModal, setOpenMobileModal] = useState<boolean>(false);
   const [fullName, setFullName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
-
   const [notificationStatus, setNotificationStatus] = useState('');
+
   const handleSendNotification = async () => {
     if (User) {
       console.log('User form first page', User);
@@ -80,15 +77,8 @@ export default function Page() {
   }, [isLoading, User]);
 
   const handleLogout = async () => {
-    try {
-      // Log out the user
-      await logout();
-      // Clear the token from localStorage
-      removeItem('token');
-      router.push('/login');
-    } catch (error) {
-      console.error('Logout failed:', error);
-    }
+    LogOut();
+    router.push('login');
   };
 
   // const t = useTranslations('profilePage');
@@ -101,8 +91,7 @@ export default function Page() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar title={/* t('profile') */ 'profile'} hasChildNode={false} moreOptionEnable />
-
+      <Navbar title={/* t('profile') */ 'Profile'} hasChildNode={false} moreOptionEnable />
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
           <Spinner className="h-[200px]" />
