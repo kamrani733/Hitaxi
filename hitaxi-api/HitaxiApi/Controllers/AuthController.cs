@@ -57,10 +57,13 @@ namespace HitaxiApi.Controllers
 
             if (result.Succeeded)
             {
+                var userResponse = UserResponse.MapToDto(user);
                 // Assign the appropriate role(s) based on the registration flags
                 if (model.IsDriver)
                 {
                     await _userManager.AddToRoleAsync(user, "Driver");
+                    userResponse.IsDriver = true;
+
                 }
 
                 else if (model.IsCustomerService)
@@ -74,7 +77,7 @@ namespace HitaxiApi.Controllers
                 }
 
                 var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
-                return Ok(new { token=token.Result, user = UserResponse.MapToDto(user) });
+                return Ok(new { token=token.Result, user = userResponse });
             }
 
             foreach (var error in result.Errors)
@@ -105,9 +108,15 @@ namespace HitaxiApi.Controllers
                 return Unauthorized("Invalid login attempt.");
             }
 
+            var roles = await _userManager.GetRolesAsync(user);
+            // Determine if the user is a driver (you can implement your logic for this)
+            var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
+
+             // Map user details to DTO, passing roles and IsDriver flag separately
+            var userResponse = UserResponse.MapToDto(user);
+            userResponse.IsDriver = isDriver;
             // Generate JWT token
             var token = _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
-            var userResponse = UserResponse.MapToDto(user);
             return Ok(new 
                 { 
                     token = token.Result, 
