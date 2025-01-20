@@ -1,4 +1,5 @@
 ﻿// User.cs
+using HitaxiApi.Helper;
 using Microsoft.AspNetCore.Identity;
 
 namespace HitaxiApi.Models
@@ -12,6 +13,8 @@ namespace HitaxiApi.Models
 
     public class User : IdentityUser
     {
+        public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
+
         public NotifKey NotifKey { get; set; } = new NotifKey(); // Owned complex type
 
         public override string? Email { get; set; }

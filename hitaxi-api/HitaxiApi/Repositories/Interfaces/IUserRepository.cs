@@ -1,9 +1,15 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Helper;
 using HitaxiApi.Models;
 
 public interface IUserRepository
 {
+
+    Task<RefreshToken?> GetRefreshToken(string refreshToken);
+    Task<string> GenerateRefreshToken(RefreshToken refreshToken);
+    Task RemoveRefreshToken(string token);
+
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetDriverProfileByUserId(string userId);
     Task<bool> UpdateHeartbeat(User user);
