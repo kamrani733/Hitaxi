@@ -2,9 +2,12 @@
 
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Models.Dtos;
 
 public interface IAddressService
 {
+    Task<City> CreateCity(AddCityRequest city);
+
     Task<Address?> CreateAddress(
         string userId,
         CreateAddressRequest request

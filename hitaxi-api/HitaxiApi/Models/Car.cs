@@ -5,10 +5,16 @@ namespace HitaxiApi.Models
 {
   public enum CarType
     {
-        Bike,
         Standard,
-        Premium,
-
+        Comfort,
+        Business,
+        Minibus,
+    }
+      public enum WeatherType
+    {
+        Normal,
+        Rainy,
+        Snowy,
     }
     public class Car
     {
@@ -17,6 +23,8 @@ namespace HitaxiApi.Models
 
         [Required(ErrorMessage = "TripId is required.")]
         public string TripId { get; set; } = string.Empty;
+
+        public WeatherType WeatherType { get; set; } = WeatherType.Normal;
 
         [ForeignKey(nameof(TripId))]
         public virtual Trip Trip { get; set; } = null!;

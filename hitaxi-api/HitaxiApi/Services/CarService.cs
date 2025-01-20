@@ -21,7 +21,8 @@ namespace HitaxiApi.Services
             var car = new Car
             {
                 TripId = request.TripId,
-                CarType = request.Type
+                CarType = request.Type,
+                WeatherType = request.WeatherType
             };
 
             return await _carRepository.AddCarToTripAsync(car, request.TripId);

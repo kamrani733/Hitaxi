@@ -90,6 +90,9 @@ namespace HitaxiApi.Repositories
                 foreach (var driver in drivers)
                 {
                     // Ensure no duplicate TripQuests for this tripId and driver
+                    if (scopedContext.TripQuests == null)
+                        throw new InvalidOperationException("TripQuests set cannot be null.");
+
                     var existingQuest = await scopedContext.TripQuests
                         .FirstOrDefaultAsync(q => q.TripId == tripId && q.DriverId == driver.Id);
 
@@ -178,9 +181,7 @@ namespace HitaxiApi.Repositories
             var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp => dp.UserId == driver.Id);
             var subscriptionRadius = driverProfile?.DriverSubscription switch
             {
-                DriverSubscription.Primary => 5.0,
-                DriverSubscription.Advanced => 10.0,
-                DriverSubscription.Professional => 20.0,
+                DriverSubscription.OneDay => 10.0,
                 _ => 0.0
             };
 

@@ -32,6 +32,7 @@ namespace HitaxiApi.Data
         public DbSet<DriverProfile>? DriverProfiles { get; set; }
         public DbSet<Location>? Locations { get; set; }
         public DbSet<Vehicle>? Vehicles { get; set; }
+        public DbSet<City>? Cities { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

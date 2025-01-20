@@ -11,9 +11,12 @@ namespace HitaxiApi.Models
     }
     public enum DriverSubscription
     {
-        Primary,
-        Advanced,
-        Professional
+        NotSubscribed,
+        OneDay,
+        ThreeDays,
+        SevenDays,
+        FourteenDays,
+        Monthly,
     }
 
     public class DriverProfile
@@ -23,7 +26,7 @@ namespace HitaxiApi.Models
         [Required]
         public string LicenseNo { get; set; } = string.Empty;
 
-        public DriverSubscription DriverSubscription { get; set; } = DriverSubscription.Primary;
+        public DriverSubscription DriverSubscription { get; set; } = DriverSubscription.OneDay;
 
         public DriverStatus Status { get; set; } = DriverStatus.Active;
 

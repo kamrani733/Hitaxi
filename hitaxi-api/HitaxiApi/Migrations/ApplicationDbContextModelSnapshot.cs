@@ -114,6 +114,9 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("WeatherType")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TripId")
@@ -170,6 +173,40 @@ namespace HitaxiApi.Migrations
                     b.HasIndex("PaymentMethodId");
 
                     b.ToTable("Cards");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.City", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BoundingBox")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("GeoJson")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Lat")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Lon")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.Conversation", b =>

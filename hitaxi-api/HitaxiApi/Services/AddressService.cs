@@ -1,5 +1,7 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Models.Dtos;
+using Newtonsoft.Json;
 
 public class AddressService : IAddressService
 {
@@ -89,5 +91,19 @@ public class AddressService : IAddressService
     public async Task<bool> DeleteAddress(string addressId)
     {
         return await _addressRepository.SoftDeleteAddress(addressId);
+    }
+
+    public Task<City> CreateCity(AddCityRequest request)
+    {
+        var city = new City
+        {
+            Name = request.Name,
+            DisplayName = request.DisplayName,
+            Lat = request.Lat,
+            Lon = request.Lon,
+            BoundingBox = request.BoundingBox,
+            GeoJson = JsonConvert.SerializeObject(request.GeoJson) // Store GeoJSON as a JSON string
+        };
+        return _addressRepository.AddCityAsync(city);
     }
 }

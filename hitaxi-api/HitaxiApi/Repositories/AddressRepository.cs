@@ -3,6 +3,7 @@ using HitaxiApi.Data;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 public class AddressRepository : IAddressRepository
 {
@@ -214,4 +215,14 @@ public class AddressRepository : IAddressRepository
         return true;
     }
 
+    public async Task<City> AddCityAsync(City city)
+    {
+        if (_context.Cities == null)
+                    throw new InvalidOperationException("Cities is not initialized.");
+        if (city == null)
+            throw new ArgumentNullException(nameof(city));
+        _context.Cities.Add(city);
+        await _context.SaveChangesAsync();
+        return city;
+    }
 }

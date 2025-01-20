@@ -7,6 +7,7 @@ public interface IAddressRepository
     Task<Address?> CreateAddress(
         Address address
     );
+    Task<City> AddCityAsync(City city);
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);

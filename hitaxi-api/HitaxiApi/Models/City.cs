@@ -1,0 +1,17 @@
+namespace HitaxiApi.Models
+{
+   public class GeoJson
+    {
+        public required List<List<List<double>>> Coordinates { get; set; } // Coordinates of the polygon
+    }
+    public class City
+    {
+        public int Id { get; set; }
+        public required string Name { get; set; }
+        public string? DisplayName { get; set; }
+        public string? Lat { get; set; }
+        public string? Lon { get; set; }
+        public required List<string> BoundingBox { get; set; }
+        public required string GeoJson { get; set; } // You could store the GeoJSON as a string or in a more structured format
+    }
+}

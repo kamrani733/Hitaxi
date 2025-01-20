@@ -6,5 +6,7 @@ namespace HitaxiApi.DTOs.Requests
     {
         public CarType Type { get; set; } = CarType.Standard;
         public required string  TripId { get; set; }
+
+        public WeatherType WeatherType { get; set; } = WeatherType.Normal;
     }
 }
