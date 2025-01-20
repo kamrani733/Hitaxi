@@ -3,9 +3,10 @@
 // Icons
 import LocationIcon from '@/public/svg/address/location-icon.svg';
 import { useDisclosure } from '@nextui-org/react';
-import DeleteModal from './delete-modal';
+import DeleteModal from '../common/modal/delete-modal';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
+import { useDeleteAddress } from '@/app/hooks/useDeleteAddress';
 
 export const AddressItem = ({
   title,
@@ -30,13 +31,16 @@ export const AddressItem = ({
     setIsDropOpen(!isDropOpen);
   };
 
+  const { mutate, isPending } = useDeleteAddress();
+  function DeleteHandler(onClose: () => void) {
+    mutate({ AddressId: AddressId });
+    isPending === false && onClose();
+  }
+
   // Handle clicks outside the dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropOpen(false);
       }
     };
@@ -54,9 +58,7 @@ export const AddressItem = ({
           <LocationIcon className="absolute " />
           <div className="flex flex-col gap-[6px] ml-[70px]">
             <h3 className="text-[18px] font-[700]">{title}</h3>
-            <span className=" dark:text-[#E0E0E0] text-[#616161] text-[14px] font-[500]">
-              {description}
-            </span>
+            <span className=" dark:text-[#E0E0E0] text-[#616161] text-[14px] font-[500]">{description}</span>
           </div>
         </div>
 
@@ -120,12 +122,7 @@ export const AddressItem = ({
         <span className="w-full h-0 border border-[#EEEEEE]  dark:border-[#35383F] block rounded-full"></span>
       ) : null}
 
-      <DeleteModal
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        Id={AddressId}
-        Title={title}
-      />
+      <DeleteModal DeleteHandler={DeleteHandler} isOpen={isOpen} onOpenChange={onOpenChange} Title={title} />
     </>
   );
 };

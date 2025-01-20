@@ -4,7 +4,10 @@ import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
 import ImageSection from '@/app/components/profile/image-section';
 import SettingItem from '@/app/components/profile/setting-item';
+
+// icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
+import VehicleIcon from '@/public/svg/vehicle/car.svg';
 
 import { settingOptions } from '@/app/core/constants/setting-options';
 import { useRouter } from 'next/navigation';
@@ -12,7 +15,7 @@ import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/hooks/useUser';
 import { Spinner } from '@nextui-org/react';
-import { removeItem } from '@/app/core/utils/storage.service';
+import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification-api';
@@ -107,6 +110,19 @@ export default function Page() {
           {settingOptions.map((item, index) =>
             item.type === 'logout' ? (
               <SettingItem key={index} OptionObj={item} onClick={() => handleLogout()} />
+            ) : index == 1 && getItem('isDriver') ? (
+              <>
+                <SettingItem
+                  key={index + 100}
+                  OptionObj={{
+                    label: 'My Vehicles',
+                    icon: <VehicleIcon className="dark:stroke-white stroke-black mr-1" />,
+                    hideArrowIcon: true,
+                    href: '/profile/vehicle',
+                  }}
+                />
+                <SettingItem key={index} OptionObj={item} />
+              </>
             ) : (
               <SettingItem key={index} OptionObj={item} />
             )
