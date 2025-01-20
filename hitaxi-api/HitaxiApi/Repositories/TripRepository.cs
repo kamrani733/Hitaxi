@@ -315,7 +315,6 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Trips == null)
               throw new InvalidOperationException("Trips set cannot be null.");
-            await CleanupOldRequestsAsync();
             _context.Trips.Add(trip);
             await _context.SaveChangesAsync();
             return trip;
