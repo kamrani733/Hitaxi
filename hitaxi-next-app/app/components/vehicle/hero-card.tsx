@@ -9,7 +9,7 @@ export default function HeroCard({
   Detail?: { carName: string | null; type: string | null; plate: string | null };
 }) {
   return (
-    <div className="w-full h-[170px] bg-dark3 rounded-[26px] p-[31px] overflow-scroll">
+    <div className="w-full h-[170px] dark:bg-dark3 bg-[#FAFAFA] shadow-sm rounded-[26px] p-[31px] overflow-scroll">
       <div className="flex flex-col gap-5">
         <h1 className="text-[24px] font-bold text-[#cecccc] text-center">
           {Detail?.plate ? Detail.carName : '.................'}
