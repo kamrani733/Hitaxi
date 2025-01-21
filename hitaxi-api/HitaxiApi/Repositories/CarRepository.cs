@@ -1,7 +1,9 @@
+using System.Globalization;
 using HitaxiApi.Data;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
+using NetTopologySuite.IO;
 
 namespace HitaxiApi.Repositories
 {
@@ -35,19 +37,21 @@ namespace HitaxiApi.Repositories
             throw new InvalidOperationException("Trip not found.");
         if (trip.Car != null)
             throw new InvalidOperationException("Trip already has a car assigned.");
-
-            // Check if within city
-            var isWithinCity = false;
+        if (_context.Cities == null)
+            throw new InvalidOperationException("Cities set cannot be null.");
+        
+        var city = await _context.Cities.FirstOrDefaultAsync(c => c.Name == "Lviv");
+        if (city == null)
+            throw new InvalidOperationException("City not found.");
+        // Check if pickup address is within city
+        var isWithinCity = AreAddressesWithinCity(trip.PickupAddress, trip.DropOffAddress, city.GeoJson);
 
         // Convert trip time to Kyiv timezone
-        var tripTime = TimeZoneInfo.ConvertTimeFromUtc(trip.CreatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv"));
+        var tripTime = TimeZoneInfo.ConvertTimeFromUtc(trip.CreatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev"));
         var isPeakHour = IsPeakHour(tripTime);
 
         // Calculate price
-        var distance = CalculateDistance(
-            double.Parse(trip.PickupAddress.Lat), double.Parse(trip.PickupAddress.Lng),
-            double.Parse(trip.DropOffAddress.Lat), double.Parse(trip.DropOffAddress.Lng));
-        
+        var distance = trip.Distance;
         var isWeatherConditionBad = car.WeatherType == WeatherType.Rainy || car.WeatherType == WeatherType.Snowy;
         var isHighDemand = false; // Placeholder since demand calculation is not implemented
         
@@ -71,7 +75,27 @@ namespace HitaxiApi.Repositories
         return car;
     }
 
-    private double CalculatePrice(double distance, CarType carType, bool isWithinCity, bool isPeakHour, bool isWeatherConditionBad, bool isHighDemand)
+    private bool AreAddressesWithinCity(Address pickup, Address dropOff, string geoJson)
+    {
+        var geometryFactory = new GeometryFactory();
+        var reader = new GeoJsonReader();
+        var cityPolygon = reader.Read<Polygon>(geoJson);
+
+        var pickupPoint = geometryFactory.CreatePoint(new Coordinate(
+            double.Parse(pickup.Lng, CultureInfo.InvariantCulture), 
+            double.Parse(pickup.Lat, CultureInfo.InvariantCulture)
+        ));
+        
+        var dropOffPoint = geometryFactory.CreatePoint(new Coordinate(
+            double.Parse(dropOff.Lng, CultureInfo.InvariantCulture), 
+            double.Parse(dropOff.Lat, CultureInfo.InvariantCulture)
+        ));
+        var bufferedPolygon = cityPolygon.Buffer(0.01); // Increased buffer size more
+        var isPickupInsideWithoutBuffer = bufferedPolygon.Contains(pickupPoint);
+        var isDropOffInsideWithoutBuffer = bufferedPolygon.Contains(dropOffPoint);
+        return isPickupInsideWithoutBuffer && isDropOffInsideWithoutBuffer;
+    }
+    public double CalculatePrice(decimal distance, CarType carType, bool isWithinCity, bool isPeakHour, bool isWeatherConditionBad, bool isHighDemand)
     {
         double baseFare, ratePerKm;
 
@@ -99,7 +123,7 @@ namespace HitaxiApi.Repositories
         }
 
         // Calculate base price
-        double price = baseFare + (ratePerKm * distance);
+        double price = baseFare + (ratePerKm * (double)distance);
 
         // Apply multipliers
         double multiplier = 1.0;
@@ -113,19 +137,6 @@ namespace HitaxiApi.Repositories
         // Apply final multiplier
         return price * multiplier;
     }
-
-    private double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
-    private double CalculateDistance(double lat1, double lon1, double lat2, double lon2)
-        {
-            const double R = 6371; // Radius of Earth in kilometers
-            var dLat = DegreesToRadians(lat2 - lat1);
-            var dLon = DegreesToRadians(lon2 - lon1);
-            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                    Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
-                    Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
-            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-            return R * c;
-        }
     public async Task<Car?> GetCarByTripIdAsync(string id)
     {
         if (_context.Cars == null)
