@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Helper;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authorization;
-using System;
+
 public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
@@ -24,6 +24,20 @@ public class UserService : IUserService
         var user = await _userManager.GetUserAsync(userPrincipal);
         return user?.Id ?? throw new InvalidOperationException("User not found.");
     }
+    public async Task RemoveRefreshToken(string token){
+        await _userRepository.RemoveRefreshToken(token);
+    }
+
+    public async Task<RefreshToken?> GetRefreshToken(string refreshToken){
+        return await _userRepository.GetRefreshToken(refreshToken);
+    }
+
+    public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
+    {
+        return await _userRepository.GenerateRefreshToken(refreshToken);
+
+    }
+
 
     public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {

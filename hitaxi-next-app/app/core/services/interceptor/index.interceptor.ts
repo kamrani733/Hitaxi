@@ -1,73 +1,59 @@
-import axios, {
-  AxiosInstance,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
-} from 'axios';
-import Router from 'next/router'; // Import Next.js Router
+import axios, { AxiosResponse } from 'axios';
+import { getItem, removeItem, setItem } from '../../utils/storage.service';
+import Router from 'next/router';
+import { ApiRoutes } from '../api-routs';
 
-// ** Core Imports
-import { getItem, removeItem } from '../../utils/storage.service';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
-const instance: AxiosInstance = axios.create({
+const instance = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true, // Required for cross-origin credentials
+  withCredentials: true, // Ensure cookies are sent with every request
 });
 
 instance.interceptors.response.use(
-  (response: AxiosResponse): AxiosResponse => {
-    return response;
+  (response: AxiosResponse) => {
+    return response; // If everything is okay, return the response
   },
-  (error) => {
-    try {
-      const errorStatus = error.response.status;
-      if (errorStatus === 401) {
-        removeItem('token');
-      }
-      const expectedError: boolean =
-        error.response &&
-        error.response.state >= 400 &&
-        error.response.status < 500;
-      if (!expectedError) {
-        try {
-          if (error.response.status === 401) {
-            removeItem('token');
-          } else {
-            // showToast("Something went wrong! try again", EToast.ERROR);
-          }
-        } catch (er) {
-          if (error.response.status === 401) {
-            removeItem('token');
-          } else {
-            // showToast("Something went wrong! try again", EToast.ERROR);
-          }
+  async (error) => {
+    const errorStatus = error.response ? error.response.status : null;
+
+    // Check for a 401 error
+    if (errorStatus === 401) {
+      try {
+        // Attempt to refresh the access token using the refresh token in the cookies
+        const response = await axios.post(ApiRoutes.refreshToken);
+
+        // If a new access token is returned, store it in local storage
+        if (response.data && response.data.token) {
+          setItem('token', response.data.token);
+
+          // Retry the original request with the new token
+          error.config.headers['Authorization'] = 'Bearer ' + response.data.token;
+          return axios(error.config);
         }
+      } catch (refreshError) {
+        // If the refresh request fails, remove tokens and redirect to login
+        removeItem('token');
+        Router.push('/login');
       }
-    } catch (er) {
-      //console.log(er);
     }
+
+    // Return error if unable to handle refresh
     return Promise.reject(error);
   }
 );
 
+// Request Interceptor to attach the token to each request
 instance.interceptors.request.use(
-  async (
-    config: InternalAxiosRequestConfig<any>
-  ): Promise<InternalAxiosRequestConfig> => {
-    if (config.headers) {
-      const token = getItem('token');
-
-      if (token) config.headers.Authorization = 'Bearer ' + token;
+  async (config) => {
+    const token = getItem('token');
+    if (token) {
+      config.headers['Authorization'] = 'Bearer ' + token;
     }
     return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
 );
 
-const methods = {
-  get: instance.get,
-  post: instance.post,
-  put: instance.put,
-  patch: instance.patch,
-  delete: instance.delete,
-};
-
-export default methods;
+export default instance;
