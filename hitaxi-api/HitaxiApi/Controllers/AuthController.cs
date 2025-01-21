@@ -1,4 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Oauth2.v2;
@@ -352,6 +352,7 @@ namespace HitaxiApi.Controllers
                 );
 
                 var userinfo = await service.Userinfo.Get().ExecuteAsync();
+                
                 var user = new User
                 {
                     Email = userinfo.Email,
@@ -361,12 +362,22 @@ namespace HitaxiApi.Controllers
                     ProfileImageUrl = userinfo.Picture,
                     GoogleId = userinfo.Id,
                 };
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+                var isProduction = _configuration.GetValue<string>("Environment") == "Production";
+
+                Response.Cookies.Append("RefreshToken", refreshToken, new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
+                });
 
                 var userFromDb = await _userManager.FindByEmailAsync(user.Email);
                 if (userFromDb != null)
                 {
                     await _signInManager.SignInAsync(userFromDb, false);
-                    return Ok(UserResponse.MapToDto(userFromDb));
+                    return Ok(new { token = accessToken, user = UserResponse.MapToDto(userFromDb) });
                 }
 
                 var createResult = await _userManager.CreateAsync(user);
@@ -390,7 +401,7 @@ namespace HitaxiApi.Controllers
                 }
 
                 await _signInManager.SignInAsync(user, false);
-                return Ok(user);
+                return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
             }
             catch (Exception ex)
             {

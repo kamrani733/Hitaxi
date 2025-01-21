@@ -2,13 +2,19 @@
 
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Models.Dtos;
 
 public interface IAddressService
 {
+    Task<City> CreateCity(AddCityRequest city);
+
     Task<Address?> CreateAddress(
         string userId,
         CreateAddressRequest request
     );
+    Task<bool> DeleteCity(string cityId);
+    Task<List<City>> GetAllCity();
+
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);

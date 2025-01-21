@@ -169,6 +169,7 @@ public class UserService : IUserService
             return null;
         var driverProfile = new DriverProfile
         {
+            DriverSubscription = request.Subscription,
             LicenseNo = request.LicenseNo,
             Status = request.Status,
             Rating = 0,

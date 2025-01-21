@@ -56,4 +56,12 @@ instance.interceptors.request.use(
   }
 );
 
-export default instance;
+const methods = {
+  get: instance.get,
+  post: instance.post,
+  put: instance.put,
+  patch: instance.patch,
+  delete: instance.delete,
+};
+
+export default methods;

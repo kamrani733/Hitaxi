@@ -1,4 +1,5 @@
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 
 
@@ -21,10 +22,16 @@ namespace HitaxiApi.Services
             var car = new Car
             {
                 TripId = request.TripId,
-                CarType = request.Type
+                CarType = request.Type,
+                WeatherType = request.WeatherType
             };
 
             return await _carRepository.AddCarToTripAsync(car, request.TripId);
+        }
+
+        public async Task<PriceResponse?> CheckCarPrices(CarPriceRequest request)
+        {
+            return await _carRepository.GetPrices(request.TripId);
         }
 
         public async Task<Car?> GetCarByIdAsync(string id)

@@ -7,6 +7,7 @@ public interface IAddressRepository
     Task<Address?> CreateAddress(
         Address address
     );
+    Task<City> AddCityAsync(City city);
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);
@@ -14,5 +15,7 @@ public interface IAddressRepository
     Task<bool> IsDuplicateAddressName(string addressName);
     Task<Address?> GetAddressById(string addressId);
     Task<bool> SoftDeleteAddress(string addressId);
+    Task<bool> DeleteCity(string cityId);
+    Task<List<City>> GetAllCity();
 
 }

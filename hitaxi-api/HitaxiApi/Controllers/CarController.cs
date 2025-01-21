@@ -21,6 +21,21 @@ namespace HitaxiApi.Controllers
                 carService ?? throw new ArgumentNullException(nameof(carService));
         }
 
+        [HttpPost("cars")]
+        public async Task<IActionResult> GetPrice(
+            [FromBody] CarPriceRequest request
+        )
+        {
+            var price = await _carService.CheckCarPrices(request);
+            if (price == null)
+            {
+                // Return a custom message if no notifications are available
+                return BadRequest(new { Message = "price did not calculated." });
+            }
+
+            return Ok( price);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateCar(
             [FromBody] AddCarRequest request

@@ -1,5 +1,6 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models.Dtos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -94,5 +95,38 @@ public class AddressController : ControllerBase
             return NotFound(new { Message = "Address not found." });
 
         return Ok(new { Message = "Address deleted successfully." });
+    }
+
+    [HttpPost("city")]
+    public async Task<IActionResult> AddCity([FromBody] AddCityRequest request)
+    {
+        if (request == null)
+        {
+            return BadRequest("City data is required.");
+        }
+
+        var city = await _addressService.CreateCity(request);
+        return Ok(city); // Assuming GetCityById exists for fetching by ID
+    }
+
+    // Sample endpoint for getting a city by ID (just for completeness)
+    [HttpGet("city")]
+    public async Task<IActionResult> GetCityByIdAsync()
+    {
+        var cities = await _addressService.GetAllCity();
+        if (!cities.Any())
+            return Ok(new { Message = "No cities found." });
+
+        return Ok(cities);
+    }
+
+    [HttpDelete("city/{cityId}")]
+    public async Task<IActionResult> DeleteCityById(string cityId)
+    {
+        var isDeleted = await _addressService.DeleteCity(cityId);
+        if (isDeleted)
+            return Ok(new { Message = "City is Deleted." });
+
+        return BadRequest(new { Message = "Couldn't Delete the city." });
     }
 }
