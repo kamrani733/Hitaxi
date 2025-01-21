@@ -56,7 +56,7 @@ export default async function RootLayout({
                     <ProtectedRoute>
                       <TanstackQueryProvider>
                         <ServiceWorkerScript />
-                        {/* <HeartBeatScript /> */}
+                        <HeartBeatScript />
                         {/* <NextIntlClientProvider messages={messages}> */}
                         <Toaster
                           toastOptions={{

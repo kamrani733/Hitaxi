@@ -6,17 +6,17 @@ import { TripType } from '../core/types/trip.type';
 
 export function useEditTrip() {
   const queryClient = useQueryClient();
-  const { mutate, isPending, data } = useMutation({
+  const { mutate, isPending, data, isSuccess } = useMutation({
     mutationFn: ({
       variables: { Status, TotalCost, Tip, FinalCost, Promos },
       tripId,
     }: {
       variables: {
         Status: number;
-        TotalCost: number;
-        Tip: number;
-        FinalCost: number;
-        Promos: List<string>;
+        TotalCost?: number;
+        Tip?: number;
+        FinalCost?: number;
+        Promos?: List<string>;
       };
       tripId: string;
     }) =>
@@ -30,17 +30,10 @@ export function useEditTrip() {
         } as TripType,
         tripId
       ),
-    onSuccess: () => {
-      console.log('data', data);
-      toast.success('Profile updated successfully');
-    },
     onError: (error) => {
-      toast.error('Profile not updated successfully');
       throw error;
     },
   });
 
-  isPending ? toast.loading('Saving ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
-
-  return { mutate, isPending, data };
+  return { mutate, isPending, data, isSuccess };
 }

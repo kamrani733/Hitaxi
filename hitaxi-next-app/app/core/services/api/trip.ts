@@ -1,9 +1,9 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
 
-async function CancelTaxi(id: string, reasons: object) {
-  const Response = await http.post(`${ApiRoutes.CancelTaxi}/${id}`, reasons);
+async function GetTrip(id: string) {
+  const Response = await http.get(ApiRoutes.GetTripById + id);
   return Response;
 }
 
-export { CancelTaxi };
+export { GetTrip };

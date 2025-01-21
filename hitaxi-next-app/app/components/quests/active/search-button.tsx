@@ -1,14 +1,22 @@
 import { Spinner } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useSendLocation } from '@/app/hooks/useSendLocation';
+import { useGetQuests } from '@/app/hooks/useGetQuests';
+import { useQueryClient } from '@tanstack/react-query';
 
-export default function SearchButton() {
+export default function SearchButton({
+  isRefetchEnabled,
+  setIsRefetchEnabled,
+}: {
+  isRefetchEnabled: boolean;
+  setIsRefetchEnabled: (e: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
   const [lat, setLat] = useState<number | undefined>();
   const [lng, setLng] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
-  const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const { mutate: SendLocation, data, isPending } = useSendLocation();
 
   const handleSearchQuest = () => {
@@ -17,12 +25,10 @@ export default function SearchButton() {
       setLat(position.coords.latitude);
       setLng(position.coords.longitude);
     });
+
+    // timeout :
     setTimeout(() => {
-      lat == null && toast.error('Please Access the Location And Check your Connection');
       setLoading(false);
-      /* setTimeout(() => {
-        window.location.reload();
-      }, 2000); */
     }, 10000);
   };
 
@@ -30,15 +36,16 @@ export default function SearchButton() {
     setLat(undefined);
     setLng(undefined);
     setIsRefetchEnabled(false);
-    toast.success('Now you or Offline');
+    toast("Now you're Offline", { duration: 1500 });
   };
 
   useEffect(() => {
     if (lat) {
+      toast.success("Now you're Online", { duration: 1500 });
       setLoading(false);
       setIsRefetchEnabled(true);
     }
-  }, [lat]);
+  }, [lat, setIsRefetchEnabled]);
 
   useEffect(() => {
     let intervalId: number | undefined;
@@ -46,11 +53,13 @@ export default function SearchButton() {
     if (isRefetchEnabled) {
       intervalId = window.setInterval(async () => {
         SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
+        queryClient.invalidateQueries({ queryKey: ['Quests'] });
       }, 5000);
     }
 
     return () => clearInterval(intervalId);
-  }, [isRefetchEnabled, lat, lng, SendLocation]);
+  }, [isRefetchEnabled, lat, lng, SendLocation, queryClient]);
+  //
 
   useEffect(() => {
     console.log('SendLocation Data:', data);
@@ -77,9 +86,6 @@ export default function SearchButton() {
       ) : (
         <CustomBT title="Search For Quests" style={{ marginTop: '10px' }} onclick={handleSearchQuest} />
       )}
-
-      {/* <p>lng : {lng}</p>
-      <p>lat : {lat}</p> */}
     </>
   );
 }
