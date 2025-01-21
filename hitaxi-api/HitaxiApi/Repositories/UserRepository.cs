@@ -1,5 +1,6 @@
 using HitaxiApi.Data;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Helper;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,19 @@ namespace HitaxiApi.Repositories
         throw new InvalidOperationException("Users set cannot be null.");
 
       return await _context.Users.FirstOrDefaultAsync(t => t.Id == userId);
+    }
+
+    public async Task RemoveRefreshToken(string token)
+    {
+        var oldRefreshToken = _context.RefreshTokens?.FirstOrDefault(rt => rt.Token == token);
+        if (oldRefreshToken != null)
+        {
+            if (_context.RefreshTokens != null)
+            {
+                _context.RefreshTokens.Remove(oldRefreshToken);
+            }
+            await _context.SaveChangesAsync();
+        }
     }
 
     public async Task MarkInactiveUsersAsync(TimeSpan inactivityThreshold)
@@ -112,5 +126,37 @@ namespace HitaxiApi.Repositories
         await _context.SaveChangesAsync();
       return existingProfile;
     }
+
+    public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
+    {
+        // Save to the database
+        if (_context.RefreshTokens != null)
+        {
+            await _context.RefreshTokens.AddAsync(refreshToken);
+        }
+        else
+        {
+            throw new InvalidOperationException("RefreshTokens DbSet is null.");
+        }
+        await _context.SaveChangesAsync();
+
+        return refreshToken.Token;        
+        }
+
+        public async Task<RefreshToken?> GetRefreshToken(string refreshToken)
+        {
+            // Save to the database
+            if (_context.RefreshTokens == null)
+                throw new InvalidOperationException("RefreshTokens DbSet is null.");
+            var refreshTokenEntity = await _context.RefreshTokens
+            .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+            if (refreshTokenEntity == null || refreshTokenEntity.Expires < DateTime.UtcNow)
+            {
+                return null; // Token is invalid or expired
+            }  
+            return refreshTokenEntity;        
+
+        
+        }
     }
 }

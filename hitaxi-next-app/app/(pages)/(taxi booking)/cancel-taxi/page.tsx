@@ -7,15 +7,17 @@ import BackNav from '@/app/components/navbars/back-nav';
 import cancelReasons from '@/public/mock_data/cancel-reasons.json';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import CancelTaxiModal from '@/app/components/modals/cancel-taxi-modal';
-import { useCancelTaxi } from '@/app/hooks/useCancelTaxi';
+// import { useCancelTaxi } from '@/app/hooks/useCancelTaxi';
 
 export default function CancelBooking() {
-  const [reasons, setReasons] = useState<{ [key: string]: boolean}>(cancelReasons.reduce((value, item) => {
-    return Object.assign(value, { [item.key]: false });
-  }, {}));
+  const [reasons, setReasons] = useState<{ [key: string]: boolean }>(
+    cancelReasons.reduce((value, item) => {
+      return Object.assign(value, { [item.key]: false });
+    }, {})
+  );
   const [otherReason, setOtherReason] = useState<string>('');
   const [showCancelModal, setShowCancelModal] = useState(false);
-  const { mutate: CancelTaxiMutate } = useCancelTaxi();
+  // const { mutate: CancelTaxiMutate } = useCancelTaxi();
 
   const router = useRouter();
 
@@ -26,25 +28,23 @@ export default function CancelBooking() {
   const handleChange = (key: string) => {
     const newValue = Object.assign(reasons, { [key]: !reasons[key] });
     setReasons({ ...newValue });
-  }
+  };
 
   const handleSubmit = () => {
-    CancelTaxiMutate({
-      id: '57e84f70-2c1a-4cd4-a158-989d9d55ef37',
-      reasons
-    });
-  }
+    // CancelTaxiMutate({
+    //   id: '57e84f70-2c1a-4cd4-a158-989d9d55ef37',
+    //   reasons
+    // });
+  };
 
   return (
     <>
       <BackNav headerName="Cancel Taxi" onClick={handleBack} />
       <div className="mt-16">
         <p>Please select the reason for cancellation:</p>
-            
+
         {cancelReasons.map(({ key, description }, index) => (
-          <label
-            key={index}
-            className="flex items-center text-sm cursor-pointer w-full py-3 mt-2">
+          <label key={index} className="flex items-center text-sm cursor-pointer w-full py-3 mt-2">
             <input
               type="checkbox"
               checked={reasons[key]}
@@ -65,14 +65,9 @@ export default function CancelBooking() {
         </div>
       </div>
 
-      <CustomBT
-        title="Submit"
-        onclick={() => setShowCancelModal(true)}
-      />
+      <CustomBT title="Submit" onclick={() => setShowCancelModal(true)} />
 
-      {showCancelModal && (
-        <CancelTaxiModal handleSubmit={handleSubmit} />
-      )}
+      {showCancelModal && <CancelTaxiModal handleSubmit={handleSubmit} />}
     </>
   );
 }

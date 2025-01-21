@@ -11,6 +11,9 @@ import PriceIcon from '@/public/svg/quest/price.svg';
 import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
 import CustomBT from '../common/Button/Custom-BT';
+import { QuestType } from '@/app/core/types/quest.type';
+import { useEditTrip } from '@/app/hooks/useEditTrip';
+import toast from 'react-hot-toast';
 
 type Props = {
   ItemObj: any;
@@ -21,6 +24,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
+  const { mutate: EditTrip, isPending, isSuccess } = useEditTrip();
 
   useEffect(() => {
     if (contentRef.current) {
@@ -30,6 +34,17 @@ export default function QuestItem({ ItemObj, type }: Props) {
 
   const CloseHandler = () => {
     setIsClose(!isClose);
+  };
+
+  const AcceptHandler = () => {
+    EditTrip({
+      variables: {
+        Status: 3,
+      },
+      tripId: ItemObj.id,
+    });
+
+    isPending ? toast.loading('Accepting the Quest', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
   };
 
   return (
@@ -97,13 +112,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
         </div>
 
-        {type == 'active' && (
-          <>
-            <MapIcon className="m-auto mt-5 min-w-0 cursor-pointer hover:scale-105 transition-all" />
-
-            <CustomBT title="Accept Quest" style={{ height: '32px' }} />
-          </>
-        )}
+        {type == 'active' && <CustomBT title="Accept Quest" style={{ height: '32px' }} onclick={AcceptHandler} />}
       </div>
 
       <div className="w-full h-[40px] cursor-pointer" onClick={CloseHandler}>

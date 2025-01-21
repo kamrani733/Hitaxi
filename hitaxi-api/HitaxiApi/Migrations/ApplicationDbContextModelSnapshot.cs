@@ -22,6 +22,38 @@ namespace HitaxiApi.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("HitaxiApi.Helper.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("Expires")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime?>("Revoked")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Address", b =>
                 {
                     b.Property<string>("Id")
@@ -1113,6 +1145,17 @@ namespace HitaxiApi.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("HitaxiApi.Helper.RefreshToken", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Address", b =>
                 {
                     b.HasOne("HitaxiApi.Models.User", "User")
@@ -1604,6 +1647,8 @@ namespace HitaxiApi.Migrations
                     b.Navigation("NotificationSetting");
 
                     b.Navigation("PaymentMethods");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("TripsAsDriver");
 

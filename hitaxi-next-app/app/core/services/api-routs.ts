@@ -1,5 +1,6 @@
 export const ApiRoutes = {
   login: '/auth/login',
+  refreshToken: '/auth/refresh-token',
   register: '/auth/register',
   getUser: '/auth/user',
   editProfile: '/user/edit-profile',
@@ -24,4 +25,6 @@ export const ApiRoutes = {
   AssignPromo: '/trip/add-promo',
   AssignCar: '/car',
   SendLocation: '/location',
+  GetQuests: '/trip/trip-quests',
+  GetTripById: '/trip/',
 };

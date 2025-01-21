@@ -76,7 +76,7 @@ export const DriversettingOptions = [
   {
     label: 'My Vehicle',
     icon: <EditProfileIcon className={iconsClassNames} />,
-    href: '/profile/Vehicle',
+    href: '/profile/ehicle',
   },
   {
     label: 'Notification',
