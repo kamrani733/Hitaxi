@@ -1,8 +1,7 @@
 import axios, { AxiosResponse } from 'axios';
 import { getItem, removeItem, setItem } from '../../utils/storage.service';
-import Router from 'next/router';
 import { ApiRoutes } from '../api-routs';
-
+import { useClientSideRouter } from '../../../hooks/useClientSideRouter';
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const instance = axios.create({
   baseURL: API_BASE_URL,
@@ -33,7 +32,10 @@ instance.interceptors.response.use(
       } catch (refreshError) {
         // If the refresh request fails, remove tokens and redirect to login
         removeItem('token');
-        Router.push('/login');
+        const router = useClientSideRouter(); // Use the client-side router hook
+        if (router) {
+          router.push('/login'); // Navigate to login page
+        }
       }
     }
 
