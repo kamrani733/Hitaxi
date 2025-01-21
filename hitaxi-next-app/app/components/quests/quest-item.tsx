@@ -16,7 +16,7 @@ import { useEditTrip } from '@/app/hooks/useEditTrip';
 import toast from 'react-hot-toast';
 
 type Props = {
-  ItemObj: QuestType;
+  ItemObj: any;
   type: 'active' | 'completed' | 'cancelled';
 };
 
