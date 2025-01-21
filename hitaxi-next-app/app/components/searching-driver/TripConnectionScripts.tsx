@@ -9,6 +9,7 @@ import useGetTripById from '@/app/hooks/useGetTripById';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 
 export default function TripConnectionScripts() {
@@ -23,7 +24,7 @@ export default function TripConnectionScripts() {
   const { mutate: CreateTrip, isPending: isCreatingTrip, data: TripData } = useCreateTrip();
   const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
   const [isWaitingForDriver, setIsWaitingForDriver] = useState(false);
-  const { Trip } = useGetTripById(TripData ? TripData.data.id : '00');
+  const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(TripData ? TripData.data.id : '0');
 
   // 1 - Getting Addresses Id From Createing them:
   const CreateAddresses = async () => {
@@ -113,6 +114,17 @@ export default function TripConnectionScripts() {
       }, 5000);
     }
   }, [isWaitingForDriver]);
+
+  // check if it accepted
+  useEffect(() => {
+    if (CurrentTrip?.data.status == 3) {
+      AcceptedTripHandler();
+    }
+  }, [CurrentTrip]);
+
+  const AcceptedTripHandler = () => {
+    toast.success('your trip accepted');
+  };
 
   return null;
 }

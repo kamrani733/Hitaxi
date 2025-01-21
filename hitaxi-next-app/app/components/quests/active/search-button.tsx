@@ -1,19 +1,23 @@
 import { Spinner } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useSendLocation } from '@/app/hooks/useSendLocation';
 import { useGetQuests } from '@/app/hooks/useGetQuests';
 import { useQueryClient } from '@tanstack/react-query';
 
-export default function SearchButton() {
+export default function SearchButton({
+  isRefetchEnabled,
+  setIsRefetchEnabled,
+}: {
+  isRefetchEnabled: boolean;
+  setIsRefetchEnabled: (e: boolean) => void;
+}) {
   const queryClient = useQueryClient();
   const [lat, setLat] = useState<number | undefined>();
   const [lng, setLng] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
-  const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const { mutate: SendLocation, data, isPending } = useSendLocation();
-  const { Quests } = useGetQuests();
 
   const handleSearchQuest = () => {
     setLoading(true);
@@ -21,11 +25,10 @@ export default function SearchButton() {
       setLat(position.coords.latitude);
       setLng(position.coords.longitude);
     });
+
+    // timeout :
     setTimeout(() => {
       setLoading(false);
-      /* setTimeout(() => {
-        window.location.reload();
-      }, 2000); */
     }, 10000);
   };
 
@@ -56,6 +59,7 @@ export default function SearchButton() {
 
     return () => clearInterval(intervalId);
   }, [isRefetchEnabled, lat, lng, SendLocation]);
+  //
 
   useEffect(() => {
     console.log('SendLocation Data:', data);
@@ -82,9 +86,6 @@ export default function SearchButton() {
       ) : (
         <CustomBT title="Search For Quests" style={{ marginTop: '10px' }} onclick={handleSearchQuest} />
       )}
-
-      {/* <p>lng : {lng}</p>
-      <p>lat : {lat}</p> */}
     </>
   );
 }

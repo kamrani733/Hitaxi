@@ -1,6 +1,7 @@
 'use client';
+import ActiveContainer from './active/active-container';
 import QuestItem from './quest-item';
-import SearchButton from './search-button';
+import SearchButton from './active/search-button';
 import { Tab, Tabs } from '@nextui-org/tabs';
 
 const ItemObj = {
@@ -35,7 +36,7 @@ export default function Container() {
           </div>
         }
       >
-        <SearchButton />
+        <ActiveContainer />
       </Tab>
       <Tab
         key="Completed"
