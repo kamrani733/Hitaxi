@@ -6,6 +6,8 @@ namespace HitaxiApi.DTOs.Responses
     {
         public string Id { get; set; } = string.Empty;
         public string? ProfileImageUrl { get; set; }
+
+        public DriverSubscription Subscription { get; set; } = DriverSubscription.NotSubscribed;
         public DateTime MemberSince { get; set; }
         public double NumTrips { get; set; } = 0.0;
         public double Rating { get; set; } = 0.0;
@@ -43,6 +45,7 @@ namespace HitaxiApi.DTOs.Responses
                 YearsOfMembership = DateTime.UtcNow.Year - driverProfile.User.JoinedAt.Year,
                 PlateNum = primaryVehicle?.PlateNum,
                 CarModel = primaryVehicle?.Model,
+                Subscription = driverProfile.DriverSubscription,
             };
         }
     }

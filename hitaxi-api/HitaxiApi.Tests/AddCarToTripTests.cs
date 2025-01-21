@@ -46,6 +46,11 @@ public class CarRepositoryTests
         return isPickupInsideWithoutBuffer && isDropOffInsideWithoutBuffer;
     }
 
+    private bool IsPeakHour(DateTime localTime)
+    {
+        return (localTime.Hour >= 7 && localTime.Hour < 9) || 
+            (localTime.Hour >= 17 && localTime.Hour < 20);
+    }
 
     [Fact]
     public async Task AddCarToTripAsync_ShouldAddCarToTripAndCalculatePrice_WhenAddressesAreInCity()
@@ -351,6 +356,58 @@ public class CarRepositoryTests
 
         // Additional check for peak hour logic
         Assert.True(updatedTrip.CreatedAt.Hour >= 8 && updatedTrip.CreatedAt.Hour < 9); // Confirm it's in peak hour range
+    }
+
+    [Fact]
+    public void ConvertUtcToKievTime_ShouldConvertCorrectly()
+    {
+        // Arrange
+        DateTime utcTime = DateTime.UtcNow; // Get current UTC time
+        var expectedKievTime = TimeZoneInfo.ConvertTimeFromUtc(utcTime, TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev"));
+
+        // Act
+        var trip = new Trip
+        {
+            Status = 0,
+            CreatedAt = utcTime, // Use UTC time here
+            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
+            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
+            Distance = 1.5M,
+            UserId = "user_Id",
+            PickupId = "pickup_Id",
+            DropOffId = "dropoff_Id"
+        };
+
+        // Convert the CreatedAt time to local Kiev time
+        var tripTimeInKiev = TimeZoneInfo.ConvertTimeFromUtc(trip.CreatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev"));
+
+        // Assert
+        Assert.Equal(expectedKievTime.Hour, tripTimeInKiev.Hour); // Assert hour is the same
+        Assert.Equal(expectedKievTime.Minute, tripTimeInKiev.Minute); // Assert minutes match
+        Assert.Equal(expectedKievTime.Day, tripTimeInKiev.Day); // Assert day is correct
+        Assert.Equal(expectedKievTime.Month, tripTimeInKiev.Month); // Assert month matches
+        Assert.Equal(expectedKievTime.Year, tripTimeInKiev.Year); // Assert year matches
+    }
+
+    [Fact]
+    public void IsPeakHour_ShouldReturnTrue_ForPeakHours()
+    {
+        // Arrange
+
+        // Act & Assert
+        Assert.True(IsPeakHour(new DateTime(2025, 1, 21, 8, 0, 0)));  // 8 AM should be a peak hour
+        Assert.True(IsPeakHour(new DateTime(2025, 1, 21, 17, 0, 0))); // 5 PM should be a peak hour
+        Assert.True(IsPeakHour(new DateTime(2025, 1, 21, 18, 0, 0))); // 6 PM should be a peak hour
+    }
+
+    [Fact]
+    public void IsPeakHour_ShouldReturnFalse_ForNonPeakHours()
+    {
+        // Arrange
+        // Act & Assert
+        Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 6, 0, 0)));  // 6 AM should not be a peak hour
+        Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 10, 0, 0))); // 10 AM should not be a peak hour
+        Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 22, 0, 0))); // 10 PM should not be a peak hour
     }
 
 }

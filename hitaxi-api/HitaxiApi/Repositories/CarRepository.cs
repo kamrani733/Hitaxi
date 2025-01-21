@@ -4,6 +4,7 @@ using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
+using Newtonsoft.Json.Linq;
 
 namespace HitaxiApi.Repositories
 {
@@ -40,11 +41,9 @@ namespace HitaxiApi.Repositories
         if (_context.Cities == null)
             throw new InvalidOperationException("Cities set cannot be null.");
         
-        var city = await _context.Cities.FirstOrDefaultAsync(c => c.Name == "Lviv");
-        if (city == null)
-            throw new InvalidOperationException("City not found.");
+
         // Check if pickup address is within city
-        var isWithinCity = AreAddressesWithinCity(trip.PickupAddress, trip.DropOffAddress, city.GeoJson);
+        var isWithinCity = await AreAddressesWithinCity(trip.PickupAddress, trip.DropOffAddress);
 
         // Convert trip time to Kyiv timezone
         var tripTime = TimeZoneInfo.ConvertTimeFromUtc(trip.CreatedAt, TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev"));
@@ -75,26 +74,72 @@ namespace HitaxiApi.Repositories
         return car;
     }
 
-    private bool AreAddressesWithinCity(Address pickup, Address dropOff, string geoJson)
-    {
-        var geometryFactory = new GeometryFactory();
-        var reader = new GeoJsonReader();
-        var cityPolygon = reader.Read<Polygon>(geoJson);
+    private async Task<bool> AreAddressesWithinCity(Address pickup, Address dropOff)
+{
+    if (_context.Cities == null)
+        throw new InvalidOperationException("Cities set cannot be null.");
 
-        var pickupPoint = geometryFactory.CreatePoint(new Coordinate(
-            double.Parse(pickup.Lng, CultureInfo.InvariantCulture), 
-            double.Parse(pickup.Lat, CultureInfo.InvariantCulture)
-        ));
-        
-        var dropOffPoint = geometryFactory.CreatePoint(new Coordinate(
-            double.Parse(dropOff.Lng, CultureInfo.InvariantCulture), 
-            double.Parse(dropOff.Lat, CultureInfo.InvariantCulture)
-        ));
-        var bufferedPolygon = cityPolygon.Buffer(0.01); // Increased buffer size more
-        var isPickupInsideWithoutBuffer = bufferedPolygon.Contains(pickupPoint);
-        var isDropOffInsideWithoutBuffer = bufferedPolygon.Contains(dropOffPoint);
-        return isPickupInsideWithoutBuffer && isDropOffInsideWithoutBuffer;
+    if (string.IsNullOrEmpty(pickup.Lng) || string.IsNullOrEmpty(pickup.Lat) ||
+        string.IsNullOrEmpty(dropOff.Lng) || string.IsNullOrEmpty(dropOff.Lat))
+    {
+        throw new ArgumentException("Pickup or DropOff coordinates cannot be null or empty.");
     }
+
+    var geometryFactory = new GeometryFactory();
+    var reader = new GeoJsonReader();
+
+    var cities = await _context.Cities.ToListAsync(); // Get all cities
+
+    foreach (var city in cities)
+    {
+        if (string.IsNullOrEmpty(city.GeoJson)) continue; // Skip if city doesn't have geoJson
+
+        try
+        {
+            // Replace keys to be lowercase for consistency
+            var geoJson = city.GeoJson.Replace("\"Type\"", "\"type\"")
+                                      .Replace("\"Coordinates\"", "\"coordinates\"");
+
+            var cityPolygon = reader.Read<Polygon>(geoJson);
+
+            var pickupPoint = geometryFactory.CreatePoint(new Coordinate(
+                double.Parse(pickup.Lng, CultureInfo.InvariantCulture), 
+                double.Parse(pickup.Lat, CultureInfo.InvariantCulture)
+            ));
+
+            var dropOffPoint = geometryFactory.CreatePoint(new Coordinate(
+                double.Parse(dropOff.Lng, CultureInfo.InvariantCulture), 
+                double.Parse(dropOff.Lat, CultureInfo.InvariantCulture)
+            ));
+
+            if (pickupPoint == null || dropOffPoint == null)
+            {
+                throw new InvalidOperationException("Invalid pickup or dropoff coordinates.");
+            }
+
+            // Check if both pickup and dropoff points are inside the current city's polygon
+            var bufferedPolygon = cityPolygon.Buffer(0.01); // Increased buffer size
+            var isPickupInside = bufferedPolygon.Contains(pickupPoint);
+            var isDropOffInside = bufferedPolygon.Contains(dropOffPoint);
+
+            if (isPickupInside && isDropOffInside)
+            {
+                Console.WriteLine($"Address is within the city.");
+
+                return true; // Both points are within the same city
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error parsing GeoJSON for city {city.Name}: {ex.Message}");
+            // You may want to handle the error, but continue checking other cities.
+        }
+    }
+
+    // If no city contains both addresses, return false
+    return false;
+}
+
     public double CalculatePrice(decimal distance, CarType carType, bool isWithinCity, bool isPeakHour, bool isWeatherConditionBad, bool isHighDemand)
     {
         double baseFare, ratePerKm;
