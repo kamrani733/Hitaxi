@@ -225,4 +225,46 @@ public class AddressRepository : IAddressRepository
         await _context.SaveChangesAsync();
         return city;
     }
+
+    public async Task<List<City>> GetAllCity()
+    {
+        if (_context.Cities == null)
+                    throw new InvalidOperationException("Cities is not initialized.");
+         return await _context
+            .Cities.ToListAsync();
+    }
+
+    public async Task<bool> DeleteCity(string cityId)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            if (_context.Cities == null)
+                throw new InvalidOperationException("Cities is not initialized.");
+
+
+            // Find the address by ID
+            var city = await _context.Cities.FirstOrDefaultAsync(sa => sa.Id == cityId);
+
+            if (city == null)
+                return false; // Address not found
+
+            // Remove the user saved address
+            _context.Cities.Remove(city);
+
+            await _context.SaveChangesAsync();
+
+            // Commit the transaction
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception)
+        {
+            // Rollback transaction in case of error
+            await transaction.RollbackAsync();
+            throw; // Re-throw the exception
+        }
+    }
+
 }

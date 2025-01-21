@@ -106,4 +106,15 @@ public class AddressService : IAddressService
         };
         return _addressRepository.AddCityAsync(city);
     }
+
+     public async Task<List<City>> GetAllCity()
+    {
+        return await _addressRepository.GetAllCity();
+
+    }
+
+    public async Task<bool> DeleteCity(string cityId)
+    {
+        return await _addressRepository.DeleteCity(cityId);
+    }
 }

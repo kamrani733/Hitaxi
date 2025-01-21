@@ -177,11 +177,8 @@ namespace HitaxiApi.Migrations
 
             modelBuilder.Entity("HitaxiApi.Models.City", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("BoundingBox")
                         .IsRequired()

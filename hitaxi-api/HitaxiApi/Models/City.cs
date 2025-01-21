@@ -6,7 +6,7 @@ namespace HitaxiApi.Models
     }
     public class City
     {
-        public int Id { get; set; }
+        public string Id { get; set; } = Guid.NewGuid().ToString(); // Unique identifier
         public required string Name { get; set; }
         public string? DisplayName { get; set; }
         public string? Lat { get; set; }
