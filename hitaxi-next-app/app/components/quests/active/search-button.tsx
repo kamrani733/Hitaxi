@@ -45,7 +45,7 @@ export default function SearchButton({
       setLoading(false);
       setIsRefetchEnabled(true);
     }
-  }, [lat]);
+  }, [lat, setIsRefetchEnabled]);
 
   useEffect(() => {
     let intervalId: number | undefined;
@@ -58,7 +58,7 @@ export default function SearchButton({
     }
 
     return () => clearInterval(intervalId);
-  }, [isRefetchEnabled, lat, lng, SendLocation]);
+  }, [isRefetchEnabled, lat, lng, SendLocation, queryClient]);
   //
 
   useEffect(() => {
