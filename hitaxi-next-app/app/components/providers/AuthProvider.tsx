@@ -1,12 +1,5 @@
 'use client';
-import React, {
-  createContext,
-  useContext,
-  useState,
-  ReactNode,
-  useCallback,
-  useEffect,
-} from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect } from 'react';
 import { ITelegramUser } from '../../core/types/telegram-user.type';
 import {
   loginUserByEmail,
@@ -22,11 +15,7 @@ import { User } from '../../core/types/user.type';
 
 export interface AuthContextType {
   user: User | null | undefined;
-  loginByEmail: (
-    email: string,
-    password: string,
-    rememberMe: boolean
-  ) => Promise<void>;
+  loginByEmail: (email: string, password: string, rememberMe: boolean) => Promise<void>;
   loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
   loginByGoogle: (accessToken: string) => Promise<void>;
   setupProfile: (
@@ -37,16 +26,8 @@ export interface AuthContextType {
     phoneNumber: string,
     gender: string
   ) => Promise<void>;
-  requestPasswordReset: (
-    newPassword: string,
-    rememberMe: boolean
-  ) => Promise<void>;
-  registerByEmail: (
-    email: string,
-    password: string,
-    rememberMe: boolean,
-    isDriver: boolean
-  ) => Promise<void>;
+  requestPasswordReset: (newPassword: string, rememberMe: boolean) => Promise<void>;
+  registerByEmail: (email: string, password: string, rememberMe: boolean, isDriver: boolean) => Promise<void>;
   logout: () => Promise<void>;
   isAuthenticated: () => boolean;
 }
@@ -61,14 +42,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>();
 
   const setupProfile = useCallback(
-    (
-      firstName: string,
-      lastName: string,
-      dateOfBirth: string,
-      email: string,
-      phoneNumber: string,
-      gender: string
-    ) =>
+    (firstName: string, lastName: string, dateOfBirth: string, email: string, phoneNumber: string, gender: string) =>
       setupProfileUpdate(
         // Use the correct function name here
         firstName,
@@ -84,16 +58,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   );
 
   // AuthProvider.tsx
-  const requestPasswordReset = useCallback(
-    async (newPassword: string, rememberMe: boolean) => {
-      try {
-        await resetPassword(newPassword, rememberMe); // Call API to reset password
-      } catch (error) {
-        console.error('Password reset failed', error);
-      }
-    },
-    []
-  );
+  const requestPasswordReset = useCallback(async (newPassword: string, rememberMe: boolean) => {
+    try {
+      await resetPassword(newPassword, rememberMe); // Call API to reset password
+    } catch (error) {
+      console.error('Password reset failed', error);
+    }
+  }, []);
 
   const loginByEmail = useCallback(
     (email: string, password: string, rememberMe: boolean) =>
@@ -133,17 +104,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, [user]);
 
   const registerByEmail = useCallback(
-    (
-      email: string,
-      password: string,
-      rememberMe: boolean,
-      isDriver: boolean = false
-    ) =>
-      registerUserByEmail(email, password, rememberMe, isDriver).then(
-        (user) => {
-          setUser(user);
-        }
-      ),
+    (email: string, password: string, rememberMe: boolean, isDriver: boolean = false) =>
+      registerUserByEmail(email, password, rememberMe, isDriver).then((user) => {
+        setUser(user);
+      }),
     []
   );
 

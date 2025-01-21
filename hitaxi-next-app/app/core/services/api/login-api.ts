@@ -9,7 +9,9 @@ async function Login({ email, password }: { email: string; password: string }) {
     IsDriver: false,
   });
   if (response.data && response.data.token) {
+    let isDviver = response.data.user.isDriver;
     setItem('token', response.data.token); // Save token
+    isDviver && setItem('isDriver', isDviver); // Save isDriver
   }
   return response.data;
 }
