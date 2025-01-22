@@ -3,28 +3,24 @@
     "title": "Standard",
     "nearbies": 9,
     "img": "/svg/car/standard.svg",
-    "value": "$20.00",
     "code": 0
   },
   {
     "title": "Comfort",
     "nearbies": 7,
     "img": "/svg/car/standard.svg",
-    "value": "$20.00",
     "code": 1
   },
   {
     "title": "Business",
     "nearbies": 7,
     "img": "/svg/car/premium.svg",
-    "value": "$20.00",
     "code": 2
   },
   {
     "title": "Minibus",
     "nearbies": 7,
     "img": "/svg/car/minibus.svg",
-    "value": "$20.00",
     "code": 3
   }
 ]

@@ -16,7 +16,7 @@ export function useEditTrip() {
         TotalCost?: number;
         Tip?: number;
         FinalCost?: number;
-        Promos?: List<string>;
+        Promos?: any;
       };
       tripId: string;
     }) =>
