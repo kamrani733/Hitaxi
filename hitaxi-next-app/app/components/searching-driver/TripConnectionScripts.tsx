@@ -115,15 +115,21 @@ export default function TripConnectionScripts() {
     }
   }, [isWaitingForDriver]);
 
-  // check if it accepted
+  // check if it accepted or not found
   useEffect(() => {
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
+    }
+    if (CurrentTrip?.data.status == 2) {
+      NotFoundTripHandler();
     }
   }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
     toast.success('your trip accepted');
+  };
+  const NotFoundTripHandler = () => {
+    toast.success('No Trip Found');
   };
 
   return null;
