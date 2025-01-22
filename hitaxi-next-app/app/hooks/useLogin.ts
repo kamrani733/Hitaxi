@@ -8,8 +8,7 @@ export function useLogin() {
   const router = useRouter();
 
   const { mutate, isPending } = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) =>
-      Login({ email, password }),
+    mutationFn: ({ email, password }: { email: string; password: string }) => Login({ email, password }),
     onSuccess: () => {
       toast.success('Login successfully');
       router.push('/home');
@@ -19,9 +18,7 @@ export function useLogin() {
     },
   });
 
-  isPending
-    ? toast.loading('loading ...', { id: 'LoadingToast' })
-    : toast.dismiss('LoadingToast');
+  isPending ? toast.loading('loading ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate };
 }

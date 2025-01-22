@@ -26,34 +26,34 @@ export default function TripConnectionScripts() {
   const [isWaitingForDriver, setIsWaitingForDriver] = useState(false);
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(TripData ? TripData.data.id : '0');
 
-  // 1 - Getting Addresses Id From Createing them:
-  const CreateAddresses = async () => {
-    CreateDropOff(TripInformations.Basics.DropOffObj);
-    CreatePickUp(TripInformations.Basics.PickUpObj);
-  };
-  useEffect(() => {
-    CreateAddresses();
-  }, []);
-  useEffect(() => {
-    setDropOffId(DropOffData?.data.id);
-    console.log('DropOff Id:', DropOffData?.data.id);
-  }, [DropOffData]);
-  useEffect(() => {
-    setPickupId(PickUpData?.data.id);
-    console.log('Pickup Id:', PickUpData?.data.id);
-  }, [PickUpData]);
+  // // 1 - Getting Addresses Id From Createing them:
+  // const CreateAddresses = async () => {
+  //   CreateDropOff(TripInformations.Basics.DropOffObj);
+  //   CreatePickUp(TripInformations.Basics.PickUpObj);
+  // };
+  // useEffect(() => {
+  //   CreateAddresses();
+  // }, []);
+  // useEffect(() => {
+  //   setDropOffId(DropOffData?.data.id);
+  //   console.log('DropOff Id:', DropOffData?.data.id);
+  // }, [DropOffData]);
+  // useEffect(() => {
+  //   setPickupId(PickUpData?.data.id);
+  //   console.log('Pickup Id:', PickUpData?.data.id);
+  // }, [PickUpData]);
 
-  // 2 - Createing Trip on Pending:
-  useEffect(() => {
-    if (dropOffId && pickupId) {
-      CreateTrip({
-        Status: 0,
-        PickupId: PickUpData?.data.id,
-        DropOffId: DropOffData?.data.id,
-        Distance: TripInformations.Basics.Distance,
-      });
-    }
-  }, [dropOffId, pickupId]);
+  // // 2 - Createing Trip on Pending:
+  // useEffect(() => {
+  //   if (dropOffId && pickupId) {
+  //     CreateTrip({
+  //       Status: 0,
+  //       PickupId: PickUpData?.data.id,
+  //       DropOffId: DropOffData?.data.id,
+  //       Distance: TripInformations.Basics.Distance,
+  //     });
+  //   }
+  // }, [dropOffId, pickupId]);
 
   // 3 - Adding Promo and Car To Trip:
   const AssignPromosOperation = () => {
@@ -83,6 +83,7 @@ export default function TripConnectionScripts() {
       });
     }
   };
+
   useEffect(() => {
     AssignPromosOperation();
     AssignCarOperation();

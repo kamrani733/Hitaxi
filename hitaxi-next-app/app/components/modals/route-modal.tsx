@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -10,8 +11,10 @@ import { Address } from '@/app/core/types/Address.type';
 
 //Redux:
 import { useDispatch } from 'react-redux';
-import { SetBasics } from '@/app/lib/features/TripSlice';
+import { SetTripObj } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
+import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
+import { useCreateTrip } from '@/app/hooks/useCreateTrip';
 
 type RouteModalProps = {
   initialFromAddress: Address;
@@ -32,24 +35,44 @@ export default function RouteModal({
   const [fromAddress, setFromAddress] = useState<Address>(initialFromAddress);
   const [toAddress, setToAddress] = useState<Address>(initialToAddress);
   const [distanceInKm, setdistanceInKm] = useState(initDistanceInKm);
+
+  //creating trip dependencies :
+  const { mutate: CreateDropOff, data: DropOffData } = useCreateTripAddress();
+  const { mutate: CreatePickUp, data: PickUpData } = useCreateTripAddress();
+  const { mutate: CreateTrip, isPending: isCreatingTrip, data: TripData } = useCreateTrip();
+
   const router = useRouter();
   const dispatch = useDispatch();
+
   const handleEditClick = (address: Address) => {
     setEditingAddress(address);
     setIsEditing(true);
   };
-  console.log(fromAddress, toAddress);
+
   const handleSubmitRoute = () => {
-    dispatch(
-      SetBasics({
-        DropOffObj: toAddress,
-        PickUpObj: fromAddress,
-        Distance: distanceInKm,
-      })
-    );
-    toast.success('Location Informations Saved', { duration: 1500 });
-    router.push('/add-promo');
+    CreateDropOff(toAddress);
+    CreatePickUp(fromAddress);
+    toast.loading('Creating Trip ...', { id: 'LoadingToast' });
   };
+
+  useEffect(() => {
+    if (DropOffData?.data.id && PickUpData?.data.id) {
+      CreateTrip({
+        Status: 0,
+        PickupId: PickUpData?.data.id,
+        DropOffId: DropOffData?.data.id,
+        Distance: distanceInKm,
+      });
+    }
+  }, [DropOffData?.data.id, PickUpData?.data.id]);
+
+  useEffect(() => {
+    if (TripData?.data) {
+      dispatch(SetTripObj(TripData?.data));
+      toast.dismiss('LoadingToast');
+      router.push('/select-car');
+    }
+  }, [TripData]);
 
   const handleComplete = async (updatedAddress: Address, type: 'from' | 'to') => {
     let newFromAddress = fromAddress;
