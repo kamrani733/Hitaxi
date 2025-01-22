@@ -19,8 +19,8 @@ export const SelectCarCard = ({
   setSelectedCost,
 }: {
   setSelectedCost: (e: number) => void;
-  prices?: any;
-  title: string;
+  prices?: { standard: number; comfort: number; business: number; minibus: number; tripId?: boolean };
+  title: 'Standard' | 'Comfort' | 'Business' | 'Minibus';
   nearbies: number;
   value?: string;
   status?: boolean;
@@ -30,25 +30,13 @@ export const SelectCarCard = ({
   set: (N: number) => void;
   selectedCarType: number;
 }) => {
-  const FindPrice = () => {
-    switch (title) {
-      case 'Standard':
-        return <>{prices.standard}</>;
-      case 'Comfort':
-        return <>{prices.comfort}</>;
-      case 'Business':
-        return <>{prices.business}</>;
-      case 'Minibus':
-        return <>{prices.minibus}</>;
-    }
-  };
-
-  const PricesUpdated: { Standard: number; Comfort: number; Business: number; Minibus: number } = {
-    Standard: prices?.standard,
-    Comfort: prices?.comfort,
-    Business: prices?.business,
-    Minibus: prices?.minibus,
-  };
+  const PricesUpdated: { Standard: number; Comfort: number; Business: number; Minibus: number } | undefined =
+    prices && {
+      Standard: prices?.standard,
+      Comfort: prices?.comfort,
+      Business: prices?.business,
+      Minibus: prices?.minibus,
+    };
 
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
@@ -62,7 +50,11 @@ export const SelectCarCard = ({
         </div>
 
         <div className="flex gap-[12px] items-center">
-          {prices?.tripId ? <span className="text-primary">$ {PricesUpdated[title]}</span> : <Spinner />}
+          {prices?.tripId ? (
+            <span className="text-primary">$ {PricesUpdated && PricesUpdated[title]}</span>
+          ) : (
+            <Spinner />
+          )}
 
           <input
             id={`input_${id.toString()}`}
@@ -71,7 +63,7 @@ export const SelectCarCard = ({
             className="accent-primary w-[20px] h-[20px] cursor-pointer"
             onClick={() => {
               set(code);
-              setSelectedCost(PricesUpdated[title]);
+              PricesUpdated && setSelectedCost(PricesUpdated[title]);
             }}
             defaultChecked={code === selectedCarType ? true : false}
           />

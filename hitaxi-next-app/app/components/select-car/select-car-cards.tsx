@@ -38,6 +38,8 @@ export default function SelectCarCards() {
     router.push('payment-method');
   };
 
+  type ItemType = {};
+
   useEffect(() => {
     if (TripId) {
       GetPrices(TripId);
@@ -55,7 +57,7 @@ export default function SelectCarCards() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-5">
-        {SelectCarOptions.map((item, index) => (
+        {SelectCarOptions.map((car, index) => (
           <SelectCarCard
             key={index}
             id={index}
@@ -63,7 +65,8 @@ export default function SelectCarCards() {
             selectedCarType={selectedCarType}
             setSelectedCost={setSelectedCost}
             prices={PricesData}
-            {...item}
+            {...car}
+            title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
           />
         ))}
       </div>
