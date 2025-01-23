@@ -1,29 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-
-import BackNav from '@/app/components/navbars/back-nav';
 import cancelReasons from '@/public/mock_data/cancel-reasons.json';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import CancelTaxiModal from '@/app/components/modals/cancel-taxi-modal';
-// import { useCancelTaxi } from '@/app/hooks/useCancelTaxi';
+import { useCancelTrip } from '@/app/hooks/useCancelTrip';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/app/lib/store';
+import { useEditTrip } from '@/app/hooks/useEditTrip';
 
-export default function CancelBooking() {
-  const [reasons, setReasons] = useState<{ [key: string]: boolean }>(
+export default function Container() {
+  const TripInformations = useSelector((state: RootState) => state.TripInformations);
+  const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
+  const [reasons, setReasons] = useState<any>(
     cancelReasons.reduce((value, item) => {
       return Object.assign(value, { [item.key]: false });
     }, {})
   );
   const [otherReason, setOtherReason] = useState<string>('');
   const [showCancelModal, setShowCancelModal] = useState(false);
-  // const { mutate: CancelTaxiMutate } = useCancelTaxi();
+  const { mutate: CancelTrip } = useCancelTrip();
 
   const router = useRouter();
-
-  const handleBack = () => {
-    router.push('/home/trip');
-  };
 
   const handleChange = (key: string) => {
     const newValue = Object.assign(reasons, { [key]: !reasons[key] });
@@ -31,16 +30,20 @@ export default function CancelBooking() {
   };
 
   const handleSubmit = () => {
-    // CancelTaxiMutate({
-    //   id: '57e84f70-2c1a-4cd4-a158-989d9d55ef37',
-    //   reasons
-    // });
+    CancelTrip({
+      Body: { CancelReason: reasons, Others: otherReason },
+      TripId: TripInformations.PendingTripResponseObj.id,
+    });
+    EditTrip({
+      variables: {
+        Status: 6,
+      },
+      tripId: TripInformations.PendingTripResponseObj.id,
+    });
   };
-
   return (
     <>
-      <BackNav headerName="Cancel Taxi" onClick={handleBack} />
-      <div className="mt-16">
+      <div className="mt-6">
         <p>Please select the reason for cancellation:</p>
 
         {cancelReasons.map(({ key, description }, index) => (

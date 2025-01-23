@@ -3,15 +3,19 @@
 import React, { useState } from 'react';
 
 import CloseIcon from '@/public/svg/searching/close.svg';
+import { useRouter } from 'next/navigation';
 
 type DragCancelProps = {
   onCancel: () => void;
 };
 
 const DragCancel: React.FC = () => {
+  const router = useRouter();
+
   const onCancel = () => {
-    alert('Action canceled!');
+    router.push('/cancel-trip');
   };
+
   const [isDragging, setIsDragging] = useState(false);
   const [isOverTarget, setIsOverTarget] = useState(false);
 
@@ -47,9 +51,7 @@ const DragCancel: React.FC = () => {
       >
         <CloseIcon />
       </div>
-      <p className="absolute right-4 top-2 mb-5  text-white">
-        Slide to Cancels
-      </p>
+      <p className="absolute right-4 top-2 mb-5  text-white">Slide to Cancels</p>
       <div
         onDragOver={handleDragOverTarget}
         onDragLeave={handleDragLeaveTarget}
