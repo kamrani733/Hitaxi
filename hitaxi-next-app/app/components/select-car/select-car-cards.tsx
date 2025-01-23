@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -10,26 +11,20 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useDispatch } from 'react-redux';
-import {
-  DeletePromo,
-  SetCarType,
-  SetTripCost,
-} from '@/app/lib/features/TripSlice';
+import { DeletePromo, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import CustomBT from '../common/Button/Custom-BT';
+import { useGetTripPrices } from '@/app/hooks/useGetTripPrices';
 
 export default function SelectCarCards() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const SavedPromos = useSelector(
-    (state: RootState) => state.TripInformations.promos
-  );
-  const SelectedCarType = useSelector(
-    (state: RootState) => state.TripInformations.carType
-  );
-  const [selectedCarType, setselectedCarType] = useState<number>(
-    Number(SelectedCarType)
-  );
+  const SavedPromos = useSelector((state: RootState) => state.TripInformations.promos);
+  const SelectedCarType = useSelector((state: RootState) => state.TripInformations.carType);
+  const TripId = useSelector((state: RootState) => state.TripInformations.PendingTripResponseObj.id);
+  const [selectedCarType, setselectedCarType] = useState<number>(Number(SelectedCarType));
+  const { mutate: GetPrices, data: PricesData, isPending } = useGetTripPrices();
+  const [selectedCost, setSelectedCost] = useState<number>(0);
 
   const handleDeletePromo = (id: string, off: number) => {
     dispatch(DeletePromo(id));
@@ -38,21 +33,40 @@ export default function SelectCarCards() {
 
   const handleContinue = () => {
     dispatch(SetCarType(selectedCarType));
-    dispatch(SetTripCost(20));
+    dispatch(SetTripCost(selectedCost));
     toast.success(`Selected Car Type Setted`);
     router.push('payment-method');
   };
 
+  type ItemType = {};
+
+  useEffect(() => {
+    if (TripId) {
+      GetPrices(TripId);
+    } else {
+      router.push('home');
+      toast('Please start your Trip');
+    }
+  }, []);
+  useEffect(() => {
+    if (PricesData) {
+      setSelectedCost(PricesData.standard);
+    }
+  }, [PricesData]);
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-5">
-        {SelectCarOptions.map((item, index) => (
+        {SelectCarOptions.map((car, index) => (
           <SelectCarCard
             key={index}
             id={index}
             set={setselectedCarType}
             selectedCarType={selectedCarType}
-            {...item}
+            setSelectedCost={setSelectedCost}
+            prices={PricesData}
+            {...car}
+            title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
           />
         ))}
       </div>
@@ -62,13 +76,8 @@ export default function SelectCarCards() {
       <div className="flex justify-between items-start">
         <div className="flex flex-wrap gap-2">
           {SavedPromos.map((promo, index) => (
-            <div
-              key={promo.id}
-              className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2"
-            >
-              <h3 className="text-dark4">
-                Discount {promo.offPercentage}% Off
-              </h3>
+            <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
+              <h3 className="text-dark4">Discount {promo.offPercentage}% Off</h3>
               <button
                 className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
                 onClick={() => {

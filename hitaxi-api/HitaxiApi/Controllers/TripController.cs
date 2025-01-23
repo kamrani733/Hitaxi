@@ -101,7 +101,7 @@ namespace HitaxiApi.Controllers
 
             var createdTrip = await _tripService.CreateTripAsync(request, userId);
             if (createdTrip == null)
-                return BadRequest(new { Message = "Failed to create Trip." });
+                return BadRequest(new { Message = "You already have an active trip." });
 
             var response = TripResponse.MapToDto(createdTrip);   
             return CreatedAtAction(nameof(GetTripById), new { id = createdTrip.Id }, response);

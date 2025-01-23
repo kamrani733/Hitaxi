@@ -9,7 +9,7 @@ public interface ITripService
     Task<CancelTrip> CancelTrip(CancelTripRequest request, string tripId);
     Task<TripResponse?> GetTripByIdAsync(string tripId);
     Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId);
-    Task<Trip> CreateTripAsync(CreateTripRequest request, string userId);
+    Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId);
     Task<Trip?> UpdateTripAsync(EditTripRequest request,  string tripId);
     Task DeleteTripAsync(string tripId);
     Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request);
