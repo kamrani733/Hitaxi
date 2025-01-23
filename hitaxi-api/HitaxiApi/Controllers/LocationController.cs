@@ -17,19 +17,21 @@ namespace HitaxiApi.Controllers
     {
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _userService;
-
+        private readonly UserManager<User> _userManager;
         private readonly ILocationService _locationService;
 
 
         public LocationController(
             ILogger<UserController> logger,
             IUserService userService,
-            ILocationService locationService
+            ILocationService locationService,
+            UserManager<User> userManager
         )
         {
             _logger = logger;
             _userService = userService;
             _locationService = locationService;
+            _userManager = userManager;
 
         }
 
@@ -48,6 +50,23 @@ namespace HitaxiApi.Controllers
             }
             return Ok(
                 new { Success = true, Message = "The Location has been updated." }
+            );
+        }
+
+        [HttpGet("driver/{driverId}")]
+        public async Task<IActionResult> GetDriverLocation(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+              if (user == null)
+                return Unauthorized(new { Message = "Did Not Found The User." });
+
+            var location = await _locationService.GetUserLastAsync(user.Id);
+            if (location == null)
+                return NotFound(new { Message = "Location not found." });
+            var response = LocationResponse.MapToDto(location);
+
+            return Ok(
+                response
             );
         }
 
