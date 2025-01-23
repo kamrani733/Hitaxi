@@ -11,7 +11,7 @@ export const PaymentMethodOptions = [
     title: 'My Wallet',
     status: true,
     img: <WalletIcon />,
-    value: '$957,50',
+    value: '₴957,50',
   },
   {
     title: 'PayPal',

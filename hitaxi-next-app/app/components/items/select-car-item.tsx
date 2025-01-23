@@ -51,7 +51,7 @@ export const SelectCarCard = ({
 
         <div className="flex gap-[12px] items-center">
           {prices?.tripId ? (
-            <span className="text-primary">$ {PricesUpdated && PricesUpdated[title]}</span>
+            <span className="text-primary">₴ {PricesUpdated && PricesUpdated[title]}</span>
           ) : (
             <Spinner />
           )}
