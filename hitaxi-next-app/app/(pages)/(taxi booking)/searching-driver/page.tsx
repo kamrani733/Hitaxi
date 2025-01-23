@@ -4,12 +4,12 @@ import MapPath from '@/public/svg/searching/map-path.svg';
 import { PulsatingDots } from '@/app/components/searching-driver/pulsating-dots';
 import DragCancel from '@/app/components/searching-driver/drag-cancel';
 import ContentLoading from '@/app/components/searching-driver/content-loading';
-import TripConnectionScripts from '@/app/components/searching-driver/TripConnectionScripts';
+import Container from '@/app/components/searching-driver/container';
 
 export default function page() {
   return (
     <div className=" h-screen overflow-hidden relative px-3">
-      <TripConnectionScripts />
+      <Container />
       <div className="flex items-center flex-col w-full gap-[8px]">
         <MapPath className="absolute top-[0px]" />
         <Logo className="relative mt-[20px]" />

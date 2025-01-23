@@ -73,6 +73,7 @@ const config: Config = {
         'spin-infinite': 'spin 9s linear infinite',
         'spin-infinite-reverse': 'spin 9s linear infinite reverse',
         blink: 'blink 2s infinite ',
+        'blink-light': 'blink-light 2s infinite ',
       },
       keyframes: {
         'opacity-show': {
@@ -83,6 +84,10 @@ const config: Config = {
         blink: {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0' },
+        },
+        'blink-light': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.5' },
         },
       },
     },

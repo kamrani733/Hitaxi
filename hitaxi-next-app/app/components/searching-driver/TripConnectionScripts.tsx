@@ -12,7 +12,11 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 
-export default function TripConnectionScripts() {
+type PropsType = {
+  setShowNotFound: (N: boolean) => void;
+};
+
+export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
@@ -98,7 +102,7 @@ export default function TripConnectionScripts() {
     toast.success('your trip accepted');
   };
   const NotFoundTripHandler = () => {
-    toast.success('No Trip Found');
+    setShowNotFound(true);
   };
 
   return null;

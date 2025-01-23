@@ -13,6 +13,7 @@ import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';
 import { useSearchParams } from 'next/navigation';
+import DriverNotFound from '@/app/components/searching-driver/driver-not-found';
 
 const SearchParamsHandler: React.FC<{
   onParamDetected: (param: string | null) => void;
@@ -38,26 +39,16 @@ const Home: React.FC = () => {
     }
   };
 
-  const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
-    useState<boolean>(false);
-  const {
-    googleMapsService,
-    setRouteMarker,
-    updateAddresses,
-    fromAddress,
-    toAddress,
-  } = useMap(); // Access the GoogleMapsService from context
+  const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
+  const { googleMapsService, setRouteMarker, updateAddresses, fromAddress, toAddress } = useMap(); // Access the GoogleMapsService from context
 
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
-  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showRouteModalHome, setShowRouteModalHome] = useState(false);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
-  const [isLocationInputVisible, setLocationInputVisible] =
-    useState<boolean>(true);
+  const [isLocationInputVisible, setLocationInputVisible] = useState<boolean>(true);
 
   const handleNotNow = () => {
     if (!navigator.geolocation) {
@@ -163,10 +154,7 @@ const Home: React.FC = () => {
           setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
-        <LocationErrorBanner
-          isBannerVisible={isBannerVisible}
-          setBannerVisible={setBannerVisible}
-        />
+        <LocationErrorBanner isBannerVisible={isBannerVisible} setBannerVisible={setBannerVisible} />
         {isModalEnableLocationOpen && (
           <EnableLocationModal
             isOpen={isModalEnableLocationOpen}
@@ -190,17 +178,11 @@ const Home: React.FC = () => {
           </div>
         </div>
         {!showRouteModalHome && !isMapModalOpen && (
-          <LocationInput
-            toggleAddressInput={toggleAddressInput}
-            isvisible={isLocationInputVisible}
-          />
+          <LocationInput toggleAddressInput={toggleAddressInput} isvisible={isLocationInputVisible} />
         )}
 
         {!isLocationInputVisible && (
-          <SelectAddressInput
-            toggleAddressInput={toggleAddressInput}
-            onSubmit={handleSubmit}
-          />
+          <SelectAddressInput toggleAddressInput={toggleAddressInput} onSubmit={handleSubmit} />
         )}
         {showRouteModalHome && (
           <RouteModal
