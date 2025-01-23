@@ -225,6 +225,26 @@ namespace HitaxiApi.Repositories
             // Update the trips and remove the trip quests
             await _context.SaveChangesAsync();
         }
+        
+        public async Task DeleteTripAsync(string tripId)
+        {
+            // First, delete the related TripPromos for this trip.
+            var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
+            
+            if (tripPromos.Any())
+            {
+                _context.TripPromos.RemoveRange(tripPromos); // Remove related TripPromos records
+                await _context.SaveChangesAsync(); // Save the changes
+            }
+
+            // Now, delete the Trip itself.
+            var trip = await _context.Trips.FindAsync(tripId);
+            if (trip != null)
+            {
+                _context.Trips.Remove(trip);
+                await _context.SaveChangesAsync(); // Save the changes to remove the trip
+            }
+        }
 
         private double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
         private double CalculateDistance(double lat1, double lon1, double lat2, double lon2)
@@ -238,6 +258,7 @@ namespace HitaxiApi.Repositories
                 var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
                 return R * c;
             }
+        
         public async Task<Trip?> GetByIdAsync(string tripId)
         {
             if (_context.Trips == null)
@@ -280,54 +301,92 @@ namespace HitaxiApi.Repositories
             return tripResponse;
         }
 
+       
         public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId)
         {
             if (_context.Trips == null || _context.TripPromos == null || _context.Promos == null)
                 throw new InvalidOperationException("Trips set, TripPromos set, or Promos set cannot be null.");
 
-            // Fetch all trips for the given user
-            var trips = await _context.Trips
-                .Where(t => t.UserId == userId && !t.IsDeleted && t.Status != TripStatus.NotFoundDriver)
-                .Include(t => t.Car) // Include the related Car entity
-                .ToListAsync();
+            // Fetch trips with associated promos in a single query
+            var tripsWithPromos = await (from trip in _context.Trips
+                                        where trip.UserId == userId && !trip.IsDeleted && trip.Status != TripStatus.NotFoundDriver
+                                        join tripPromo in _context.TripPromos on trip.Id equals tripPromo.TripId into tripPromoGroup
+                                        from tripPromo in tripPromoGroup.DefaultIfEmpty()
+                                        join promo in _context.Promos on tripPromo.PromoId equals promo.Id into promoGroup
+                                        from promo in promoGroup.DefaultIfEmpty()
+                                        select new
+                                        {
+                                            trip,
+                                            PromoCode = promo != null ? promo.Code : null
+                                        }).ToListAsync();
 
-            if (trips == null || !trips.Any())
-                return Enumerable.Empty<TripResponse>(); // Return an empty list if no trips found for the user
+            if (tripsWithPromos == null || !tripsWithPromos.Any())
+                return Enumerable.Empty<TripResponse>(); // Return empty list if no trips found
 
-            // Initialize a list to store trip responses with promos
-            var tripResponses = new List<TripResponse>();
+            // Map trips and promo codes to TripResponse DTO
+            var tripResponses = tripsWithPromos
+                .Select(t => new
+                {
+                    t.trip,
+                    t.PromoCode
+                })
+                .GroupBy(t => t.trip.Id) // Group by trip ID
+                .Select(group =>
+                {
+                    var trip = group.First().trip; // Get the first trip from the group
+                    var promoCodes = group
+                        .Where(g => g.PromoCode != null)
+                        .Select(g => g.PromoCode)
+                        .ToList();
 
-            // For each trip, fetch the associated promo codes
-            foreach (var trip in trips)
-            {
-                // Fetch the promo ids associated with the trip
-                var promoIds = await _context.TripPromos
-                    .Where(tp => tp.TripId == trip.Id)
-                    .Select(tp => tp.PromoId)
-                    .ToListAsync();
+                    var tripResponse = TripResponse.MapToDto(trip); // Map trip to DTO
+                    tripResponse.Promos = promoCodes; // Add promos to the DTO
 
-                // Fetch the promo codes corresponding to the promoIds
-                var promos = await _context.Promos
-                    .Where(p => promoIds.Contains(p.Id))
-                    .Select(p => p.Code)
-                    .ToListAsync();
-
-                // Map the Trip to the TripResponse, including the Promos list
-                var tripResponse = TripResponse.MapToDto(trip);
-                tripResponse.Promos = promos; // Add the promo codes to the TripResponse
-
-                // Add the trip response to the list
-                tripResponses.Add(tripResponse);
-            }
+                    return tripResponse;
+                })
+                .ToList();
 
             return tripResponses;
         }
 
-        public async Task<Trip> CreateAsync(Trip trip)
+        public async Task DeletePendingTripsAsync(string userId)
+        {
+            // Fetch all pending trips for the given user
+            var pendingTrips = await _context.Trips
+                .Where(t => t.UserId == userId && t.Status == TripStatus.Pending && !t.IsDeleted)
+                .ToListAsync();
+
+            if (pendingTrips.Any())
+            {
+                // First, remove the related TripPromos for these trips
+                var tripIds = pendingTrips.Select(t => t.Id).ToList();
+                var tripPromos = _context.TripPromos.Where(tp => tripIds.Contains(tp.TripId)).ToList();
+                
+                if (tripPromos.Any())
+                {
+                    _context.TripPromos.RemoveRange(tripPromos); // Remove related TripPromos
+                    await _context.SaveChangesAsync(); // Save the changes
+                }
+
+                // Now, remove the pending trips themselves
+                _context.Trips.RemoveRange(pendingTrips); // Remove trips from the database
+                await _context.SaveChangesAsync(); // Save the changes
+            }
+        }
+
+        public async Task<Trip?> CreateAsync(Trip trip, string userId)
         {
             if (_context.Trips == null)
               throw new InvalidOperationException("Trips set cannot be null.");
-            //await CleanupOldRequestsAsync();
+            // await CleanupOldRequestsAsync();
+            var trips = await _context.Trips
+                            .Where(t => t.UserId == userId && !t.IsDeleted && (t.Status == TripStatus.InProgress|| t.Status == TripStatus.Started || t.Status == TripStatus.SearchingForDriver))
+                            .ToListAsync();
+            if (trips.Any())
+                return null;
+
+            //Delte prev pendin    
+            await DeletePendingTripsAsync(userId);
 
             _context.Trips.Add(trip);
             await _context.SaveChangesAsync();

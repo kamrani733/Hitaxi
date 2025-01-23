@@ -22,7 +22,7 @@ namespace HitaxiApi.Services
        public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId) =>
             await _tripRepository.GetDriverTripQuestsAsync(userId);
 
-        public async Task<Trip> CreateTripAsync(CreateTripRequest request, string userId)
+        public async Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId)
         {
              var trip = new Trip
             {
@@ -40,7 +40,7 @@ namespace HitaxiApi.Services
                 UserId = userId,
 
             };
-            return await _tripRepository.CreateAsync(trip);
+            return await _tripRepository.CreateAsync(trip, userId);
         }
 
         public async Task<Trip?> UpdateTripAsync(EditTripRequest request, string tripId)
@@ -49,15 +49,25 @@ namespace HitaxiApi.Services
             if (existingTrip == null)
                 return null;
 
-            // Update the Promo properties
-            existingTrip.TotalCost = request.TotalCost;
-            existingTrip.Tip = request.Tip;
-            existingTrip.FinalCost = request.FinalCost;
-            existingTrip.UpdatedAt = DateTime.UtcNow;
-            existingTrip.Status = request.Status;
+            // Only update properties that are not null or default
+            if (request.TotalCost.HasValue)
+                existingTrip.TotalCost = request.TotalCost.Value;
+
+            if (request.Tip.HasValue)
+                existingTrip.Tip = request.Tip.Value;
+
+            if (request.FinalCost.HasValue)
+                existingTrip.FinalCost = request.FinalCost.Value;
+
+            if (request.Status != null)
+                existingTrip.Status = request.Status;
+
+            existingTrip.UpdatedAt = DateTime.UtcNow; // Always update the updated timestamp
+
             var updatedTrip = await _tripRepository.UpdateAsync(existingTrip);
             return updatedTrip;
         }
+
 
         public async Task DeleteTripAsync(string tripId) =>
             await _tripRepository.DeleteSoftTrip(tripId);
