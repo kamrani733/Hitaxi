@@ -114,14 +114,15 @@ namespace HitaxiApi.Repositories
 
                     var existingQuest = await scopedContext.TripQuests
                         .FirstOrDefaultAsync(q => q.TripId == tripId && q.DriverId == driver.Id);
+ 
 
                     if (existingQuest != null)
                     {
                         _logger.LogInformation("A quest already exists for tripId: {TripId} and driverId: {DriverId}, skipping.", tripId, driver.Id);
                         continue; // Skip if a quest already exists
                     }
-
-                    if (!sentRequests.Contains(driver.Id))
+                    
+                    else if (!sentRequests.Contains(driver.Id))
                     {
                         await CheckDriverEligibility(driver, userLocation, tripId, sentRequests);
                     }
@@ -301,7 +302,6 @@ namespace HitaxiApi.Repositories
             return tripResponse;
         }
 
-       
         public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId)
         {
             if (_context.Trips == null || _context.TripPromos == null || _context.Promos == null)
