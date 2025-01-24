@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressInput from '../items/address-input';
 import AddressItemList from '../maps/address-item-list';
@@ -13,10 +13,7 @@ type SelectAddressInputProps = {
   toggleAddressInput: () => void;
 };
 
-const SelectAddressInput = ({
-  toggleAddressInput,
-  onSubmit,
-}: SelectAddressInputProps) => {
+const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInputProps) => {
   const [inputValueFrom, setInputValueFrom] = useState('');
   const { updateAddresses, selectedLocation } = useMap();
   const [inputValueTo, setInputValueTo] = useState('');
@@ -65,11 +62,8 @@ const SelectAddressInput = ({
   >([]);
 
   // Get google map service
-  const [autocompleteService, setAutocompleteService] =
-    useState<google.maps.places.AutocompleteService | null>(null);
-  const [debounceTimeout, setDebounceTimeout] = useState<ReturnType<
-    typeof setTimeout
-  > | null>(null);
+  const [autocompleteService, setAutocompleteService] = useState<google.maps.places.AutocompleteService | null>(null);
+  const [debounceTimeout, setDebounceTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
 
   const [activeInputType, setActiveInputType] = useState<'from' | 'to'>('from');
 
@@ -117,92 +111,71 @@ const SelectAddressInput = ({
 
     const newTimeout = setTimeout(async () => {
       if (autocompleteService) {
-        autocompleteService.getPlacePredictions(
-          { input: query },
-          async (predictions, status) => {
-            if (
-              status === google.maps.places.PlacesServiceStatus.OK &&
-              predictions
-            ) {
-              try {
-                const placesWithDistances = await Promise.all(
-                  predictions.map(async (prediction) => {
-                    try {
-                      const place =
-                        await GoogleMapsService.getInstance().getPlaceDetails(
-                          prediction.place_id
-                        );
+        autocompleteService.getPlacePredictions({ input: query }, async (predictions, status) => {
+          if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
+            try {
+              const placesWithDistances = await Promise.all(
+                predictions.map(async (prediction) => {
+                  try {
+                    const place = await GoogleMapsService.getInstance().getPlaceDetails(prediction.place_id);
 
-                      // Now we have the lat/lng
-                      const lat = place?.geometry?.location?.lat();
-                      const lng = place?.geometry?.location?.lng();
+                    // Now we have the lat/lng
+                    const lat = place?.geometry?.location?.lat();
+                    const lng = place?.geometry?.location?.lng();
 
-                      // If lat/lng is available, calculate distance
-                      if (lat && lng) {
-                        const distance =
-                          await GoogleMapsService.getInstance().calculateDistance(
-                            selectedLocation,
-                            { lat, lng }
-                          );
-                        if (
-                          distance &&
-                          (typeof distance.distance === 'number' ||
-                            typeof distance.distance === 'string')
-                        ) {
-                          return {
-                            id: prediction.place_id,
-                            name: prediction.structured_formatting.main_text,
-                            description:
-                              prediction.structured_formatting.secondary_text,
-                            distance: (
-                              parseFloat(distance.distance) / 1000
-                            ).toFixed(2),
-                          };
-                        }
+                    // If lat/lng is available, calculate distance
+                    if (lat && lng) {
+                      const distance = await GoogleMapsService.getInstance().calculateDistance(selectedLocation, {
+                        lat,
+                        lng,
+                      });
+                      if (
+                        distance &&
+                        (typeof distance.distance === 'number' || typeof distance.distance === 'string')
+                      ) {
+                        return {
+                          id: prediction.place_id,
+                          name: prediction.structured_formatting.main_text,
+                          description: prediction.structured_formatting.secondary_text,
+                          distance: (parseFloat(distance.distance) / 1000).toFixed(2),
+                        };
                       }
-                    } catch (error) {
-                      console.error('Error fetching place details:', error);
                     }
-                    return null;
-                  })
-                );
-                const placesWithNumericDistance = placesWithDistances
-                  .map((place) => {
-                    if (place !== null) {
-                      return {
-                        ...place,
-                        distance: parseFloat(place.distance), // Convert 'distance' to number
-                      };
-                    }
-                    return null;
-                  })
-                  .filter((place) => place !== null); // Remove null values
+                  } catch (error) {
+                    console.error('Error fetching place details:', error);
+                  }
+                  return null;
+                })
+              );
+              const placesWithNumericDistance = placesWithDistances
+                .map((place) => {
+                  if (place !== null) {
+                    return {
+                      ...place,
+                      distance: parseFloat(place.distance), // Convert 'distance' to number
+                    };
+                  }
+                  return null;
+                })
+                .filter((place) => place !== null); // Remove null values
 
-                // Update the state with the new array where 'distance' is a number
-                setFoundedAddresses(placesWithNumericDistance);
-              } catch (error) {
-                console.error('Error fetching place details:', error);
-              }
-            } else {
-              setFoundedAddresses([]);
+              // Update the state with the new array where 'distance' is a number
+              setFoundedAddresses(placesWithNumericDistance);
+            } catch (error) {
+              console.error('Error fetching place details:', error);
             }
+          } else {
+            setFoundedAddresses([]);
           }
-        );
+        });
       }
     }, 300);
 
     setDebounceTimeout(newTimeout);
   };
 
-  const handleSelectAddress = async (address: {
-    name: string;
-    description: string;
-    id: string;
-    distance: number;
-  }) => {
-    const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(
-      address.id
-    );
+  const handleSelectAddress = async (address: { name: string; description: string; id: string; distance: number }) => {
+    const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(address.id);
     const lat = placeDetails?.geometry?.location?.lat() ?? 0;
     const lng = placeDetails?.geometry?.location?.lng() ?? 0;
 
@@ -270,10 +243,7 @@ const SelectAddressInput = ({
         className="max-w-screen-sm gap-4 w-full bg-light5 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100"
         onSubmit={handleSubmit}
       >
-        <div
-          className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
-          onClick={toggleAddressInput}
-        />
+        <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleAddressInput} />
         <p className="text-center p-1">Select Address</p>
         <hr className="w-full my-3 h-[0.5px] bg-gray-800 " />
 
@@ -298,10 +268,7 @@ const SelectAddressInput = ({
         <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
 
         {/* Address suggestions */}
-        <AddressItemList
-          addresses={foundedAddresses}
-          onSelect={handleSelectAddress}
-        />
+        <AddressItemList addresses={foundedAddresses} onSelect={handleSelectAddress} />
 
         {/* Form controls */}
         <button
