@@ -1,11 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import NotFoundImg from '@/public/svg/notfound.svg';
 
 export default function NotFound() {
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
-        <Image alt="NOT_FOUND" src="/img/not_found.png" height={250} width={275} className="mx-auto" />
+        <div className="flex  items-center justify-center">
+          <NotFoundImg  className=" w-[400px] h-[300px]" />
+        </div>
+
         <h1 className="mt-6 text-9xl font-bold dark:text-white">404</h1>
         <p className="mt-2 text-2xl dark:text-white font-semibold mb-10">
           Oops, you&#39;ve found a dead link.
