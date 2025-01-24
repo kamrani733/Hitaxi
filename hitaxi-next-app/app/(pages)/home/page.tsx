@@ -38,26 +38,16 @@ const Home: React.FC = () => {
     }
   };
 
-  const [isModalEnableLocationOpen, setEnableLocationModalOpen] =
-    useState<boolean>(false);
-  const {
-    googleMapsService,
-    setRouteMarker,
-    updateAddresses,
-    fromAddress,
-    toAddress,
-  } = useMap(); // Access the GoogleMapsService from context
+  const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
+  const { googleMapsService, setRouteMarker, updateAddresses, fromAddress, toAddress } = useMap(); // Access the GoogleMapsService from context
 
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
 
   const [recenterView, setRecenterView] = useState<boolean>(false);
-  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(
-    null
-  );
+  const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showRouteModalHome, setShowRouteModalHome] = useState(false);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
-  const [isLocationInputVisible, setLocationInputVisible] =
-    useState<boolean>(true);
+  const [isLocationInputVisible, setLocationInputVisible] = useState<boolean>(true);
 
   const handleNotNow = () => {
     if (!navigator.geolocation) {
@@ -155,6 +145,7 @@ const Home: React.FC = () => {
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
   };
+
   return (
     <>
       <Suspense fallback={<div>Loading Map...</div>}>
@@ -163,10 +154,7 @@ const Home: React.FC = () => {
           setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
-        <LocationErrorBanner
-          isBannerVisible={isBannerVisible}
-          setBannerVisible={setBannerVisible}
-        />
+        <LocationErrorBanner isBannerVisible={isBannerVisible} setBannerVisible={setBannerVisible} />
         {isModalEnableLocationOpen && (
           <EnableLocationModal
             isOpen={isModalEnableLocationOpen}
@@ -189,18 +177,20 @@ const Home: React.FC = () => {
             </div>
           </div>
         </div>
+
         {!showRouteModalHome && !isMapModalOpen && (
-          <LocationInput
-            toggleAddressInput={toggleAddressInput}
-            isvisible={isLocationInputVisible}
-          />
+          <div
+            onClick={() => {
+              setLocationInputVisible(false);
+            }}
+            className=""
+          >
+            <LocationInput toggleAddressInput={toggleAddressInput} isvisible={isLocationInputVisible} />
+          </div>
         )}
 
         {!isLocationInputVisible && (
-          <SelectAddressInput
-            toggleAddressInput={toggleAddressInput}
-            onSubmit={handleSubmit}
-          />
+          <SelectAddressInput toggleAddressInput={toggleAddressInput} onSubmit={handleSubmit} />
         )}
         {showRouteModalHome && (
           <RouteModal
