@@ -20,11 +20,7 @@ type TipForDriverModalProp = {
   onSubmit: () => void;
 };
 
-export default function TipForDriverModal({
-  Driver,
-  startNumber,
-  onSubmit,
-}: TipForDriverModalProp) {
+export default function TipForDriverModal({ Driver, startNumber, onSubmit }: TipForDriverModalProp) {
   // Set the default tip to 2
   const [tip, setTip] = useState(2); // Change this line to set the default tip
   const router = useRouter();
@@ -58,13 +54,7 @@ export default function TipForDriverModal({
       {/* Driver Info */}
       <section className="flex items-center p-2 justify-between">
         <div className="flex items-center justify-start gap-4">
-          <Image
-            alt="driver image"
-            src={Driver.img}
-            className="rounded-full"
-            height={40}
-            width={40}
-          />
+          <Image alt="driver image" src={Driver.img} className="rounded-full" height={40} width={40} />
           <div className="flex flex-col justify-start">
             <p className="font-bold">{Driver.name}</p>
             <p className="text-sm text-dark7">{Driver.vehicle}</p>
@@ -80,24 +70,18 @@ export default function TipForDriverModal({
       <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
       {/* Rating Section */}
-      <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">
-        Wow {startNumber} Star!
-      </p>
-      <p className="text-dark8 text-small text-center">
-        Do you want to add an additional tip for {Driver.name}?
-      </p>
+      <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">Wow {startNumber} Star!</p>
+      <p className="text-dark8 text-small text-center">Do you want to add an additional tip for {Driver.name}?</p>
       <div className="flex justify-center gap-2 my-2">
         {[2, 4, 6, 8].map((selectedTip) => (
           <button
             key={selectedTip}
             onClick={() => handleStarClick(selectedTip)}
             className={`text-lg font-bold h-14 mx-2 shrink-0 px-4 border-primary border rounded-3xl ${
-              tip === selectedTip
-                ? 'text-dark3 bg-primary'
-                : 'text-light1 bg-transparent'
+              tip === selectedTip ? 'text-dark3 bg-primary' : 'text-light1 bg-transparent'
             }`}
           >
-            {selectedTip}$
+            {selectedTip}₴
           </button>
         ))}
       </div>

@@ -9,11 +9,7 @@ type Props = {
   isvisible: boolean;
 };
 
-export default function LocationInput({
-  onSubmit,
-  toggleAddressInput,
-  isvisible,
-}: Props) {
+export default function LocationInput({ onSubmit, toggleAddressInput, isvisible }: Props) {
   const [destination, setDestination] = useState('');
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setDestination(event.target.value);
@@ -44,10 +40,7 @@ export default function LocationInput({
               value={destination}
               onChange={handleInputChange}
             />
-            <button
-              type="submit"
-              className="light:text-gray-400 p-2 rounded-r-xl"
-            >
+            <button type="submit" className="light:text-gray-400 p-2 rounded-r-xl">
               <FontAwesomeIcon icon={faLocationDot} />
             </button>
           </div>

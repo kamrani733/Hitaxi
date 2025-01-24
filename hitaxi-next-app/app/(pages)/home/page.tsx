@@ -146,6 +146,7 @@ const Home: React.FC = () => {
   const toggleAddresshandleHome = () => {
     setShowRouteModalHome(false);
   };
+
   return (
     <>
       <Suspense fallback={<div>Loading Map...</div>}>
@@ -177,8 +178,15 @@ const Home: React.FC = () => {
             </div>
           </div>
         </div>
+
         {!showRouteModalHome && !isMapModalOpen && (
-          <LocationInput toggleAddressInput={toggleAddressInput} isvisible={isLocationInputVisible} />
+          <div
+            onClick={() => {
+              setLocationInputVisible(false);
+            }}
+          >
+            <LocationInput toggleAddressInput={toggleAddressInput} isvisible={isLocationInputVisible} />
+          </div>
         )}
 
         {!isLocationInputVisible && (

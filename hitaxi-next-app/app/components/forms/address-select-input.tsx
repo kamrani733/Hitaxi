@@ -1,11 +1,6 @@
 import DateIcon from '@/public/svg/date-icon.svg';
-import {
-  FromIcon,
-  LocationGray,
-  LocationPointerGray,
-  LocationYellow,
-} from '../svgs';
-import { Dispatch, SetStateAction } from 'react';
+import { FromIcon, LocationGray, LocationPointerGray, LocationYellow } from '../svgs';
+import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 
 type Props = {
   inputValueFrom: string;
@@ -26,27 +21,26 @@ export default function AddreessSelectInput({
   inputValueTo,
   setInputValueFrom,
 }: Props): JSX.Element {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Focus the input element when the component mounts
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
   return (
     <div className="flex self-start justify-start items-start w-full pb-2">
       <div className="flex flex-col items-center gap-2 mt-1">
         <FromIcon />
         <span>
-          <div
-            className="text-[0.15rem] text-dark7"
-            style={{ lineHeight: '0.4rem', margin: '0' }}
-          >
+          <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
             |
           </div>
-          <div
-            className="text-[0.25rem] text-dark7"
-            style={{ lineHeight: '0.4rem', margin: '0' }}
-          >
+          <div className="text-[0.25rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
             |
           </div>
-          <div
-            className="text-[0.15rem] text-dark7"
-            style={{ lineHeight: '0.4rem', margin: '0' }}
-          >
+          <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
             |
           </div>
         </span>
@@ -71,6 +65,7 @@ export default function AddreessSelectInput({
             type="text"
             className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
             placeholder="To"
+            ref={inputRef}
             value={inputValueTo}
             onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
           />
