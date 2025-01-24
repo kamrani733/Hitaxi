@@ -5,3 +5,8 @@ export type Address = {
   lng: string;
   id: string;
 };
+
+export type TripAddress = {
+  lat: number;
+  lng: number;
+};

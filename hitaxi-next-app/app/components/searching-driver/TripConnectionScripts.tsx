@@ -2,8 +2,6 @@
 'use client';
 import { useAssignCar } from '@/app/hooks/useAssignCar';
 import { useAssignPromo } from '@/app/hooks/useAssignPromo';
-import { useCreateTrip } from '@/app/hooks/useCreateTrip';
-import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { RootState } from '@/app/lib/store';
@@ -11,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
+import { useRouter } from 'next/navigation';
 
 type PropsType = {
   setShowNotFound: (N: boolean) => void;
@@ -18,6 +17,7 @@ type PropsType = {
 
 export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
   const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
@@ -99,6 +99,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
+    router.push('/trip');
     toast.success('your trip accepted');
   };
   const NotFoundTripHandler = () => {
