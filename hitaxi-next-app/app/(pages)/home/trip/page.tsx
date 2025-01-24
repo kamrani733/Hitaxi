@@ -2,7 +2,7 @@
 
 import React from 'react';
 import TripMap from '@/app/components/maps/trip-map';
-import YourMoodModal from '@/app/components/modals/your-mood-modal';
+import YourMoodModal from '@/app/components/trip-completed/your-review-modal';
 type Address = {
   name: string;
   description: string;

@@ -33,8 +33,9 @@ export const TripSlice = createSlice({
     SetTripObj: (state, action: PayloadAction<any>) => {
       state.PendingTripResponseObj = action.payload;
     },
+    ResetTripStates: () => initialState,
   },
 });
 
-export const { AddPromos, DeletePromo, SetCarType, SetTripCost, SetTripObj } = TripSlice.actions;
+export const { AddPromos, DeletePromo, SetCarType, SetTripCost, SetTripObj, ResetTripStates } = TripSlice.actions;
 export default TripSlice.reducer;

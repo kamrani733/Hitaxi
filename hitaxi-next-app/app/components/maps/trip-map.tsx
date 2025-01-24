@@ -4,8 +4,8 @@ import TripToDestinationModal from '../modals/trip-to-destination-modal';
 import mockLocations from '@/public/mock_data/trip.json';
 import mockDriver from '@/public/mock_data/driver.json';
 import { BackTripIcon } from '../svgs';
-import YourMoodModal from '../modals/your-mood-modal';
-import RateDriverModal from '../modals/rate-driver-modal';
+import YourMoodModal from '../trip-completed/your-review-modal';
+import RateDriverModal from '../trip-completed/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
 import ArrivedTripModal from '../modals/arrived-modal';
 import DriverIsArrivingModal from '../modals/driver-is-arriving-modal';
@@ -19,8 +19,7 @@ type Location = {
 };
 
 export default function TripMap() {
-  const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } =
-    useMap(); // Access the GoogleMapsService from context
+  const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } = useMap(); // Access the GoogleMapsService from context
 
   const locations: Location[] = mockLocations;
   const driver = mockDriver;
@@ -68,9 +67,7 @@ export default function TripMap() {
     };
     setRoute();
   }, [clearMarkers, googleMapsService, locations, setRouteMarker]);
-  const [currentModal, setCurrentModal] = useState<
-    'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null
-  >('trip');
+  const [currentModal, setCurrentModal] = useState<'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>('trip');
 
   // Handle modal transitions
   const closeModal = () => {
@@ -103,22 +100,10 @@ export default function TripMap() {
           DistanceInKm={4.5}
         />
       )}
-      {currentModal === 'arrived' && (
-        <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />
-      )}
-      {currentModal === 'mood' && (
-        <YourMoodModal Driver={driver} onSubmit={closeModal} />
-      )}
-      {currentModal === 'rate' && (
-        <RateDriverModal Driver={driver} onSubmit={closeModal} />
-      )}
-      {currentModal === 'tip' && (
-        <TipForDriverModal
-          Driver={driver}
-          startNumber={3}
-          onSubmit={closeModal}
-        />
-      )}
+      {currentModal === 'arrived' && <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />}
+      {currentModal === 'mood' && <YourMoodModal Driver={driver} onSubmit={closeModal} />}
+      {currentModal === 'rate' && <RateDriverModal Driver={driver} onSubmit={closeModal} />}
+      {currentModal === 'tip' && <TipForDriverModal Driver={driver} startNumber={3} onSubmit={closeModal} />}
     </div>
   );
 }
