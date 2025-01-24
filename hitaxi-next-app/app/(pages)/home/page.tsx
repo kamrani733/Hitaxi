@@ -13,6 +13,7 @@ import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';
 import { useSearchParams } from 'next/navigation';
+import DriverNotFound from '@/app/components/searching-driver/driver-not-found';
 
 const SearchParamsHandler: React.FC<{
   onParamDetected: (param: string | null) => void;
@@ -183,7 +184,6 @@ const Home: React.FC = () => {
             onClick={() => {
               setLocationInputVisible(false);
             }}
-            className=""
           >
             <LocationInput toggleAddressInput={toggleAddressInput} isvisible={isLocationInputVisible} />
           </div>
