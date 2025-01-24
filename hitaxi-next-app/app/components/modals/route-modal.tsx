@@ -50,8 +50,16 @@ export default function RouteModal({
   };
 
   const handleSubmitRoute = () => {
-    CreateDropOff(toAddress);
-    CreatePickUp(fromAddress);
+    CreatePickUp({
+      ...fromAddress,
+      lat: fromAddress.lat.toString(),
+      lng: fromAddress.lat.toString(),
+    });
+    CreateDropOff({
+      ...toAddress,
+      lat: toAddress.lat.toString(),
+      lng: toAddress.lat.toString(),
+    });
     toast.loading('Creating Trip ...', { id: 'LoadingToast' });
   };
 
