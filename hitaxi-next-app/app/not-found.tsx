@@ -7,7 +7,7 @@ export default function NotFound() {
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
         <div className="flex  items-center justify-center">
-          <NotFoundImg  className=" w-[400px] h-[300px]" />
+          <NotFoundImg   />
         </div>
 
         <h1 className="mt-6 text-9xl font-bold dark:text-white">404</h1>
