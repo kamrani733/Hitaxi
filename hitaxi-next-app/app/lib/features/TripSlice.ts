@@ -53,9 +53,18 @@ export const TripSlice = createSlice({
     SetDropoffAddress: (state, action: PayloadAction<TripAddress>) => {
       state.dropoffAddress = action.payload;
     },
+    ResetTripStates: () => initialState,
   },
 });
 
-export const { SetPickupAddress, SetDropoffAddress, AddPromos, DeletePromo, SetCarType, SetTripCost, SetTripObj } =
-  TripSlice.actions;
+export const {
+  SetPickupAddress,
+  SetDropoffAddress,
+  AddPromos,
+  DeletePromo,
+  SetCarType,
+  SetTripCost,
+  SetTripObj,
+  ResetTripStates,
+} = TripSlice.actions;
 export default TripSlice.reducer;

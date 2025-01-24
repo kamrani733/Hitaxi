@@ -5,23 +5,20 @@ import { StarIcon } from '../svgs';
 import Image from 'next/image';
 
 type Driver = {
-  name: string;
-  vehicle: string;
-  starNumber: string;
-  plateNumber: string;
-  id: string;
-  img: string;
+  name?: string;
+  vehicle?: string;
+  starNumber?: string;
+  plateNumber?: string;
+  id?: string;
+  img?: string;
 };
 
 type RateDriverModalPrip = {
-  Driver: Driver;
-  onSubmit: () => void;
+  Driver?: Driver;
+  onSubmit?: () => void;
 };
 
-export default function RateDriverModal({
-  Driver,
-  onSubmit,
-}: RateDriverModalPrip) {
+export default function RateDriverModal({ Driver, onSubmit }: RateDriverModalPrip) {
   const [rating, setRating] = useState(0);
 
   const handleStarClick = (stars: number) => {
@@ -35,7 +32,6 @@ export default function RateDriverModal({
     } else if (action === 'cancel') {
       console.log('User canceled the mood submission.');
     }
-    onSubmit(); // Pass the selected mood on submit
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -54,40 +50,34 @@ export default function RateDriverModal({
           <div className="flex items-center justify-start gap-4">
             <Image
               alt="driver image"
-              src={Driver.img}
+              src={Driver?.img ? Driver.img : '/'}
               className="rounded-full"
               height={40}
               width={40}
             />
             <div className="flex flex-col justify-start">
-              <p className="font-bold">{Driver.name}</p>
-              <p className="text-sm text-dark7">{Driver.vehicle}</p>
+              <p className="font-bold">{Driver?.name}</p>
+              <p className="text-sm text-dark7">{Driver?.vehicle}</p>
             </div>
           </div>
           <div className="flex flex-col items-end font-light text-sm gap-2">
             <span className="flex items-center gap-2">
-              <StarIcon /> {Driver.starNumber}
+              <StarIcon /> {Driver?.starNumber}
             </span>
-            <p>{Driver.plateNumber}</p>
+            <p>{Driver?.plateNumber}</p>
           </div>
         </section>
         <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
         {/* Rating Section */}
-        <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">
-          How is your Driver?
-        </p>
-        <p className="text-dark8 text-small text-center">
-          Please rate your driver...
-        </p>
+        <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">How is your Driver?</p>
+        <p className="text-dark8 text-small text-center">Please rate your driver...</p>
         <div className="flex justify-center gap-2 my-2">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
               onClick={() => handleStarClick(star)}
-              className={`text-3xl ${
-                rating >= star ? 'text-yellow-500' : 'text-gray-400'
-              }`}
+              className={`text-3xl ${rating >= star ? 'text-yellow-500' : 'text-gray-400'}`}
             >
               ★
             </button>
