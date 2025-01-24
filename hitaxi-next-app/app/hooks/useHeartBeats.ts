@@ -6,7 +6,7 @@ export function useHeartBeats() {
   const { mutate } = useMutation({
     mutationFn: PostHeartBeat,
     onSuccess: () => {
-      console.log('HeartBeat: ', 'HeartBeat sent successfully');
+      // console.log('HeartBeat: ', 'HeartBeat sent successfully');
     },
     onError: (error) => {
       console.log('HeartBeat: ', 'Error found');

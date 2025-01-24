@@ -9,12 +9,12 @@ export default function HeartBeatScript() {
   var Sum = 0;
   const HeartBeat = () => {
     postBeat();
-    console.log('HeartBeat -', Sum);
+    // console.log('HeartBeat -', Sum);
     Sum++;
   };
   useEffect(() => {
     if (getItem('token')) {
-      console.log('HeartBeat:', 'HeartBeat Process Started');
+      // console.log('HeartBeat:', 'HeartBeat Process Started');
       HeartBeat();
       setInterval(() => {
         HeartBeat();

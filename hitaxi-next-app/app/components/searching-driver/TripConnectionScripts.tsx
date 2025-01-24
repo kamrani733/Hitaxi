@@ -64,7 +64,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
 
   // 4 - Setting Trip to Searching for driver
   useEffect(() => {
-    if (!isAddingCar) {
+    if (!isAddingCar && !isWaitingForDriver) {
       console.log('Step final, change trip status');
       EditTrip({
         variables: {
@@ -85,18 +85,20 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
       setInterval(() => {
         queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
       }, 5000);
+      console.log('Waiting for driver');
     }
   }, [isWaitingForDriver]);
 
   // check if it accepted or not found
   useEffect(() => {
+    console.log('Current Trip', CurrentTrip);
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
     }
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
-  }, [CurrentTrip]);
+  }, [CurrentTrip, isWaitingForDriver]);
 
   const AcceptedTripHandler = () => {
     router.push('/trip');
