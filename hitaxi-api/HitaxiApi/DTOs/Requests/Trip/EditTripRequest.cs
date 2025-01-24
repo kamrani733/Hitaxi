@@ -10,6 +10,8 @@ namespace HitaxiApi.DTOs.Requests
         public decimal? FinalCost { get; set; }
         public Promo? Promo { get; set; }
 
+        public string? DriverId { get; set; }
+
 
     }
 }
