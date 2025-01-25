@@ -11,14 +11,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { useGetDriverProfile } from '@/app/hooks/useGetDriverProfile';
 
-type Location = {
-  lat: number;
-  lng: number;
-  id: string;
-  name: string;
-  description: string;
-};
-
 export default function TripMap() {
   const queryClient = useQueryClient();
   const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } = useMap();
@@ -34,11 +26,6 @@ export default function TripMap() {
   const pickupLocation = TripInformations.pickupAddress;
   const dropoffLocation = TripInformations.dropoffAddress;
   console.log('Pickup Location:', pickupLocation, 'dropoffLocation', dropoffLocation);
-  // Debug: Log pickup and dropoff locations
-  useEffect(() => {
-    console.log('Pickup Location:', pickupLocation);
-    console.log('Dropoff Location:', dropoffLocation);
-  }, [pickupLocation, dropoffLocation]);
 
   // Fetch driver profile using the hook
   const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
@@ -126,7 +113,6 @@ export default function TripMap() {
         return;
       }
 
-      clearMarkers();
       await setRouteMarker(
         { lat: pickupLocation.lat, lng: pickupLocation.lng },
         { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
@@ -150,20 +136,8 @@ export default function TripMap() {
       {currentModal === 'trip' && driverProfile && CurrentTrip && (
         <TripToDestinationModal
           Driver={driverProfile}
-          FromAddress={{
-            name: CurrentTrip.data.pickupAddress,
-            description: '',
-            lat: CurrentTrip.data.pickupLat,
-            lng: CurrentTrip.data.pickupLng,
-            id: 'pickup',
-          }}
-          ToAddress={{
-            name: 'Dropoff Location',
-            description: '',
-            lat: dropoffLocation.lat,
-            lng: dropoffLocation.lng,
-            id: 'dropoff',
-          }}
+          FromAddress={pickupLocation}
+          ToAddress={dropoffLocation}
           DistanceInKm={CurrentTrip.data.distance}
         />
       )}

@@ -7,6 +7,8 @@ export type Address = {
 };
 
 export type TripAddress = {
+  name: string;
+  description: string;
   lat: number;
   lng: number;
 };

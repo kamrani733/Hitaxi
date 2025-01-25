@@ -9,8 +9,9 @@ export default function useGetTripById(id: string) {
     error,
   } = useQuery({
     queryKey: ['Trip', id],
+    enabled: !!id, // Only run the query if tripId is available
     queryFn: () => GetTrip(id),
-    staleTime: Infinity,
+    staleTime: 0, // Ensure the data is always fresh
   });
 
   return { Trip, isLoading, isError, error };

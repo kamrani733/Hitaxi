@@ -17,10 +17,14 @@ const initialState: {
   pickupAddress: {
     lat: 0,
     lng: 0,
+    name: '',
+    description: '',
   },
   dropoffAddress: {
     lat: 0,
     lng: 0,
+    name: '',
+    description: '',
   },
 };
 

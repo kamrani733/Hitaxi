@@ -27,6 +27,8 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [lastCost, setLastCost] = useState<any>(TripInformations.tripCost);
+  // eslint-disable-next-line no-undef
+  let intervalId: NodeJS.Timeout;
 
   const AssignPromosOperation = () => {
     let Promos = TripInformations.promos;
@@ -61,6 +63,22 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     AssignPromosOperation();
     AssignCarOperation();
   }, []);
+  // 5 - Waiting for Driver:
+  useEffect(() => {
+    if (isWaitingForDriver) {
+      console.log('Starting interval to invalidate query...');
+      intervalId = setInterval(() => {
+        console.log('Invalidating query for Trip ID:', TripInformations.PendingTripResponseObj.id);
+        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
+      }, 5000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId); // Clean up the interval
+      }
+    };
+  }, [isWaitingForDriver, queryClient, TripInformations.PendingTripResponseObj]);
 
   // 4 - Setting Trip to Searching for driver
   useEffect(() => {
@@ -79,16 +97,9 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     }
   }, [isAddingCar]);
 
-  // 5 - Waiting for Driver:
   useEffect(() => {
-    if (isWaitingForDriver) {
-      setInterval(() => {
-        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
-      }, 5000);
-      console.log('Waiting for driver');
-    }
-  }, [isWaitingForDriver]);
-
+    console.log('Current Trip Data:', CurrentTrip);
+  }, [CurrentTrip]);
   // check if it accepted or not found
   useEffect(() => {
     console.log('Current Trip', CurrentTrip);
