@@ -12,22 +12,25 @@ export default function Wallet(): JSX.Element {
   return (
     <div className="w-full flex flex-col dark:bg-dark1 mb-16">
       <div className="relative p-6 w-full flex flex-col">
-        <Navbar
-          title="Wallet"
-          hasChildNode={false}
-          searchEnable={true}
-          moreOptionEnable={true}
-        />
+        <Navbar title="Wallet" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
         <div className="flex justify-center my-5">
           <div className="relative flex">
             <Image
               alt="topupbutton"
-              src={'/svg/credit-card.svg'}
-              width={350}
+              src={'/svg/wallet-bg.svg'}
+              width={450}
               height={150}
               layout="responsive"
               className="bg-gradient-to-r from-[#FEBB1B] to-[#FFC740] rounded-3xl"
             />
+            <div className="absolute z-10 top-5 left-5 md:top-7 md:left-7">
+              <p className="text-white text-2xl font-bold">Andrew Ainsley</p>
+              <p className="text-white text-sm mt-2">●●●● ●●●● ●●●● 3629</p>
+            </div>
+            <div className="absolute z-10 bottom-5 left-5 md:bottom-7 md:left-7">
+              <p className="text-white text-sm  font-urbanist">Your Balance</p>
+              <p className="text-white text-5xl mt-1 md:text-[48px] font-bold font-urbanist">$957.5</p>
+            </div>
             <button
               className="absolute z-10 flex-grow bottom-5 right-5 md:bottom-7 md:right-7"
               onClick={() => {
@@ -35,13 +38,7 @@ export default function Wallet(): JSX.Element {
               }}
             >
               <div className="w-24 h-auto md:w-20">
-                <Image
-                  alt="topupbutton"
-                  src={'/img/topupicon.png'}
-                  width={135}
-                  height={45}
-                  className="w-full h-auto"
-                />
+                <Image alt="topupbutton" src={'/img/topupicon.png'} width={135} height={45} className="w-full h-auto" />
               </div>
             </button>
           </div>
