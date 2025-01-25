@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "cardholderName": "Andrew Ainsley",
+    "cardNumber": "●●●● ●●●● ●●●● 3629",
+    "expirationDate": "12/25",
+    "cvv": "●●●",
+    "cardType": "Visa",
+    "balance": 957.5,
+    "currency": "USD"
+  }
+]
