@@ -69,6 +69,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
       console.log('Starting interval to invalidate query...');
       intervalId = setInterval(() => {
         console.log('Invalidating query for Trip ID:', TripInformations.PendingTripResponseObj.id);
+        console.log('Current Trip Data In interval:', TripInformations);
         queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
       }, 5000);
     }
