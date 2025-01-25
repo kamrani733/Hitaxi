@@ -43,7 +43,7 @@ export default function Wallet(): JSX.Element {
                 router.push('wallet/amount');
               }}
             >
-              <div className="w-24 h-auto md:w-20">
+              <div className="w-24 h-auto md:w-26">
                 <Image alt="topupbutton" src={'/img/topupicon.png'} width={135} height={45} className="w-full h-auto" />
               </div>
             </button>
