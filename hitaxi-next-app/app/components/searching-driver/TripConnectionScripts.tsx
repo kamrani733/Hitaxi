@@ -97,6 +97,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
         },
         tripId: TripInformations.PendingTripResponseObj.id,
       });
+      console.log('edit trip', TripInformations.PendingTripResponseObj.id);
       setIsWaitingForDriver(true);
     }
   }, [isAddingCar]);
@@ -109,12 +110,15 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
     }
+    if (CurrentTrip?.data.status == 0) {
+      console.log('trip status 0');
+    }
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
   }, [CurrentTrip]);
 
-  const AcceptedTripHandler = () => {
+  const AcceptedTripHandler = (): void => {
     router.push('/trip');
     toast.success('your trip accepted');
   };
