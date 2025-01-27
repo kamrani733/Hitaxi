@@ -6,18 +6,18 @@ import { useEditTrip } from '@/app/hooks/useEditTrip';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
-import { useRouter } from 'next/navigation';
 
 type PropsType = {
   setShowNotFound: (N: boolean) => void;
 };
 
 export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
-  const queryClient = useQueryClient();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
   const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
@@ -62,6 +62,12 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   useEffect(() => {
     AssignPromosOperation();
     AssignCarOperation();
+
+    // checking are we in Booking flow or not
+    if (TripInformations.PendingTripResponseObj.id == undefined) {
+      toast.error('Please First Start your trip');
+      router.push('/home');
+    }
   }, []);
   // 5 - Waiting for Driver:
   useEffect(() => {
@@ -106,7 +112,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
-  }, [CurrentTrip, isWaitingForDriver]);
+  }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
     router.push('/trip');
