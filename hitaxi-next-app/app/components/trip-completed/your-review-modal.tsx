@@ -67,12 +67,11 @@ export default function YourReviewModal({ openModal, setOpenModal, Driver, onSub
       toast.error('please First Start your trip');
       router.push('home');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <SwipeDownDrawer open={openModal} setOpen={setOpenModal}>
-      <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
+      <div className="max-w-screen-sm m-auto w-full h-[650px] overflow-scroll scrollbar-hide flex flex-col items-center gap-6">
         <h1 className="text-[24px]">Your Review</h1>
         <SplitBorder />
 
