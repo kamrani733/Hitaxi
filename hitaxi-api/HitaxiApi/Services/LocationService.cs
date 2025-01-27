@@ -10,6 +10,12 @@ public class LocationService : ILocationService
         _locationRepository = locationRepository;
     }
 
+    public async Task<Location?> GetTripLastAsync(string tripId)
+    {
+        return await _locationRepository.GetTripLastAsync(tripId);
+
+    }
+
     public async Task<Location?> GetUserLastAsync(string userId)
     {
       return await _locationRepository.GetUserLastAsync(userId);

@@ -18,7 +18,7 @@ export default function TripMap() {
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceYtipMap = useRef<google.maps.Map | null>(null);
-  const { setRouteMarker } = useSetRoute(googleMapsService, mapInstance);
+  const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
 
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
@@ -102,7 +102,7 @@ export default function TripMap() {
   // Set route on the map
   useEffect(() => {
     const setRoute = async () => {
-      if (!googleMapsService || !setRouteMarker || !mapInstance.current || !isMapInitialized) {
+      if (!googleMapsService || !setRouteMarker || !isMapInitialized) {
         console.error('Google Maps service, setRouteMarker, map instance, or map is not initialized.');
         return;
       }
@@ -129,14 +129,14 @@ export default function TripMap() {
     if (isMapInitialized) {
       setRoute();
     }
-  }, [googleMapsService, pickupLocation, dropoffLocation, mapInstance, isMapInitialized]);
+  }, [googleMapsService, pickupLocation, dropoffLocation, isMapInitialized, setRouteMarker]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
       <div ref={mapContainerRef} className="w-full h-full" />
       {currentModal === 'arriving' && driverProfile && (
         <DriverIsArrivingModal
-          remainingTime={5} // You can calculate this based on your logic
+          remainingTime={durationInMinutes ?? 0} // You can calculate this based on your logic
           Driver={driverProfile}
         />
       )}

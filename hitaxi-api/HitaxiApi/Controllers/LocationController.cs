@@ -53,14 +53,12 @@ namespace HitaxiApi.Controllers
             );
         }
 
-        [HttpGet("driver/{driverId}")]
-        public async Task<IActionResult> GetDriverLocation(string userId)
+        [HttpGet("driver/{tripId}")]
+        public async Task<IActionResult> GetDriverLocation(string tripId)
         {
-            var user = await _userManager.FindByIdAsync(userId);
-              if (user == null)
-                return Unauthorized(new { Message = "Did Not Found The User." });
+        
 
-            var location = await _locationService.GetUserLastAsync(user.Id);
+            var location = await _locationService.GetTripLastAsync(tripId);
             if (location == null)
                 return NotFound(new { Message = "Location not found." });
             var response = LocationResponse.MapToDto(location);
@@ -71,7 +69,7 @@ namespace HitaxiApi.Controllers
         }
 
         // Endpoint to edit user profile
-        [HttpGet]
+        [HttpGet]        
         public async Task<IActionResult> GetLatestLocation()
         {
            

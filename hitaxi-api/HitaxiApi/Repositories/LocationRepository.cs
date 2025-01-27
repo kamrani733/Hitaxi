@@ -24,6 +24,16 @@ namespace HitaxiApi.Repositories
             return location;  
         }
 
+        public async Task<Location?> GetTripLastAsync(string tripId)
+        {
+            if (_context.Locations == null)
+              throw new InvalidOperationException("Locations set cannot be null.");
+            return await _context.Locations
+              .Where(l => l.TripId == tripId) // Filter by the user ID
+              .OrderByDescending(l => l.LastUpdatedAt) // Order by the newest first
+              .FirstOrDefaultAsync(); // Get the newest location or null if none exists
+        }
+
         public async Task<Location?> GetUserLastAsync(string userId)
         {
         if (_context.Locations == null)
