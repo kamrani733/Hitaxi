@@ -138,8 +138,7 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          
-          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
+          className="w-full border-0 h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -149,7 +148,6 @@ export default function Page() {
               backgroundColor: 'inherit',
               outline: 'none',
               boxShadow: 'none',
-              padding: '0 20px',
             }),
             singleValue: (base) => ({
               ...base,
@@ -162,7 +160,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: 'inherit',
+              color: isDarkModeOn ? 'White' : 'black',
             }),
             menu: (base) => ({
               ...base,
@@ -201,7 +199,7 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
+          className="w-full h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px]  outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -211,7 +209,6 @@ export default function Page() {
               backgroundColor: 'inherit',
               outline: 'none',
               boxShadow: 'none',
-              padding: '0 20px',
             }),
             singleValue: (base) => ({
               ...base,
@@ -224,7 +221,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: 'inherit',
+              color: isDarkModeOn ? 'White' : 'black',
             }),
             menu: (base) => ({
               ...base,
