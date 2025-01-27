@@ -15,7 +15,6 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import { inherits } from 'util';
 
 // Types
 type Country = {
@@ -39,64 +38,72 @@ export default function Page() {
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
-  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
+  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(localStorage.getItem('theme') === 'dark');
 
-  // Filtered Country Options based on available codes
-  const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
+  // Generate filtered country options with flags and dial codes
+  const availableCountryCodes = Object.keys(countryDialCodes);
   const countryOptions = countryList()
     .getData()
-    .filter((c) => availableCountryCodes.includes(c.value)) // Only show countries with available data
+    .filter((c) => availableCountryCodes.includes(c.value)) // Filter by available country codes
     .map((c) => {
-      const flag = emojiFlags.data.find((flag: { code: string }) => flag.code === c.value)?.emoji || '';
-
-      const dialCode = countryDialCodes[c.value] || ''; // Lookup dialCode from the mapping
+      const flag = emojiFlags.data.find((flag) => flag.code === c.value)?.emoji || '';
+      const dialCode = countryDialCodes[c.value] || ''; // Map dial codes
 
       return {
-        label: `${c.label}`, // Only country name
+        label: `${c.label}`,
         value: c.value,
         flag,
-        dialCode, // Manually added dialCode
+        dialCode,
       };
     });
 
   useEffect(() => {
+    const storedTheme = localStorage.getItem('theme');
+    setIsDarkModeOn(storedTheme === 'dark');
+  }, []);
+   useEffect(() => {
     if (!isLoading && User) {
-      const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
-      setName(firstName || '');
-      setLastName(lastNameParts.join(' ') || '');
-      setMail(User.email || '');
-      let phoneNumberWithoutCode = User.phoneNumber;
-      let countryCode: string = ''; // Default country code
-      if (phoneNumberWithoutCode.startsWith('+')) {
-        countryCode = User.phoneNumber.split(' ')[0].replace(/[^\d+]/g, ''); // Get the part before the space and remove any non-digit/non-plus characters
-        phoneNumberWithoutCode = User.phoneNumber.replace(countryCode, '').trim();
-      }
-      setIsDarkModeOn(User.isDarkModeOn);
-      setPhoneNumber(phoneNumberWithoutCode);
-      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
-      const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
+      const [firstName, ...lastNameParts] = User.fullName?.split(' ') || [];
+      const lastName = lastNameParts.join(' ');
 
-      console.log('userCountry', userCountry);
+      let phoneNumberWithoutCode = User.phoneNumber || '';
+      let countryCode = '';
+      if (phoneNumberWithoutCode.startsWith('+')) {
+        countryCode = phoneNumberWithoutCode.split(' ')[0]?.replace(/[^\d+]/g, '') || '';
+        phoneNumberWithoutCode = phoneNumberWithoutCode.replace(countryCode, '').trim();
+      }
+
+      setName(firstName || '');
+      setLastName(lastName || '');
+      setMail(User.email || '');
+      setPhoneNumber(phoneNumberWithoutCode);
+      setIsDarkModeOn(User.isDarkModeOn ?? false);
+      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
+
+      const userCountry = countryOptions.find((c) => c.value === User.country);
       if (userCountry) setSelectedCountry(userCountry);
+
       setGender(User.gender === 'Female' ? { value: '1', label: 'Female' } : { value: '0', label: 'Male' });
     }
 
-    if (error?.message.includes('401')) {
+    if (error?.message?.includes('401')) {
       router.push('/login');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
+  // Handle country selection
   const handleCountryChange = (selectedOption: SingleValue<Country>) => {
     setSelectedCountry(selectedOption);
   };
 
+  // Handle profile update
   const handleUpdate = async () => {
     if (!selectedCountry) {
       setMessage('Please select a country.');
       setIsMessageVisible(true);
       return;
     }
+
     const genderValue = gender?.value === '1' ? 'Female' : 'Male';
 
     mutate({
@@ -111,6 +118,7 @@ export default function Page() {
       language: 'English',
       dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
     });
+
     setMessage('Profile updated successfully.');
     setIsMessageVisible(true);
   };
@@ -139,7 +147,7 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          className="w-full border-0 h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px] outline-none"
+          className="w-full border-0 h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -147,8 +155,9 @@ export default function Page() {
               borderRadius: 12,
               border: 0,
               backgroundColor: 'inherit',
-              outline:'none' ,
+              outline: 'none',
               boxShadow: 'none',
+              padding:'0 20px'
             }),
             singleValue: (base) => ({
               ...base,
@@ -161,7 +170,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'White' : 'black',
+              color: isDarkModeOn ? 'white' : 'black',
             }),
             menu: (base) => ({
               ...base,
@@ -200,7 +209,7 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px]  outline-none"
+          className="w-full h-[56px] dark:bg-dark2   bg-light0 rounded-[12px]  outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -208,8 +217,10 @@ export default function Page() {
               borderRadius: 12,
               border: 0,
               backgroundColor: 'inherit',
-              outline:'none' ,
+              outline: 'none',
               boxShadow: 'none',
+              padding:'0 20px'
+
             }),
             singleValue: (base) => ({
               ...base,
@@ -222,8 +233,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'White' : 'black', 
-              
+              color: isDarkModeOn ? 'white' : 'black',
             }),
             menu: (base) => ({
               ...base,
