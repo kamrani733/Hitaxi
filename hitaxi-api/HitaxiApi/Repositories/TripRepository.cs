@@ -400,6 +400,7 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Trips == null ||  _context.DriverProfiles==null)
                 throw new InvalidOperationException("Trips set cannot be null.");
+            _logger.LogInformation("*************Trip update called");
 
             // Retrieve the existing trip
             var existingTrip = await _context.Trips.FindAsync(trip.Id);
@@ -432,6 +433,9 @@ namespace HitaxiApi.Repositories
             // Update the trip
             _context.Trips.Update(trip);
             await _context.SaveChangesAsync();
+           _logger.LogInformation("Trip got updated: {Status}, {TripId} as the trip status changed.", trip.Status, trip.Id);
+            _logger.LogInformation("*************Trip update called2");
+
            if (trip.Status == TripStatus.SearchingForDriver)
             {
                 await SearchForDriverAsync(trip.Id);
