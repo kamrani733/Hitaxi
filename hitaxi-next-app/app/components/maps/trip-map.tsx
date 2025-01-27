@@ -5,12 +5,17 @@ import { useMap } from '@/app/components/providers/MapProvider.client';
 import TripToDestinationModal from '../modals/trip-to-destination-modal';
 import DriverIsArrivingModal from '../modals/driver-is-arriving-modal';
 import ArrivedTripModal from '../modals/arrived-modal';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { useGetDriverProfile } from '@/app/hooks/useGetDriverProfile';
-import useSetRoute from '@/app/hooks/useSetRoute'; // Adjust the import path as needed
+import useSetRoute from '@/app/hooks/useSetRoute';
+import YourMoodModal from '../trip-completed/your-review-modal';
+import RateDriverModal from '../trip-completed/rate-driver-modal';
+import TipForDriverModal from '../modals/tip-for-driver-modal';
+import { useRouter } from 'next/navigation';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -19,23 +24,25 @@ export default function TripMap() {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceYtipMap = useRef<google.maps.Map | null>(null);
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
+  const router = useRouter();
+  const dispatch = useDispatch();
 
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [isWaitingForDriverToStart, setIsWaitingForDriverToStart] = useState(false);
-  const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | null>('arriving');
+  const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>(
+    'arriving'
+  );
+  const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false); // New state variable
 
-  // Extract pickup and dropoff locations from TripInformations
   const pickupLocation = TripInformations.pickupAddress;
   const dropoffLocation = TripInformations.dropoffAddress;
 
-  // Fetch driver profile using the hook
   const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
     CurrentTrip?.data.driverId
   );
 
-  // Adjust map bounds to fit markers
   useEffect(() => {
     const interval = setInterval(() => {
       if (TripInformations.PendingTripResponseObj?.id) {
@@ -46,18 +53,38 @@ export default function TripMap() {
     return () => clearInterval(interval);
   }, [TripInformations.PendingTripResponseObj, queryClient]);
 
-  // Handle trip status changes
+  const closeModal = () => {
+    if (currentModal === 'arrived') {
+      setCurrentModal('mood'); // Transition to mood modal
+    } else if (currentModal === 'mood') {
+      setCurrentModal('rate'); // Transition to rate modal
+    } else if (currentModal === 'rate') {
+      setCurrentModal('tip'); // Transition to tip modal
+    } else if (currentModal === 'tip') {
+      setCurrentModal(null); // Close all modals
+      router.push('/home'); // Navigate to home
+      dispatch(ResetTripStates()); // Reset trip states
+      setHasShownArrivedModal(false); // Reset the state variable
+    }
+  };
+
   useEffect(() => {
     if (CurrentTrip?.data.status === 4) {
       setIsWaitingForDriverToStart(false);
-      setCurrentModal('trip');
-    } else if (CurrentTrip?.data.status === 5) {
-      setCurrentModal('arrived');
+      setCurrentModal('trip'); // Show trip modal
+    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
+      setCurrentModal('arrived'); // Show arrived modal
+      setHasShownArrivedModal(true); // Mark the modal as shown
     }
-  }, [CurrentTrip]);
+  }, [CurrentTrip, hasShownArrivedModal]);
 
-  // Initialize map
   const [isMapInitialized, setIsMapInitialized] = useState(false);
+  const [selectedMood, setSelectedMood] = useState<number | null>(null);
+
+  const handleMoodSubmit = (mood: number) => {
+    setSelectedMood(mood);
+    setCurrentModal('rate'); // Transition to rate modal
+  };
 
   useEffect(() => {
     const initializeMap = async () => {
@@ -84,13 +111,10 @@ export default function TripMap() {
           fullscreenControl: false,
           mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
         };
-        console.log('initializing');
         const map = new google.maps.Map(mapContainerRef.current, mapOptions);
-        mapInstance.current = map; // Update the ref with the Map object
-        mapInstanceYtipMap.current = map; // Update the ref with the Map object
-        setIsMapInitialized(true); // Mark the map as initialized
-
-        console.log('Map initialized successfully.');
+        mapInstance.current = map;
+        mapInstanceYtipMap.current = map;
+        setIsMapInitialized(true);
       } catch (error) {
         console.error('Error during map initialization:', error);
       }
@@ -99,7 +123,6 @@ export default function TripMap() {
     initializeMap();
   }, [googleMapsService, mapInstance, pickupLocation]);
 
-  // Set route on the map
   useEffect(() => {
     const setRoute = async () => {
       if (!googleMapsService || !setRouteMarker || !isMapInitialized) {
@@ -107,7 +130,6 @@ export default function TripMap() {
         return;
       }
 
-      // Validate pickup and dropoff locations
       if (
         isNaN(pickupLocation.lat) ||
         isNaN(pickupLocation.lng) ||
@@ -117,13 +139,11 @@ export default function TripMap() {
         console.error('Invalid pickup or dropoff location: lat or lng is NaN');
         return;
       }
-      // Set route on the map
       setRouteMarker(
         { lat: pickupLocation.lat, lng: pickupLocation.lng },
         { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
         true
       );
-      console.log('Route set successfully.');
     };
 
     if (isMapInitialized) {
@@ -135,10 +155,7 @@ export default function TripMap() {
     <div className="h-screen max-w-screen-sm w-full">
       <div ref={mapContainerRef} className="w-full h-full" />
       {currentModal === 'arriving' && driverProfile && (
-        <DriverIsArrivingModal
-          remainingTime={durationInMinutes ?? 0} // You can calculate this based on your logic
-          Driver={driverProfile}
-        />
+        <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
       )}
       {currentModal === 'trip' && driverProfile && CurrentTrip && (
         <TripToDestinationModal
@@ -148,7 +165,34 @@ export default function TripMap() {
           DistanceInKm={CurrentTrip.data.distance}
         />
       )}
-      {currentModal === 'arrived' && <ArrivedTripModal isOpen={true} onCloseModal={() => setCurrentModal(null)} />}
+      {currentModal === 'arrived' && (
+        <ArrivedTripModal
+          isOpen={true}
+          onCloseModal={() => setCurrentModal('mood')} // Transition to mood modal when "OK" is clicked
+        />
+      )}
+      {currentModal === 'mood' && (
+        <YourMoodModal
+          Driver={driverProfile}
+          openModal={true}
+          setOpenModal={(isOpen) => {
+            if (!isOpen) closeModal();
+          }}
+          onSubmit={handleMoodSubmit} // Pass the selected mood to the parent
+        />
+      )}
+      {currentModal === 'rate' && (
+        <RateDriverModal
+          Driver={driverProfile}
+          mood={selectedMood!} // Pass the selected mood
+          onSubmit={() => setCurrentModal('tip')} // Transition to tip modal
+          openModal={true}
+          setOpenModal={(isOpen) => {
+            if (!isOpen) closeModal();
+          }}
+        />
+      )}{' '}
+      {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
     </div>
   );
 }

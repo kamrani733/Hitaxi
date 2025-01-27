@@ -13,29 +13,52 @@ namespace HitaxiApi.Services
             _reviewRepository = reviewRepository;
         }
 
-       
+
         public async Task<UserReview?> GetUserReviewByIdAsync(string reviewId)
         {
-            return  await _reviewRepository.GetUserReviewByIdAsync(reviewId);;
+            return await _reviewRepository.GetUserReviewByIdAsync(reviewId); ;
         }
 
         public async Task<DriverReview?> GetDriverReviewByIdAsync(string reviewId)
         {
-            return  await _reviewRepository.GetDriverReviewByIdAsync(reviewId);;
+            return await _reviewRepository.GetDriverReviewByIdAsync(reviewId); ;
         }
 
         public async Task<List<UserReview>?> GetUserReviewsAsync(string userId)
         {
-            return  await _reviewRepository.GetUserReviewsAsync(userId);;
+            return await _reviewRepository.GetUserReviewsAsync(userId); ;
         }
 
         public async Task<List<DriverReview>?> GetDriverReviewsAsync(string userId)
         {
-            return  await _reviewRepository.GetDriverReviewsAsync(userId);;
+            return await _reviewRepository.GetDriverReviewsAsync(userId); ;
         }
 
         public async Task<UserReview?> CreateUserReviewAsync(CreateUserReviewRequest request, string userId)
         {
+            // Check if a review already exists for this trip
+            var existingReview = await _reviewRepository.GetReviewByTripIdAsync(request.TripId);
+            if (existingReview != null)
+            {
+                return null; // Indicate that a review already exists
+            }
+
+            // Validate the request
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request), "Request cannot be null.");
+            }
+
+            if (string.IsNullOrEmpty(request.TripId))
+            {
+                throw new ArgumentException("TripId is required.");
+            }
+
+            if (request.Score < 0 || request.Score > 5) // Assuming score is between 0 and 5
+            {
+                throw new ArgumentException("Score must be between 0 and 5.");
+            }
+
             var review = new UserReview
             {
                 Score = request.Score,
@@ -44,10 +67,9 @@ namespace HitaxiApi.Services
                 Mood = request.Mood,
                 CreatedAt = DateTime.UtcNow,
             };
-           
-            return  await _reviewRepository.CreateUserReviewAsync(review);;
-        }
 
+            return await _reviewRepository.CreateUserReviewAsync(review);
+        }
         public async Task<DriverReview?> CreateDriverReviewAsync(CreateDriverReviewRequest request, string userId)
         {
             var review = new DriverReview
@@ -57,7 +79,14 @@ namespace HitaxiApi.Services
                 TripId = request.TripId,
                 CreatedAt = DateTime.UtcNow,
             };
-           
-            return  await _reviewRepository.CreateDriverReviewAsync(review);;        }
+
+            return await _reviewRepository.CreateDriverReviewAsync(review);
+        }
+
+        public Task<UserReview?> GetReviewByTripIdAsync(string tripId)
+        {
+            return _reviewRepository.GetReviewByTripIdAsync(tripId);
+        }
+
     }
 }
