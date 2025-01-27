@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
-import { useRouter } from 'next/navigation';
 
 type PropsType = {
   setShowNotFound: (N: boolean) => void;
@@ -19,7 +18,6 @@ type PropsType = {
 export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const router = useRouter();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
   const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
@@ -114,15 +112,11 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
-<<<<<<< HEAD
-  }, [CurrentTrip, isWaitingForDriver]);
-=======
     if (CurrentTrip?.data.status == 5) {
       router.push('/trip-completed');
       toast.success('Trip Completed!');
     }
   }, [CurrentTrip]);
->>>>>>> f8e7e6b (Trip Review Added)
 
   const AcceptedTripHandler = () => {
     router.push('/trip');

@@ -73,7 +73,7 @@ export default function TripMap() {
       setCurrentModal('arrived');
       const timer = setTimeout(() => {
         setCurrentModal('mood');
-      }, 600000); // 10 minutes in milliseconds
+      }, 60000); // 10 minutes in milliseconds
       return () => clearTimeout(timer);
     }
   }, [CurrentTrip]);
