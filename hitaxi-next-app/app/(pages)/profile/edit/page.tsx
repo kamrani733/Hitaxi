@@ -15,6 +15,7 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
+import { inherits } from 'util';
 
 // Types
 type Country = {
@@ -40,70 +41,62 @@ export default function Page() {
   const [message, setMessage] = useState<string>('');
   const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(localStorage.getItem('theme') === 'dark');
 
-  // Generate filtered country options with flags and dial codes
-  const availableCountryCodes = Object.keys(countryDialCodes);
+  // Filtered Country Options based on available codes
+  const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
   const countryOptions = countryList()
     .getData()
-    .filter((c) => availableCountryCodes.includes(c.value)) // Filter by available country codes
+    .filter((c) => availableCountryCodes.includes(c.value)) // Only show countries with available data
     .map((c) => {
-      const flag = emojiFlags.data.find((flag) => flag.code === c.value)?.emoji || '';
-      const dialCode = countryDialCodes[c.value] || ''; // Map dial codes
+      const flag = emojiFlags.data.find((flag: { code: string }) => flag.code === c.value)?.emoji || '';
+
+      const dialCode = countryDialCodes[c.value] || ''; // Lookup dialCode from the mapping
 
       return {
-        label: `${c.label}`,
+        label: `${c.label}`, // Only country name
         value: c.value,
         flag,
-        dialCode,
+        dialCode, // Manually added dialCode
       };
     });
 
   useEffect(() => {
-    const storedTheme = localStorage.getItem('theme');
-    setIsDarkModeOn(storedTheme === 'dark');
-  }, []);
-   useEffect(() => {
     if (!isLoading && User) {
-      const [firstName, ...lastNameParts] = User.fullName?.split(' ') || [];
-      const lastName = lastNameParts.join(' ');
-
-      let phoneNumberWithoutCode = User.phoneNumber || '';
-      let countryCode = '';
-      if (phoneNumberWithoutCode.startsWith('+')) {
-        countryCode = phoneNumberWithoutCode.split(' ')[0]?.replace(/[^\d+]/g, '') || '';
-        phoneNumberWithoutCode = phoneNumberWithoutCode.replace(countryCode, '').trim();
-      }
-
+      const [firstName, ...lastNameParts] = User.fullName.split(' ') || [];
       setName(firstName || '');
-      setLastName(lastName || '');
+      setLastName(lastNameParts.join(' ') || '');
       setMail(User.email || '');
+      let phoneNumberWithoutCode = User.phoneNumber;
+      let countryCode: string = ''; // Default country code
+      if (phoneNumberWithoutCode.startsWith('+')) {
+        countryCode = User.phoneNumber.split(' ')[0].replace(/[^\d+]/g, ''); // Get the part before the space and remove any non-digit/non-plus characters
+        phoneNumberWithoutCode = User.phoneNumber.replace(countryCode, '').trim();
+      }
+      setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
-      setIsDarkModeOn(User.isDarkModeOn ?? false);
       setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
+      const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
 
-      const userCountry = countryOptions.find((c) => c.value === User.country);
+      console.log('userCountry', userCountry);
       if (userCountry) setSelectedCountry(userCountry);
-
       setGender(User.gender === 'Female' ? { value: '1', label: 'Female' } : { value: '0', label: 'Male' });
     }
 
-    if (error?.message?.includes('401')) {
+    if (error?.message.includes('401')) {
       router.push('/login');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading, User, error, router]);
 
-  // Handle country selection
   const handleCountryChange = (selectedOption: SingleValue<Country>) => {
     setSelectedCountry(selectedOption);
   };
 
-  // Handle profile update
   const handleUpdate = async () => {
     if (!selectedCountry) {
       setMessage('Please select a country.');
       setIsMessageVisible(true);
       return;
     }
-
     const genderValue = gender?.value === '1' ? 'Female' : 'Male';
 
     mutate({
@@ -118,7 +111,6 @@ export default function Page() {
       language: 'English',
       dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
     });
-
     setMessage('Profile updated successfully.');
     setIsMessageVisible(true);
   };
@@ -147,7 +139,7 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          className="w-full border-0 h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] outline-none"
+          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -157,7 +149,7 @@ export default function Page() {
               backgroundColor: 'inherit',
               outline: 'none',
               boxShadow: 'none',
-              padding:'0 20px'
+              padding: '0 20px',
             }),
             singleValue: (base) => ({
               ...base,
@@ -209,7 +201,7 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full h-[56px] dark:bg-dark2   bg-light0 rounded-[12px]  outline-none"
+          className="w-full h-[56px] dark:bg-dark2  bg-light0 rounded-[12px]  outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -219,8 +211,7 @@ export default function Page() {
               backgroundColor: 'inherit',
               outline: 'none',
               boxShadow: 'none',
-              padding:'0 20px'
-
+              padding: '0 20px',
             }),
             singleValue: (base) => ({
               ...base,
