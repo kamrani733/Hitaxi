@@ -112,10 +112,6 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
-    if (CurrentTrip?.data.status == 5) {
-      router.push('/trip-completed');
-      toast.success('Trip Completed!');
-    }
   }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
