@@ -46,7 +46,5 @@ namespace HitaxiApi.Repositories
             .FirstOrDefaultAsync(); // Get the newest location or null if none exists
     }
 
-
-
   }
 }
