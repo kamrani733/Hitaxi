@@ -15,7 +15,6 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import { inherits } from 'util';
 
 // Types
 type Country = {
@@ -138,37 +137,42 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          className="w-full border-0 h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px] outline-none"
+          className="w-full"
           styles={{
             control: (base) => ({
               ...base,
               height: 56,
               borderRadius: 12,
-              border: 0,
-              backgroundColor: 'inherit',
-              outline: 'none',
-              boxShadow: 'none',
+              backgroundColor: '#1F222A', // Background color of the control
+              color: 'white', // Default text color for the control
+              borderColor: '#444', // Optional: Border color for better appearance
             }),
             singleValue: (base) => ({
               ...base,
               fontSize: '14px',
-              color: 'inherit',
+              color: 'white', // Text color for the selected value
             }),
             option: (base, state) => ({
               ...base,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'White' : 'black',
+              backgroundColor:
+                state.isSelected || state.isFocused
+                  ? '#333' // Background for selected/focused options
+                  : '#fff', // Background for normal options
+              color:
+                state.isSelected || state.isFocused
+                  ? 'white' // Text color for selected/focused options
+                  : 'black', // Text color for normal options
             }),
             menu: (base) => ({
               ...base,
-              backgroundColor: 'inherit',
+              backgroundColor: '#fff', // Background for dropdown menu
             }),
             input: (base) => ({
               ...base,
-              backgroundColor: 'inherit',
+              color: 'white', // White text in the input box when typing
             }),
           }}
           formatOptionLabel={(country: Country) => (
@@ -199,37 +203,37 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px]  outline-none"
+          className="w-full"
           styles={{
             control: (base) => ({
               ...base,
               height: 56,
               borderRadius: 12,
-              border: 0,
-              backgroundColor: 'inherit',
-              outline: 'none',
-              boxShadow: 'none',
+              backgroundColor: '#1F222A', // White background for the control (main select)
+              color: 'white', // White text for the control
             }),
             singleValue: (base) => ({
               ...base,
               fontSize: '14px',
-              color: 'inherit',
+              color: 'white', // White text for selected value
             }),
             option: (base, state) => ({
               ...base,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'White' : 'black',
+              backgroundColor:
+                state.isSelected || state.isFocused
+                  ? '#333' // Dark background for selected/focused options
+                  : '#fff', // Light background for normal options
+              color:
+                state.isSelected || state.isFocused
+                  ? 'white' // White text for selected/focused options
+                  : 'black', // Black text for normal options
             }),
             menu: (base) => ({
               ...base,
-              backgroundColor: 'inherit',
-            }),
-            input: (base) => ({
-              ...base,
-              backgroundColor: 'inherit',
+              backgroundColor: '#fff', // White background for dropdown (menu)
             }),
           }}
         />
