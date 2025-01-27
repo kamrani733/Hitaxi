@@ -6,12 +6,14 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 type Driver = {
-  name: string;
-  vehicle: string;
-  starNumber: string;
-  plateNumber: string;
+  userName: string;
+  carModel: string;
+  rating: string;
+  plateNum: string;
   id: string;
-  img: string;
+  profileImageUrl: string;
+  memberSince: string;
+  licenseNo: string;
 };
 
 type TipForDriverModalProp = {
@@ -54,24 +56,30 @@ export default function TipForDriverModal({ Driver, startNumber, onSubmit }: Tip
       {/* Driver Info */}
       <section className="flex items-center p-2 justify-between">
         <div className="flex items-center justify-start gap-4">
-          <Image alt="driver image" src={Driver.img} className="rounded-full" height={40} width={40} />
+          {Driver.profileImageUrl ? (
+            <Image alt="driver image" src={Driver.profileImageUrl} className="rounded-full" height={40} width={40} />
+          ) : (
+            <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+              <span className="text-sm text-gray-600">No Image</span>
+            </div>
+          )}{' '}
           <div className="flex flex-col justify-start">
-            <p className="font-bold">{Driver.name}</p>
-            <p className="text-sm text-dark7">{Driver.vehicle}</p>
+            <p className="font-bold">{Driver.userName}</p>
+            <p className="text-sm text-dark7">{Driver.carModel}</p>
           </div>
         </div>
         <div className="flex flex-col items-end font-light text-sm gap-2">
           <span className="flex items-center gap-2">
-            <StarIcon /> {Driver.starNumber}
+            <StarIcon /> {Driver.rating}
           </span>
-          <p>{Driver.plateNumber}</p>
+          <p>{Driver.plateNum}</p>
         </div>
       </section>
       <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
       {/* Rating Section */}
       <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">Wow {startNumber} Star!</p>
-      <p className="text-dark8 text-small text-center">Do you want to add an additional tip for {Driver.name}?</p>
+      <p className="text-dark8 text-small text-center">Do you want to add an additional tip for {Driver.userName}?</p>
       <div className="flex justify-center gap-2 my-2">
         {[2, 4, 6, 8].map((selectedTip) => (
           <button

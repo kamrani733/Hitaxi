@@ -34,6 +34,18 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
+        [HttpGet("trip/{id}")]
+        public async Task<IActionResult> GetReviewByTripId(string id)
+        {
+            var review = await _reviewService.GetReviewByTripIdAsync(id);
+            if (review == null)
+                return NotFound(new { Message = "Review not found." });
+            var response = UserReviewResponse.MapToDto(review);
+
+            return Ok(response);
+        }
+
+
         [HttpGet("/driver/{id}")]
         public async Task<IActionResult> GetDriverReviewById(string id)
         {
@@ -44,7 +56,6 @@ namespace HitaxiApi.Controllers
 
             return Ok(response);
         }
-
 
         // Get all reviews for a specific user
         [HttpGet]
@@ -66,16 +77,30 @@ namespace HitaxiApi.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateUserReview([FromBody] CreateUserReviewRequest request)
         {
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
-            if (string.IsNullOrEmpty(userId))
-                return Unauthorized(new { Message = "User not authenticated." });
+            try
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized(new { Message = "User not authenticated." });
 
-            var result = await _reviewService.CreateUserReviewAsync(request, userId);
-            if (result == null)
-                return BadRequest(new { Message = "Failed to create review." });
-            var response = UserReviewResponse.MapToDto(result);
+                var result = await _reviewService.CreateUserReviewAsync(request, userId);
 
-            return CreatedAtAction(nameof(GetUserReviewById), new { id = result.Id }, response);
+                if (result == null)
+                {
+                    return BadRequest(new { Message = "A review already exists for this trip." });
+                }
+
+                var response = UserReviewResponse.MapToDto(result);
+                return CreatedAtAction(nameof(GetUserReviewById), new { id = result.Id }, response);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Message = "An error occurred while creating the review.", Details = ex.Message });
+            }
         }
 
         // Create a driver review

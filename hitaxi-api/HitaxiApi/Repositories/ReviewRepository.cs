@@ -29,8 +29,8 @@ namespace HitaxiApi.Repositories
             }
             catch (Exception ex)
             {
-                // Handle exception if needed
-                throw new Exception("Error while saving user review: " + ex.Message);
+                // Log the inner exception for more details
+                throw new Exception("Error while saving user review: " + ex.InnerException?.Message ?? ex.Message);
             }
         }
 
@@ -39,6 +39,11 @@ namespace HitaxiApi.Repositories
         {
             try
             {
+                if (review == null || string.IsNullOrEmpty(review.TripId))
+                {
+                    throw new ArgumentException("Invalid review data provided.");
+                }
+
                 if (_context.DriverReviews == null)
                 {
                     throw new Exception("DriverReviews DbSet is null");
@@ -130,7 +135,7 @@ namespace HitaxiApi.Repositories
         }
 
         // Get all driver reviews for a specific driver (userId in this case)
-      public async Task<List<DriverReview>?> GetDriverReviewsAsync(string userId)
+        public async Task<List<DriverReview>?> GetDriverReviewsAsync(string userId)
       {
           try
           {
@@ -166,5 +171,27 @@ namespace HitaxiApi.Repositories
           }
       }
 
+        public async Task<UserReview?> GetReviewByTripIdAsync(string tripId)
+        {
+            try
+            {
+                if (_context.UserReviews == null)
+                {
+                    throw new Exception("UserReviews DbSet is null");
+                }
+
+                var review =  await _context.UserReviews
+                    .FirstOrDefaultAsync(r => r.TripId == tripId);
+                if (review == null)
+                {
+                    return null;
+                }
+                return review;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Error while fetching review by TripId: " + ex.Message);
+            }
+        }
     }
 }

@@ -83,17 +83,11 @@ const useSetRoute = (googleMapsService: any, mapInstance: React.MutableRefObject
           directionsRendererRef.current?.setDirections(result);
           const route = result.routes[0];
           if (route && route.legs[0]) {
-            const distanceInMeters = route.legs[0].distance?.value;
             const durationInSeconds = route.legs[0].duration?.value;
-
-            if (distanceInMeters) {
-              console.log('Distance in km:', distanceInMeters / 1000);
-            }
 
             if (durationInSeconds) {
               const durationInMinutes = Math.round(durationInSeconds / 60); // Convert to minutes
               setDurationInMinutes(durationInMinutes); // Update state with duration
-              console.log('Duration in minutes:', durationInMinutes);
             }
           }
         } else {

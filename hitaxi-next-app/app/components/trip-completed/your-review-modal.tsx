@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -9,31 +8,31 @@ import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useRouter } from 'next/navigation';
-import { useSetUserReview } from '@/app/hooks/useSetUserReview';
-import { useDispatch } from 'react-redux';
-import { ResetTripStates } from '@/app/lib/features/TripSlice';
+import { StarIcon } from '../svgs';
 
 type Driver = {
-  name: string;
-  vehicle: string;
-  starNumber: string;
-  plateNumber: string;
+  userName: string;
+  carModel: string;
+  rating: string;
+  plateNum: string;
   id: string;
-  img: string;
+  profileImageUrl: string;
+  memberSince: string;
+  licenseNo: string;
 };
 
 type MoodModalProp = {
-  Driver?: Driver;
-  onSubmit?: (mood?: string) => void;
+  Driver: Driver;
+  onSubmit: (mood: number) => void; // Pass the selected mood to the parent
   openModal: boolean;
-  setOpenModal: (B: boolean) => void;
+  setOpenModal: (isOpen: boolean) => void;
 };
 
 const MoodOption = ({ src, onClick, isSelected }: { src: string; onClick: () => void; isSelected: boolean }) => {
   return (
     <div
       onClick={onClick}
-      className={`w-[112px] h-[112px] rounded-[40px] border-2 flex justify-center items-center transition-all cursor-pointer ${
+      className={`w-[112px] h-[112px] max-w-screen-sm rounded-[40px] border-2 flex justify-center items-center transition-all cursor-pointer ${
         isSelected ? 'border-primary' : 'border-transparent'
       } hover:border-primary`}
     >
@@ -43,45 +42,24 @@ const MoodOption = ({ src, onClick, isSelected }: { src: string; onClick: () => 
 };
 
 const SplitBorder = () => {
-  return <span className="w-full h-0 border dark:border-dark3 border-gray-300 block rounded-full"></span>;
+  return (
+    <span className="max-w-screen-sm w-full h-0 border dark:border-dark3 border-gray-300 block rounded-full"></span>
+  );
 };
 
-export default function YourReviewModal({ openModal, setOpenModal }: MoodModalProp) {
+export default function YourReviewModal({ openModal, setOpenModal, Driver, onSubmit }: MoodModalProp) {
   const router = useRouter();
-  const dispatch = useDispatch();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
-  const [rating, setRating] = useState(0);
-  const { mutate: SetUserReview, isPending, isSuccess } = useSetUserReview();
 
   const handleSubmit = () => {
     if (selectedMood == null) {
       toast.error('Please Select Your mood');
-      return null;
+      return;
     }
 
-    SetUserReview({
-      Score: rating,
-      TripId: TripInformations.PendingTripResponseObj.id,
-      Mood: selectedMood,
-    });
-    isPending ? toast.loading('Adding Your Review ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
-
-    console.log({
-      Score: rating,
-      TripId: TripInformations.PendingTripResponseObj.id,
-      Mood: selectedMood,
-    });
-
-    if (isSuccess) {
-      toast.success('Thanks For Your Review !');
-      router.push('/home');
-      dispatch(ResetTripStates());
-    }
-  };
-
-  const handleStarClick = (stars: number) => {
-    setRating(stars);
+    onSubmit(selectedMood); // Pass the selected mood to the parent
+    setOpenModal(false); // Close the mood modal
   };
 
   useEffect(() => {
@@ -93,47 +71,31 @@ export default function YourReviewModal({ openModal, setOpenModal }: MoodModalPr
 
   return (
     <SwipeDownDrawer open={openModal} setOpen={setOpenModal}>
-      <div className="m-auto max-w-screen-sm w-full h-[650px] overflow-scroll scrollbar-hide flex flex-col items-center gap-6">
+      <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
         <h1 className="text-[24px]">Your Review</h1>
         <SplitBorder />
 
-        {/* <div className="flex items-center justify-between w-full">
-          <div className="flex gap-5 ">
-            <Image
-              src={Driver?.img ? Driver.img : '/'}
-              className="rounded-full min-w-[60px] max-h-[60px]"
-              alt=""
-              width={60}
-              height={60}
-            />
-            <div className="flex flex-col gap-[6px] ">
-              <span className="text-[18px] font-[700]">{Driver?.name}</span>
-              <span className="text-[14px] font-[200]">{Driver?.vehicle}</span>
+        <section className="w-full flex items-center p-2 justify-between">
+          <div className="flex items-center justify-start gap-4">
+            {Driver.profileImageUrl ? (
+              <Image alt="driver image" src={Driver.profileImageUrl} className="rounded-full" height={40} width={40} />
+            ) : (
+              <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+                <span className="text-sm text-gray-600">No Image</span>
+              </div>
+            )}
+            <div className="flex flex-col justify-start">
+              <p className="font-bold">{Driver.userName}</p>
+              <p className="text-sm text-dark7">{Driver.carModel}</p>
             </div>
           </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-2 items-center justify-end">
-              <span className="text-[14px] font-[200]">{Driver?.starNumber}</span>
-              <RateIcon />
-            </div>
-            <span className="text-[14px]">{Driver?.plateNumber}</span>
+          <div className="flex flex-col items-end font-light text-sm gap-2">
+            <span className="flex items-center gap-2">
+              <StarIcon /> {Driver.rating}
+            </span>
+            <p>{Driver.plateNum}</p>
           </div>
-        </div>
-        <SplitBorder /> */}
-
-        <p className="text-dark8 text-[16px] text-center">Rate your driver :</p>
-        <div className="flex justify-center gap-2 my-0">
-          {[1, 2, 3, 4, 5].map((star) => (
-            <button
-              key={star}
-              onClick={() => handleStarClick(star)}
-              className={`text-3xl ${rating >= star ? 'text-yellow-500' : 'text-gray-400'}`}
-            >
-              ★
-            </button>
-          ))}
-        </div>
-
+        </section>
         <SplitBorder />
 
         <div className="flex flex-col gap-3 items-center">
@@ -160,7 +122,7 @@ export default function YourReviewModal({ openModal, setOpenModal }: MoodModalPr
             Cancel
           </button>
           <button
-            onClick={() => handleSubmit()}
+            onClick={handleSubmit}
             className="flex justify-center items-center text-dark3 cursor-pointer bg-primary rounded-[100px] font-[700] shadow-custom h-[58px] w-1/2"
           >
             Submit
