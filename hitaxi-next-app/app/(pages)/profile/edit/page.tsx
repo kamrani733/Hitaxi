@@ -222,7 +222,8 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'White' : 'black',
+              color: isDarkModeOn ? 'White' : 'black', 
+              
             }),
             menu: (base) => ({
               ...base,
