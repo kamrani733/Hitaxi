@@ -66,10 +66,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   // 5 - Waiting for Driver:
   useEffect(() => {
     if (isWaitingForDriver) {
-      console.log('Starting interval to invalidate query...');
       intervalId = setInterval(() => {
-        console.log('Invalidating query for Trip ID:', TripInformations.PendingTripResponseObj.id);
-        console.log('Current Trip Data In interval:', TripInformations);
         queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
       }, 5000);
     }
@@ -98,12 +95,11 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     }
   }, [isAddingCar]);
 
-  useEffect(() => {
-    console.log('Current Trip Data:', CurrentTrip);
-  }, [CurrentTrip]);
+  useEffect(() => {}, [CurrentTrip]);
   // check if it accepted or not found
   useEffect(() => {
-    console.log('Current Trip', CurrentTrip);
+    console.log('current trip', CurrentTrip);
+
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
     }

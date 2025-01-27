@@ -23,7 +23,7 @@ async function EditTrip(TripObj: TripType, TripId: string) {
     return response;
   } catch (error) {
     clearTimeout(timeoutId); // Clear the timeout if the request fails
-    throw error;
+    console.log(error);
   }
 }
 

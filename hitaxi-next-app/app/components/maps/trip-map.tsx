@@ -10,11 +10,15 @@ import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { useGetDriverProfile } from '@/app/hooks/useGetDriverProfile';
+import useSetRoute from '@/app/hooks/useSetRoute'; // Adjust the import path as needed
 
 export default function TripMap() {
   const queryClient = useQueryClient();
-  const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } = useMap();
+  const { googleMapsService, mapInstance } = useMap();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceYtipMap = useRef<google.maps.Map | null>(null);
+  const { setRouteMarker } = useSetRoute(googleMapsService, mapInstance);
 
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
@@ -25,14 +29,13 @@ export default function TripMap() {
   // Extract pickup and dropoff locations from TripInformations
   const pickupLocation = TripInformations.pickupAddress;
   const dropoffLocation = TripInformations.dropoffAddress;
-  console.log('Pickup Location:', pickupLocation, 'dropoffLocation', dropoffLocation);
 
   // Fetch driver profile using the hook
   const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
     CurrentTrip?.data.driverId
   );
 
-  // Poll trip status every 30 seconds
+  // Adjust map bounds to fit markers
   useEffect(() => {
     const interval = setInterval(() => {
       if (TripInformations.PendingTripResponseObj?.id) {
@@ -54,51 +57,53 @@ export default function TripMap() {
   }, [CurrentTrip]);
 
   // Initialize map
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
+
   useEffect(() => {
     const initializeMap = async () => {
-      if (!googleMapsService || !mapInstance.current) {
+      if (!googleMapsService || !mapContainerRef.current) {
         console.error('Google Maps service or map instance is not available.');
         return;
       }
 
-      // Validate pickup location
-      if (isNaN(pickupLocation.lat) || isNaN(pickupLocation.lng)) {
-        console.error('Invalid pickup location: lat or lng is NaN');
-        return;
+      try {
+        const google = await googleMapsService.loadGoogleMaps();
+        if (!google) {
+          console.error('Failed to load Google Maps.');
+          return;
+        }
+
+        const mapOptions = {
+          zoom: 16,
+          disableDefaultUI: true,
+          center: { lat: pickupLocation.lat, lng: pickupLocation.lng },
+          mapTypeId: 'roadmap',
+          streetViewControl: false,
+          mapTypeControl: false,
+          zoomControl: false,
+          fullscreenControl: false,
+          mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
+        };
+        console.log('initializing');
+        const map = new google.maps.Map(mapContainerRef.current, mapOptions);
+        mapInstance.current = map; // Update the ref with the Map object
+        mapInstanceYtipMap.current = map; // Update the ref with the Map object
+        setIsMapInitialized(true); // Mark the map as initialized
+
+        console.log('Map initialized successfully.');
+      } catch (error) {
+        console.error('Error during map initialization:', error);
       }
-
-      const google = await googleMapsService.loadGoogleMaps();
-      if (!google) {
-        console.error('Failed to load Google Maps.');
-        return;
-      }
-
-      const mapOptions = {
-        zoom: 16,
-        disableDefaultUI: true,
-        center: { lat: pickupLocation.lat, lng: pickupLocation.lng },
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-      };
-
-      const map = new google.maps.Map(mapInstance.current, mapOptions);
-      mapInstance.current = map;
-      console.log('Map initialized successfully.');
     };
 
     initializeMap();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleMapsService, pickupLocation]);
+  }, [googleMapsService, mapInstance, pickupLocation]);
 
   // Set route on the map
   useEffect(() => {
     const setRoute = async () => {
-      if (!googleMapsService || !setRouteMarker) {
-        console.error('Google Maps service or setRouteMarker is not available.');
+      if (!googleMapsService || !setRouteMarker || !mapInstance.current || !isMapInitialized) {
+        console.error('Google Maps service, setRouteMarker, map instance, or map is not initialized.');
         return;
       }
 
@@ -112,8 +117,8 @@ export default function TripMap() {
         console.error('Invalid pickup or dropoff location: lat or lng is NaN');
         return;
       }
-
-      await setRouteMarker(
+      // Set route on the map
+      setRouteMarker(
         { lat: pickupLocation.lat, lng: pickupLocation.lng },
         { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
         true
@@ -121,12 +126,14 @@ export default function TripMap() {
       console.log('Route set successfully.');
     };
 
-    setRoute();
-  }, [clearMarkers, googleMapsService, pickupLocation, dropoffLocation, setRouteMarker]);
+    if (isMapInitialized) {
+      setRoute();
+    }
+  }, [googleMapsService, pickupLocation, dropoffLocation, mapInstance, isMapInitialized]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
-      <div ref={mapInstance} className="w-full h-full" />
+      <div ref={mapContainerRef} className="w-full h-full" />
       {currentModal === 'arriving' && driverProfile && (
         <DriverIsArrivingModal
           remainingTime={5} // You can calculate this based on your logic
