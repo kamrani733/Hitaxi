@@ -39,7 +39,7 @@ export default function Page() {
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
-  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(localStorage.getItem('theme') === 'dark');
+  const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
 
   // Filtered Country Options based on available codes
   const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
@@ -139,7 +139,8 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 rounded-[12px] outline-none"
+          
+          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -162,7 +163,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'white' : 'black',
+              color: 'inherit',
             }),
             menu: (base) => ({
               ...base,
@@ -201,7 +202,7 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full h-[56px] dark:bg-dark2  bg-light0 rounded-[12px]  outline-none"
+          className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
@@ -224,7 +225,7 @@ export default function Page() {
               alignItems: 'center',
               gap: '8px',
               backgroundColor: 'inherit',
-              color: isDarkModeOn ? 'white' : 'black',
+              color: 'inherit',
             }),
             menu: (base) => ({
               ...base,
