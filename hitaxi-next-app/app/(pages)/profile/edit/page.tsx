@@ -15,6 +15,7 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
+import { inherits } from 'util';
 
 // Types
 type Country = {
@@ -46,9 +47,7 @@ export default function Page() {
     .getData()
     .filter((c) => availableCountryCodes.includes(c.value)) // Only show countries with available data
     .map((c) => {
-      const flag =
-        emojiFlags.data.find((flag: { code: string }) => flag.code === c.value)
-          ?.emoji || '';
+      const flag = emojiFlags.data.find((flag: { code: string }) => flag.code === c.value)?.emoji || '';
 
       const dialCode = countryDialCodes[c.value] || ''; // Lookup dialCode from the mapping
 
@@ -70,9 +69,7 @@ export default function Page() {
       let countryCode: string = ''; // Default country code
       if (phoneNumberWithoutCode.startsWith('+')) {
         countryCode = User.phoneNumber.split(' ')[0].replace(/[^\d+]/g, ''); // Get the part before the space and remove any non-digit/non-plus characters
-        phoneNumberWithoutCode = User.phoneNumber
-          .replace(countryCode, '')
-          .trim();
+        phoneNumberWithoutCode = User.phoneNumber.replace(countryCode, '').trim();
       }
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
@@ -81,11 +78,7 @@ export default function Page() {
 
       console.log('userCountry', userCountry);
       if (userCountry) setSelectedCountry(userCountry);
-      setGender(
-        User.gender === 'Female'
-          ? { value: '1', label: 'Female' }
-          : { value: '0', label: 'Male' }
-      );
+      setGender(User.gender === 'Female' ? { value: '1', label: 'Female' } : { value: '0', label: 'Male' });
     }
 
     if (error?.message.includes('401')) {
@@ -146,42 +139,37 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          className="w-full"
+          className="w-full border-0 h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({
               ...base,
               height: 56,
               borderRadius: 12,
-              backgroundColor: '#1F222A', // Background color of the control
-              color: 'white', // Default text color for the control
-              borderColor: '#444', // Optional: Border color for better appearance
+              border: 0,
+              backgroundColor: 'inherit',
+              outline:'none' ,
+              boxShadow: 'none',
             }),
             singleValue: (base) => ({
               ...base,
               fontSize: '14px',
-              color: 'white', // Text color for the selected value
+              color: 'inherit',
             }),
             option: (base, state) => ({
               ...base,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              backgroundColor:
-                state.isSelected || state.isFocused
-                  ? '#333' // Background for selected/focused options
-                  : '#fff', // Background for normal options
-              color:
-                state.isSelected || state.isFocused
-                  ? 'white' // Text color for selected/focused options
-                  : 'black', // Text color for normal options
+              backgroundColor: 'inherit',
+              color: isDarkModeOn ? 'White' : 'black',
             }),
             menu: (base) => ({
               ...base,
-              backgroundColor: '#fff', // Background for dropdown menu
+              backgroundColor: 'inherit',
             }),
             input: (base) => ({
               ...base,
-              color: 'white', // White text in the input box when typing
+              backgroundColor: 'inherit',
             }),
           }}
           formatOptionLabel={(country: Country) => (
@@ -212,37 +200,37 @@ export default function Page() {
             { value: '0', label: 'Male' },
             { value: '1', label: 'Female' },
           ]}
-          className="w-full"
+          className="w-full h-[56px] dark:bg-dark2 px-5 bg-light0 rounded-[12px]  outline-none"
           styles={{
             control: (base) => ({
               ...base,
               height: 56,
               borderRadius: 12,
-              backgroundColor: '#1F222A', // White background for the control (main select)
-              color: 'white', // White text for the control
+              border: 0,
+              backgroundColor: 'inherit',
+              outline:'none' ,
+              boxShadow: 'none',
             }),
             singleValue: (base) => ({
               ...base,
               fontSize: '14px',
-              color: 'white', // White text for selected value
+              color: 'inherit',
             }),
             option: (base, state) => ({
               ...base,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              backgroundColor:
-                state.isSelected || state.isFocused
-                  ? '#333' // Dark background for selected/focused options
-                  : '#fff', // Light background for normal options
-              color:
-                state.isSelected || state.isFocused
-                  ? 'white' // White text for selected/focused options
-                  : 'black', // Black text for normal options
+              backgroundColor: 'inherit',
+              color: isDarkModeOn ? 'White' : 'black',
             }),
             menu: (base) => ({
               ...base,
-              backgroundColor: '#fff', // White background for dropdown (menu)
+              backgroundColor: 'inherit',
+            }),
+            input: (base) => ({
+              ...base,
+              backgroundColor: 'inherit',
             }),
           }}
         />
