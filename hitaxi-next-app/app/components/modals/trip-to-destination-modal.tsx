@@ -1,13 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  CallIcon,
-  DestinationIcon,
-  OriginIcon,
-  StarIcon,
-  TripChatIcon,
-} from '../svgs';
+import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
 
 type Address = {
@@ -15,16 +9,17 @@ type Address = {
   description: string;
   lat: number;
   lng: number;
-  id: string;
 };
 
 type Driver = {
-  name: string;
-  vehicle: string;
-  starNumber: string;
-  plateNumber: string;
+  userName: string;
+  carModel: string;
+  rating: string;
+  plateNum: string;
   id: string;
-  img: string;
+  profileImageUrl: string;
+  memberSince: string;
+  licenseNo: string;
 };
 
 type TripToDestinationModalProp = {
@@ -45,15 +40,12 @@ export default function TripToDestinationModal({
   const toggleExpand = () => {
     setExpandTripInfo((prev) => !prev); // Fix toggle logic
   };
-
+  console.log('FromAddress', FromAddress);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
         {' '}
-        <div
-          className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer"
-          onClick={toggleExpand}
-        />
+        <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleExpand} />
         {/* Card Header */}
         <div className="w-full p-2 pt-4 flex justify-between items-center">
           <p className="text-left font-bold">Trip to Destination</p>
@@ -63,23 +55,23 @@ export default function TripToDestinationModal({
         {/* Driver Info */}
         <section className="flex items-center p-2 justify-between">
           <div className="flex items-center justify-start gap-4">
-            <Image
-              alt="driver image"
-              src={Driver.img}
-              className="rounded-full"
-              height={40}
-              width={40}
-            />
+            {Driver.profileImageUrl ? (
+              <Image alt="driver image" src={Driver.profileImageUrl} className="rounded-full" height={40} width={40} />
+            ) : (
+              <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+                <span className="text-sm text-gray-600">No Image</span>
+              </div>
+            )}
             <div className="flex flex-col justify-start">
-              <p className="font-bold">{Driver.name}</p>
-              <p className="text-sm text-dark7">{Driver.vehicle}</p>
+              <p className="font-bold">{Driver.userName}</p>
+              <p className="text-sm text-dark7">{Driver.carModel}</p>
             </div>
           </div>
           <div className="flex flex-col items-end font-light text-sm gap-2">
             <span className="flex items-center gap-2">
-              <StarIcon /> {Driver.starNumber}
+              <StarIcon /> {Driver.rating}
             </span>
-            <p>{Driver.plateNumber}</p>
+            <p>{Driver.plateNum}</p>
           </div>
         </section>
         {expandTripInfo && (
@@ -90,22 +82,13 @@ export default function TripToDestinationModal({
               <div className="flex flex-col items-center gap-1">
                 <OriginIcon />
                 <span>
-                  <div
-                    className="text-[0.15rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
+                  <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                     |
                   </div>
-                  <div
-                    className="text-[0.25rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
+                  <div className="text-[0.25rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                     |
                   </div>
-                  <div
-                    className="text-[0.15rem] text-dark7"
-                    style={{ lineHeight: '0.4rem', margin: '0' }}
-                  >
+                  <div className="text-[0.15rem] text-dark7" style={{ lineHeight: '0.4rem', margin: '0' }}>
                     |
                   </div>
                 </span>
@@ -114,7 +97,7 @@ export default function TripToDestinationModal({
               <div className="flex flex-col w-full gap-4 ml-4 text-sm">
                 <div className="flex items-center p-3 justify-between rounded-md w-full">
                   <div className="flex flex-col">
-                    <h3 className="font-bold">{FromAddress.name}</h3>
+                    <h3 className="font-bold">My Current Location</h3>
                     <p className="dark:text-dark7">{FromAddress.description}</p>
                   </div>
                 </div>

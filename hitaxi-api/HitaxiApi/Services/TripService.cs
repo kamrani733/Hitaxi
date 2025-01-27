@@ -59,8 +59,11 @@ namespace HitaxiApi.Services
             if (request.FinalCost.HasValue)
                 existingTrip.FinalCost = request.FinalCost.Value;
 
-            if (request.Status != null)
+            if (request.Status != default)
                 existingTrip.Status = request.Status;
+
+            if (!string.IsNullOrEmpty(request.DriverId))
+                existingTrip.DriverId = request.DriverId;
 
             existingTrip.UpdatedAt = DateTime.UtcNow; // Always update the updated timestamp
 

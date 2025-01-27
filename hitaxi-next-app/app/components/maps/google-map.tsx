@@ -130,13 +130,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
       initializeMap(); // Initialize the map only once
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    isClient,
-    selectedLocation,
-    isMapInitialized,
-    googleMapsService,
-    setUserLocationMarker,
-  ]);
+  }, [isClient, selectedLocation, isMapInitialized, googleMapsService, setUserLocationMarker]);
 
   useEffect(() => {
     if (isMapInitialized) {
@@ -172,10 +166,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
 
   const fetchPlaceDetailsByCoords = async (lat: number, lng: number) => {
     if (googleMapsService) {
-      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
-        lat,
-        lng
-      );
+      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(lat, lng);
       if (placeDetails?.length > 0) {
         const { formatted_address, place_id } = placeDetails[0];
         setCustomCurrentLocation({
@@ -195,28 +186,26 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   return (
     <>
       <div id="map" ref={mapInstance} className="h-screen w-full">
-        {showRouteModal &&
-          currentLocation.description != '' &&
-          toAddress.distance != 0 && (
-            <RouteModal
-              toggleAddressInput={toggleAddresshandle}
-              initDistanceInKm={toAddress.distance}
-              initialFromAddress={{
-                name: currentLocation.description.split(',')[0],
-                description: currentLocation.description,
-                lat: currentLocation.lat.toString(),
-                lng: currentLocation.lng.toString(),
-                id: currentLocation.id,
-              }}
-              initialToAddress={{
-                name: paramName ?? '',
-                description: paramDescription ?? '',
-                lat: paramLat ?? '',
-                lng: paramLng ?? '',
-                id: paramId ?? '',
-              }}
-            />
-          )}
+        {showRouteModal && currentLocation.description != '' && toAddress.distance != 0 && (
+          <RouteModal
+            toggleAddressInput={toggleAddresshandle}
+            initDistanceInKm={toAddress.distance}
+            initialFromAddress={{
+              name: currentLocation.description.split(',')[0],
+              description: currentLocation.description,
+              lat: currentLocation.lat.toString(),
+              lng: currentLocation.lng.toString(),
+              id: currentLocation.id,
+            }}
+            initialToAddress={{
+              name: paramName ?? '',
+              description: paramDescription ?? '',
+              lat: paramLat ?? '',
+              lng: paramLng ?? '',
+              id: paramId ?? '',
+            }}
+          />
+        )}
       </div>
     </>
   );

@@ -17,19 +17,21 @@ namespace HitaxiApi.Controllers
     {
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _userService;
-
+        private readonly UserManager<User> _userManager;
         private readonly ILocationService _locationService;
 
 
         public LocationController(
             ILogger<UserController> logger,
             IUserService userService,
-            ILocationService locationService
+            ILocationService locationService,
+            UserManager<User> userManager
         )
         {
             _logger = logger;
             _userService = userService;
             _locationService = locationService;
+            _userManager = userManager;
 
         }
 
@@ -51,8 +53,23 @@ namespace HitaxiApi.Controllers
             );
         }
 
+        [HttpGet("driver/{tripId}")]
+        public async Task<IActionResult> GetDriverLocation(string tripId)
+        {
+        
+
+            var location = await _locationService.GetTripLastAsync(tripId);
+            if (location == null)
+                return NotFound(new { Message = "Location not found." });
+            var response = LocationResponse.MapToDto(location);
+
+            return Ok(
+                response
+            );
+        }
+
         // Endpoint to edit user profile
-        [HttpGet]
+        [HttpGet]        
         public async Task<IActionResult> GetLatestLocation()
         {
            

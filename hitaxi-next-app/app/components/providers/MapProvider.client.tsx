@@ -1,11 +1,5 @@
 'use client';
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useRef,
-} from 'react';
+import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 type Address = {
   name: string;
@@ -17,11 +11,8 @@ type Address = {
 };
 const MapContext = createContext<any>(null);
 
-export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const [googleMapsService, setGoogleMapsService] =
-    useState<GoogleMapsService | null>(null);
+export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [googleMapsService, setGoogleMapsService] = useState<GoogleMapsService | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
   const [distanceInKm, setDistanceInKm] = useState(0);
@@ -30,9 +21,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     lng: number;
     id?: string;
   } | null>(null); // New state for selected marker
-  const directionsRendererRef = useRef<google.maps.DirectionsRenderer | null>(
-    null
-  );
+  const directionsRendererRef = useRef<google.maps.DirectionsRenderer | null>(null);
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null); // Separate reference for user location marker
   const [fromAddress, setFromAddress] = useState<Address | null>(null);
   const [toAddress, setToAddress] = useState<Address | null>(null);
@@ -50,11 +39,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     setToAddress(to);
   };
 
-  const setCurrentLocation = (location: {
-    lat: number;
-    lng: number;
-    id: string;
-  }) => {
+  const setCurrentLocation = (location: { lat: number; lng: number; id: string }) => {
     setSelectedLocation(location);
   };
 
@@ -64,9 +49,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         marker.setMap(null);
       }
     });
-    markersRef.current = markersRef.current.filter(
-      (marker) => marker === userLocationMarkerRef.current
-    ); // Keep only the user location marker
+    markersRef.current = markersRef.current.filter((marker) => marker === userLocationMarkerRef.current); // Keep only the user location marker
   };
 
   const clearMap = () => {
@@ -83,10 +66,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!mapInstance.current || !googleMapsService || !selectedLocation) return;
     clearMap();
     // Set the map center to the current location
-    if (
-      mapInstance.current &&
-      typeof mapInstance.current.setCenter === 'function'
-    ) {
+    if (mapInstance.current && typeof mapInstance.current.setCenter === 'function') {
       mapInstance.current.setCenter({
         lat: selectedLocation.lat,
         lng: selectedLocation.lng,
@@ -104,8 +84,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       console.warn('Map instance is not available.');
     }
 
-    const { AdvancedMarkerElement }: any =
-      await google.maps.importLibrary('marker');
+    const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
     // Create the user location marker
     const UserLocationIcon = document.createElement('img');
@@ -159,14 +138,16 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const fromLatLng = new google.maps.LatLng(fromAddress.lat, fromAddress.lng);
     const toLatLng = new google.maps.LatLng(toAddress.lat, toAddress.lng);
-    const { AdvancedMarkerElement }: any =
-      await google.maps.importLibrary('marker');
+    const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
     // Create or update origin marker
     const originLocationIcon = document.createElement('img');
-    originLocationIcon.src = isTripRouter
-      ? '/svg/trip/trip-origin-icon.svg'
-      : '/svg/trip/origin-icon.svg';
+    originLocationIcon.src = isTripRouter ? '/svg/trip/trip-origin-icon.svg' : '/svg/trip/origin-icon.svg';
+    if (!mapInstance.current) {
+      console.error('setRouteMarker called but mapInstance is null.');
+      return;
+    }
+
     const originMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
       position: fromLatLng,
@@ -185,7 +166,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     });
     // Add custom markers to the marker array
     markersRef.current.push(originMarker, destinationMarker);
-
     // Configure DirectionsRenderer with suppressMarkers to prevent default markers
     const directionsService = new google.maps.DirectionsService();
     if (!directionsRendererRef.current) {
@@ -207,7 +187,9 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
         travelMode: google.maps.TravelMode.DRIVING,
       },
       (result, status) => {
+        console.log('Directions Status:', status);
         if (status === google.maps.DirectionsStatus.OK) {
+          console.log('Directions Result:', result);
           directionsRendererRef.current?.setDirections(result);
           const route = result?.routes[0];
           if (route && route.legs[0]) {
@@ -231,10 +213,8 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
     if (!mapInstance.current) return;
 
     // Check if lat and lng are strings and convert them to floats
-    const lat =
-      typeof Address.lat === 'string' ? parseFloat(Address.lat) : Address.lat;
-    const lng =
-      typeof Address.lng === 'string' ? parseFloat(Address.lng) : Address.lng;
+    const lat = typeof Address.lat === 'string' ? parseFloat(Address.lat) : Address.lat;
+    const lng = typeof Address.lng === 'string' ? parseFloat(Address.lng) : Address.lng;
 
     // Ensure that lat and lng are valid numbers
     if (isNaN(lat) || isNaN(lng)) {
@@ -242,8 +222,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
       return;
     }
 
-    const { AdvancedMarkerElement }: any =
-      await google.maps.importLibrary('marker');
+    const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
     const UserLocationIcon = document.createElement('img');
     UserLocationIcon.src = '/svg/address/add-address-icon.svg';
     const userMarker = new AdvancedMarkerElement({
@@ -268,8 +247,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({
 
         mapInstance.current?.setCenter(currentLocation);
 
-        const { AdvancedMarkerElement }: any =
-          await google.maps.importLibrary('marker');
+        const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
         // clearMarkers();
         const UserLocationIcon = document.createElement('img');

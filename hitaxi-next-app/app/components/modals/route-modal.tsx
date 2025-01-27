@@ -11,7 +11,7 @@ import { Address } from '@/app/core/types/Address.type';
 
 //Redux:
 import { useDispatch } from 'react-redux';
-import { SetTripObj } from '@/app/lib/features/TripSlice';
+import { SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
 import { useCreateTrip } from '@/app/hooks/useCreateTrip';
@@ -77,6 +77,23 @@ export default function RouteModal({
   useEffect(() => {
     if (TripData?.data) {
       dispatch(SetTripObj(TripData?.data));
+      dispatch(
+        SetPickupAddress({
+          lat: parseFloat(fromAddress.lat),
+          lng: parseFloat(fromAddress.lng),
+          name: fromAddress.name,
+          description: fromAddress.description,
+        })
+      );
+      dispatch(
+        SetDropoffAddress({
+          lat: parseFloat(toAddress.lat),
+          lng: parseFloat(toAddress.lng),
+          name: toAddress.name,
+          description: toAddress.description,
+        })
+      );
+
       toast.dismiss('LoadingToast');
       router.push('/select-car');
     }

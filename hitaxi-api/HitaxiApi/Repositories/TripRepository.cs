@@ -432,6 +432,8 @@ namespace HitaxiApi.Repositories
            if (trip.Status == TripStatus.SearchingForDriver)
             {
                 await SearchForDriverAsync(trip.Id);
+                await _context.SaveChangesAsync();
+
             }
             return trip; // Ensure a Trip object is returned
         }

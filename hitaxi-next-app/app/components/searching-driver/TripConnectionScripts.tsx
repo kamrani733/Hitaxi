@@ -2,8 +2,6 @@
 'use client';
 import { useAssignCar } from '@/app/hooks/useAssignCar';
 import { useAssignPromo } from '@/app/hooks/useAssignPromo';
-import { useCreateTrip } from '@/app/hooks/useCreateTrip';
-import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
 import useGetTripById from '@/app/hooks/useGetTripById';
 import { RootState } from '@/app/lib/store';
@@ -11,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
+import { useRouter } from 'next/navigation';
 
 type PropsType = {
   setShowNotFound: (N: boolean) => void;
@@ -18,6 +17,7 @@ type PropsType = {
 
 export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
   const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
@@ -27,6 +27,8 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [lastCost, setLastCost] = useState<any>(TripInformations.tripCost);
+  // eslint-disable-next-line no-undef
+  let intervalId: NodeJS.Timeout;
 
   const AssignPromosOperation = () => {
     let Promos = TripInformations.promos;
@@ -61,10 +63,24 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     AssignPromosOperation();
     AssignCarOperation();
   }, []);
+  // 5 - Waiting for Driver:
+  useEffect(() => {
+    if (isWaitingForDriver) {
+      intervalId = setInterval(() => {
+        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
+      }, 5000);
+    }
+
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId); // Clean up the interval
+      }
+    };
+  }, [isWaitingForDriver, queryClient, TripInformations.PendingTripResponseObj]);
 
   // 4 - Setting Trip to Searching for driver
   useEffect(() => {
-    if (!isAddingCar) {
+    if (!isAddingCar && !isWaitingForDriver) {
       console.log('Step final, change trip status');
       EditTrip({
         variables: {
@@ -79,26 +95,21 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     }
   }, [isAddingCar]);
 
-  // 5 - Waiting for Driver:
-  useEffect(() => {
-    if (isWaitingForDriver) {
-      setInterval(() => {
-        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
-      }, 5000);
-    }
-  }, [isWaitingForDriver]);
-
+  useEffect(() => {}, [CurrentTrip]);
   // check if it accepted or not found
   useEffect(() => {
+    console.log('current trip', CurrentTrip);
+
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
     }
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
-  }, [CurrentTrip]);
+  }, [CurrentTrip, isWaitingForDriver]);
 
   const AcceptedTripHandler = () => {
+    router.push('/trip');
     toast.success('your trip accepted');
   };
   const NotFoundTripHandler = () => {
