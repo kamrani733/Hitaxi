@@ -21,6 +21,7 @@ type Driver = {
   id: string;
   img: string;
 };
+
 type MoodModalProp = {
   Driver?: Driver;
   onSubmit?: (mood?: string) => void;
@@ -45,7 +46,7 @@ const SplitBorder = () => {
   return <span className="w-full h-0 border dark:border-dark3 border-gray-300 block rounded-full"></span>;
 };
 
-export default function YourReviewModal({ Driver, onSubmit, openModal, setOpenModal }: MoodModalProp) {
+export default function YourReviewModal({ openModal, setOpenModal }: MoodModalProp) {
   const router = useRouter();
   const dispatch = useDispatch();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);

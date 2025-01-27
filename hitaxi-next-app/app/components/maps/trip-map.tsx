@@ -1,109 +1,180 @@
+'use client';
+
 import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import TripToDestinationModal from '../modals/trip-to-destination-modal';
-import mockLocations from '@/public/mock_data/trip.json';
-import mockDriver from '@/public/mock_data/driver.json';
-import { BackTripIcon } from '../svgs';
+import DriverIsArrivingModal from '../modals/driver-is-arriving-modal';
+import ArrivedTripModal from '../modals/arrived-modal';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '@/app/lib/store';
+import { useQueryClient } from '@tanstack/react-query';
+import useGetTripById from '@/app/hooks/useGetTripById';
+import { useGetDriverProfile } from '@/app/hooks/useGetDriverProfile';
+import useSetRoute from '@/app/hooks/useSetRoute';
 import YourMoodModal from '../trip-completed/your-review-modal';
 import RateDriverModal from '../trip-completed/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
-import ArrivedTripModal from '../modals/arrived-modal';
-import DriverIsArrivingModal from '../modals/driver-is-arriving-modal';
+import { useRouter } from 'next/navigation';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
 
-type Location = {
-  lat: number;
-  lng: number;
-  id: string;
-  name: string;
-  description: string;
-};
+// ... (other imports remain the same)
 
 export default function TripMap() {
-  const { googleMapsService, setRouteMarker, clearMarkers, mapInstance } = useMap(); // Access the GoogleMapsService from context
+  const queryClient = useQueryClient();
+  const { googleMapsService, mapInstance } = useMap();
+  const TripInformations = useSelector((state: RootState) => state.TripInformations);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapInstanceYtipMap = useRef<google.maps.Map | null>(null);
+  const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
+  const router = useRouter();
+  const dispatch = useDispatch();
 
-  const locations: Location[] = mockLocations;
-  const driver = mockDriver;
+  const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
+    TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
+  );
+  const [isWaitingForDriverToStart, setIsWaitingForDriverToStart] = useState(false);
+  const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>(
+    'arriving'
+  );
 
-  useEffect(() => {
-    const initializeMap = async () => {
-      if (!googleMapsService || !mapInstance.current) return;
+  const pickupLocation = TripInformations.pickupAddress;
+  const dropoffLocation = TripInformations.dropoffAddress;
 
-      const google = await googleMapsService.loadGoogleMaps();
-      if (!google) return;
-
-      const mapOptions = {
-        zoom: 16,
-        disableDefaultUI: true,
-        center: locations[0],
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-      };
-
-      const map = new google.maps.Map(mapInstance.current, mapOptions);
-      mapInstance.current = map;
-    };
-
-    initializeMap();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [googleMapsService]);
-
-  const goBackHandler = () => {
-    console.log('Has not connected yet');
-  };
+  const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
+    CurrentTrip?.data.driverId
+  );
 
   useEffect(() => {
-    const setRoute = async () => {
-      if (!googleMapsService || !setRouteMarker) return;
-      clearMarkers();
-      await setRouteMarker(
-        { lat: locations[0].lat, lng: locations[0].lng },
-        { lat: locations[1].lat, lng: locations[1].lng },
-        true
-      ); // Set the route between two locations
-    };
-    setRoute();
-  }, [clearMarkers, googleMapsService, locations, setRouteMarker]);
-  const [currentModal, setCurrentModal] = useState<'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>('trip');
+    const interval = setInterval(() => {
+      if (TripInformations.PendingTripResponseObj?.id) {
+        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
+      }
+    }, 30000);
 
-  // Handle modal transitions
+    return () => clearInterval(interval);
+  }, [TripInformations.PendingTripResponseObj, queryClient]);
+
   const closeModal = () => {
     if (currentModal === 'arrived') setCurrentModal('mood');
     else if (currentModal === 'mood') setCurrentModal('rate');
     else if (currentModal === 'rate') setCurrentModal('tip');
-    else if (currentModal === 'tip') setCurrentModal(null);
+    else if (currentModal === 'tip') {
+      setCurrentModal(null);
+      router.push('/home');
+      dispatch(ResetTripStates());
+    }
   };
 
   useEffect(() => {
-    if (currentModal === 'trip') {
+    if (CurrentTrip?.data.status === 4) {
+      setIsWaitingForDriverToStart(false);
+      setCurrentModal('trip');
+    } else if (CurrentTrip?.data.status === 5) {
+      setCurrentModal('arrived');
       const timer = setTimeout(() => {
-        setCurrentModal('arrived');
-      }, 10000); // Show "Arrived" modal after 10 seconds
+        setCurrentModal('mood');
+      }, 600000); // 10 minutes in milliseconds
       return () => clearTimeout(timer);
     }
-  }, [currentModal]);
+  }, [CurrentTrip]);
+
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
+
+  useEffect(() => {
+    const initializeMap = async () => {
+      if (!googleMapsService || !mapContainerRef.current) {
+        console.error('Google Maps service or map instance is not available.');
+        return;
+      }
+
+      try {
+        const google = await googleMapsService.loadGoogleMaps();
+        if (!google) {
+          console.error('Failed to load Google Maps.');
+          return;
+        }
+
+        const mapOptions = {
+          zoom: 16,
+          disableDefaultUI: true,
+          center: { lat: pickupLocation.lat, lng: pickupLocation.lng },
+          mapTypeId: 'roadmap',
+          streetViewControl: false,
+          mapTypeControl: false,
+          zoomControl: false,
+          fullscreenControl: false,
+          mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
+        };
+        console.log('initializing');
+        const map = new google.maps.Map(mapContainerRef.current, mapOptions);
+        mapInstance.current = map;
+        mapInstanceYtipMap.current = map;
+        setIsMapInitialized(true);
+
+        console.log('Map initialized successfully.');
+      } catch (error) {
+        console.error('Error during map initialization:', error);
+      }
+    };
+
+    initializeMap();
+  }, [googleMapsService, mapInstance, pickupLocation]);
+
+  useEffect(() => {
+    const setRoute = async () => {
+      if (!googleMapsService || !setRouteMarker || !isMapInitialized) {
+        console.error('Google Maps service, setRouteMarker, map instance, or map is not initialized.');
+        return;
+      }
+
+      if (
+        isNaN(pickupLocation.lat) ||
+        isNaN(pickupLocation.lng) ||
+        isNaN(dropoffLocation.lat) ||
+        isNaN(dropoffLocation.lng)
+      ) {
+        console.error('Invalid pickup or dropoff location: lat or lng is NaN');
+        return;
+      }
+      setRouteMarker(
+        { lat: pickupLocation.lat, lng: pickupLocation.lng },
+        { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
+        true
+      );
+      console.log('Route set successfully.');
+    };
+
+    if (isMapInitialized) {
+      setRoute();
+    }
+  }, [googleMapsService, pickupLocation, dropoffLocation, isMapInitialized, setRouteMarker]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
-      <div ref={mapInstance} className="w-full h-full" />
-      <BackTripIcon className="top-[3rem] cursor-pointer ml-4 z-100 fixed">
-        <button className="w-full h-full" onClick={goBackHandler}></button>
-      </BackTripIcon>
-      {currentModal === 'trip' && (
+      <div ref={mapContainerRef} className="w-full h-full" />
+      {currentModal === 'arriving' && driverProfile && (
+        <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
+      )}
+      {currentModal === 'trip' && driverProfile && CurrentTrip && (
         <TripToDestinationModal
-          Driver={driver}
-          FromAddress={locations[0]}
-          ToAddress={locations[1]}
-          DistanceInKm={4.5}
+          Driver={driverProfile}
+          FromAddress={pickupLocation}
+          ToAddress={dropoffLocation}
+          DistanceInKm={CurrentTrip.data.distance}
         />
       )}
-      {currentModal === 'arrived' && <ArrivedTripModal isOpen={true} onCloseModal={closeModal} />}
-      {currentModal === 'mood' && <YourMoodModal Driver={driver} onSubmit={closeModal} />}
-      {currentModal === 'rate' && <RateDriverModal Driver={driver} onSubmit={closeModal} />}
-      {currentModal === 'tip' && <TipForDriverModal Driver={driver} startNumber={3} onSubmit={closeModal} />}
+      {currentModal === 'arrived' && <ArrivedTripModal isOpen={true} onCloseModal={() => setCurrentModal(null)} />}
+      {currentModal === 'mood' && (
+        <YourMoodModal
+          openModal={true}
+          setOpenModal={(isOpen) => {
+            if (!isOpen) closeModal(); // Close the modal and transition to the next step
+          }}
+          onSubmit={closeModal} // Pass the closeModal function as onSubmit
+        />
+      )}
+      {currentModal === 'rate' && <RateDriverModal Driver={driverProfile} onSubmit={closeModal} />}
+      {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
     </div>
   );
 }
