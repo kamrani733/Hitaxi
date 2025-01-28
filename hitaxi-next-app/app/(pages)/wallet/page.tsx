@@ -20,7 +20,7 @@ export default function Wallet(): JSX.Element {
           <div className="relative flex">
             <Image
               alt="topupbutton"
-              src={'/svg/wallet-bg.svg'}
+              src={'/svg/wallet/wallet-bg.svg'}
               width={450}
               height={150}
               layout="responsive"
@@ -53,7 +53,7 @@ export default function Wallet(): JSX.Element {
         <div className="flex flex-row justify-between h-full dark:bg-dark1 items-center">
           <span className="font-bold mb-1">Transaction History</span>
           <span
-            className="font-semibold text-yellow-400 cursor-pointer"
+            className="font-semibold text-secondary cursor-pointer"
             onClick={() => {
               router.push('wallet/history');
             }}
