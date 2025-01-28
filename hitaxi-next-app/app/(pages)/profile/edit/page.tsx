@@ -76,7 +76,6 @@ export default function Page() {
       setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
 
-      console.log('userCountry', userCountry);
       if (userCountry) setSelectedCountry(userCountry);
       setGender(User.gender === 'Female' ? { value: '1', label: 'Female' } : { value: '0', label: 'Male' });
     }
