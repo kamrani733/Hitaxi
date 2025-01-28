@@ -19,12 +19,59 @@ namespace HitaxiApi.Repositories
         {
             try
             {
-                if (_context.UserReviews == null)
+                if (_context.UserReviews == null ||  _context.DriverProfiles == null)
                 {
                     throw new Exception("UserReviews DbSet is null");
                 }
+
+                // Step 1: Add the new review to the database
                 await _context.UserReviews.AddAsync(review);
                 await _context.SaveChangesAsync();
+
+                // Step 2: Fetch the driver for the trip
+                if (_context.Trips == null)
+                {
+                    throw new Exception("Trips DbSet is null");
+                }
+
+                var trip = await _context.Trips
+                    .FirstOrDefaultAsync(t => t.Id == review.TripId);
+                
+                if (trip == null)
+                {
+                    throw new Exception("Trip not found.");
+                }
+
+                var driverId = trip.DriverId; // Assuming that the Trip model has a DriverId property
+
+                if (driverId == null)
+                {
+                    throw new Exception("Driver not assigned to the trip.");
+                }
+
+                // Step 3: Fetch all reviews for this driver
+                var reviews = await _context.UserReviews
+                    .Where(r => r.Trip.DriverId == driverId)
+                    .ToListAsync();
+
+                // Step 4: Calculate the average rating
+                double averageRating = reviews.Average(r => r.Score);
+
+                // Step 5: Update the driver's profile rating
+                var driverProfile = await _context.DriverProfiles
+                    .FirstOrDefaultAsync(dp => dp.UserId == driverId);
+                
+                if (driverProfile != null)
+                {
+                    driverProfile.Rating = averageRating;
+                    driverProfile.UpdatedAt = DateTime.UtcNow;
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    throw new Exception("DriverProfile not found for the given driver.");
+                }
+
                 return review; // Return the created review
             }
             catch (Exception ex)
@@ -33,6 +80,7 @@ namespace HitaxiApi.Repositories
                 throw new Exception("Error while saving user review: " + ex.InnerException?.Message ?? ex.Message);
             }
         }
+
 
         // Method to create a driver review in the database
         public async Task<DriverReview?> CreateDriverReviewAsync(DriverReview review)
