@@ -64,10 +64,10 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     AssignCarOperation();
 
     // checking are we in Booking flow or not
-    if (TripInformations.PendingTripResponseObj.id == undefined) {
-      toast.error('Please First Start your trip');
-      router.push('/home');
-    }
+    // if (TripInformations.PendingTripResponseObj.id == undefined) {
+    //   toast.error('Please First Start your trip');
+    //   router.push('/home');
+    // }
   }, []);
   // 5 - Waiting for Driver:
   useEffect(() => {
