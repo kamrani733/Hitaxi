@@ -17,7 +17,7 @@ export default function ChatItem({
   lastMessageTime,
 }: Props): JSX.Element {
   return (
-    <button className="flex items-center justify-between w-full p-4 cursor-pointer hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+    <button className="flex items-center justify-between w-full p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
       <div className="flex items-center space-x-4">
         <Image
           src={avatarUrl}
