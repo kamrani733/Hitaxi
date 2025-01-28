@@ -12,6 +12,7 @@ import LocationInput from '@/app/components/forms/locaion-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';
+import SendStatus from '@/app/components/driver-home/send-status';
 
 const Home: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -70,7 +71,7 @@ const Home: React.FC = () => {
 
   return (
     <>
-      <Suspense fallback={<div>Loading Map...</div>}>
+      {/* <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
           setModalOpen={setEnableLocationModalOpen}
@@ -86,8 +87,8 @@ const Home: React.FC = () => {
         )}
 
         <GoogleMap recenterView={recenterView} location={location} />
-      </Suspense>
-
+      </Suspense> */}
+      <SendStatus />
       <SideNav />
     </>
   );
