@@ -1,6 +1,4 @@
 using HitaxiApi.Models;
-using HitaxiApi.Repositories;
-using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Auth;
 
 namespace HitaxiApi.Services

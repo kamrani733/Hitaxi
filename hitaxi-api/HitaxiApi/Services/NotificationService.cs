@@ -1,13 +1,16 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Validators;
 
 public class NotificationService : INotificationService
 {
     private readonly INotificationRepository _notificationRepository;
+    private readonly NotificationValidator _notificationValidator;
 
-    public NotificationService(INotificationRepository notificationRepository)
+    public NotificationService(INotificationRepository notificationRepository, NotificationValidator notificationValidator)
     {
         _notificationRepository = notificationRepository;
+        _notificationValidator = notificationValidator ?? throw new ArgumentNullException(nameof(notificationValidator));
     }
 
     public async Task<Notification?> GetNotificationByIdAsync(string id)
@@ -25,6 +28,11 @@ public class NotificationService : INotificationService
         CreateNotificationRequest request
     )
     {
+        var validationResult = _notificationValidator.ValidateCreateNotificationRequest(request);
+        if (!validationResult.IsValid)
+        {
+            throw new ArgumentException("Invalid notification request: " + string.Join(", ", validationResult.Errors));
+        }
         return await _notificationRepository.CreateNotificationAsync(userId, request);
     }
 
@@ -33,6 +41,12 @@ public class NotificationService : INotificationService
         EditNotificationRequest request
     )
     {
+        
+        var validationResult = _notificationValidator.ValidateEditNotificationRequest(request);
+        if (!validationResult.IsValid)
+        {
+            throw new ArgumentException("Invalid notification request: " + string.Join(", ", validationResult.Errors));
+        }
         return await _notificationRepository.UpdateNotificationAsync(notificationId, request);
     }
 
