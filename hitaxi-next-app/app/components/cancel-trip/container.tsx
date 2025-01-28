@@ -49,8 +49,7 @@ export default function Container() {
   useEffect(() => {
     if (isEditSuccess && isCancelSuccess) {
       router.push('home');
-      dispatch(ResetTripStates());
-      dispatch(resetState());
+      // do something Here for clearing home page cash
     }
   }, [isEditSuccess, isCancelSuccess, router, dispatch]);
 
