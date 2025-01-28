@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+
 import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
@@ -7,23 +7,10 @@ import TransactionData from '@/app/config/mock/walle-history.json';
 import TransactionItem from '@/app/components/items/transaction-item';
 import CreditCardData from '@/app/config/mock/credit-card-data.json';
 import SideNav from '@/app/components/navbars/side-nav';
-
 export default function Wallet(): JSX.Element {
   const router = useRouter();
-  const [activeCard, setActiveCard] = useState(CreditCardData[0]);
+  const activeCard = CreditCardData[0];
 
-  useEffect(() => {
-    const storedCard = localStorage.getItem('activeCard');
-    if (storedCard) {
-      setActiveCard(JSON.parse(storedCard));
-    } else {
-      localStorage.setItem('activeCard', JSON.stringify(CreditCardData[0]));
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('activeCard', JSON.stringify(activeCard));
-  }, [activeCard]);
   return (
     <div className="w-full flex flex-col dark:bg-dark1 mb-16">
       <div className="relative p-6 w-full flex flex-col">
