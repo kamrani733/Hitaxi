@@ -9,6 +9,7 @@ using HitaxiApi.Models;
 using HitaxiApi.Repositories;
 using HitaxiApi.Services;
 using HitaxiApi.Utils;
+using HitaxiApi.Validators;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
@@ -23,6 +24,62 @@ using Microsoft.IdentityModel.Tokens;
 
 public class Program
 {
+     private static void RegisterApplicationServices(IServiceCollection services)
+    {
+        // Register JwtTokenService here
+        services.AddScoped<JwtTokenService>();
+        services.AddScoped<IUserService, UserService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IUserRepository, UserRepository>(); // Register IUserService and its implementation UserService
+
+        // Register AddressService and AddressRepository
+        services.AddScoped<IAddressService, AddressService>();
+        services.AddScoped<IAddressRepository, AddressRepository>();
+        services.AddScoped<AddressValidator>();
+
+        services.AddScoped<IChatService, ChatService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IChatRepository, ChatRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ChatValidator>();
+
+        services.AddScoped<IFAQService, FAQService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IFAQRepository, FAQRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<FAQValidator>();
+
+        services.AddScoped<IPolicyService, PolicyService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IPolicyRepository, PolicyRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<PolicyValidator>();
+
+        services.AddScoped<INotificationService, NotificationService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<INotificationRepository, NotificationRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<NotificationValidator>();
+
+        services.AddScoped<IInviteFriendService, InviteFriendService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IInviteFriendRepository, InviteFriendRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<InviteFriendValidator>();
+
+        services.AddScoped<IPromoService, PromoService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IPromoRepository, PromoRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<PromoValidator>();
+
+        services.AddScoped<ITripService, TripService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ITripRepository, TripRepository>(); // Register IUserService and its implementation UserService
+        
+        services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<CarValidator>();
+
+        services.AddScoped<IVehicleService, VehicleService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IVehicleRepository, VehicleRepository>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<ILocationService, LocationService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<LocationValidator>();
+
+        services.AddScoped<IReviewService, ReviewService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ReviewValidator>();
+        services.AddScoped<WebPushService>();
+
+    }
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         // Load Settings
@@ -36,52 +93,9 @@ public class Program
 
         // Configure Authentication
         ConfigureAuthentication(services, configuration);
-
-        // Register JwtTokenService here
-        services.AddScoped<JwtTokenService>();
-        services.AddScoped<IUserService, UserService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IUserRepository, UserRepository>(); // Register IUserService and its implementation UserService
-
-        // Register AddressService and AddressRepository
-        services.AddScoped<IAddressService, AddressService>();
-        services.AddScoped<IAddressRepository, AddressRepository>();
-        services.AddScoped<AddressValidator>();
-
-        services.AddScoped<IChatService, ChatService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IChatRepository, ChatRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IFAQService, FAQService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IFAQRepository, FAQRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IPolicyService, PolicyService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IPolicyRepository, PolicyRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<INotificationService, NotificationService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<INotificationRepository, NotificationRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IInviteFriendService, InviteFriendService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IInviteFriendRepository, InviteFriendRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IPromoService, PromoService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IPromoRepository, PromoRepository>(); // Register IUserService and its implementation UserService
+        // Register Application Services
         
-        services.AddScoped<ITripService, TripService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<ITripRepository, TripRepository>(); // Register IUserService and its implementation UserService
-        
-        services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IVehicleService, VehicleService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IVehicleRepository, VehicleRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<ILocationService, LocationService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<IReviewService, ReviewService>(); // Register IUserService and its implementation UserService
-        services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
-
-        services.AddScoped<WebPushService>();
-
+        RegisterApplicationServices(services);
         // Add CORS Service
 
         services.AddCors(options =>

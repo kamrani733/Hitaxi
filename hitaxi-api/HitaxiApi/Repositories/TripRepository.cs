@@ -230,6 +230,9 @@ namespace HitaxiApi.Repositories
         public async Task DeleteTripAsync(string tripId)
         {
             // First, delete the related TripPromos for this trip.
+            if (_context.TripPromos == null || _context.Trips == null)
+                throw new InvalidOperationException("TripPromos set cannot be null.");
+
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
             
             if (tripPromos.Any())
@@ -351,6 +354,9 @@ namespace HitaxiApi.Repositories
 
         public async Task DeletePendingTripsAsync(string userId)
         {
+             if (_context.Trips == null || _context.TripPromos == null)
+                throw new InvalidOperationException("Trips or TripQuests set cannot be null.");
+
             // Fetch all pending trips for the given user
             var pendingTrips = await _context.Trips
                 .Where(t => t.UserId == userId && t.Status == TripStatus.Pending && !t.IsDeleted)
