@@ -1,16 +1,19 @@
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Validators;
 
 namespace HitaxiApi.Services
 {
     public class PromoService : IPromoService
     {
         private readonly IPromoRepository _promoRepository;
+        private readonly PromoValidator _promoValidator;
 
-        public PromoService(IPromoRepository promoRepository)
+        public PromoService(IPromoRepository promoRepository, PromoValidator promoValidator)
         {
             _promoRepository = promoRepository;
+            _promoValidator = promoValidator ?? throw new ArgumentNullException(nameof(promoValidator));
         }
 
         public async Task<Promo?> GetPromoByIdAsync(string promoId)
@@ -24,6 +27,11 @@ namespace HitaxiApi.Services
 
         public async Task<UserPromo?> CreatePromoAsync(PromoRequest request, string userId)
         {
+            var validationResult = _promoValidator.ValidatePromoRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid Promo request.");
+            }
             var promo = new Promo
             {
                 ExpireAt = request.ExpireAt,
@@ -57,7 +65,11 @@ namespace HitaxiApi.Services
             var existingPromo = await _promoRepository.GetByIdAsync(promoId);
             if (existingPromo == null)
                 return null;
-
+            var validationResult = _promoValidator.ValidatePromoRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid Promo request.");
+            }
             // Update the Promo properties
             existingPromo.ExpireAt = request.ExpireAt;
             existingPromo.Code = request.Code;

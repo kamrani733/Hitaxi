@@ -1,9 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
+using HitaxiApi.Validators;
 using Microsoft.AspNetCore.SignalR;
 
 namespace HitaxiApi.Services
@@ -12,11 +10,14 @@ namespace HitaxiApi.Services
     {
         private readonly IChatRepository _repository;
         private readonly IHubContext<ChatHub> _chatHubContext;
+        private readonly ChatValidator _chatValidator;
 
-        public ChatService(IChatRepository repository, IHubContext<ChatHub> chatHubContext)
+        public ChatService(ChatValidator chatValidator, IChatRepository repository, IHubContext<ChatHub> chatHubContext)
         {
             _repository = repository;
             _chatHubContext = chatHubContext;
+            _chatValidator = chatValidator;
+
         }
 
         public async Task SendMessage(SendMessageRequest request)
@@ -34,6 +35,11 @@ namespace HitaxiApi.Services
                 );
 
             var user = await _repository.GetUserAsync(request.SenderId);
+            var validationResult = _chatValidator.ValidateSendMessageRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid Chat request.");
+            }
             var message = new Message
             {
                 Sender = user,

@@ -1,16 +1,19 @@
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Validators;
 
 namespace HitaxiApi.Services
 {
     public class ReviewService : IReviewService
     {
         private readonly IReviewRepository _reviewRepository;
+        private readonly ReviewValidator _reviewValidator;
 
-        public ReviewService(IReviewRepository reviewRepository)
+        public ReviewService(IReviewRepository reviewRepository, ReviewValidator reviewValidator)
         {
             _reviewRepository = reviewRepository;
+            _reviewValidator = reviewValidator ?? throw new ArgumentNullException(nameof(reviewValidator));
         }
 
 
@@ -42,7 +45,11 @@ namespace HitaxiApi.Services
             {
                 return null; // Indicate that a review already exists
             }
-
+            var validationResult = _reviewValidator.ValidateCreateUserReviewRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid Review request.");
+            }
             // Validate the request
             if (request == null)
             {
@@ -72,6 +79,11 @@ namespace HitaxiApi.Services
         }
         public async Task<DriverReview?> CreateDriverReviewAsync(CreateDriverReviewRequest request, string userId)
         {
+             var validationResult = _reviewValidator.ValidateCreateDriverReviewRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid Review request.");
+            }
             var review = new DriverReview
             {
                 Score = request.Score,
