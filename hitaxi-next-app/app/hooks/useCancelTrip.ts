@@ -6,11 +6,10 @@ import { useRouter } from 'next/navigation';
 
 export function useCancelTrip() {
   const router = useRouter();
-  const { mutate, isPending, data } = useMutation({
+  const { mutate, isPending, data, isSuccess } = useMutation({
     mutationFn: (Obj: { Body: CancelTripType; TripId: string }) => CancelTrip(Obj),
     onSuccess: () => {
       toast.success('Your FeedBacks Added successfully');
-      router.push('home');
     },
     onError: (error) => {
       toast.error('There was an error while setting your FeedBack');
@@ -20,5 +19,5 @@ export function useCancelTrip() {
 
   isPending ? toast.loading('Setting Your FeedBack ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
-  return { mutate, isPending, data };
+  return { mutate, isPending, data, isSuccess };
 }

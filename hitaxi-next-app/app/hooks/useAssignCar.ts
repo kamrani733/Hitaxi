@@ -3,7 +3,7 @@ import { CarToTripType } from '../core/types/CarToTrip.type';
 import { AssignCar } from '../core/services/api/assign-car';
 
 export function useAssignCar() {
-  const { mutate, isPending, data } = useMutation({
+  const { mutate, isPending, data, isSuccess } = useMutation({
     mutationFn: (CarObj: CarToTripType) => AssignCar(CarObj),
     onSuccess: () => {},
     onError: (error) => {
@@ -11,5 +11,5 @@ export function useAssignCar() {
     },
   });
 
-  return { mutate, isPending, data };
+  return { mutate, isPending, data, isSuccess };
 }
