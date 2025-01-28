@@ -28,7 +28,8 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "app/(pages)/(taxi booking)/trip-completed/page.tss"
+    "app/(pages)/(taxi booking)/trip-completed/page.tss",
+    "app/components/searching-driver/dragtsx"
   ],
   "exclude": ["node_modules"]
 }
