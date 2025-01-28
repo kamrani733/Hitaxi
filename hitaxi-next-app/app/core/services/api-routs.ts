@@ -30,6 +30,7 @@ export const ApiRoutes = {
   GetDriverLocation: '/location/driver',
   GetTripPrices: '/car/cars',
   CancelTrip: '/trip/cancel',
+  AcceptQuest: '/trip/trip-quests',
   UserReview: '/review',
   GetDriverProfile: '/user/driver',
 };
