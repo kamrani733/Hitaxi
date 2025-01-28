@@ -73,15 +73,15 @@ export default function Navbar({
 
         {searchEnable ? (
           <button type="button" className="cursor-pointer">
-            <SearchIcon className=" w-5 h-5 text-black dark:text-white transition-colors duration-200" />
+            <SearchIcon className=" w-5 h-5 text-dark1 dark:text-light1 transition-colors duration-200" />
           </button>
         ) : (
           ''
         )}
 
         {moreOptionEnable ? (
-          <button type="button" className="cursor-pointer text-black dark:text-white transition-colors duration-200">
-            <MoreCircleIcon className="h-6 w-6  text-black dark:text-white transition-colors duration-200" />
+          <button type="button" className="cursor-pointer text-dark1 dark:text-light1 transition-colors duration-200">
+            <MoreCircleIcon className="h-6 w-6  text-dark1 dark:text-light1 transition-colors duration-200" />
           </button>
         ) : (
           ''
