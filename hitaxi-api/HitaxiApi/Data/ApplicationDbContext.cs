@@ -7,9 +7,9 @@ namespace HitaxiApi.Data
 {
     public class ApplicationDbContext : IdentityDbContext<User>
     {
-
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
+
         public DbSet<RefreshToken>? RefreshTokens { get; set; }
 
         public DbSet<Address>? Addresses { get; set; }
@@ -37,6 +37,7 @@ namespace HitaxiApi.Data
         public DbSet<Vehicle>? Vehicles { get; set; }
         public DbSet<City>? Cities { get; set; }
 
+        public DbSet<PasswordResetCode>? PasswordResetCodes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -45,10 +46,11 @@ namespace HitaxiApi.Data
             modelBuilder.Entity<InviteFriend>().OwnsOne(i => i.InvitedFriend); // This tells EF Core that InvitedFriendInfo is part of InviteFriend and shouldn't be treated as a separate entity
             modelBuilder.Entity<User>().OwnsOne(u => u.NotifKey); // NotifKeys is owned by User and will not have its own table
             modelBuilder.Entity<CancelTrip>().OwnsOne(u => u.CancelReason); // NotifKeys is owned by User and will not have its own table
-            modelBuilder.Entity<RefreshToken>()
-            .HasOne(rt => rt.User)
-            .WithMany(u => u.RefreshTokens)
-            .HasForeignKey(rt => rt.UserId);
+            modelBuilder
+                .Entity<RefreshToken>()
+                .HasOne(rt => rt.User)
+                .WithMany(u => u.RefreshTokens)
+                .HasForeignKey(rt => rt.UserId);
             // Automatically apply all IEntityTypeConfiguration implementations in the assembly
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }

@@ -7,7 +7,6 @@ using HitaxiApi.DTOs.Requests;
 public class EmailService : IEmailService
 {
     private readonly IConfiguration _configuration;
-
     public EmailService(IConfiguration configuration)
     {
         _configuration = configuration;
@@ -34,5 +33,24 @@ public class EmailService : IEmailService
             smtpClient.Send(email);
             smtpClient.Disconnect(true);
         }
+    }
+
+    public void SendWelcomeEmail(string emailAddress)
+    {
+        var subject = "Welcome to HiTaxi!";
+        var body = $@"
+            <h1>Welcome to HiTaxi!</h1>
+            <p>Thank you for joining HiTaxi. We wish you the best trips and a seamless experience with our service.</p>
+            <p>If you have any questions, feel free to reach out to our support team.</p>
+            <p>Best regards,<br>The HiTaxi Team</p>";
+
+        var emailRequest = new SendEmailRequest
+        {
+            To = emailAddress,
+            Subject = subject,
+            Body = body
+        };
+
+        SendEmail(emailRequest);
     }
 }
