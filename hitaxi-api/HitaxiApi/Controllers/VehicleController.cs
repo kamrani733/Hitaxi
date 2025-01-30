@@ -66,6 +66,17 @@ namespace HitaxiApi.Controllers
             return CreatedAtAction(nameof(GetVehicleById), new { id = createdVehicle.Id }, response);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> ConfirmVehicle(string vehicleId)
+        {
+            var updatedVehicle = await _vehicleService.ConfirmVehicle(vehicleId);
+            if (updatedVehicle == null)
+                return BadRequest(new { Message = "Failed to Update Trip." });
+
+            var response = VehicleResponse.MapToDto(updatedVehicle);  
+            return CreatedAtAction(nameof(GetVehicleById), new { id = updatedVehicle.Id }, response);
+        }
+
         [HttpPut("{vehicleId}")]
         public async Task<IActionResult> UpdateVehicle(string vehicleId, [FromBody] VehicleRequest request)
         {
