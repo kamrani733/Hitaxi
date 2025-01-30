@@ -141,7 +141,6 @@ bad-names=foo,
           toto,
           tutu,
           tata
-          
 
 # Bad variable names regexes, separated by a comma. If names match any regex,
 # they will always be refused

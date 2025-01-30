@@ -1,4 +1,4 @@
-""" Import modules """
+"""Import modules"""
 
 from telegram.ext import Application
 from telebot.handlers import add_handlers
