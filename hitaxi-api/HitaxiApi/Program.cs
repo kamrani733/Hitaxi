@@ -329,7 +329,7 @@ public class Program
 
         ConfigureServices(builder.Services, builder.Configuration);
         builder.Services.AddHostedService<HeartbeatMonitor>();
-
+        builder.Services.AddTransient<IEmailSender, EmailSender>();
         builder.Services.AddSignalR(options =>
         {
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds
