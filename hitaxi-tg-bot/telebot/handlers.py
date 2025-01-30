@@ -1,4 +1,4 @@
-""" Import modules """
+"""Import modules"""
 
 from telegram import Update
 from telegram.ext import (

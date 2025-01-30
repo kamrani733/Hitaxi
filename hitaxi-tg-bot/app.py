@@ -1,4 +1,4 @@
-""" Import modules """
+"""Import modules"""
 
 from flask import Flask
 from telebot.taxibot import init_bot
