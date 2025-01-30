@@ -12,6 +12,13 @@ namespace HitaxiApi.Models
         Other
     }
 
+    public enum ConfirmedStatus
+    {
+        Pending,
+        Confirmed,
+        Rejected
+    }
+    
     public enum VehicleStatus
     {
         Active,
@@ -28,6 +35,8 @@ namespace HitaxiApi.Models
 
         [Required]
         public string Model { get; set; } = string.Empty;
+
+        public ConfirmedStatus ConfirmedStatus { get; set; } = ConfirmedStatus.Pending;
 
         public VehicleType VehicleType { get; set; } = VehicleType.Other;
 
