@@ -1,25 +1,23 @@
-using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Responses;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using HitaxiApi.DTOs.Auth;
+using Microsoft.AspNetCore.Mvc;
+
 namespace HitaxiApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-
     public class VehicleController : ControllerBase
     {
         private readonly IVehicleService _vehicleService;
         private readonly IUserService _userService;
 
-        public VehicleController(IUserService userService,  IVehicleService vehicleService)
+        public VehicleController(IUserService userService, IVehicleService vehicleService)
         {
             _userService = userService;
             _vehicleService = vehicleService;
-
         }
 
         // Get a trip by ID
@@ -35,13 +33,13 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetUserVehicle()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
-            
+
             // Get all trip responses (including promos) for the user
             var vehicles = await _vehicleService.GetUserVehicles(userId);
-            
+
             // If no trips are found, return an empty list
             if (vehicles == null || !vehicles.Any())
                 return Ok(new { Message = "User has not any vehicles." });
@@ -60,34 +58,78 @@ namespace HitaxiApi.Controllers
 
             var createdVehicle = await _vehicleService.CreateVehicle(request, userId);
             if (createdVehicle == null)
-                return BadRequest(new { Message = "Failed to Vehicle Trip." });
+                return BadRequest(new { Message = "Failed to Create Vehicle." });
 
-            var response = VehicleResponse.MapToDto(createdVehicle);  
-            return CreatedAtAction(nameof(GetVehicleById), new { id = createdVehicle.Id }, response);
+            var response = VehicleResponse.MapToDto(createdVehicle);
+            return CreatedAtAction(
+                nameof(GetVehicleById),
+                new { id = createdVehicle.Id },
+                response
+            );
         }
 
-        [HttpPost]
+        [HttpPost("confirm")]
         public async Task<IActionResult> ConfirmVehicle(string vehicleId)
         {
             var updatedVehicle = await _vehicleService.ConfirmVehicle(vehicleId);
             if (updatedVehicle == null)
-                return BadRequest(new { Message = "Failed to Update Trip." });
+                return BadRequest(new { Message = "Failed to Update Vehicle." });
 
-            var response = VehicleResponse.MapToDto(updatedVehicle);  
-            return CreatedAtAction(nameof(GetVehicleById), new { id = updatedVehicle.Id }, response);
+            var response = VehicleResponse.MapToDto(updatedVehicle);
+            return CreatedAtAction(
+                nameof(GetVehicleById),
+                new { id = updatedVehicle.Id },
+                response
+            );
+        }
+
+        [HttpPost("activate")]
+        public async Task<IActionResult> ActivateVehicle([FromBody] ActivateVehicleRequest request)
+        {
+            var updatedVehicle = await _vehicleService.ActivateVehicle(
+                request.VehicleId,
+                request.DriverId
+            );
+            if (updatedVehicle == null)
+                return BadRequest(
+                    new
+                    {
+                        Message = "Failed to Activate Vehicle. Driver has another Active Vehicle or Vehicle did not found.",
+                    }
+                );
+
+            var response = VehicleResponse.MapToDto(updatedVehicle);
+            return CreatedAtAction(
+                nameof(GetVehicleById),
+                new { id = updatedVehicle.Id },
+                response
+            );
+        }
+
+        // Delete a trip
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTrip(string id)
+        {
+            var existingVehicle = await _vehicleService.GetVehicleById(id);
+            if (existingVehicle == null)
+                return NotFound(new { Message = "Vehicle not found" });
+
+            await _vehicleService.DeleteVehicleAsync(id);
+            return Ok(new { Message = "Vehicle deleted successfully." });
         }
 
         [HttpPut("{vehicleId}")]
-        public async Task<IActionResult> UpdateVehicle(string vehicleId, [FromBody] VehicleRequest request)
+        public async Task<IActionResult> UpdateVehicle(
+            string vehicleId,
+            [FromBody] VehicleRequest request
+        )
         {
-
             var updatedVehicle = await _vehicleService.EditVehicle(request, vehicleId);
             if (updatedVehicle == null)
                 return BadRequest(new { Message = "Failed to Update Vehicle." });
 
-            var response = VehicleResponse.MapToDto(updatedVehicle);  
+            var response = VehicleResponse.MapToDto(updatedVehicle);
             return Ok(response);
         }
-
     }
 }
