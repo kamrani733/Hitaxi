@@ -3,7 +3,6 @@ using HitaxiApi.Data;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
 
 public class AddressRepository : IAddressRepository
 {
@@ -38,16 +37,13 @@ public class AddressRepository : IAddressRepository
             .ToListAsync();
     }
 
-    public async Task<Address?> CreateAddress(
-        Address address
-    )
+    public async Task<Address?> CreateAddress(Address address)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
-            
             if (_context.Addresses == null)
-            throw new InvalidOperationException("Addresses is not initialized.");
+                throw new InvalidOperationException("Addresses is not initialized.");
 
             _context.Addresses.Add(address);
             await _context.SaveChangesAsync();
@@ -87,7 +83,7 @@ public class AddressRepository : IAddressRepository
                 UpdatedAt = DateTime.UtcNow,
             };
             if (_context.Addresses == null)
-            throw new InvalidOperationException("Addresses is not initialized.");
+                throw new InvalidOperationException("Addresses is not initialized.");
 
             _context.Addresses.Add(address);
             await _context.SaveChangesAsync();
@@ -118,10 +114,7 @@ public class AddressRepository : IAddressRepository
         }
     }
 
-    public async Task<Address?> EditAddress(
-        string addressId,
-        EditAddressRequest request
-    )
+    public async Task<Address?> EditAddress(string addressId, EditAddressRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
@@ -134,7 +127,9 @@ public class AddressRepository : IAddressRepository
                 throw new InvalidOperationException("Addresses is not initialized.");
 
             // Ensure UserSavedAddresses is not null
-            var userAddress = await _context.Addresses.FirstOrDefaultAsync(sa => sa.Id == addressId);
+            var userAddress = await _context.Addresses.FirstOrDefaultAsync(sa =>
+                sa.Id == addressId
+            );
             if (userAddress == null)
                 throw new InvalidOperationException("UserSavedAddresses is not initialized.");
             // Update the address fields with the new data
@@ -175,7 +170,9 @@ public class AddressRepository : IAddressRepository
             var address = _context.Addresses;
 
             // Find the address by ID
-            var userAddress = await _context.Addresses.FirstOrDefaultAsync(sa => sa.Id == addressId);
+            var userAddress = await _context.Addresses.FirstOrDefaultAsync(sa =>
+                sa.Id == addressId
+            );
 
             if (userAddress == null)
                 return false; // Address not found
@@ -196,10 +193,11 @@ public class AddressRepository : IAddressRepository
             throw; // Re-throw the exception
         }
     }
+
     public async Task<bool> SoftDeleteAddress(string addressId)
     {
         if (_context.Addresses == null)
-                throw new InvalidOperationException("Address is not initialized.");
+            throw new InvalidOperationException("Address is not initialized.");
 
         // Ensure UserSavedAddresses is not null
         var address = _context.Addresses;
@@ -218,7 +216,7 @@ public class AddressRepository : IAddressRepository
     public async Task<City> AddCityAsync(City city)
     {
         if (_context.Cities == null)
-                    throw new InvalidOperationException("Cities is not initialized.");
+            throw new InvalidOperationException("Cities is not initialized.");
         if (city == null)
             throw new ArgumentNullException(nameof(city));
         _context.Cities.Add(city);
@@ -229,9 +227,8 @@ public class AddressRepository : IAddressRepository
     public async Task<List<City>> GetAllCity()
     {
         if (_context.Cities == null)
-                    throw new InvalidOperationException("Cities is not initialized.");
-         return await _context
-            .Cities.ToListAsync();
+            throw new InvalidOperationException("Cities is not initialized.");
+        return await _context.Cities.ToListAsync();
     }
 
     public async Task<bool> DeleteCity(string cityId)
@@ -242,7 +239,6 @@ public class AddressRepository : IAddressRepository
         {
             if (_context.Cities == null)
                 throw new InvalidOperationException("Cities is not initialized.");
-
 
             // Find the address by ID
             var city = await _context.Cities.FirstOrDefaultAsync(sa => sa.Id == cityId);
@@ -266,5 +262,4 @@ public class AddressRepository : IAddressRepository
             throw; // Re-throw the exception
         }
     }
-
 }

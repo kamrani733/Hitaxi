@@ -4,7 +4,7 @@ using HitaxiApi.Models;
 
 namespace HitaxiApi.Services
 {
-        public class TripService : ITripService
+    public class TripService : ITripService
     {
         private readonly ITripRepository _tripRepository;
 
@@ -19,12 +19,12 @@ namespace HitaxiApi.Services
         public async Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId) =>
             await _tripRepository.GetAllTripsByUserIdAsync(userId);
 
-       public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId) =>
+        public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId) =>
             await _tripRepository.GetDriverTripQuestsAsync(userId);
 
         public async Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId)
         {
-             var trip = new Trip
+            var trip = new Trip
             {
                 Status = request.Status,
                 StartedAt = request.StartedAt,
@@ -38,7 +38,6 @@ namespace HitaxiApi.Services
                 FinalCost = request.FinalCost,
                 DriverId = request.DriverId,
                 UserId = userId,
-
             };
             return await _tripRepository.CreateAsync(trip, userId);
         }
@@ -71,13 +70,11 @@ namespace HitaxiApi.Services
             return updatedTrip;
         }
 
-
         public async Task DeleteTripAsync(string tripId) =>
-            await _tripRepository.DeleteSoftTrip(tripId);
-    
+            await _tripRepository.DeleteTripAsync(tripId);
+
         public async Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request)
         {
-
             var tripPromo = new TripPromo
             {
                 TripId = request.TripId,
@@ -98,12 +95,13 @@ namespace HitaxiApi.Services
                 CancelReason = request.CancelReason,
                 CreatedAt = DateTime.UtcNow,
             };
-            return  await _tripRepository.CancelTripAsync(cancelTrip);;
+            return await _tripRepository.CancelTripAsync(cancelTrip);
+            ;
         }
 
         public async Task<Trip?> AcceptTripQuest(string tripId, string userId)
         {
-           return  await _tripRepository.AcceptTripQuest(tripId, userId);
+            return await _tripRepository.AcceptTripQuest(tripId, userId);
         }
     }
 }

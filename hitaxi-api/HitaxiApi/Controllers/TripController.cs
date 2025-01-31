@@ -1,14 +1,14 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 namespace HitaxiApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-
     public class TripController : ControllerBase
     {
         private readonly ITripService _tripService;
@@ -16,7 +16,12 @@ namespace HitaxiApi.Controllers
         private readonly ICarService _carService;
         private readonly IUserService _userService;
 
-        public TripController(IUserService userService, ITripService tripService, IPromoService promoService, ICarService carService)
+        public TripController(
+            IUserService userService,
+            ITripService tripService,
+            IPromoService promoService,
+            ICarService carService
+        )
         {
             _userService = userService;
             _carService = carService;
@@ -31,17 +36,16 @@ namespace HitaxiApi.Controllers
             var trip = await _tripService.GetTripByIdAsync(id);
             return Ok(trip);
         }
-        
 
         // Get all trips for a user
         [HttpGet]
         public async Task<IActionResult> GetUserTrips()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
-            
+
             // Get all trip responses (including promos) for the user
             var trips = await _tripService.GetUserTripsAsync(userId);
             var response = trips.ToList();
@@ -53,16 +57,16 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
-       [HttpGet("trip-quests")]
+        [HttpGet("trip-quests")]
         public async Task<IActionResult> GetDriverTripQuests()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
-            
+
             // Get all trip responses (including promos) for the user
-            var trips= await _tripService.GetDriverTripQuestsAsync(userId);
+            var trips = await _tripService.GetDriverTripQuestsAsync(userId);
             var response = trips.ToList();
 
             // If no trips are found, return an empty list
@@ -71,22 +75,22 @@ namespace HitaxiApi.Controllers
 
             return Ok(response);
         }
-        
+
         [Authorize(Roles = "Driver")]
         [HttpPost("trip-quests/{tripId}")]
         public async Task<IActionResult> AcceptTripQuest(string tripId)
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
-            
+
             // Get all trip responses (including promos) for the user
-            var trip= await _tripService.AcceptTripQuest(tripId, userId);
+            var trip = await _tripService.AcceptTripQuest(tripId, userId);
             if (trip == null)
                 return BadRequest(new { Message = "Failed to accept trip quest." });
 
-            var response = TripResponse.MapToDto(trip);  
+            var response = TripResponse.MapToDto(trip);
 
             return Ok(response);
         }
@@ -103,19 +107,22 @@ namespace HitaxiApi.Controllers
             if (createdTrip == null)
                 return BadRequest(new { Message = "You already have an active trip." });
 
-            var response = TripResponse.MapToDto(createdTrip);   
+            var response = TripResponse.MapToDto(createdTrip);
             return CreatedAtAction(nameof(GetTripById), new { id = createdTrip.Id }, response);
         }
 
         // Update an existing trip
         [HttpPut("{tripId}")]
-        public async Task<IActionResult> UpdateTrip(string tripId, [FromBody] EditTripRequest request)
+        public async Task<IActionResult> UpdateTrip(
+            string tripId,
+            [FromBody] EditTripRequest request
+        )
         {
             var updatedTrip = await _tripService.UpdateTripAsync(request, tripId);
             if (updatedTrip == null)
                 return BadRequest(new { Message = "Failed to Update Trip." });
 
-            var response = TripResponse.MapToDto(updatedTrip);  
+            var response = TripResponse.MapToDto(updatedTrip);
             return Ok(response);
         }
 
@@ -134,7 +141,6 @@ namespace HitaxiApi.Controllers
         [HttpPost("add-promo")]
         public async Task<IActionResult> AddPromoToTrip([FromBody] AddPromoToTripRequest request)
         {
-           
             var result = await _tripService.AddPromoToTripAsync(request);
             if (result == null)
                 return BadRequest(new { Message = "Failed to associate promo with trip." });
@@ -142,17 +148,18 @@ namespace HitaxiApi.Controllers
             return Ok(new { Message = "Promo successfully associated with trip." });
         }
 
-
         [HttpPost("cancel/{tripId}")]
-        public async Task<IActionResult> CancelTrip(string tripId, [FromBody] CancelTripRequest request)
+        public async Task<IActionResult> CancelTrip(
+            string tripId,
+            [FromBody] CancelTripRequest request
+        )
         {
             var cancelResponse = await _tripService.CancelTrip(request, tripId);
             if (cancelResponse == null)
                 return BadRequest(new { Message = "Failed to Cancel Trip." });
 
-            var response = CancelReasonResponse.MapToDto(cancelResponse);  
+            var response = CancelReasonResponse.MapToDto(cancelResponse);
             return Ok(response);
         }
-
     }
 }
