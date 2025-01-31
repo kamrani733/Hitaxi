@@ -1,5 +1,5 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Google.Apis.Auth;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Oauth2.v2;
 using Google.Apis.Services;
@@ -8,6 +8,7 @@ using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
+using HitaxiApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -26,6 +27,7 @@ namespace HitaxiApi.Controllers
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
 
+        private readonly IEmailService _emailService;
         private readonly JwtTokenService _jwtTokenService;
 
         public AuthController(
@@ -34,17 +36,17 @@ namespace HitaxiApi.Controllers
             SignInManager<User> signInManager,
             ILogger<AuthController> logger,
             JwtTokenService jwtTokenService,
-            IUserService userService
-
+            IUserService userService,
+            IEmailService emailService
         )
         {
+            _emailService = emailService;
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
             _jwtTokenService = jwtTokenService;
             _userService = userService;
-
         }
 
         [HttpPost("register")]
@@ -58,7 +60,7 @@ namespace HitaxiApi.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 RememberMe = model.RememberMe,
-                JoinedAt = DateTime.Now
+                JoinedAt = DateTime.Now,
             };
             var result = await _userManager.CreateAsync(user, model.Password);
 
@@ -70,9 +72,7 @@ namespace HitaxiApi.Controllers
                 {
                     await _userManager.AddToRoleAsync(user, "Driver");
                     userResponse.IsDriver = true;
-
                 }
-
                 else if (model.IsCustomerService)
                 {
                     await _userManager.AddToRoleAsync(user, "CustomerService");
@@ -82,17 +82,27 @@ namespace HitaxiApi.Controllers
                     // Default role for new users
                     await _userManager.AddToRoleAsync(user, "User");
                 }
-                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                    user,
+                    _configuration
+                );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
                 var cookieOptions = new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                    };
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
                 Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
 
+                // Send the welcome email
+                if (!string.IsNullOrEmpty(user.Email))
+                {
+                    _emailService.SendWelcomeEmail(user.Email);
+                }
                 return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
             }
 
@@ -114,7 +124,10 @@ namespace HitaxiApi.Controllers
 
             try
             {
-                var user = await _jwtTokenService.ValidateRefreshTokenAsync(refreshToken, _configuration);
+                var user = await _jwtTokenService.ValidateRefreshTokenAsync(
+                    refreshToken,
+                    _configuration
+                );
                 if (user == null)
                     return Unauthorized("Invalid or expired refresh token.");
 
@@ -122,20 +135,27 @@ namespace HitaxiApi.Controllers
                 await _userService.RemoveRefreshToken(refreshToken);
 
                 // Generate new tokens
-                var (newAccessToken, newRefreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+                var (newAccessToken, newRefreshToken) =
+                    await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
 
                 // Save the new refresh token in the database
-                await _jwtTokenService.GenerateRefreshTokenAsync(user.Id,  _configuration);
+                await _jwtTokenService.GenerateRefreshTokenAsync(user.Id, _configuration);
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
                 // Set new Refresh Token as HTTP-only Cookie
-                Response.Cookies.Append("RefreshToken", newRefreshToken, new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                });
+                Response.Cookies.Append(
+                    "RefreshToken",
+                    newRefreshToken,
+                    new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = isProduction,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.UtcNow.AddMinutes(
+                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                        ),
+                    }
+                );
 
                 return Ok(new { token = newAccessToken });
             }
@@ -167,27 +187,31 @@ namespace HitaxiApi.Controllers
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
 
-             // Map user details to DTO, passing roles and IsDriver flag separately
+            // Map user details to DTO, passing roles and IsDriver flag separately
             var userResponse = UserResponse.MapToDto(user);
             userResponse.IsDriver = isDriver;
             // Return the token and user details
 
             // Generate JWT token
-            var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+            var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                user,
+                _configuration
+            );
             var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
             var cookieOptions = new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                };
+            {
+                HttpOnly = true,
+                Secure = isProduction,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddMinutes(
+                    _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                ),
+            };
             Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
 
             return Ok(new { token = accessToken, User = userResponse });
- 
-            }
+        }
 
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
@@ -196,7 +220,6 @@ namespace HitaxiApi.Controllers
             if (!string.IsNullOrEmpty(refreshToken))
             {
                 await _userService.RemoveRefreshToken(refreshToken);
-
             }
 
             await _signInManager.SignOutAsync();
@@ -233,7 +256,6 @@ namespace HitaxiApi.Controllers
             // Perform business logic, such as fetching user data from the database
             var user = await _userManager.FindByIdAsync(userIdClaim);
 
-
             if (user == null)
             {
                 return NotFound(new { message = "User not found" });
@@ -243,16 +265,12 @@ namespace HitaxiApi.Controllers
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
 
-             // Map user details to DTO, passing roles and IsDriver flag separately
+            // Map user details to DTO, passing roles and IsDriver flag separately
             var userResponse = UserResponse.MapToDto(user);
             userResponse.IsDriver = isDriver;
             // Return the token and user details
-            return Ok(new 
-                { 
-                    user = userResponse 
-                });        
-        }        
-
+            return Ok(new { user = userResponse });
+        }
 
         [HttpPost("telegram")]
         public async Task<IActionResult> AuthenticateByTelegram(
@@ -276,24 +294,34 @@ namespace HitaxiApi.Controllers
             {
                 await _signInManager.SignInAsync(user, isPersistent: false);
 
-                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                    user,
+                    _configuration
+                );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
-                Response.Cookies.Append("RefreshToken", refreshToken, new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                });
+                Response.Cookies.Append(
+                    "RefreshToken",
+                    refreshToken,
+                    new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = isProduction,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.UtcNow.AddMinutes(
+                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                        ),
+                    }
+                );
                 var roles = await _userManager.GetRolesAsync(user);
                 // Determine if the user is a driver (you can implement your logic for this)
-                var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
+                var isDriver = roles.Contains("Driver"); // Example:checking if the user has the "Driver" role
 
                 // Map user details to DTO, passing roles and IsDriver flag separately
                 var userResponse = UserResponse.MapToDto(user);
                 userResponse.IsDriver = isDriver;
-                return Ok(new { token = accessToken, user = userResponse});
+
+                return Ok(new { token = accessToken, user = userResponse });
             }
             else
             {
@@ -344,17 +372,30 @@ namespace HitaxiApi.Controllers
                 // Map user details to DTO, passing roles and IsDriver flag separately
                 var userResponse = UserResponse.MapToDto(newUser);
                 userResponse.IsDriver = isDriver;
-                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(newUser, _configuration);
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                    newUser,
+                    _configuration
+                );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
-                Response.Cookies.Append("RefreshToken", refreshToken, new CookieOptions
+                Response.Cookies.Append(
+                    "RefreshToken",
+                    refreshToken,
+                    new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = isProduction,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.UtcNow.AddMinutes(
+                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                        ),
+                    }
+                );
+                if (newUser.Email != null)
                 {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                });
-                return Ok(new { token = accessToken, user = userResponse});
+                    _emailService.SendWelcomeEmail(newUser.Email);
+                }
+                return Ok(new { token = accessToken, user = userResponse });
             }
         }
 
@@ -363,70 +404,71 @@ namespace HitaxiApi.Controllers
         {
             try
             {
-                var credential = GoogleCredential.FromAccessToken(request.AccessToken);
-                var service = new Oauth2Service(
-                    new BaseClientService.Initializer()
+                var payload = await GoogleJsonWebSignature.ValidateAsync(request.AccessToken);
+
+                if (payload == null)
+                {
+                    return Unauthorized("Invalid Google token.");
+                }
+
+                var user = await _userManager.FindByEmailAsync(payload.Email);
+                bool isNewUser = false;
+
+                if (user == null)
+                {
+                    isNewUser = true;
+                    user = new User
                     {
-                        HttpClientInitializer = credential,
-                        ApplicationName = "HiTaxi",
+                        Email = payload.Email,
+                        FirstName = payload.GivenName,
+                        LastName = payload.FamilyName,
+                        UserName = payload.Email,
+                        ProfileImageUrl = payload.Picture,
+                        GoogleId = payload.Subject,
+                    };
+
+                    var createResult = await _userManager.CreateAsync(user);
+                    if (!createResult.Succeeded)
+                    {
+                        return BadRequest(createResult.Errors);
+                    }
+
+                    await _userManager.AddToRoleAsync(user, "User");
+                }
+
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                    user,
+                    _configuration
+                );
+
+                var isProduction = _configuration.GetValue<string>("Environment") == "Production";
+                Response.Cookies.Append(
+                    "RefreshToken",
+                    refreshToken,
+                    new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = isProduction,
+                        SameSite = SameSiteMode.Strict,
+                        Expires = DateTime.UtcNow.AddMinutes(
+                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                        ),
                     }
                 );
 
-                var userinfo = await service.Userinfo.Get().ExecuteAsync();
-                
-                var user = new User
-                {
-                    Email = userinfo.Email,
-                    FirstName = userinfo.GivenName,
-                    LastName = userinfo.FamilyName,
-                    UserName = userinfo.Email,
-                    ProfileImageUrl = userinfo.Picture,
-                    GoogleId = userinfo.Id,
-                };
-                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(user, _configuration);
-                var isProduction = _configuration.GetValue<string>("Environment") == "Production";
-
-                Response.Cookies.Append("RefreshToken", refreshToken, new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(_configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes"))
-                });
-
-                var userFromDb = await _userManager.FindByEmailAsync(user.Email);
-                if (userFromDb != null)
-                {
-                    await _signInManager.SignInAsync(userFromDb, false);
-                    return Ok(new { token = accessToken, user = UserResponse.MapToDto(userFromDb) });
-                }
-
-                var createResult = await _userManager.CreateAsync(user);
-                if (!createResult.Succeeded)
-                {
-                    foreach (var error in createResult.Errors)
-                    {
-                        Console.WriteLine($"Error: {error.Description}");
-                    }
-                    return BadRequest(createResult.Errors);
-                }
-
-                var roleResult = await _userManager.AddToRoleAsync(user, "User");
-                if (!roleResult.Succeeded)
-                {
-                    foreach (var error in roleResult.Errors)
-                    {
-                        Console.WriteLine($"Error: {error.Description}");
-                    }
-                    return BadRequest(roleResult.Errors);
-                }
-
                 await _signInManager.SignInAsync(user, false);
+
+                // **Send email only if the user is new**
+                if (isNewUser && !string.IsNullOrEmpty(user.Email))
+                {
+                    _emailService.SendWelcomeEmail(user.Email);
+                }
+
                 return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
             }
             catch (Exception ex)
             {
-                return Unauthorized(ex);
+                return Unauthorized(new { message = ex.Message });
             }
         }
     }
