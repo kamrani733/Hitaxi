@@ -14,8 +14,24 @@ namespace HitaxiApi.Repositories
       _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public async Task<Vehicle> CreateAsync(VehicleRequest request, string driverId)
-    {
+        public async Task<Vehicle?> ConfirmVehicle(string vehicleId)
+        {
+            if (_context.Vehicles == null)
+            throw new InvalidOperationException("Vehicles set cannot be null.");
+
+            var vehicle = await _context.Vehicles
+            .FirstOrDefaultAsync(v => v.Id == vehicleId);
+            if (vehicle == null)
+                throw new InvalidOperationException("Vehicle not found.");
+
+            vehicle.ConfirmedStatus = ConfirmedStatus.Confirmed;
+            _context.Vehicles.Update(vehicle);
+            await _context.SaveChangesAsync();
+            return vehicle;
+        }
+
+        public async Task<Vehicle> CreateAsync(VehicleRequest request, string driverId)
+        {
         if (_context.Vehicles == null)
             throw new InvalidOperationException("Vehicles set cannot be null.");
 

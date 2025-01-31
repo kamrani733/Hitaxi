@@ -11,6 +11,12 @@ namespace HitaxiApi.Services
         {
             _vehicleRepository = vehicleRepository;
         }
+
+        public async Task<Vehicle?> ConfirmVehicle(string vehicleId)
+        {
+          return await _vehicleRepository.ConfirmVehicle(vehicleId);
+        }
+
         public async Task<Vehicle?> CreateVehicle(VehicleRequest request, string driverId)
         {
           return await _vehicleRepository.CreateAsync(request, driverId);
