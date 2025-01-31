@@ -41,6 +41,7 @@ const config: Config = {
         primary100: '#FFF8E8',
         primary200: '#FFE4A4',
         statusBox: '#7575751F',
+        secondary:'#f6e05e',
         dark1: '#181A20',
         dark2: '#1F222A',
         dark3: '#35383F',
