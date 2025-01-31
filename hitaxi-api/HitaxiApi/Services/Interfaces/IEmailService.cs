@@ -1,4 +1,3 @@
-
 using HitaxiApi.DTOs.Requests;
 
 namespace HitaxiApi.Services
@@ -6,5 +5,6 @@ namespace HitaxiApi.Services
     public interface IEmailService
     {
         void SendEmail(SendEmailRequest request);
+        void SendWelcomeEmail(string emailAddress);
     }
 }

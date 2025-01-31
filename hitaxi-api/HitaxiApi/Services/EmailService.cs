@@ -1,12 +1,13 @@
+using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Services;
+using MailKit.Net.Smtp;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
-using MailKit.Net.Smtp;
-using HitaxiApi.Services;
-using HitaxiApi.DTOs.Requests;
 
 public class EmailService : IEmailService
 {
     private readonly IConfiguration _configuration;
+
     public EmailService(IConfiguration configuration)
     {
         _configuration = configuration;
@@ -15,7 +16,7 @@ public class EmailService : IEmailService
     public void SendEmail(SendEmailRequest request)
     {
         var smtpSettings = _configuration.GetSection("Smtp");
-        
+
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration.GetValue<string>("Email")));
         email.To.Add(MailboxAddress.Parse(request.To));
@@ -38,7 +39,8 @@ public class EmailService : IEmailService
     public void SendWelcomeEmail(string emailAddress)
     {
         var subject = "Welcome to HiTaxi!";
-        var body = $@"
+        var body =
+            $@"
             <h1>Welcome to HiTaxi!</h1>
             <p>Thank you for joining HiTaxi. We wish you the best trips and a seamless experience with our service.</p>
             <p>If you have any questions, feel free to reach out to our support team.</p>
@@ -48,8 +50,9 @@ public class EmailService : IEmailService
         {
             To = emailAddress,
             Subject = subject,
-            Body = body
+            Body = body,
         };
+        Console.WriteLine($"Registered User Email: **********************: {emailRequest}");
 
         SendEmail(emailRequest);
     }
