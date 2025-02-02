@@ -4,8 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HitaxiApi.Repositories
 {
-   
-
     public class PromoRepository : IPromoRepository
     {
         private readonly ApplicationDbContext _context;
@@ -18,7 +16,7 @@ namespace HitaxiApi.Repositories
         public async Task<Promo?> GetByIdAsync(string promoId)
         {
             if (_context.Promos == null)
-              throw new InvalidOperationException("Promos set cannot be null.");
+                throw new InvalidOperationException("Promos set cannot be null.");
 
             return await _context.Promos.FindAsync(promoId);
         }
@@ -28,8 +26,7 @@ namespace HitaxiApi.Repositories
             if (_context.UserPromos == null)
                 throw new InvalidOperationException("UserPromos set cannot be null.");
 
-            return await _context.UserPromos
-                .FirstOrDefaultAsync(up => up.PromoId == promoId);
+            return await _context.UserPromos.FirstOrDefaultAsync(up => up.PromoId == promoId);
         }
 
         public async Task<List<UserPromo>?> GetAllByUserIdAsync(string userId)
@@ -37,22 +34,21 @@ namespace HitaxiApi.Repositories
             if (_context.UserPromos == null)
                 throw new InvalidOperationException("UserPromos set cannot be null.");
 
-            var promos = await _context.UserPromos
-              .Include(up => up.Promo)  // Ensure the Promo navigation property is loaded
-              .Where(t => t.UserId == userId)
-              .ToListAsync();
-
+            var promos = await _context
+                .UserPromos.Include(up => up.Promo) // Ensure the Promo navigation property is loaded
+                .Where(t => t.UserId == userId)
+                .ToListAsync();
 
             if (promos == null || !promos.Any())
-              return [];
-            
+                return [];
+
             return promos;
         }
 
         public async Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo)
         {
             if (_context.UserPromos == null)
-              throw new InvalidOperationException("UserPromos set cannot be null.");
+                throw new InvalidOperationException("UserPromos set cannot be null.");
 
             _context.UserPromos.Add(userPromo);
             await _context.SaveChangesAsync();
@@ -62,7 +58,7 @@ namespace HitaxiApi.Repositories
         public async Task<Promo> CreatePromoAsync(Promo Promo)
         {
             if (_context.Promos == null)
-              throw new InvalidOperationException("Promos set cannot be null.");
+                throw new InvalidOperationException("Promos set cannot be null.");
 
             _context.Promos.Add(Promo);
             await _context.SaveChangesAsync();
@@ -81,34 +77,32 @@ namespace HitaxiApi.Repositories
 
         public async Task<bool> DeleteAsync(string promoId)
         {
-          using var transaction = await _context.Database.BeginTransactionAsync();
+            using var transaction = await _context.Database.BeginTransactionAsync();
 
-          try
-          {
-            if (_context.Promos == null)
-              throw new InvalidOperationException("Promo is not initialized.");
+            try
+            {
+                if (_context.Promos == null)
+                    throw new InvalidOperationException("Promo is not initialized.");
 
-            // Find the FAQ by ID
-            var promo = await GetByIdAsync(promoId);
-            if (promo == null)
-              return false; // FAQ not found
+                // Find the FAQ by ID
+                var promo = await GetByIdAsync(promoId);
+                if (promo == null)
+                    return false; // FAQ not found
 
-            // Remove the FAQ
-            _context.Promos.Remove(promo);
-            await _context.SaveChangesAsync();
+                // Remove the FAQ
+                _context.Promos.Remove(promo);
+                await _context.SaveChangesAsync();
 
-            // Commit the transaction
-            await transaction.CommitAsync();
-            return true;
-          }
-
-          catch (Exception)
-          {
-            // Rollback transaction in case of error
-            await transaction.RollbackAsync();
-            throw; // Re-throw the exception
-          }
+                // Commit the transaction
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch (Exception)
+            {
+                // Rollback transaction in case of error
+                await transaction.RollbackAsync();
+                throw; // Re-throw the exception
+            }
         }
-    
     }
 }

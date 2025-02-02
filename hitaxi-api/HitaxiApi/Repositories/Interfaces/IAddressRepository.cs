@@ -4,9 +4,7 @@ using HitaxiApi.Models;
 
 public interface IAddressRepository
 {
-    Task<Address?> CreateAddress(
-        Address address
-    );
+    Task<Address?> CreateAddress(Address address);
     Task<City> AddCityAsync(City city);
     Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
@@ -17,5 +15,4 @@ public interface IAddressRepository
     Task<bool> SoftDeleteAddress(string addressId);
     Task<bool> DeleteCity(string cityId);
     Task<List<City>> GetAllCity();
-
 }
