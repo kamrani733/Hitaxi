@@ -33,11 +33,14 @@ public class UserService : IUserService
         if (user == null)
             return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
+        // Delete any existing reset codes for this user
+        await _userRepository.DeletePreviousResetCodes(user.Id);
+
         // Generate a 4-digit code
         var random = new Random();
         var code = random.Next(1000, 9999).ToString();
 
-        // Save the code to the database with an expiration time (1 day)
+        // Save the new code with an expiration time (1 day)
         var resetCode = new PasswordResetCode
         {
             UserId = user.Id,
@@ -50,9 +53,9 @@ public class UserService : IUserService
         var subject = "HiTaxi Password Reset Code";
         var body =
             $@"
-        <h1>HiTaxi Password Reset</h1>
-        <p>Your password reset code is: <strong>{code}</strong></p>
-        <p>This code will expire in 24 hours.</p>";
+    <h1>HiTaxi Password Reset</h1>
+    <p>Your password reset code is: <strong>{code}</strong></p>
+    <p>This code will expire in 24 hours.</p>";
 
         var emailRequest = new SendEmailRequest
         {
