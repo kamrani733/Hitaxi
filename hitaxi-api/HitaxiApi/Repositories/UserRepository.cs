@@ -35,8 +35,6 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-        // "Password": "mtkbzfdrzoqfkvuw",
-
         public async Task DeletePreviousResetCodes(string userId)
         {
             if (_context.PasswordResetCodes == null)
