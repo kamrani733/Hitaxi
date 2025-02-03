@@ -7,7 +7,12 @@ export function useGetVehicle() {
     queryFn: GetVehicle,
     staleTime: Infinity, // Data is always fresh unless explicitly invalidated
   });
-  const vehicle = data?.vehicle; // Extract the vehicle object
+
+  console.log(data, "data"); // Debugging log
+
+  const vehicle = data || []; // Assign the entire data array directly
+
+  console.log(vehicle, "vehicle"); // Debugging log
 
   return { vehicle, isLoading, isError, error, isSuccess };
 }

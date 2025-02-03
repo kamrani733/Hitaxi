@@ -8,11 +8,17 @@ async function Login({ email, password }: { email: string; password: string }) {
     Password: password,
     IsDriver: false,
   });
+
   if (response.data && response.data.token) {
-    let isDviver = response.data.user.isDriver;
-    setItem('token', response.data.token); // Save token
-    isDviver && setItem('isDriver', isDviver); // Save isDriver
+    const isDriver = response.data.user.isDriver;
+    setItem('token', response.data.token);  
+    
+     if (isDriver) {
+      setItem('isDriver', isDriver);  
+      setItem('driverId', response.data.user.id); 
+    }
   }
+
   return response.data;
 }
 

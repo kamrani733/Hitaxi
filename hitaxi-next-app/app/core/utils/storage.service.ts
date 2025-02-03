@@ -2,11 +2,18 @@ const setItem = (key: string, value: any): void => {
   localStorage.setItem(key, JSON.stringify(value));
 };
 
-const getItem = (key: string): string | null => {
-  if (localStorage.getItem(key)) return JSON.parse(localStorage.getItem(key)!);
+const getItem = (key: string): any | null => {
+  const item = localStorage.getItem(key);
+  if (item) {
+    try {
+      return JSON.parse(item);  
+    } catch (error) {
+      console.error("Invalid JSON in localStorage:", error);
+      return null;
+    }
+  }
   return null;
 };
-
 const getItemGeneric = (key: string): string | null => {
   if (localStorage.getItem(key)) return localStorage.getItem(key);
   return null;
