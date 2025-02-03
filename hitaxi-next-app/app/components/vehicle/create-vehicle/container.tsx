@@ -41,11 +41,10 @@ const VehicleForm = () => {
   return (
     <div className="max-w-md mx-auto p-6 bg-light dark:bg-dark2 rounded-lg shadow-md">
       <h1 className="text-2xl font-bold mb-6 text-center dark:text-light">Create Vehicle</h1>
-
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div>
           <label className="block text-sm font-medium mb-1 dark:text-gray-300">Plate Number</label>
-        <PlateIcon className="dark:stroke-light stroke-dark" />
+        {/* <PlateIcon className="dark:stroke-light stroke-dark" /> */}
         <input
             type="text"
             value={plateNum}
@@ -54,9 +53,8 @@ const VehicleForm = () => {
             placeholder="Enter plate number"
           />
         </div>
-
         <div>
-        <CarIcon className="dark:stroke-light stroke-dark" />
+        {/* <CarIcon className="dark:stroke-light stroke-dark" /> */}
         <label className="block text-sm font-medium mb-1 dark:text-gray-300">Model</label>
           <input
             type="text"
