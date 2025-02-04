@@ -53,12 +53,12 @@ export default function RouteModal({
     CreatePickUp({
       ...fromAddress,
       lat: fromAddress.lat.toString(),
-      lng: fromAddress.lat.toString(),
+      lng: fromAddress.lng.toString(),
     });
     CreateDropOff({
       ...toAddress,
       lat: toAddress.lat.toString(),
-      lng: toAddress.lat.toString(),
+      lng: toAddress.lng.toString(),
     });
     console.log('fromAddress ...', fromAddress);
     toast.loading('Creating Trip ...', { id: 'LoadingToast' });

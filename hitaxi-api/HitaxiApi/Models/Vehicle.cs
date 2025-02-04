@@ -9,14 +9,21 @@ namespace HitaxiApi.Models
         SUV,
         Truck,
         Van,
-        Other
+        Other,
+    }
+
+    public enum ConfirmedStatus
+    {
+        Pending,
+        Confirmed,
+        Rejected,
     }
 
     public enum VehicleStatus
     {
         Active,
         InRepair,
-        Inactive
+        Inactive,
     }
 
     public class Vehicle
@@ -28,6 +35,8 @@ namespace HitaxiApi.Models
 
         [Required]
         public string Model { get; set; } = string.Empty;
+
+        public ConfirmedStatus ConfirmedStatus { get; set; } = ConfirmedStatus.Pending;
 
         public VehicleType VehicleType { get; set; } = VehicleType.Other;
 

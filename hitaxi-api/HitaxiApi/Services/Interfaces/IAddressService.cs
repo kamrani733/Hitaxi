@@ -8,10 +8,7 @@ public interface IAddressService
 {
     Task<City> CreateCity(AddCityRequest city);
 
-    Task<Address?> CreateAddress(
-        string userId,
-        CreateAddressRequest request
-    );
+    Task<Address?> CreateAddress(string userId, CreateAddressRequest request);
     Task<bool> DeleteCity(string cityId);
     Task<List<City>> GetAllCity();
 
@@ -22,5 +19,4 @@ public interface IAddressService
     Task<List<string?>> ValidateEditAddressRequest(EditAddressRequest request);
     Task<bool> DeleteAddress(string addressId);
     Task<Address?> GetAddressById(string addressId);
-
 }

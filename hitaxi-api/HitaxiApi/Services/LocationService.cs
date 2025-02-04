@@ -1,13 +1,16 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Validators;
 
 public class LocationService : ILocationService
 {
     private readonly ILocationRepository _locationRepository;
+    private readonly LocationValidator _locationValidator;
 
-    public LocationService(ILocationRepository locationRepository)
+    public LocationService(ILocationRepository locationRepository, LocationValidator locationValidator)
     {
         _locationRepository = locationRepository;
+        _locationValidator = locationValidator;
     }
 
     public async Task<Location?> GetTripLastAsync(string tripId)
@@ -23,7 +26,11 @@ public class LocationService : ILocationService
 
     public async Task<Location> SendLocation(SendLocationRequest request, string userId)
     {
-
+    var validationResult = _locationValidator.ValidateSendLocationRequest(request, userId);
+    if (!validationResult.IsValid)
+    {
+        throw new ArgumentException("Invalid Location request.");
+    }
     var location = new Location
     {
         UserId = userId,

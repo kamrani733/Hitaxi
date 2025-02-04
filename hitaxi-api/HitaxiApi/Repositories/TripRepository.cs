@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging; // Add this to the top of your file
 
 namespace HitaxiApi.Repositories
 {
-  
     public class TripRepository : ITripRepository
     {
         private readonly ApplicationDbContext _context;
@@ -14,7 +13,11 @@ namespace HitaxiApi.Repositories
         private readonly ILogger<TripRepository> _logger;
         private readonly IServiceProvider _serviceProvider;
 
-        public TripRepository(ApplicationDbContext context, ILogger<TripRepository> logger, IServiceProvider serviceProvider)
+        public TripRepository(
+            ApplicationDbContext context,
+            ILogger<TripRepository> logger,
+            IServiceProvider serviceProvider
+        )
         {
             _context = context;
             _logger = logger;
@@ -25,23 +28,33 @@ namespace HitaxiApi.Repositories
         {
             _logger.LogInformation("SearchForDriverAsync started for tripId: {TripId}", tripId);
 
-            if (_context.Trips == null || _context.TripQuests == null || _context.Locations == null || _context.DriverProfiles == null)
+            if (
+                _context.Trips == null
+                || _context.TripQuests == null
+                || _context.Locations == null
+                || _context.DriverProfiles == null
+            )
                 throw new InvalidOperationException("Required sets cannot be null.");
 
             // Fetch the trip and verify its status
-            var trip = await _context.Trips
-                .Include(t => t.PickupAddress)
+            var trip = await _context
+                .Trips.Include(t => t.PickupAddress)
                 .FirstOrDefaultAsync(t => t.Id == tripId);
 
             if (trip == null || trip.Status != TripStatus.SearchingForDriver)
             {
-                _logger.LogWarning("No trip found or status is not 'SearchingForDriver' for tripId: {TripId}", tripId);
+                _logger.LogWarning(
+                    "No trip found or status is not 'SearchingForDriver' for tripId: {TripId}",
+                    tripId
+                );
                 return false;
             }
 
             // Delete any existing TripQuests for this tripId
             _logger.LogInformation("Deleting existing TripQuests for tripId: {TripId}", tripId);
-            var existingQuests = await _context.TripQuests.Where(q => q.TripId == tripId).ToListAsync();
+            var existingQuests = await _context
+                .TripQuests.Where(q => q.TripId == tripId)
+                .ToListAsync();
             if (existingQuests.Any())
             {
                 _context.TripQuests.RemoveRange(existingQuests);
@@ -59,50 +72,62 @@ namespace HitaxiApi.Repositories
             timer.Elapsed += async (sender, e) =>
             {
                 using var scope = _serviceProvider.CreateScope();
-                var scopedContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var scopedContext =
+                    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 if (scopedContext.Trips == null || scopedContext.TripQuests == null)
                     throw new InvalidOperationException("Trips set cannot be null.");
 
-                var currentTrip = await scopedContext.Trips
-                            .FirstOrDefaultAsync(t => t.Id == tripId);
+                var currentTrip = await scopedContext.Trips.FirstOrDefaultAsync(t =>
+                    t.Id == tripId
+                );
                 if (currentTrip == null || currentTrip.Status != TripStatus.SearchingForDriver)
                 {
                     // If the trip status has changed or is canceled
                     await InvalidateAcceptedQuestsAsync(tripId); // Invalidate quests if needed
                     timer.Stop();
-                    _logger.LogInformation("Search canceled for tripId: {TripId} as the trip status changed.", tripId);
+                    _logger.LogInformation(
+                        "Search canceled for tripId: {TripId} as the trip status changed.",
+                        tripId
+                    );
                     return;
                 }
 
                 if (DateTime.UtcNow > endTime)
                 {
                     timer.Stop();
-                    _logger.LogWarning("Time limit reached. No driver found for tripId: {TripId}", tripId);
+                    _logger.LogWarning(
+                        "Time limit reached. No driver found for tripId: {TripId}",
+                        tripId
+                    );
 
                     var tripToUpdate = await scopedContext.Trips.FindAsync(tripId);
                     if (tripToUpdate != null)
                     {
                         tripToUpdate.Status = TripStatus.NotFoundDriver;
                         tripToUpdate.UpdatedAt = DateTime.UtcNow;
-                         // Invalidate all TripQuests for this trip
-                        var tripQuests = await scopedContext.TripQuests
-                            .Where(q => q.TripId == tripId && q.QuestStatus == QuestStatus.Valid)
+                        // Invalidate all TripQuests for this trip
+                        var tripQuests = await scopedContext
+                            .TripQuests.Where(q =>
+                                q.TripId == tripId && q.QuestStatus == QuestStatus.Valid
+                            )
                             .ToListAsync();
                         foreach (var quest in tripQuests)
                         {
                             quest.QuestStatus = QuestStatus.NotValid; // Update quest status to Invalid
                         }
                         await scopedContext.SaveChangesAsync();
-
                     }
 
                     return;
                 }
 
-                _logger.LogInformation("Timer tick: Checking online drivers for tripId: {TripId}", tripId);
+                _logger.LogInformation(
+                    "Timer tick: Checking online drivers for tripId: {TripId}",
+                    tripId
+                );
 
-                var drivers = await scopedContext.Users
-                    .Include(u => u.DriverProfile)
+                var drivers = await scopedContext
+                    .Users.Include(u => u.DriverProfile)
                     .Where(u => u.DriverProfile != null && u.IsOnline)
                     .ToListAsync();
 
@@ -112,25 +137,31 @@ namespace HitaxiApi.Repositories
                     if (scopedContext.TripQuests == null)
                         throw new InvalidOperationException("TripQuests set cannot be null.");
 
-                    var existingQuest = await scopedContext.TripQuests
-                        .FirstOrDefaultAsync(q => q.TripId == tripId && q.DriverId == driver.Id);
- 
+                    var existingQuest = await scopedContext.TripQuests.FirstOrDefaultAsync(q =>
+                        q.TripId == tripId && q.DriverId == driver.Id
+                    );
 
                     if (existingQuest != null)
                     {
-                        _logger.LogInformation("A quest already exists for tripId: {TripId} and driverId: {DriverId}, skipping.", tripId, driver.Id);
+                        _logger.LogInformation(
+                            "A quest already exists for tripId: {TripId} and driverId: {DriverId}, skipping.",
+                            tripId,
+                            driver.Id
+                        );
                         continue; // Skip if a quest already exists
                     }
-                    
                     else if (!sentRequests.Contains(driver.Id))
                     {
                         await CheckDriverEligibility(driver, userLocation, tripId, sentRequests);
                     }
                 }
 
-                var acceptedTrip = scopedContext.Trips != null
-                    ? await scopedContext.Trips.FirstOrDefaultAsync(t => t.Id == tripId && t.Status == TripStatus.InProgress)
-                    : null;
+                var acceptedTrip =
+                    scopedContext.Trips != null
+                        ? await scopedContext.Trips.FirstOrDefaultAsync(t =>
+                            t.Id == tripId && t.Status == TripStatus.InProgress
+                        )
+                        : null;
 
                 if (acceptedTrip != null)
                 {
@@ -146,8 +177,9 @@ namespace HitaxiApi.Repositories
             timer.Stop();
 
             // Final check for trip status
-            var finalTripStatus = await _context.Trips
-                .FirstOrDefaultAsync(t => t.Id == tripId && t.Status == TripStatus.InProgress);
+            var finalTripStatus = await _context.Trips.FirstOrDefaultAsync(t =>
+                t.Id == tripId && t.Status == TripStatus.InProgress
+            );
 
             if (finalTripStatus != null)
             {
@@ -159,16 +191,23 @@ namespace HitaxiApi.Repositories
             return false;
         }
 
-        private async Task CheckDriverEligibility(User driver, Address userLocation, string tripId, HashSet<string> sentRequests)
+        private async Task CheckDriverEligibility(
+            User driver,
+            Address userLocation,
+            string tripId,
+            HashSet<string> sentRequests
+        )
         {
-            
-            if (_context.DriverProfiles == null || _context.Locations == null || _context.TripQuests == null)
+            if (
+                _context.DriverProfiles == null
+                || _context.Locations == null
+                || _context.TripQuests == null
+            )
                 throw new InvalidOperationException("DriverProfiles set cannot be null.");
-                _logger.LogInformation("******  Found a driver for tripId: {TripId}", driver.Id);
+            _logger.LogInformation("******  Found a driver for tripId: {TripId}", driver.Id);
 
-
-            var driverLocation = await _context.Locations
-                .Where(l => l.UserId == driver.Id)
+            var driverLocation = await _context
+                .Locations.Where(l => l.UserId == driver.Id)
                 .OrderByDescending(l => l.LastUpdatedAt)
                 .FirstOrDefaultAsync();
 
@@ -176,17 +215,28 @@ namespace HitaxiApi.Repositories
                 return;
 
             var distance = CalculateDistance(
-                double.Parse(userLocation.Lat), double.Parse(userLocation.Lng),
-                double.Parse(driverLocation.Lat), double.Parse(driverLocation.Lng));
+                double.Parse(userLocation.Lat),
+                double.Parse(userLocation.Lng),
+                double.Parse(driverLocation.Lat),
+                double.Parse(driverLocation.Lng)
+            );
 
-            var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp => dp.UserId == driver.Id);
-            if (driverProfile == null || driverProfile.DriverSubscription == DriverSubscription.NotSubscribed)
+            var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
+                dp.UserId == driver.Id
+            );
+            if (
+                driverProfile == null
+                || driverProfile.DriverSubscription == DriverSubscription.NotSubscribed
+            )
                 return;
             var subscriptionRadius = 10;
 
             if (distance <= subscriptionRadius)
             {
-                _logger.LogInformation("****** Found  Driver is in the distance {TripId}", driver.Id);
+                _logger.LogInformation(
+                    "****** Found  Driver is in the distance {TripId}",
+                    driver.Id
+                );
 
                 // Send trip request to this driver
                 sentRequests.Add(driver.Id);
@@ -194,7 +244,7 @@ namespace HitaxiApi.Repositories
                 {
                     TripId = tripId,
                     DriverId = driver.Id,
-                    QuestStatus = QuestStatus.Valid
+                    QuestStatus = QuestStatus.Valid,
                 };
                 _logger.LogInformation("Found {tripQuest} subscriptionRadius.", tripQuest);
 
@@ -209,16 +259,18 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Trips or TripQuests set cannot be null.");
 
             // Fetch outdated trips that are in 'NotFoundDriver' or 'Pending' status
-            var outdatedTrips = await _context.Trips
-                .Where(t => t.Status == TripStatus.NotFoundDriver ||  t.Status == TripStatus.Canceled)
+            var outdatedTrips = await _context
+                .Trips.Where(t =>
+                    t.Status == TripStatus.NotFoundDriver || t.Status == TripStatus.Canceled
+                )
                 .ToListAsync();
 
             // Fetch the associated TripQuests for the outdated trips
             var outdatedTripIds = outdatedTrips.Select(t => t.Id).ToList();
-            var outdatedQuests = await _context.TripQuests
-                .Where(q => outdatedTripIds.Contains(q.TripId))
+            var outdatedQuests = await _context
+                .TripQuests.Where(q => outdatedTripIds.Contains(q.TripId))
                 .ToListAsync();
-             _context.Trips.RemoveRange(outdatedTrips);
+            _context.Trips.RemoveRange(outdatedTrips);
 
             // Remove the associated TripQuests
             _context.TripQuests.RemoveRange(outdatedQuests);
@@ -226,12 +278,12 @@ namespace HitaxiApi.Repositories
             // Update the trips and remove the trip quests
             await _context.SaveChangesAsync();
         }
-        
+
         public async Task DeleteTripAsync(string tripId)
         {
             // First, delete the related TripPromos for this trip.
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
-            
+
             if (tripPromos.Any())
             {
                 _context.TripPromos.RemoveRange(tripPromos); // Remove related TripPromos records
@@ -248,50 +300,54 @@ namespace HitaxiApi.Repositories
         }
 
         private double DegreesToRadians(double degrees) => degrees * Math.PI / 180;
+
         private double CalculateDistance(double lat1, double lon1, double lat2, double lon2)
-            {
-                const double R = 6371; // Radius of Earth in kilometers
-                var dLat = DegreesToRadians(lat2 - lat1);
-                var dLon = DegreesToRadians(lon2 - lon1);
-                var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
-                        Math.Cos(DegreesToRadians(lat1)) * Math.Cos(DegreesToRadians(lat2)) *
-                        Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
-                var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
-                return R * c;
-            }
-        
+        {
+            const double R = 6371; // Radius of Earth in kilometers
+            var dLat = DegreesToRadians(lat2 - lat1);
+            var dLon = DegreesToRadians(lon2 - lon1);
+            var a =
+                Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                + Math.Cos(DegreesToRadians(lat1))
+                    * Math.Cos(DegreesToRadians(lat2))
+                    * Math.Sin(dLon / 2)
+                    * Math.Sin(dLon / 2);
+            var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+            return R * c;
+        }
+
         public async Task<Trip?> GetByIdAsync(string tripId)
         {
             if (_context.Trips == null)
                 throw new InvalidOperationException("Trips set cannot be null.");
 
-            return await _context.Trips
-                .Include(t => t.Car) // Include the related Car entity
+            return await _context
+                .Trips.Include(t => t.Car) // Include the related Car entity
                 .FirstOrDefaultAsync(t => t.Id == tripId);
         }
-        
+
         public async Task<TripResponse?> GetFullTripByIdAsync(string tripId)
         {
             if (_context.Trips == null || _context.TripPromos == null || _context.Promos == null)
                 throw new InvalidOperationException("Trips set or Promos set cannot be null.");
 
             // Fetch the trip with its basic details
-            var trip = await _context.Trips
-                .Include(t => t.Car) // Include the related Car entity
+            var trip = await _context
+                .Trips.Include(t => t.Car) // Include the related Car entity
                 .FirstOrDefaultAsync(t => t.Id == tripId);
 
             if (trip == null)
                 return null;
 
             // Fetch the promo ids associated with the trip
-            var promoIds = await _context.TripPromos
-                .Where(tp => tp.TripId == tripId)
+            var promoIds = await _context
+                .TripPromos.Where(tp => tp.TripId == tripId)
                 .Select(tp => tp.PromoId) // Get the PromoId from TripPromo
                 .ToListAsync();
 
             // Fetch the promos corresponding to the promoIds
-            var promos = await _context.Promos
-                .Where(p => promoIds.Contains(p.Id)) // Fetch Promos based on PromoId
+            var promos = await _context
+                .Promos.Where(p => promoIds.Contains(p.Id)) // Fetch Promos based on PromoId
                 .Select(p => p.Code) // Assuming PromoCode is a string field in Promo
                 .ToListAsync();
 
@@ -305,31 +361,32 @@ namespace HitaxiApi.Repositories
         public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId)
         {
             if (_context.Trips == null || _context.TripPromos == null || _context.Promos == null)
-                throw new InvalidOperationException("Trips set, TripPromos set, or Promos set cannot be null.");
+                throw new InvalidOperationException(
+                    "Trips set, TripPromos set, or Promos set cannot be null."
+                );
 
             // Fetch trips with associated promos in a single query
-            var tripsWithPromos = await (from trip in _context.Trips
-                                        where trip.UserId == userId && !trip.IsDeleted && trip.Status != TripStatus.NotFoundDriver
-                                        join tripPromo in _context.TripPromos on trip.Id equals tripPromo.TripId into tripPromoGroup
-                                        from tripPromo in tripPromoGroup.DefaultIfEmpty()
-                                        join promo in _context.Promos on tripPromo.PromoId equals promo.Id into promoGroup
-                                        from promo in promoGroup.DefaultIfEmpty()
-                                        select new
-                                        {
-                                            trip,
-                                            PromoCode = promo != null ? promo.Code : null
-                                        }).ToListAsync();
+            var tripsWithPromos = await (
+                from trip in _context.Trips
+                where
+                    trip.UserId == userId
+                    && !trip.IsDeleted
+                    && trip.Status != TripStatus.NotFoundDriver
+                join tripPromo in _context.TripPromos
+                    on trip.Id equals tripPromo.TripId
+                    into tripPromoGroup
+                from tripPromo in tripPromoGroup.DefaultIfEmpty()
+                join promo in _context.Promos on tripPromo.PromoId equals promo.Id into promoGroup
+                from promo in promoGroup.DefaultIfEmpty()
+                select new { trip, PromoCode = promo != null ? promo.Code : null }
+            ).ToListAsync();
 
             if (tripsWithPromos == null || !tripsWithPromos.Any())
                 return Enumerable.Empty<TripResponse>(); // Return empty list if no trips found
 
             // Map trips and promo codes to TripResponse DTO
             var tripResponses = tripsWithPromos
-                .Select(t => new
-                {
-                    t.trip,
-                    t.PromoCode
-                })
+                .Select(t => new { t.trip, t.PromoCode })
                 .GroupBy(t => t.trip.Id) // Group by trip ID
                 .Select(group =>
                 {
@@ -352,19 +409,23 @@ namespace HitaxiApi.Repositories
         public async Task DeletePendingTripsAsync(string userId)
         {
             // Fetch all pending trips for the given user
-            if (_context.Trips == null || _context.TripPromos ==null)
+            if (_context.Trips == null || _context.TripPromos == null)
                 throw new InvalidOperationException("Trips set cannot be null.");
 
-            var pendingTrips = await _context.Trips
-                .Where(t => t.UserId == userId && t.Status == TripStatus.Pending && !t.IsDeleted)
+            var pendingTrips = await _context
+                .Trips.Where(t =>
+                    t.UserId == userId && t.Status == TripStatus.Pending && !t.IsDeleted
+                )
                 .ToListAsync();
 
             if (pendingTrips.Any())
             {
                 // First, remove the related TripPromos for these trips
                 var tripIds = pendingTrips.Select(t => t.Id).ToList();
-                var tripPromos = _context.TripPromos.Where(tp => tripIds.Contains(tp.TripId)).ToList();
-                
+                var tripPromos = _context
+                    .TripPromos.Where(tp => tripIds.Contains(tp.TripId))
+                    .ToList();
+
                 if (tripPromos.Any())
                 {
                     _context.TripPromos.RemoveRange(tripPromos); // Remove related TripPromos
@@ -380,15 +441,23 @@ namespace HitaxiApi.Repositories
         public async Task<Trip?> CreateAsync(Trip trip, string userId)
         {
             if (_context.Trips == null)
-              throw new InvalidOperationException("Trips set cannot be null.");
+                throw new InvalidOperationException("Trips set cannot be null.");
             // await CleanupOldRequestsAsync();
-            var trips = await _context.Trips
-                            .Where(t => t.UserId == userId && !t.IsDeleted && (t.Status == TripStatus.InProgress|| t.Status == TripStatus.Started || t.Status == TripStatus.SearchingForDriver))
-                            .ToListAsync();
+            var trips = await _context
+                .Trips.Where(t =>
+                    t.UserId == userId
+                    && !t.IsDeleted
+                    && (
+                        t.Status == TripStatus.InProgress
+                        || t.Status == TripStatus.Started
+                        || t.Status == TripStatus.SearchingForDriver
+                    )
+                )
+                .ToListAsync();
             if (trips.Any())
                 return null;
 
-            //Delte prev pendin    
+            //Delte prev pendin
             await DeletePendingTripsAsync(userId);
 
             _context.Trips.Add(trip);
@@ -398,14 +467,13 @@ namespace HitaxiApi.Repositories
 
         public async Task<Trip?> UpdateAsync(Trip trip)
         {
-            if (_context.Trips == null ||  _context.DriverProfiles==null)
+            if (_context.Trips == null || _context.DriverProfiles == null)
                 throw new InvalidOperationException("Trips set cannot be null.");
 
             // Retrieve the existing trip
             var existingTrip = await _context.Trips.FindAsync(trip.Id);
             if (existingTrip == null)
                 return null; // Return null if the trip is not found
- 
 
             // Check if the trip status is being updated to Completed
             if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
@@ -413,13 +481,16 @@ namespace HitaxiApi.Repositories
                 await UpdatePromoUsageAsync(trip.Id);
 
                 // Retrieve the driver profile using the DriverId from the trip
-                var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp => dp.UserId == trip.DriverId);
+                var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
+                    dp.UserId == trip.DriverId
+                );
                 if (driverProfile == null)
                     throw new KeyNotFoundException("Driver profile not found.");
 
                 // Count the number of completed trips for the driver
-                var completedTripsCount = await _context.Trips.CountAsync(t => 
-                    t.DriverId == trip.DriverId && t.Status == TripStatus.Completed);
+                var completedTripsCount = await _context.Trips.CountAsync(t =>
+                    t.DriverId == trip.DriverId && t.Status == TripStatus.Completed
+                );
 
                 // Check if NumTrips in DriverProfile is less than the number of completed trips
                 if (driverProfile.NumTrips < completedTripsCount)
@@ -432,11 +503,10 @@ namespace HitaxiApi.Repositories
             // Update the trip
             _context.Trips.Update(trip);
             await _context.SaveChangesAsync();
-           if (trip.Status == TripStatus.SearchingForDriver)
+            if (trip.Status == TripStatus.SearchingForDriver)
             {
                 await SearchForDriverAsync(trip.Id);
                 await _context.SaveChangesAsync();
-
             }
 
             return trip; // Ensure a Trip object is returned
@@ -448,7 +518,7 @@ namespace HitaxiApi.Repositories
             if (trip != null)
             {
                 if (_context.Trips == null)
-                  throw new InvalidOperationException("Trips set cannot be null.");
+                    throw new InvalidOperationException("Trips set cannot be null.");
 
                 _context.Trips.Remove(trip);
                 await _context.SaveChangesAsync();
@@ -461,25 +531,24 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Trips set cannot be null.");
 
             var trip = await _context.Trips.FindAsync(tripId);
-            if (trip == null) throw new KeyNotFoundException("Trip not found.");
+            if (trip == null)
+                throw new KeyNotFoundException("Trip not found.");
 
             trip.IsDeleted = true;
             trip.DeletedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
         }
 
-        public async Task<TripPromo?> AddPromoToTrip(
-            TripPromo tripPromo
-        )
+        public async Task<TripPromo?> AddPromoToTrip(TripPromo tripPromo)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
 
             try
             {
                 // Create a new trip promo
-               
+
                 if (_context.TripPromos == null)
-                throw new InvalidOperationException("TripPromos is not initialized.");
+                    throw new InvalidOperationException("TripPromos is not initialized.");
 
                 _context.TripPromos.Add(tripPromo);
                 await _context.SaveChangesAsync();
@@ -502,9 +571,9 @@ namespace HitaxiApi.Repositories
             try
             {
                 // Create a new trip promo
-               
+
                 if (_context.CancelTrips == null)
-                throw new InvalidOperationException("CancelTrips is not initialized.");
+                    throw new InvalidOperationException("CancelTrips is not initialized.");
 
                 _context.CancelTrips.Add(cancelTrip);
                 await _context.SaveChangesAsync();
@@ -517,21 +586,23 @@ namespace HitaxiApi.Repositories
                 // Rollback transaction in case of error
                 await transaction.RollbackAsync();
                 throw; // Re-throw the exception to propagate it
-            }        
             }
-    
+        }
+
         public async Task UpdatePromoUsageAsync(string tripId)
         {
             if (_context.TripPromos == null || _context.Promos == null)
                 throw new InvalidOperationException("Database sets cannot be null.");
 
             // Fetch related TripPromos and their associated Promos in one query.
-            var tripPromosWithDetails = await _context.TripPromos
-                .Where(tp => tp.TripId == tripId)
-                .Join(_context.Promos,
+            var tripPromosWithDetails = await _context
+                .TripPromos.Where(tp => tp.TripId == tripId)
+                .Join(
+                    _context.Promos,
                     tp => tp.PromoId,
                     p => p.Id,
-                    (tp, p) => new { TripPromo = tp, Promo = p })
+                    (tp, p) => new { TripPromo = tp, Promo = p }
+                )
                 .ToListAsync();
 
             if (tripPromosWithDetails.Count == 0)
@@ -552,8 +623,8 @@ namespace HitaxiApi.Repositories
             if (_context.TripQuests == null)
                 throw new InvalidOperationException("TripQuests set cannot be null.");
 
-            var quests = await _context.TripQuests
-                .Where(q => q.TripId == tripId && q.QuestStatus == QuestStatus.Valid)
+            var quests = await _context
+                .TripQuests.Where(q => q.TripId == tripId && q.QuestStatus == QuestStatus.Valid)
                 .ToListAsync();
 
             foreach (var quest in quests)
@@ -568,11 +639,15 @@ namespace HitaxiApi.Repositories
         public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId)
         {
             if (_context.TripQuests == null)
-                throw new InvalidOperationException("Trips set, TripPromos set, or Promos set cannot be null.");
+                throw new InvalidOperationException(
+                    "Trips set, TripPromos set, or Promos set cannot be null."
+                );
 
             // Fetch trips with valid quest status
-            var validTripQuests = await _context.TripQuests
-                .Where(tq => tq.DriverId == userId && tq.QuestStatus == QuestStatus.Valid)
+            var validTripQuests = await _context
+                .TripQuests.Where(tq =>
+                    tq.DriverId == userId && tq.QuestStatus == QuestStatus.Valid
+                )
                 .Include(tq => tq.Trip) // Include the associated trip
                 .ToListAsync();
 
@@ -612,15 +687,15 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Trips or TripQuests cannot be null.");
 
             // Fetch all trip quests with valid status
-            var validTripQuests = await _context.TripQuests
-                .Where(tq => tq.QuestStatus == QuestStatus.Valid)
+            var validTripQuests = await _context
+                .TripQuests.Where(tq => tq.QuestStatus == QuestStatus.Valid)
                 .ToListAsync();
 
             // Iterate through each trip quest and check the associated trip status
             foreach (var tripQuest in validTripQuests)
             {
-                var trip = await _context.Trips
-                    .Where(t => t.Id == tripQuest.TripId)
+                var trip = await _context
+                    .Trips.Where(t => t.Id == tripQuest.TripId)
                     .FirstOrDefaultAsync();
 
                 if (trip != null && trip.Status != TripStatus.SearchingForDriver)
@@ -638,14 +713,13 @@ namespace HitaxiApi.Repositories
 
         public async Task<Trip?> AcceptTripQuest(string tripId, string userId)
         {
-
             if (_context.Trips == null || _context.TripQuests == null || _context.Promos == null)
-                throw new InvalidOperationException("Trips set, TripPromos set, or Promos set cannot be null.");
-           
+                throw new InvalidOperationException(
+                    "Trips set, TripPromos set, or Promos set cannot be null."
+                );
+
             // Fetch the Trip based on tripId (assuming the Trip object exists in the Trips table)
-            var trip = await _context.Trips
-                .Where(t => t.Id == tripId)
-                .FirstOrDefaultAsync();
+            var trip = await _context.Trips.Where(t => t.Id == tripId).FirstOrDefaultAsync();
 
             if (trip == null)
                 throw new InvalidOperationException("Trip not found.");
@@ -654,13 +728,13 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Trip is not available.");
 
             // Fetch the TripQuest based on the tripId and userId (assuming one quest per trip and user)
-            var tripQuest = await _context.TripQuests
-                .Where(tq => tq.TripId == tripId && tq.DriverId == userId)
+            var tripQuest = await _context
+                .TripQuests.Where(tq => tq.TripId == tripId && tq.DriverId == userId)
                 .FirstOrDefaultAsync();
 
             if (tripQuest == null)
                 return null;
-            
+
             tripQuest.QuestStatus = QuestStatus.NotValid;
             trip.DriverId = userId;
             trip.Status = TripStatus.InProgress;
@@ -670,6 +744,5 @@ namespace HitaxiApi.Repositories
 
             return trip; // Return the Trip object
         }
-
     }
 }

@@ -5,11 +5,13 @@ using HitaxiApi.Models;
 
 public interface IUserRepository
 {
-
+    Task DeletePreviousResetCodes(string userId);
     Task<RefreshToken?> GetRefreshToken(string refreshToken);
     Task<string> GenerateRefreshToken(RefreshToken refreshToken);
     Task RemoveRefreshToken(string token);
-
+    Task<PasswordResetCode?> GetPasswordResetCode(string userId);
+    Task RemovePasswordResetCode(PasswordResetCode resetCode); // Add this method
+    Task SavePasswordResetCode(PasswordResetCode resetCode);
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetDriverProfileByUserId(string userId);
     Task<bool> UpdateHeartbeat(User user);

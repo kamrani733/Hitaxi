@@ -98,29 +98,33 @@ namespace HitaxiApi.Controllers
 
         [Authorize(Roles = "Driver")]
         [HttpPost("driver/profile")]
-        public async Task<IActionResult> CreateDriverProfile([FromBody] CreateDirverProfileRequest request)
+        public async Task<IActionResult> CreateDriverProfile(
+            [FromBody] CreateDirverProfileRequest request
+        )
         {
             var userProfile = await _userService.CreateDriverProfile(request, User);
             if (userProfile == null)
                 return NotFound("User not found.");
-            var response = DriverProfileResponse.MapToDto(userProfile);   
+            var response = DriverProfileResponse.MapToDto(userProfile);
 
             return Ok(response);
         }
 
         [Authorize(Roles = "Driver")]
         [HttpPut("driver/profile")]
-        public async Task<IActionResult> EditDriverProfile([FromBody] CreateDirverProfileRequest request)
+        public async Task<IActionResult> EditDriverProfile(
+            [FromBody] CreateDirverProfileRequest request
+        )
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (userId == null)
                 return NotFound("User not found.");
 
             var updatedProf = await _userService.EditDriverProfile(request, userId);
-             if (updatedProf == null)
+            if (updatedProf == null)
                 return NotFound("Could not update profile.");
 
-            var response = DriverProfileResponse.MapToDto(updatedProf);   
+            var response = DriverProfileResponse.MapToDto(updatedProf);
 
             return Ok(response);
         }
@@ -132,9 +136,9 @@ namespace HitaxiApi.Controllers
             if (!result)
                 return NotFound("User did not found.");
 
-            return Ok(new{ Message = "Driver status updated"});
+            return Ok(new { Message = "Driver status updated" });
         }
-    
+
         [HttpGet("driver/{driverId}")]
         public async Task<IActionResult> GetDriverProfile(string driverId)
         {
@@ -144,26 +148,90 @@ namespace HitaxiApi.Controllers
                 return NotFound("Driver profile not found.");
             }
             // Check if the result isnull before proceeding with mapping to DTO
-            var response = DriverProfileResponse.MapToDto(result);   
-            return Ok(response);       
+            var response = DriverProfileResponse.MapToDto(result);
+            return Ok(response);
+        }
+
+        [HttpPost("request-password-reset")]
+        public async Task<IActionResult> RequestPasswordReset()
+        {
+            // Get the authenticated user's email from the token
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                _logger.LogWarning("User not found.");
+                return NotFound("User not found.");
+            }
+
+            if (string.IsNullOrEmpty(user.Email))
+            {
+                _logger.LogWarning("User email is null or empty.");
+                return BadRequest("User email is invalid.");
+            }
+
+            var result = await _userService.RequestPasswordReset(user.Email);
+            if (!result.Succeeded)
+            {
+                _logger.LogError("Password reset request failed. Errors: {Errors}", result.Errors);
+                return BadRequest(
+                    new { Message = "Failed to request password reset.", result.Errors }
+                );
+            }
+
+            _logger.LogInformation("Password reset code sent to {Email}.", user.Email);
+            return Ok(new { Message = "Password reset code sent to your email." });
+        }
+
+        [HttpPost("verify-password-reset-code")]
+        public async Task<IActionResult> VerifyPasswordResetCode(
+            [FromBody] VerifyPasswordResetCodeRequest request
+        )
+        {
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("Invalid request: {Request}", request);
+                return BadRequest("Invalid request.");
+            }
+
+            // Get the authenticated user's ID from the token
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (userId == null)
+            {
+                _logger.LogWarning("User not found.");
+                return NotFound("User not found.");
+            }
+
+            var result = await _userService.VerifyPasswordResetCode(userId, request.Code);
+            if (!result.Succeeded)
+            {
+                _logger.LogError(
+                    "Password reset code verification failed. Errors: {Errors}",
+                    result.Errors
+                );
+                return BadRequest(
+                    new { Message = "Invalid or expired code.", Errors = result.Errors }
+                );
+            }
+
+            _logger.LogInformation("Password reset code verified for user {UserId}.", userId);
+            return Ok(new { Message = "Code verified. You can now reset your password." });
         }
 
         [HttpGet("status")]
         public async Task<IActionResult> GetUserStatus()
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            var user =  await _userService.GetUserById(userId);
+            var user = await _userService.GetUserById(userId);
             if (user == null)
                 return NotFound("User did not found.");
 
-             var response = new UserStatusResponse
+            var response = new UserStatusResponse
             {
                 IsOnline = user.IsOnline,
-                LastActiveAt = user.LastActiveAt
+                LastActiveAt = user.LastActiveAt,
             };
 
             return Ok(response);
         }
-
     }
 }

@@ -556,6 +556,32 @@ namespace HitaxiApi.Migrations
                     b.ToTable("NotificationSettings");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.PasswordResetCode", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("ExpirationTime")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsUsed")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetCodes");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.PaymentMethod", b =>
                 {
                     b.Property<string>("Id")
@@ -976,6 +1002,9 @@ namespace HitaxiApi.Migrations
                     b.Property<string>("Id")
                         .HasColumnType("varchar(255)");
 
+                    b.Property<int>("ConfirmedStatus")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 
@@ -1369,6 +1398,17 @@ namespace HitaxiApi.Migrations
                     b.HasOne("HitaxiApi.Models.User", "User")
                         .WithOne("NotificationSetting")
                         .HasForeignKey("HitaxiApi.Models.NotificationSetting", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("HitaxiApi.Models.PasswordResetCode", b =>
+                {
+                    b.HasOne("HitaxiApi.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

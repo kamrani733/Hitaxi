@@ -20,15 +20,13 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
-  const { mutate: AssignCar, isPending: isAddingCar } = useAssignCar();
+  const { mutate: AssignCar, isPending: isAddingCar, isSuccess: isCarSuccess } = useAssignCar();
   const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
   const [isWaitingForDriver, setIsWaitingForDriver] = useState(false);
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [lastCost, setLastCost] = useState<any>(TripInformations.tripCost);
-  // eslint-disable-next-line no-undef
-  let intervalId: NodeJS.Timeout;
 
   const AssignPromosOperation = () => {
     let Promos = TripInformations.promos;
@@ -69,8 +67,29 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
       router.push('/home');
     }
   }, []);
+
+  // 4 - Setting Trip to Searching for driver
+  useEffect(() => {
+    if (isCarSuccess) {
+      console.log('Step final, change trip status');
+      EditTrip({
+        variables: {
+          Status: 1,
+          TotalCost: Number(TripInformations.tripCost),
+          Tip: TripInformations.PendingTripResponseObj.tip,
+          FinalCost: lastCost,
+        },
+        tripId: TripInformations.PendingTripResponseObj.id,
+      });
+      setIsWaitingForDriver(true);
+    }
+  }, [isCarSuccess]);
+
   // 5 - Waiting for Driver:
   useEffect(() => {
+    // eslint-disable-next-line no-undef
+    let intervalId: NodeJS.Timeout;
+
     if (isWaitingForDriver) {
       intervalId = setInterval(() => {
         queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
@@ -84,41 +103,17 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
     };
   }, [isWaitingForDriver, queryClient, TripInformations.PendingTripResponseObj]);
 
-  // 4 - Setting Trip to Searching for driver
+  // 6 - check if it accepted or not found
   useEffect(() => {
-    if (!isAddingCar && !isWaitingForDriver) {
-      console.log('Step final, change trip status');
-      EditTrip({
-        variables: {
-          Status: 1,
-          TotalCost: Number(TripInformations.tripCost),
-          Tip: TripInformations.PendingTripResponseObj.tip,
-          FinalCost: lastCost,
-        },
-        tripId: TripInformations.PendingTripResponseObj.id,
-      });
-      console.log('edit trip', TripInformations.PendingTripResponseObj.id);
-      setIsWaitingForDriver(true);
-    }
-  }, [isAddingCar]);
-
-  useEffect(() => {}, [CurrentTrip]);
-  // check if it accepted or not found
-  useEffect(() => {
-    console.log('current trip', CurrentTrip);
-
     if (CurrentTrip?.data.status == 3) {
       AcceptedTripHandler();
-    }
-    if (CurrentTrip?.data.status == 0) {
-      console.log('trip status 0');
     }
     if (CurrentTrip?.data.status == 2) {
       NotFoundTripHandler();
     }
   }, [CurrentTrip]);
 
-  const AcceptedTripHandler = (): void => {
+  const AcceptedTripHandler = () => {
     router.push('/trip');
     toast.success('your trip accepted');
   };

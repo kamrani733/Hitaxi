@@ -6,141 +6,181 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HitaxiApi.Repositories
 {
-  public class UserRepository : IUserRepository
-  {
-    private readonly ApplicationDbContext _context;
-
-    public UserRepository(ApplicationDbContext context)
+    public class UserRepository : IUserRepository
     {
-      _context = context ?? throw new ArgumentNullException(nameof(context));
-    }
-    public async Task<bool> UpdateHeartbeat(
-      User user
-    )
-    {
-      if (_context.Users == null)
-        throw new InvalidOperationException("Users is not initialized.");
-      // Save the changes to the Address
-      _context.Update(user);
-      
-      await _context.SaveChangesAsync();
-      // Commit the transaction
-      return true;
-    }
-    public async Task<DriverProfile?> CreateDriverProfile(DriverProfile profile)
-    {
-      if (_context.DriverProfiles == null)
-        throw new InvalidOperationException("DriverProfiles set cannot be null.");
+        private readonly ApplicationDbContext _context;
 
-      _context.DriverProfiles.Add(profile);
-      await _context.SaveChangesAsync();
-      return profile;
-    }
-
-    public async Task<DriverProfile?> GetDriverProfileById(string profileId)
-    {
-      if (_context.DriverProfiles == null)
-        throw new InvalidOperationException("DriverProfiles set cannot be null.");
-
-      return await _context.DriverProfiles
-                         .Include(dp => dp.Vehicles) // Include the related vehicles
-                         .FirstOrDefaultAsync(t => t.Id == profileId);
-    }
-
-    public async Task<User?> GetUserById(string userId)
-    {
-      if (_context.Users == null)
-        throw new InvalidOperationException("Users set cannot be null.");
-
-      return await _context.Users.FirstOrDefaultAsync(t => t.Id == userId);
-    }
-
-    public async Task RemoveRefreshToken(string token)
-    {
-        var oldRefreshToken = _context.RefreshTokens?.FirstOrDefault(rt => rt.Token == token);
-        if (oldRefreshToken != null)
+        public UserRepository(ApplicationDbContext context)
         {
-            if (_context.RefreshTokens != null)
-            {
-                _context.RefreshTokens.Remove(oldRefreshToken);
-            }
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+        }
+
+        public async Task<bool> UpdateHeartbeat(User user)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users is not initialized.");
+            // Save the changes to the Address
+            _context.Update(user);
+
+            await _context.SaveChangesAsync();
+            // Commit the transaction
+            return true;
+        }
+
+        public async Task SavePasswordResetCode(PasswordResetCode resetCode)
+        {
+            if (_context.PasswordResetCodes == null)
+                throw new InvalidOperationException("PasswordResetCodes set cannot be null.");
+            _context.PasswordResetCodes.Add(resetCode);
             await _context.SaveChangesAsync();
         }
-    }
 
-    public async Task MarkInactiveUsersAsync(TimeSpan inactivityThreshold)
-    {
-        if (_context.Users == null)
-            throw new InvalidOperationException("Users set is not initialized.");
-
-        var cutoffTime = DateTime.UtcNow - inactivityThreshold;
-
-        var inactiveUsers = _context.Users
-            .Where(user => user.IsOnline && user.LastActiveAt < cutoffTime);
-
-        foreach (var user in inactiveUsers)
+        public async Task DeletePreviousResetCodes(string userId)
         {
-            user.IsOnline = false;
+            if (_context.PasswordResetCodes == null)
+                throw new InvalidOperationException("PasswordResetCodes set cannot be null.");
+
+            var existingCodes = _context.PasswordResetCodes.Where(c => c.UserId == userId);
+            _context.PasswordResetCodes.RemoveRange(existingCodes);
+            await _context.SaveChangesAsync();
         }
 
-        await _context.SaveChangesAsync();
-    }
-
-    public async Task<DriverProfile?> GetDriverProfileByUserId(string userId)
-    {
-        if (_context.Users == null)
-            throw new InvalidOperationException("Users set cannot be null.");
-
-        var user = await _context.Users
-            .Where(u => u.Id == userId)
-            .Include(u => u.DriverProfile) // Include only DriverProfile
-            .ThenInclude(dp => dp!.Vehicles) // Include Vehicles within DriverProfile
-            .FirstOrDefaultAsync();
-
-        if (user?.DriverProfile == null)
-            return null;
-
-        return user.DriverProfile;
-    }
-    
-    public async Task<DriverProfile?> UpdateAsync(CreateDirverProfileRequest request, string userId)
-    {
-        if (_context.DriverProfiles == null)
-          throw new InvalidOperationException("Vehicles set cannot be null.");
-        var existingProfile = await _context.Users
-            .Where(u => u.Id == userId)
-            .Include(u => u.DriverProfile) // Ensure the DriverProfile is included
-            .ThenInclude(dp => dp!.Vehicles) // Ensure Vehicles related to DriverProfile are included
-            .Select(u => u.DriverProfile) // Select the DriverProfile from the user
-            .FirstOrDefaultAsync();
-        if (existingProfile == null)
-            return null;
-
-        // Update the Promo properties
-        existingProfile.UpdatedAt =  DateTime.UtcNow;
-        existingProfile.Status = request.Status;
-        existingProfile.DriverSubscription = request.Subscription;
-        existingProfile.LicenseNo = request.LicenseNo;
-        existingProfile.UpdatedAt = DateTime.UtcNow;
-        _context.DriverProfiles.Update(existingProfile);
-        await _context.SaveChangesAsync();
-      return existingProfile;
-    }
-
-    public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
-    {
-        // Save to the database
-        if (_context.RefreshTokens != null)
+        public async Task<PasswordResetCode?> GetPasswordResetCode(string userId)
         {
-            await _context.RefreshTokens.AddAsync(refreshToken);
-        }
-        else
-        {
-            throw new InvalidOperationException("RefreshTokens DbSet is null.");
-        }
-        await _context.SaveChangesAsync();
+            if (_context.PasswordResetCodes == null)
+                throw new InvalidOperationException("PasswordResetCodes set cannot be null.");
 
-        return refreshToken.Token;        
+            return await _context.PasswordResetCodes.FirstOrDefaultAsync(x =>
+                x.UserId == userId && x.ExpirationTime > DateTime.UtcNow
+            );
+        }
+
+        public async Task<DriverProfile?> CreateDriverProfile(DriverProfile profile)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+            _context.DriverProfiles.Add(profile);
+            await _context.SaveChangesAsync();
+            return profile;
+        }
+
+        public async Task RemovePasswordResetCode(PasswordResetCode resetCode)
+        {
+            if (_context.PasswordResetCodes == null)
+                throw new InvalidOperationException("PasswordResetCodes set cannot be null.");
+            _context.PasswordResetCodes.Remove(resetCode);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<DriverProfile?> GetDriverProfileById(string profileId)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+            return await _context
+                .DriverProfiles.Include(dp => dp.Vehicles) // Include the related vehicles
+                .FirstOrDefaultAsync(t => t.Id == profileId);
+        }
+
+        public async Task<User?> GetUserById(string userId)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            return await _context.Users.FirstOrDefaultAsync(t => t.Id == userId);
+        }
+
+        public async Task RemoveRefreshToken(string token)
+        {
+            var oldRefreshToken = _context.RefreshTokens?.FirstOrDefault(rt => rt.Token == token);
+            if (oldRefreshToken != null)
+            {
+                if (_context.RefreshTokens != null)
+                {
+                    _context.RefreshTokens.Remove(oldRefreshToken);
+                }
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        public async Task MarkInactiveUsersAsync(TimeSpan inactivityThreshold)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set is not initialized.");
+
+            var cutoffTime = DateTime.UtcNow - inactivityThreshold;
+
+            var inactiveUsers = _context.Users.Where(user =>
+                user.IsOnline && user.LastActiveAt < cutoffTime
+            );
+
+            foreach (var user in inactiveUsers)
+            {
+                user.IsOnline = false;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<DriverProfile?> GetDriverProfileByUserId(string userId)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            var user = await _context
+                .Users.Where(u => u.Id == userId)
+                .Include(u => u.DriverProfile) // Include only DriverProfile
+                .ThenInclude(dp => dp!.Vehicles) // Include Vehicles within DriverProfile
+                .FirstOrDefaultAsync();
+
+            if (user?.DriverProfile == null)
+                return null;
+
+            return user.DriverProfile;
+        }
+
+        public async Task<DriverProfile?> UpdateAsync(
+            CreateDirverProfileRequest request,
+            string userId
+        )
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("Vehicles set cannot be null.");
+            var existingProfile = await _context
+                .Users.Where(u => u.Id == userId)
+                .Include(u => u.DriverProfile) // Ensure the DriverProfile is included
+                .ThenInclude(dp => dp!.Vehicles) // Ensure Vehicles related to DriverProfile are included
+                .Select(u => u.DriverProfile) // Select the DriverProfile from the user
+                .FirstOrDefaultAsync();
+            if (existingProfile == null)
+                return null;
+
+            // Update the Promo properties
+            existingProfile.UpdatedAt = DateTime.UtcNow;
+            existingProfile.Status = request.Status;
+            existingProfile.DriverSubscription = request.Subscription;
+            existingProfile.LicenseNo = request.LicenseNo;
+            existingProfile.UpdatedAt = DateTime.UtcNow;
+            _context.DriverProfiles.Update(existingProfile);
+            await _context.SaveChangesAsync();
+            return existingProfile;
+        }
+
+        public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
+        {
+            // Save to the database
+            if (_context.RefreshTokens != null)
+            {
+                await _context.RefreshTokens.AddAsync(refreshToken);
+            }
+            else
+            {
+                throw new InvalidOperationException("RefreshTokens DbSet is null.");
+            }
+            await _context.SaveChangesAsync();
+
+            return refreshToken.Token;
         }
 
         public async Task<RefreshToken?> GetRefreshToken(string refreshToken)
@@ -148,15 +188,14 @@ namespace HitaxiApi.Repositories
             // Save to the database
             if (_context.RefreshTokens == null)
                 throw new InvalidOperationException("RefreshTokens DbSet is null.");
-            var refreshTokenEntity = await _context.RefreshTokens
-            .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+            var refreshTokenEntity = await _context.RefreshTokens.FirstOrDefaultAsync(rt =>
+                rt.Token == refreshToken
+            );
             if (refreshTokenEntity == null || refreshTokenEntity.Expires < DateTime.UtcNow)
             {
                 return null; // Token is invalid or expired
-            }  
-            return refreshTokenEntity;        
-
-        
+            }
+            return refreshTokenEntity;
         }
     }
 }

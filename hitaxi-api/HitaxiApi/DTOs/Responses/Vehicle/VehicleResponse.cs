@@ -10,12 +10,12 @@ namespace HitaxiApi.DTOs.Responses
         public int NumTrip { get; set; } = 0;
         public VehicleStatus Status { get; set; } = VehicleStatus.Active;
         public string DriverId { get; set; } = string.Empty;
-
+        public ConfirmedStatus ConfirmedStatus { get; set; } = ConfirmedStatus.Pending;
         public string Model { get; set; } = string.Empty;
 
         public static VehicleResponse MapToDto(Vehicle vehicle)
         {
-           if (vehicle == null)
+            if (vehicle == null)
             {
                 throw new ArgumentNullException(nameof(vehicle), "Vehicle cannot be null");
             }
@@ -29,6 +29,7 @@ namespace HitaxiApi.DTOs.Responses
                 DriverId = vehicle.DriverId,
                 Model = vehicle.Model ?? "",
                 PlateNum = vehicle.PlateNum,
+                ConfirmedStatus = vehicle.ConfirmedStatus,
             };
         }
     }

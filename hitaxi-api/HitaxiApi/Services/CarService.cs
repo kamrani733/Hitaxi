@@ -1,6 +1,7 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
+using HitaxiApi.Validators;
 
 
 namespace HitaxiApi.Services
@@ -8,17 +9,22 @@ namespace HitaxiApi.Services
     public class CarService : ICarService
     {
         private readonly ICarRepository _carRepository;
-        private readonly ITripRepository _tripRepository; // Assuming it exists
+        private readonly CarValidator _carValidator;
 
-        public CarService(ICarRepository carRepository, ITripRepository tripRepository)
+        public CarService(CarValidator carValidator, ICarRepository carRepository)
         {
             _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
-            _tripRepository = tripRepository ?? throw new ArgumentNullException(nameof(tripRepository));
+            _carValidator = carValidator;
+
         }
 
         public async Task<Car?> AddCarToTripAsync(AddCarRequest request)
         {
-            
+            var validationResult = _carValidator.ValidateEditCarRequest(request);
+            if (!validationResult.IsValid)
+            {
+                throw new ArgumentException("Invalid car edit request.");
+            }
             var car = new Car
             {
                 TripId = request.TripId,
