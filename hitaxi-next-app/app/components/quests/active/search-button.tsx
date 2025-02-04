@@ -21,6 +21,7 @@ export default function SearchButton({
 
   const handleSearchQuest = () => {
     setLoading(true);
+
     navigator.geolocation.getCurrentPosition((position) => {
       setLat(position.coords.latitude);
       setLng(position.coords.longitude);
@@ -59,11 +60,6 @@ export default function SearchButton({
 
     return () => clearInterval(intervalId);
   }, [isRefetchEnabled, lat, lng, SendLocation, queryClient]);
-  //
-
-  useEffect(() => {
-    console.log('SendLocation Data:', data);
-  }, [data]);
 
   return (
     <>

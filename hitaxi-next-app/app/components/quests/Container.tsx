@@ -3,6 +3,8 @@ import ActiveContainer from './active/active-container';
 import QuestItem from './quest-item';
 import SearchButton from './active/search-button';
 import { Tab, Tabs } from '@nextui-org/tabs';
+import CompletedContainer from './completed/completed-container';
+import CanceledContainer from './canceled/canceled-container';
 
 const ItemObj = {
   id: '1',
@@ -47,8 +49,7 @@ export default function Container() {
           </div>
         }
       >
-        <QuestItem ItemObj={ItemObj} type="completed" />
-        <QuestItem ItemObj={ItemObj} type="completed" />
+        <CompletedContainer />
       </Tab>
       <Tab
         key="Cancelled"
@@ -58,8 +59,7 @@ export default function Container() {
           </div>
         }
       >
-        <QuestItem ItemObj={ItemObj} type="cancelled" />
-        <QuestItem ItemObj={ItemObj} type="cancelled" />
+        <CanceledContainer />
       </Tab>
     </Tabs>
   );
