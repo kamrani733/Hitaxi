@@ -11,7 +11,6 @@ public interface IUserService
     Task<IdentityResult> RequestPasswordReset(string email);
     Task<IdentityResult> VerifyPasswordResetCode(string email, string code);
     Task<IdentityResult> RequestForgetPassword(string email);
-
     Task<string> GenerateRefreshToken(RefreshToken refreshToken);
     Task RemoveRefreshToken(string token);
     Task<User?> GetUserById(string userId);
