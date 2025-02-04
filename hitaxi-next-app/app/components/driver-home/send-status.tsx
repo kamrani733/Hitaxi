@@ -15,8 +15,9 @@ export default function SendStatus() {
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((position) => {
-      setLat(position.coords.latitude);
-      setLng(position.coords.longitude);
+      const { latitude, longitude } = position.coords;
+      setLat(latitude);
+      setLng(longitude);
     });
   }, []);
 
