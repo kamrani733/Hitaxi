@@ -60,6 +60,7 @@ export default function RouteModal({
       lat: toAddress.lat.toString(),
       lng: toAddress.lng.toString(),
     });
+    console.log('fromAddress ...', fromAddress);
     toast.loading('Creating Trip ...', { id: 'LoadingToast' });
   };
 
