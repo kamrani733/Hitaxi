@@ -43,17 +43,6 @@ const Home: React.FC = () => {
         const newLocation = { lat: latitude, lng: longitude };
         setLocation(newLocation);
         setRecenterView(!recenterView);
-        updateAddresses(
-          {
-            lat: newLocation.lat.toString(),
-            lng: newLocation.lng.toString(),
-            name: 'Current Location',
-            id: 'current-id',
-            description: 'This is where you are',
-            distance: 0,
-          },
-          toAddress
-        );
       },
       (error) => {
         console.error('Error retrieving location:', error.message);
