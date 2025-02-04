@@ -30,7 +30,6 @@ public class EmailService : IEmailService
             var port = smtpSettings["Port"] ?? throw new ArgumentNullException("Port");
             var username = smtpSettings["Username"] ?? throw new ArgumentNullException("Username");
             var password = smtpSettings["Password"] ?? throw new ArgumentNullException("Password");
-
             smtpClient.Connect(host, int.Parse(port), SecureSocketOptions.StartTls); // 🔥 Use StartTLS
             smtpClient.Authenticate(username, password);
             smtpClient.Send(email);
