@@ -30,7 +30,9 @@ namespace HitaxiApi.Repositories
             catch (Exception ex)
             {
                 // Log the inner exception for more details
-                throw new Exception("Error while saving user review: " + ex.InnerException?.Message ?? ex.Message);
+                throw new Exception(
+                    "Error while saving user review: " + ex.InnerException?.Message ?? ex.Message
+                );
             }
         }
 
@@ -68,8 +70,7 @@ namespace HitaxiApi.Repositories
                 {
                     throw new Exception("UserReviews DbSet is null");
                 }
-                return await _context.UserReviews
-                    .FirstOrDefaultAsync(r => r.Id == reviewId);
+                return await _context.UserReviews.FirstOrDefaultAsync(r => r.Id == reviewId);
             }
             catch (Exception ex)
             {
@@ -81,51 +82,50 @@ namespace HitaxiApi.Repositories
         // Get all user reviews for a specific user
         public async Task<List<UserReview>?> GetUserReviewsAsync(string userId)
         {
-                   try
-          {
-              // Ensure DriverReviews and Trips tables are not null
-              if (_context.UserReviews == null || _context.Trips == null)
-              {
-                  throw new Exception("DriverReviews DbSet or Trips DbSet is null");
-              }
+            try
+            {
+                // Ensure DriverReviews and Trips tables are not null
+                if (_context.UserReviews == null || _context.Trips == null)
+                {
+                    throw new Exception("DriverReviews DbSet or Trips DbSet is null");
+                }
 
-              // Fetch all the TripIds associated with the user
-              var tripIds = await _context.Trips
-                  .Where(t => t.UserId == userId)
-                  .Select(t => t.Id)
-                  .ToListAsync();
+                // Fetch all the TripIds associated with the user
+                var tripIds = await _context
+                    .Trips.Where(t => t.UserId == userId)
+                    .Select(t => t.Id)
+                    .ToListAsync();
 
-              // If no trips are found for the user, return null or an empty list
-              if (tripIds == null || !tripIds.Any())
-              {
-                  return null;
-              }
+                // If no trips are found for the user, return null or an empty list
+                if (tripIds == null || !tripIds.Any())
+                {
+                    return null;
+                }
 
-              // Fetch the DriverReviews for the obtained TripIds
-              var reviews = await _context.UserReviews
-                  .Where(r => tripIds.Contains(r.TripId))
-                  .ToListAsync();
+                // Fetch the DriverReviews for the obtained TripIds
+                var reviews = await _context
+                    .UserReviews.Where(r => tripIds.Contains(r.TripId))
+                    .ToListAsync();
 
-              return reviews;
-          }
-          catch (Exception ex)
-          {
-              // Handle exception and log it if needed
-              throw new Exception("Error while fetching driver reviews: " + ex.Message);
-          }
+                return reviews;
+            }
+            catch (Exception ex)
+            {
+                // Handle exception and log it if needed
+                throw new Exception("Error while fetching driver reviews: " + ex.Message);
+            }
         }
 
         // Get a driver review by its ID
         public async Task<DriverReview?> GetDriverReviewByIdAsync(string reviewId)
         {
-          if (_context.DriverReviews == null)
-              {
-                  throw new Exception("DriverReviews DbSet is null");
-              }
-           try
+            if (_context.DriverReviews == null)
             {
-                return await _context.DriverReviews
-                    .FirstOrDefaultAsync(r => r.Id == reviewId);
+                throw new Exception("DriverReviews DbSet is null");
+            }
+            try
+            {
+                return await _context.DriverReviews.FirstOrDefaultAsync(r => r.Id == reviewId);
             }
             catch (Exception ex)
             {
@@ -136,40 +136,40 @@ namespace HitaxiApi.Repositories
 
         // Get all driver reviews for a specific driver (userId in this case)
         public async Task<List<DriverReview>?> GetDriverReviewsAsync(string userId)
-      {
-          try
-          {
-              // Ensure DriverReviews and Trips tables are not null
-              if (_context.DriverReviews == null || _context.Trips == null)
-              {
-                  throw new Exception("DriverReviews DbSet or Trips DbSet is null");
-              }
+        {
+            try
+            {
+                // Ensure DriverReviews and Trips tables are not null
+                if (_context.DriverReviews == null || _context.Trips == null)
+                {
+                    throw new Exception("DriverReviews DbSet or Trips DbSet is null");
+                }
 
-              // Fetch all the TripIds associated with the user
-              var tripIds = await _context.Trips
-                  .Where(t => t.UserId == userId)
-                  .Select(t => t.Id)
-                  .ToListAsync();
+                // Fetch all the TripIds associated with the user
+                var tripIds = await _context
+                    .Trips.Where(t => t.UserId == userId)
+                    .Select(t => t.Id)
+                    .ToListAsync();
 
-              // If no trips are found for the user, return null or an empty list
-              if (tripIds == null || !tripIds.Any())
-              {
-                  return null;
-              }
+                // If no trips are found for the user, return null or an empty list
+                if (tripIds == null || !tripIds.Any())
+                {
+                    return null;
+                }
 
-              // Fetch the DriverReviews for the obtained TripIds
-              var reviews = await _context.DriverReviews
-                  .Where(r => tripIds.Contains(r.TripId))
-                  .ToListAsync();
+                // Fetch the DriverReviews for the obtained TripIds
+                var reviews = await _context
+                    .DriverReviews.Where(r => tripIds.Contains(r.TripId))
+                    .ToListAsync();
 
-              return reviews;
-          }
-          catch (Exception ex)
-          {
-              // Handle exception and log it if needed
-              throw new Exception("Error while fetching driver reviews: " + ex.Message);
-          }
-      }
+                return reviews;
+            }
+            catch (Exception ex)
+            {
+                // Handle exception and log it if needed
+                throw new Exception("Error while fetching driver reviews: " + ex.Message);
+            }
+        }
 
         public async Task<UserReview?> GetReviewByTripIdAsync(string tripId)
         {
@@ -180,8 +180,9 @@ namespace HitaxiApi.Repositories
                     throw new Exception("UserReviews DbSet is null");
                 }
 
-                var review =  await _context.UserReviews
-                    .FirstOrDefaultAsync(r => r.TripId == tripId);
+                var review = await _context.UserReviews.FirstOrDefaultAsync(r =>
+                    r.TripId == tripId
+                );
                 if (review == null)
                 {
                     return null;

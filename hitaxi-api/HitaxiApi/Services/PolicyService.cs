@@ -1,13 +1,16 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
+using HitaxiApi.Validators;
 
 public class PolicyService : IPolicyService
 {
     private readonly IPolicyRepository _policyRepository;
+    private readonly PolicyValidator _policyValidator;
 
-    public PolicyService(IPolicyRepository policyRepository)
+    public PolicyService(IPolicyRepository policyRepository, PolicyValidator policyValidator)
     {
         _policyRepository = policyRepository;
+        _policyValidator = policyValidator ?? throw new ArgumentNullException(nameof(policyValidator));
     }
 
     public async Task<List<PrivacyPolicy>> GetAllPolicies()
@@ -17,11 +20,21 @@ public class PolicyService : IPolicyService
 
     public async Task<PrivacyPolicy?> EditPolicy(string policyId, EditPolicyRequest request)
     {
+        var validationResult = _policyValidator.ValidateEditPolicyRequest(policyId, request);
+        if (!validationResult.IsValid)
+        {
+            throw new ArgumentException("Invalid Policy request.");
+        }
         return await _policyRepository.EditPolicy(policyId, request);
     }
 
     public async Task<PrivacyPolicy?> CreatePolicy(CreatePolicyRequest request)
     {
+        var validationResult = _policyValidator.ValidateCreatePolicyRequest(request);
+        if (!validationResult.IsValid)
+        {
+            throw new ArgumentException("Invalid Policy request.");
+        }
         return await _policyRepository.CreatePolicy(request);
     }
 

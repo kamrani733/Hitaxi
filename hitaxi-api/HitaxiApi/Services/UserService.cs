@@ -3,20 +3,128 @@ using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
+using HitaxiApi.Services;
 using Microsoft.AspNetCore.Identity;
 
 public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
     private readonly ILogger<UserService> _logger;
+    private readonly IEmailService _emailService;
 
     private readonly IUserRepository _userRepository;
 
-    public UserService(UserManager<User> userManager, ILogger<UserService> logger,  IUserRepository userRepository)
+    public UserService(
+        UserManager<User> userManager,
+        ILogger<UserService> logger,
+        IUserRepository userRepository,
+        IEmailService emailService
+    )
     {
         _userRepository = userRepository;
         _userManager = userManager;
         _logger = logger;
+        _emailService = emailService;
+    }
+
+    public async Task<IdentityResult> RequestForgetPassword(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null)
+            return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+
+        // Delete any existing reset codes for this user
+        await _userRepository.DeletePreviousResetCodes(user.Id);
+
+        // Generate a 4-digit code
+        var random = new Random();
+        var code = random.Next(1000, 9999).ToString();
+
+        // Save the new code with an expiration time (1 day)
+        var resetCode = new PasswordResetCode
+        {
+            UserId = user.Id,
+            Code = code,
+            ExpirationTime = DateTime.UtcNow.AddMinutes(10),
+        };
+        await _userRepository.SavePasswordResetCode(resetCode);
+
+        // Send the code to the user's email
+        var subject = "HiTaxi Password Reset Code";
+        var body =
+            $@"
+    <h1>HiTaxi Password Reset</h1>
+    <p>Your password reset code is: <strong>{code}</strong></p>
+    <p>This code will expire in 10 minutes.</p>";
+
+        var emailRequest = new SendEmailRequest
+        {
+            To = email,
+            Subject = subject,
+            Body = body,
+        };
+        _emailService.SendEmail(emailRequest);
+
+        return IdentityResult.Success;
+    }
+
+    public async Task<IdentityResult> RequestPasswordReset(string email)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user == null)
+            return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+
+        // Delete any existing reset codes for this user
+        await _userRepository.DeletePreviousResetCodes(user.Id);
+
+        // Generate a 4-digit code
+        var random = new Random();
+        var code = random.Next(1000, 9999).ToString();
+
+        // Save the new code with an expiration time (1 day)
+        var resetCode = new PasswordResetCode
+        {
+            UserId = user.Id,
+            Code = code,
+            ExpirationTime = DateTime.UtcNow.AddDays(1),
+        };
+        await _userRepository.SavePasswordResetCode(resetCode);
+
+        // Send the code to the user's email
+        var subject = "HiTaxi Password Reset Code";
+        var body =
+            $@"
+    <h1>HiTaxi Password Reset</h1>
+    <p>Your password reset code is: <strong>{code}</strong></p>
+    <p>This code will expire in 24 hours.</p>";
+
+        var emailRequest = new SendEmailRequest
+        {
+            To = email,
+            Subject = subject,
+            Body = body,
+        };
+        _emailService.SendEmail(emailRequest);
+
+        return IdentityResult.Success;
+    }
+
+    public async Task<IdentityResult> VerifyPasswordResetCode(string userId, string code)
+    {
+        var resetCode = await _userRepository.GetPasswordResetCode(userId);
+        if (
+            resetCode == null
+            || resetCode.Code != code
+            || resetCode.ExpirationTime < DateTime.UtcNow
+        )
+            return IdentityResult.Failed(
+                new IdentityError { Description = "Invalid or expired code." }
+            );
+
+        // Remove the code after successful verification
+        await _userRepository.RemovePasswordResetCode(resetCode);
+
+        return IdentityResult.Success;
     }
 
     public async Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal userPrincipal)
@@ -24,20 +132,21 @@ public class UserService : IUserService
         var user = await _userManager.GetUserAsync(userPrincipal);
         return user?.Id ?? throw new InvalidOperationException("User not found.");
     }
-    public async Task RemoveRefreshToken(string token){
+
+    public async Task RemoveRefreshToken(string token)
+    {
         await _userRepository.RemoveRefreshToken(token);
     }
 
-    public async Task<RefreshToken?> GetRefreshToken(string refreshToken){
+    public async Task<RefreshToken?> GetRefreshToken(string refreshToken)
+    {
         return await _userRepository.GetRefreshToken(refreshToken);
     }
 
     public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
     {
         return await _userRepository.GenerateRefreshToken(refreshToken);
-
     }
-
 
     public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {
@@ -148,13 +257,16 @@ public class UserService : IUserService
         return await _userManager.AddPasswordAsync(user, request.NewPassword);
     }
 
-    public async Task<User?> GetUserById(string userId){
+    public async Task<User?> GetUserById(string userId)
+    {
         var user = await _userRepository.GetUserById(userId);
         if (user == null)
             return null;
         return user;
     }
-    public async Task<bool> UpdateHeartbeat(ClaimsPrincipal userClaims){
+
+    public async Task<bool> UpdateHeartbeat(ClaimsPrincipal userClaims)
+    {
         var user = await _userManager.GetUserAsync(userClaims);
         if (user == null)
             return false;
@@ -163,7 +275,11 @@ public class UserService : IUserService
         return await _userRepository.UpdateHeartbeat(user);
     }
 
-    public async Task<DriverProfile?> CreateDriverProfile(CreateDirverProfileRequest request, ClaimsPrincipal userPrincipal){
+    public async Task<DriverProfile?> CreateDriverProfile(
+        CreateDirverProfileRequest request,
+        ClaimsPrincipal userPrincipal
+    )
+    {
         var user = await _userManager.GetUserAsync(userPrincipal);
         if (user == null)
             return null;
@@ -175,16 +291,20 @@ public class UserService : IUserService
             Rating = 0,
             UpdatedAt = DateTime.UtcNow,
             UserId = user.Id,
-        };    
+        };
         return await _userRepository.CreateDriverProfile(driverProfile);
-     }
-    public async Task<DriverProfile?> EditDriverProfile(CreateDirverProfileRequest request, string profileId)
+    }
+
+    public async Task<DriverProfile?> EditDriverProfile(
+        CreateDirverProfileRequest request,
+        string profileId
+    )
     {
-      return await _userRepository.UpdateAsync(request, profileId);
-    }  
+        return await _userRepository.UpdateAsync(request, profileId);
+    }
 
     public async Task<DriverProfile?> GetProfileByUserId(string userId)
     {
-      return await _userRepository.GetDriverProfileByUserId(userId);
-    }  
+        return await _userRepository.GetDriverProfileByUserId(userId);
+    }
 }

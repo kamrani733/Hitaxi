@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using HitaxiApi.Data;
 using HitaxiApi.Exceptions; // Add this line to import the custom exception
 using HitaxiApi.Models;

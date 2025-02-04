@@ -38,8 +38,8 @@ namespace HitaxiApi.Models
         public string? Language { get; internal set; }
         public string? Country { get; internal set; }
         public bool? DarkModeOn { get; internal set; }
-        
-        public DateTime JoinedAt { get; set; }  = DateTime.UtcNow;
+
+        public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
 
         public DateTime LastActiveAt { get; set; } = DateTime.UtcNow; // Default value
 
@@ -59,18 +59,16 @@ namespace HitaxiApi.Models
             new List<Conversation>();
 
         // User's trips
-        public virtual IEnumerable<Trip> TripsAsUser { get; set; } =
-            new List<Trip>();
-        public virtual IEnumerable<Trip> TripsAsDriver { get; set; } =
-            new List<Trip>();
+        public virtual IEnumerable<Trip> TripsAsUser { get; set; } = new List<Trip>();
+        public virtual IEnumerable<Trip> TripsAsDriver { get; set; } = new List<Trip>();
 
         public bool IsOnline { get; set; } = false; // Default is offline
 
         //Invites
-        public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } = new List<InviteFriend>();
+        public virtual IEnumerable<InviteFriend>? InviteFriends { get; set; } =
+            new List<InviteFriend>();
 
         //Locations
         public virtual IEnumerable<Location> Locations { get; set; } = new List<Location>();
-
     }
 }

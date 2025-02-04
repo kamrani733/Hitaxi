@@ -1,4 +1,4 @@
-""" Import modules """
+"""Import modules"""
 
 import os
 from dotenv import load_dotenv
