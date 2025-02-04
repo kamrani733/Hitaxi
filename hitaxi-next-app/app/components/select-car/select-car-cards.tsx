@@ -11,16 +11,19 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useDispatch } from 'react-redux';
-import { DeletePromo, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
+import { DeletePromo, SetAllInformations, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import CustomBT from '../common/Button/Custom-BT';
 import { useGetTripPrices } from '@/app/hooks/useGetTripPrices';
+import { getItemGeneric, setItem } from '@/app/core/utils/storage.service';
+import CheckStepScript from '../common/check-step-script';
 
 export default function SelectCarCards() {
   const router = useRouter();
   const dispatch = useDispatch();
   const SavedPromos = useSelector((state: RootState) => state.TripInformations.promos);
   const SelectedCarType = useSelector((state: RootState) => state.TripInformations.carType);
+  const AllStore = useSelector((state: RootState) => state.TripInformations);
   const TripId = useSelector((state: RootState) => state.TripInformations.PendingTripResponseObj.id);
   const [selectedCarType, setselectedCarType] = useState<number>(Number(SelectedCarType));
   const { mutate: GetPrices, data: PricesData, isPending } = useGetTripPrices();
@@ -36,21 +39,32 @@ export default function SelectCarCards() {
     dispatch(SetTripCost(selectedCost));
     toast.success(`Selected Car Type Setted`);
     router.push('payment-method');
+
+    // save step
+    setItem('TaxiBookingStep', { step: 'select-payment', information: AllStore });
   };
 
-  type ItemType = {};
+  useEffect(() => {
+    if (TripId == undefined) {
+      const currentStep = getItemGeneric('TaxiBookingStep');
+      if (currentStep) {
+        dispatch(SetAllInformations(JSON.parse(currentStep).information));
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (TripId) {
       GetPrices(TripId);
-    } else {
-      router.push('home');
-      toast('Please start your Trip');
     }
-  }, []);
+  }, [TripId]);
+
   useEffect(() => {
     if (PricesData) {
       setSelectedCost(PricesData.standard);
+
+      // save step :
+      setItem('TaxiBookingStep', { step: 'select-car', information: AllStore });
     }
   }, [PricesData]);
 

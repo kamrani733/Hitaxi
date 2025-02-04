@@ -2,14 +2,16 @@ import { Address, TripAddress } from '@/app/core/types/Address.type';
 import { PromoType } from '@/app/core/types/promos.type';
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-const initialState: {
+type InitialStateType = {
   PendingTripResponseObj: any;
   promos: PromoType[];
   carType: Number;
   tripCost: Number;
   pickupAddress: TripAddress;
   dropoffAddress: TripAddress;
-} = {
+};
+
+const initialState: InitialStateType = {
   PendingTripResponseObj: {},
   promos: [],
   carType: 0,
@@ -53,7 +55,17 @@ export const TripSlice = createSlice({
     SetDropoffAddress: (state, action: PayloadAction<TripAddress>) => {
       state.dropoffAddress = action.payload;
     },
+
     ResetTripStates: () => initialState,
+
+    SetAllInformations: (state, action: PayloadAction<InitialStateType>) => {
+      state.carType = action.payload.carType;
+      state.pickupAddress = action.payload.pickupAddress;
+      state.dropoffAddress = action.payload.dropoffAddress;
+      state.tripCost = action.payload.tripCost;
+      state.promos = action.payload.promos;
+      state.PendingTripResponseObj = action.payload.PendingTripResponseObj;
+    },
   },
 });
 
@@ -66,5 +78,6 @@ export const {
   SetTripCost,
   SetTripObj,
   ResetTripStates,
+  SetAllInformations,
 } = TripSlice.actions;
 export default TripSlice.reducer;
