@@ -19,6 +19,13 @@ namespace HitaxiApi.Models
         Rejected,
     }
 
+    public enum ConfirmedStatus
+    {
+        Pending,
+        Confirmed,
+        Rejected
+    }
+    
     public enum VehicleStatus
     {
         Active,
