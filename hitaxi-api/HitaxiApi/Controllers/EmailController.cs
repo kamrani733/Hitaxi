@@ -15,14 +15,11 @@ namespace HitaxiApi.Controllers
     {
         private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
-        public EmailController(
-            IEmailService emailService,
-            IConfiguration configuration
 
-        )
+        public EmailController(IEmailService emailService, IConfiguration configuration)
         {
-          _configuration = configuration;
-          _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
+            _configuration = configuration;
+            _emailService = emailService ?? throw new ArgumentNullException(nameof(emailService));
         }
 
         [HttpPost("sends")]
@@ -39,8 +36,5 @@ namespace HitaxiApi.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
-
-
-
     }
 }

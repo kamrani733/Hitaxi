@@ -35,6 +35,16 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task DeletePreviousResetCodes(string userId)
+        {
+            if (_context.PasswordResetCodes == null)
+                throw new InvalidOperationException("PasswordResetCodes set cannot be null.");
+
+            var existingCodes = _context.PasswordResetCodes.Where(c => c.UserId == userId);
+            _context.PasswordResetCodes.RemoveRange(existingCodes);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<PasswordResetCode?> GetPasswordResetCode(string userId)
         {
             if (_context.PasswordResetCodes == null)

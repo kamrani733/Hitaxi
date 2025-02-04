@@ -15,7 +15,7 @@ namespace HitaxiApi.DTOs.Responses
 
         public static VehicleResponse MapToDto(Vehicle vehicle)
         {
-           if (vehicle == null)
+            if (vehicle == null)
             {
                 throw new ArgumentNullException(nameof(vehicle), "Vehicle cannot be null");
             }
@@ -29,7 +29,7 @@ namespace HitaxiApi.DTOs.Responses
                 DriverId = vehicle.DriverId,
                 Model = vehicle.Model ?? "",
                 PlateNum = vehicle.PlateNum,
-                ConfirmedStatus = vehicle.ConfirmedStatus
+                ConfirmedStatus = vehicle.ConfirmedStatus,
             };
         }
     }
