@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -15,7 +16,8 @@ import YourMoodModal from '../trip-completed/your-review-modal';
 import RateDriverModal from '../trip-completed/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
 import { useRouter } from 'next/navigation';
-import { ResetTripStates } from '@/app/lib/features/TripSlice';
+import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
+import { getItem } from '@/app/core/utils/storage.service';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -26,7 +28,6 @@ export default function TripMap() {
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
   const router = useRouter();
   const dispatch = useDispatch();
-
   const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
@@ -44,14 +45,24 @@ export default function TripMap() {
   );
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (TripInformations.PendingTripResponseObj?.id) {
-        queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
-      }
-    }, 30000);
+    const currentStep = getItem('TaxiBookingStep');
+    if (currentStep) {
+      currentStep.step === 'trip' ? dispatch(SetAllInformations(currentStep.information)) : router.push('/home');
+    } else {
+      router.push('/home');
+    }
+  }, []);
 
-    return () => clearInterval(interval);
-  }, [TripInformations.PendingTripResponseObj, queryClient]);
+  useEffect(() => {
+    if (TripInformations.PendingTripResponseObj) {
+      const interval = setInterval(() => {
+        if (TripInformations.PendingTripResponseObj?.id) {
+          queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
+        }
+      }, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [TripInformations.PendingTripResponseObj]);
 
   const closeModal = () => {
     if (currentModal === 'arrived') {
@@ -62,7 +73,7 @@ export default function TripMap() {
       setCurrentModal('tip'); // Transition to tip modal
     } else if (currentModal === 'tip') {
       setCurrentModal(null); // Close all modals
-      router.push('/home'); // Navigate to home
+      // router.push('/home'); // Navigate to home
       dispatch(ResetTripStates()); // Reset trip states
       setHasShownArrivedModal(false); // Reset the state variable
     }
@@ -73,8 +84,8 @@ export default function TripMap() {
       setIsWaitingForDriverToStart(false);
       setCurrentModal('trip'); // Show trip modal
     } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
-      setCurrentModal('arrived'); // Show arrived modal
-      setHasShownArrivedModal(true); // Mark the modal as shown
+      setCurrentModal('arrived');
+      setHasShownArrivedModal(true);
     }
   }, [CurrentTrip, hasShownArrivedModal]);
 

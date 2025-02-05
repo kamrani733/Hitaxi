@@ -120,6 +120,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
+    setItem('TaxiBookingStep', { step: 'trip', information: TripInformations });
     router.push('/trip');
     toast.success('your trip accepted');
   };

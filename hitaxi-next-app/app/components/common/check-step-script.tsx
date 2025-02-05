@@ -22,6 +22,9 @@ export default function CheckStepScript() {
   if (CurrentStep.step === 'search-driver') {
     router.push('searching-driver');
   }
+  if (CurrentStep.step === 'trip') {
+    router.push('trip');
+  }
   /* if (
     CurrentStep.step === 'select-car' &&
     pathname !== '/select-car' &&
