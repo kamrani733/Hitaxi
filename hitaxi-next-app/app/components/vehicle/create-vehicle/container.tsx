@@ -56,8 +56,7 @@ const VehicleForm = () => {
          editVehicle(vehicleData);
         console.log('Vehicle edited successfully');
       } else {
-        // Otherwise, create a new vehicle
-        createVehicle(vehicleData);
+         createVehicle(vehicleData);
         console.log('Vehicle created successfully');
       }
     } catch (error) {

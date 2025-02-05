@@ -22,6 +22,5 @@ export type Vehicle = {
   };
   export type VehicleDelete = {
     VehicleId: any;
-    driverId: string;
-  };
+   };
   

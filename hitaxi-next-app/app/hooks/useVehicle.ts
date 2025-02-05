@@ -1,18 +1,23 @@
-import { useQuery } from '@tanstack/react-query';
-import { GetVehicle } from '../core/services/api/getVehicle-api';
+ import { useQuery } from '@tanstack/react-query';
 
-export function useGetVehicle() {
-  const { data, isLoading, isError, error, isSuccess } = useQuery({
-    queryKey: ['vehicle'], // Ensure the query key matches the invalidation key
-    queryFn: GetVehicle,
-    staleTime: Infinity, // Data is always fresh unless explicitly invalidated
+export const useGetVehicle = () => {
+  const { data, isLoading, isError, error, refetch, isSuccess } = useQuery({
+    queryKey: ['vehicle'],
+    queryFn: async () => {
+      const response = await fetch('/api/vehicle');  
+      if (!response.ok) {
+        throw new Error('Failed to fetch vehicle data');
+      }
+      return response.json();
+    },
   });
 
-  console.log(data, "data"); // Debugging log
-
-  const vehicle = data || []; // Assign the entire data array directly
-
-  console.log(vehicle, "vehicle"); // Debugging log
-
-  return { vehicle, isLoading, isError, error, isSuccess };
-}
+  return {
+    vehicle: data,
+    isLoading,
+    isError,
+    error,
+    isSuccess,
+    refetch,  
+  };
+};

@@ -3,11 +3,9 @@ import { ApiRoutes } from '../api-routs';
 import { VehicleDelete } from '../../types/Vehicle.type';
 
 async function DeleteVehicle(vehicleObj: VehicleDelete) {
-    const response = await http.delete(ApiRoutes.getVehicle, {
-      params: { VehicleId: vehicleObj.VehicleId  , DriverId : vehicleObj.driverId},
-    });
+    const url = `${ApiRoutes.getVehicle}/${vehicleObj.VehicleId}`;
+    const response = await http.delete(url);  
     return response;
-  }
-  
+}
 
 export { DeleteVehicle };

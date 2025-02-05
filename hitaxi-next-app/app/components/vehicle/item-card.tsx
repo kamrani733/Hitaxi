@@ -36,7 +36,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
 
   const DeleteHandler = (onClose: () => void) => {
     deleteVehicle(
-      { VehicleId: ItemObj.id, driverId: ItemObj.driverId },
+      { VehicleId: ItemObj.id },
       {
         onSuccess: () => {
           onClose();
@@ -111,12 +111,12 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
                   InActive
                 </div>
               )}
-              {ItemObj.confirmedStatus === 1 && (
+              {ItemObj.confirmedStatus === 2 && (
                 <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-primary justify-center hover:scale-105 transition-all">
                   Repair
                 </div>
               )}
-              {ItemObj.confirmedStatus === 2 && (
+              {ItemObj.confirmedStatus === 1 && (
                 <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-success justify-center hover:scale-105 transition-all">
                   Active
                 </div>
