@@ -62,6 +62,9 @@ const VehicleForm = () => {
     } catch (error) {
       console.error('Failed to process vehicle:', error);
     } 
+    finally{
+      router.push('/profile/vehicle');
+    }
   };
 
   return (

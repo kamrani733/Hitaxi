@@ -40,6 +40,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
       {
         onSuccess: () => {
           onClose();
+           onOpenChange();  
         },
       }
     );
@@ -59,7 +60,9 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
   }, []);
 
   const handleEdit = () => {
-    router.push(`/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}`);
+    router.push(
+      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}`
+    );
   };
 
   const getStatusLabel = (status: number) => {
@@ -121,6 +124,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
                   Active
                 </div>
               )}
+
               <button
                 className="flex items-center justify-center hover:scale-105 transition-all"
                 onClick={toggleDropdown}
@@ -138,17 +142,19 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
                 aria-labelledby="menu-button"
                 ref={dropdownRef}
               >
-                <div role="none">
-                  <div
-                    onClick={() => {
-                      onOpen();
-                      toggleDropdown();
-                    }}
-                    className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
-                  >
-                    Delete
+                {ItemObj.status === 2 && (
+                  <div role="none">
+                    <div
+                      onClick={() => {
+                        onOpen();
+                        toggleDropdown();
+                      }}
+                      className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
+                    >
+                      Delete
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -177,7 +183,12 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
         </div>
       </div>
       {isBottom && <span className="w-full h-0 border-light0 dark:border-dark1 block rounded-full"></span>}
-      <DeleteModal DeleteHandler={DeleteHandler} isOpen={isOpen} onOpenChange={onOpenChange} Title={`Delete ${ItemObj.model}`} />
+      <DeleteModal
+        DeleteHandler={DeleteHandler}
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        Title={`Delete ${ItemObj.model}`}
+      />
     </>
   );
 };
