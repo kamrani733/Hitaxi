@@ -3,6 +3,9 @@
 import React, { useState } from 'react';
 import { CallIcon, CancelIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
+import { removeItem } from '@/app/core/utils/storage.service';
+import { useDispatch } from 'react-redux';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
 
 type Driver = {
   userName: string;

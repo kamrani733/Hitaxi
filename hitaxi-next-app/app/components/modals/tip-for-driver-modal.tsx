@@ -4,6 +4,9 @@ import React, { useState } from 'react';
 import { StarIcon } from '../svgs';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { removeItem } from '@/app/core/utils/storage.service';
+import { useDispatch } from 'react-redux';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
 
 type Driver = {
   userName: string;
@@ -23,9 +26,9 @@ type TipForDriverModalProp = {
 };
 
 export default function TipForDriverModal({ Driver, startNumber, onSubmit }: TipForDriverModalProp) {
-  // Set the default tip to 2
   const [tip, setTip] = useState(2); // Change this line to set the default tip
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const handleSubmit = (action: 'cancel' | 'submit') => {
     if (action === 'submit') {
@@ -34,6 +37,11 @@ export default function TipForDriverModal({ Driver, startNumber, onSubmit }: Tip
       console.log('User canceled the mood submission.');
       setTip(0);
     }
+
+    // reset redux store and clearing storage
+    removeItem('TaxiBookingStep');
+    dispatch(ResetTripStates());
+
     router.push('/home');
     onSubmit(); // Pass the selected mood on submit
   };
