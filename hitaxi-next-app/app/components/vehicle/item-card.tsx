@@ -2,8 +2,8 @@
 import { useDisclosure } from '@nextui-org/react';
 import DeleteModal from '../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
-import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useDeleteVehicle } from '@/app/hooks/useDeleteVehicle';
+import { useRouter } from 'next/navigation';
 
 // Icons:
 import MoreIcon from '@/public/svg/more-dot.svg';
@@ -26,6 +26,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [showMoreRef, setShowMoreRef] = useState(false);
+  const router = useRouter();
 
   const { mutate: deleteVehicle, isPending } = useDeleteVehicle();
 
@@ -33,17 +34,16 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
     setIsDropOpen(!isDropOpen);
   };
 
-  function DeleteHandler(onClose: () => void) {
+  const DeleteHandler = (onClose: () => void) => {
     deleteVehicle(
-      { VehicleId: ItemObj.id , driverId : ItemObj.driverId}, 
+      { VehicleId: ItemObj.id, driverId: ItemObj.driverId },
       {
         onSuccess: () => {
           onClose();
         },
       }
     );
-  }
-  
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -57,6 +57,10 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  const handleEdit = () => {
+    router.push(`/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}`);
+  };
 
   const getStatusLabel = (status: number) => {
     switch (status) {
@@ -161,8 +165,8 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
               </div>
             </div>
             <div
-              onClick={() => alert(`Editing ${ItemObj.model}`)}
-              className="flex text-md h-10 mb-2 dark:text-dark1 w-full items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all"
+              onClick={handleEdit}
+              className="flex text-md h-10 mb-2 dark:text-dark1 w-full items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
             >
               Edit
             </div>
@@ -172,14 +176,8 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
           <Down className={`cursor-pointer mt-1 ${showMoreRef ? 'rotate-180' : ''}`} />
         </div>
       </div>
-
       {isBottom && <span className="w-full h-0 border-light0 dark:border-dark1 block rounded-full"></span>}
-      <DeleteModal
-        DeleteHandler={DeleteHandler}
-        isOpen={isOpen}
-        onOpenChange={onOpenChange}
-        Title={`Delete ${ItemObj.model}`}
-      />
+      <DeleteModal DeleteHandler={DeleteHandler} isOpen={isOpen} onOpenChange={onOpenChange} Title={`Delete ${ItemObj.model}`} />
     </>
   );
 };
