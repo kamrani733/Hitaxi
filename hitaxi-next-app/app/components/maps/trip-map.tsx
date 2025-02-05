@@ -18,6 +18,7 @@ import TipForDriverModal from '../modals/tip-for-driver-modal';
 import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
 import { getItem } from '@/app/core/utils/storage.service';
+import useGetDriverLocation from '@/app/hooks/useGetDriverLocation';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -28,7 +29,10 @@ export default function TripMap() {
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
   const router = useRouter();
   const dispatch = useDispatch();
-  const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
+  const { Trip: CurrentTrip } = useGetTripById(
+    TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
+  );
+  const { DriverLocation } = useGetDriverLocation(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [isWaitingForDriverToStart, setIsWaitingForDriverToStart] = useState(false);
@@ -37,8 +41,8 @@ export default function TripMap() {
   );
   const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false); // New state variable
 
-  const pickupLocation = TripInformations.pickupAddress;
-  const dropoffLocation = TripInformations.dropoffAddress;
+  const [pickupLocation, setPickupLocation] = useState(TripInformations.pickupAddress);
+  const [dropoffLocation, setDropoffLocation] = useState(TripInformations.dropoffAddress);
 
   const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
     CurrentTrip?.data.driverId
@@ -58,11 +62,28 @@ export default function TripMap() {
       const interval = setInterval(() => {
         if (TripInformations.PendingTripResponseObj?.id) {
           queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
+          queryClient.invalidateQueries({ queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj.id] });
         }
       }, 30000);
       return () => clearInterval(interval);
     }
   }, [TripInformations.PendingTripResponseObj]);
+
+  // useEffect(() => {
+  //   if (DriverLocation) {
+  //     setPickupLocation(DriverLocation.data.lng);
+  //   }
+  // }, [DriverLocation]);
+
+  useEffect(() => {
+    if (CurrentTrip?.data.status === 4) {
+      setIsWaitingForDriverToStart(false);
+      setCurrentModal('trip'); // Show trip modal
+    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
+      setCurrentModal('arrived');
+      setHasShownArrivedModal(true);
+    }
+  }, [CurrentTrip, hasShownArrivedModal]);
 
   const closeModal = () => {
     if (currentModal === 'arrived') {
@@ -78,16 +99,6 @@ export default function TripMap() {
       setHasShownArrivedModal(false); // Reset the state variable
     }
   };
-
-  useEffect(() => {
-    if (CurrentTrip?.data.status === 4) {
-      setIsWaitingForDriverToStart(false);
-      setCurrentModal('trip'); // Show trip modal
-    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
-      setCurrentModal('arrived');
-      setHasShownArrivedModal(true);
-    }
-  }, [CurrentTrip, hasShownArrivedModal]);
 
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
@@ -122,6 +133,7 @@ export default function TripMap() {
           fullscreenControl: false,
           mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
         };
+
         const map = new google.maps.Map(mapContainerRef.current, mapOptions);
         mapInstance.current = map;
         mapInstanceYtipMap.current = map;
