@@ -1,0 +1,18 @@
+import { useMutation } from '@tanstack/react-query';
+import { CreateVehicle } from '../core/services/api/create-vehicle';
+import { VehicleInput } from '../core/types/Vehicle.type';
+import toast from 'react-hot-toast';
+
+export function useCreateVehicle() {
+  const { mutate, isPending, data, error } = useMutation({
+    mutationFn: (vehicleObj: VehicleInput) => CreateVehicle(vehicleObj),
+    onSuccess: () => {
+        toast.success('Address added successfully');   
+      },
+    onError: (error) => {
+       console.error("Error creating vehicle:", error);
+    },
+  });
+
+  return { mutate, isPending, data, error };
+}

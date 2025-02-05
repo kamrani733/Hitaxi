@@ -4,9 +4,6 @@ import React, { useState } from 'react';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
 import { getItem } from '@/app/core/utils/storage.service';
-import MoreIcon from '@/public/svg/more-dot.svg';
-import CarIcon from '@/public/svg/vehicle/car.svg';
-import PlateIcon from '@/public/svg/vehicle/plate.svg';
 enum VehicleType {
   Sedan = 0,
   SUV = 1,
@@ -36,41 +33,36 @@ const VehicleForm = () => {
     } catch (error) {
       console.error('Failed to create vehicle:', error);
     }
+    setPlateNum("");
+    setModel("");
   };
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-light dark:bg-dark2 rounded-lg shadow-md">
-      <h1 className="text-2xl font-bold mb-6 text-center dark:text-light">Create Vehicle</h1>
-      <div className="space-y-2">
+    <div className="mb-[48px] h-full flex justify-between flex-col">
+      <div className="flex flex-col gap-[24px] flex-grow">
         <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-300">Plate Number</label>
-        {/* <PlateIcon className="dark:stroke-light stroke-dark" /> */}
-        <input
+          <input
             type="text"
             value={plateNum}
             onChange={(e) => setPlateNum(e.target.value)}
-            className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-dark3 dark:text-light focus:outline-none"
-            placeholder="Enter plate number"
+            className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+            placeholder="Plate Number :"
           />
         </div>
         <div>
-        {/* <CarIcon className="dark:stroke-light stroke-dark" /> */}
-        <label className="block text-sm font-medium mb-1 dark:text-gray-300">Model</label>
           <input
             type="text"
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-dark3 dark:text-light focus:outline-none"
-            placeholder="Enter model"
+            className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+            placeholder="Model :"
           />
         </div>
-
         <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-300">Vehicle Type</label>
           <select
             value={vehicleType}
             onChange={(e) => setVehicleType(parseInt(e.target.value, 10))}
-            className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-dark3 dark:text-light focus:outline-none"
+            className="w-full px-5 border-0 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
           >
             <option value={VehicleType.Sedan}>Sedan</option>
             <option value={VehicleType.SUV}>SUV</option>
@@ -81,11 +73,10 @@ const VehicleForm = () => {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className=" mt-52">
         <CustomBT title={isPending ? 'Saving Vehicle...' : 'Save Vehicle'} onclick={handleSubmit} />
       </div>
-
-       {error && <p className="text-red-500 mt-4">{error.message}</p>}
+      {error && <p className="text-red-500 mt-4">{error.message}</p>}
       {data && <p className="text-green-500 mt-4">Vehicle created successfully!</p>}
     </div>
   );
