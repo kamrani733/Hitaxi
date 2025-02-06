@@ -1,30 +1,20 @@
+// VehicleForm.tsx
 'use client';
-
 import React, { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';  // Import useSearchParams
+import { useRouter, useSearchParams } from 'next/navigation';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
 import { useEditVehicle } from '@/app/hooks/useEditVehicle';
 import { getItem } from '@/app/core/utils/storage.service';
-
-enum VehicleType {
-  Sedan = 0,
-  SUV = 1,
-  Truck = 2,
-  Van = 3,
-  Other = 4,
-}
-
+import { VehicleType } from '@/app/core/types/Vehicle.type';  
 const VehicleForm = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();  // Use useSearchParams to get the query parameters
-
+  const searchParams = useSearchParams();
   const [plateNum, setPlateNum] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
   const [driverId, setDriverId] = useState(getItem('driverId') || '');
   const [buttonTitle, setButtonTitle] = useState('');
-
   const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle();
   const { mutate: editVehicle, isPending: isEditing } = useEditVehicle();
 
@@ -34,10 +24,10 @@ const VehicleForm = () => {
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
 
     if (plateNumFromQuery) {
-      setPlateNum(plateNumFromQuery);
+      setPlateNum(plateNumFromQuery || '');
       setModel(modelFromQuery || '');
       setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
-      setButtonTitle(plateNumFromQuery ? 'Edit Vehicle' : 'Save Vehicle');
+      setButtonTitle('Edit Vehicle');
     } else {
       setButtonTitle('Save Vehicle');
     }
@@ -53,16 +43,15 @@ const VehicleForm = () => {
 
     try {
       if (searchParams.get('plateNum')) {
-         editVehicle(vehicleData);
+        editVehicle(vehicleData);
         console.log('Vehicle edited successfully');
       } else {
-         createVehicle(vehicleData);
+        createVehicle(vehicleData);
         console.log('Vehicle created successfully');
       }
     } catch (error) {
       console.error('Failed to process vehicle:', error);
-    } 
-    finally{
+    } finally {
       router.push('/profile/vehicle');
     }
   };
@@ -93,7 +82,9 @@ const VehicleForm = () => {
         <div>
           <select
             value={vehicleType}
-            onChange={(e) => setVehicleType(parseInt(e.target.value, 10) as VehicleType)}
+            onChange={(e) =>
+              setVehicleType(Number(e.target.value) as VehicleType)
+            }
             className="w-full px-5 border-0 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
           >
             <option value={VehicleType.Sedan}>Sedan</option>
@@ -104,7 +95,6 @@ const VehicleForm = () => {
           </select>
         </div>
       </div>
-
       <div className="mt-52">
         <CustomBT
           title={isCreating || isEditing ? 'Saving Vehicle...' : buttonTitle}
