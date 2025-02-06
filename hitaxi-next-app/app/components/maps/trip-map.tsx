@@ -76,7 +76,12 @@ export default function TripMap() {
   // }, [DriverLocation]);
 
   useEffect(() => {
-    if (CurrentTrip?.data.status === 4) {
+    if (CurrentTrip?.data.status === 3) {
+      // For phase one :
+      console.log('Driver Is Coming:');
+      console.log('Your Location :', TripInformations.pickupAddress);
+      console.log('Driver Location :', DriverLocation?.data);
+    } else if (CurrentTrip?.data.status === 4) {
       setIsWaitingForDriverToStart(false);
       setCurrentModal('trip'); // Show trip modal
     } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
