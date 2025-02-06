@@ -21,7 +21,7 @@ type ItemObjType = {
   confirmedStatus: number;
 };
 
-export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean }) => {
+export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean })=> {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
