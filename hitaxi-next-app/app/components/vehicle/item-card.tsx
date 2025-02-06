@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 // Icons:
 import MoreIcon from '@/public/svg/more-dot.svg';
 import CarIcon from '@/public/svg/vehicle/car.svg';
-import Down from '@/public/svg/vehicle/Down.svg';
+import Down from '@/public/svg/vehicle/down.svg';
 
 type ItemObjType = {
   id: string;
