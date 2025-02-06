@@ -9,15 +9,13 @@ async function Login({ email, password }: { email: string; password: string }) {
     IsDriver: false,
   });
 
-  if (response.data && response.data.token) {
-    const isDriver = response.data.user.isDriver;
+  const isDriver = response.data.user.isDriver;
     setItem('token', response.data.token);  
     
      if (isDriver) {
       setItem('isDriver', isDriver);  
       setItem('driverId', response.data.user.id); 
     }
-  }
 
   return response.data;
 }
