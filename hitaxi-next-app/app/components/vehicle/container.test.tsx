@@ -4,16 +4,18 @@ import React from 'react';
 import VehiclePage from './container';
 import { useGetVehicle } from '@/app/hooks/useVehicle';
 
-
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(),
 }));
 
-
 jest.mock('@/app/hooks/useVehicle', () => ({
-  useGetVehicle: jest.fn(),
+  useGetVehicle: jest.fn(() => ({
+    vehicle: null,
+    isLoading: false,
+    isError: false,
+    error: null,
+  })),
 }));
-
 
 jest.mock('@/app/components/vehicle/item-card', () => ({
   ItemCard: ({ ItemObj }: { ItemObj: any }) => (
@@ -22,7 +24,6 @@ jest.mock('@/app/components/vehicle/item-card', () => ({
     </div>
   ),
 }));
-
 
 jest.mock('@/app/components/common/Button/Custom-BT', () => ({
   CustomBT: ({ title, disabled }: { title: string; disabled?: boolean }) => (

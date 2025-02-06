@@ -3,6 +3,8 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { ItemCard } from './item-card';
+import { useDeleteVehicle } from '@/app/hooks/useDeleteVehicle';
+
 
 interface DeleteModalProps {
   isOpen: boolean;
@@ -11,35 +13,44 @@ interface DeleteModalProps {
   DeleteHandler: (onClose: () => void) => void;
 }
 
+const DeleteModal = (props: DeleteModalProps) => (
+  <div data-testid="delete-modal" className={props.isOpen ? 'visible' : 'hidden'}>
+    <p>{props.Title}</p>
+    <button onClick={props.onOpenChange}>Close</button>
+    <button onClick={() => props.DeleteHandler(() => null)}>Delete</button>
+  </div>
+);
+DeleteModal.displayName = 'DeleteModal'; 
+
 jest.mock('next/navigation', () => ({
   useRouter: jest.fn(),
 }));
 
-jest.mock('../common/modal/delete-modal', () => {
-  return (props: DeleteModalProps) => (
-    <div data-testid="delete-modal" className={props.isOpen ? 'visible' : 'hidden'}>
-      <p>{props.Title}</p>
-      <button onClick={props.onOpenChange}>Close</button>
-      <button onClick={() => props.DeleteHandler(() => null)}>Delete</button>
-    </div>
-  );
-});
+jest.mock('../common/modal/delete-modal', () => DeleteModal);
+
 
 jest.mock('@/app/hooks/useDeleteVehicle', () => ({
   useDeleteVehicle: jest.fn(() => ({
     mutate: jest.fn(),
+    mutateAsync: jest.fn(), 
     isPending: false,
+    data: undefined, 
+    error: null, 
   })),
 }));
 
-jest.mock('@nextui-org/react', () => ({
-  useDisclosure: jest.fn(() => ({
+jest.mock('@nextui-org/react', () => {
+  const useDisclosure = jest.fn().mockReturnValue({
     isOpen: false,
     onOpen: jest.fn(),
     onClose: jest.fn(),
     onOpenChange: jest.fn(),
-  })),
-}));
+  });
+
+  return {
+    useDisclosure: Object.assign(useDisclosure, { displayName: 'useDisclosure' }),
+  };
+});
 
 describe('ItemCard Component', () => {
   const mockItemObj = {
@@ -57,11 +68,34 @@ describe('ItemCard Component', () => {
     jest.clearAllMocks();
   });
 
-  it('renders the card with correct details', () => {
-    render(<ItemCard ItemObj={mockItemObj} />);
+  it('calls the delete handler when "Delete" is confirmed', async () => {
+    const mockMutate = jest.fn();
+    const mockMutateAsync = jest.fn(); 
 
-    expect(screen.getByText('Toyota Camry')).toBeInTheDocument();
-    expect(screen.getByText('Type: Sedan')).toBeInTheDocument();
-    expect(screen.getByText('Active')).toBeInTheDocument();
+    
+    jest.mocked(useDeleteVehicle).mockReturnValue({
+      mutate: mockMutate,
+      mutateAsync: mockMutateAsync, 
+      isPending: false,
+      data: undefined,
+      error: null,
+    });
+
+    render(<ItemCard ItemObj={mockItemObj} />);
+    const moreIcon = screen.getByRole('button', { name: /more/i });
+    fireEvent.click(moreIcon);
+
+    const deleteButton = screen.getByText('Delete');
+    fireEvent.click(deleteButton);
+
+    const confirmDeleteButton = screen.getByText('Delete');
+    fireEvent.click(confirmDeleteButton);
+
+    await waitFor(() => {
+      expect(mockMutate).toHaveBeenCalledWith(
+        { VehicleId: '1' },
+        expect.objectContaining({ onSuccess: expect.any(Function) })
+      );
+    });
   });
 });
