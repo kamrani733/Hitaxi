@@ -1,5 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
-import { setItem } from '../../utils/storage.service';
+import { removeItem, setItem } from '../../utils/storage.service';
 import { ApiRoutes } from '../api-routs';
 
 async function Login({ email, password }: { email: string; password: string }) {
@@ -8,15 +8,11 @@ async function Login({ email, password }: { email: string; password: string }) {
     Password: password,
     IsDriver: false,
   });
-
-  const isDriver = response.data.user.isDriver;
-    setItem('token', response.data.token);  
-    
-     if (isDriver) {
-      setItem('isDriver', isDriver);  
-      setItem('driverId', response.data.user.id); 
-    }
-
+  if (response.data && response.data.token) {
+    let isDviver = response.data.user.isDriver;
+    setItem('token', response.data.token); // Save token
+    isDviver ? setItem('isDriver', isDviver) : removeItem('isDriver'); // Save isDriver
+  }
   return response.data;
 }
 
