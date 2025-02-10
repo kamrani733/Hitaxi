@@ -40,8 +40,8 @@ export default function TripMap() {
 
   const [pickupLocation, setPickupLocation] = useState<any>(null);
   const [dropoffLocation, setDropoffLocation] = useState<any>(null);
-
   const { DriverProfile: driverProfile } = useGetDriverProfile(CurrentTrip?.data.driverId);
+  const { DriverLocation } = useGetDriverLocation(CurrentTrip?.data.id);
 
   useEffect(() => {
     const currentStep = getItem('TaxiBookingStep');
