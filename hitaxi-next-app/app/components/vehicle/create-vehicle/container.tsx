@@ -1,4 +1,3 @@
-// VehicleForm.tsx
 'use client';
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,8 +16,18 @@ const VehicleForm = () => {
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
   const [driverId, setDriverId] = useState(getItem('driverId') || '');
   const [buttonTitle, setButtonTitle] = useState('');
-  const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle();
-  const { mutate: editVehicle, isPending: isEditing } = useEditVehicle();
+  const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle({
+    onSuccess: () => {
+      toast.success('Vehicle created successfully');
+      router.push('/profile/vehicle');
+    }
+  });
+  const { mutate: editVehicle, isPending: isEditing } = useEditVehicle({
+    onSuccess: () => {
+      toast.success('Vehicle edited successfully');
+      router.push('/profile/vehicle');
+    }
+  });
 
   useEffect(() => {
     const plateNumFromQuery = searchParams.get('plateNum');
@@ -43,18 +52,10 @@ const VehicleForm = () => {
 
     const vehicleData = { plateNum, model, vehicleType, driverId };
 
-    try {
-      if (searchParams.get('plateNum')) {
-        editVehicle(vehicleData);
-        console.log('Vehicle edited successfully');
-      } else {
-        createVehicle(vehicleData);
-        console.log('Vehicle created successfully');
-      }
-    } catch (error) {
-      console.error('Failed to process vehicle:', error);
-    } finally {
-      router.push('/profile/vehicle');
+    if (searchParams.get('plateNum')) {
+      editVehicle(vehicleData);
+    } else {
+      createVehicle(vehicleData);
     }
   };
 
