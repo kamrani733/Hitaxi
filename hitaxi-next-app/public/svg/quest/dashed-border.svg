@@ -5,7 +5,7 @@
             x2="0.499999"
             y2="15.5"
             stroke="#9E9E9E"
-            stroke-linecap="round"
+            strokeLinecap="round"
             stroke-dasharray="6 6"
           />
         </svg>
