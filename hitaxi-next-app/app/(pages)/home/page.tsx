@@ -14,6 +14,7 @@ import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjus
 import RouteModal from '@/app/components/modals/route-modal';
 import { useSearchParams } from 'next/navigation';
 import DriverNotFound from '@/app/components/searching-driver/driver-not-found';
+import CheckStepScript from '@/app/components/common/check-step-script';
 
 const SearchParamsHandler: React.FC<{
   onParamDetected: (param: string | null) => void;
@@ -148,7 +149,9 @@ const Home: React.FC = () => {
   };
 
   return (
-    <>
+    <div className="dark:bg-dark3">
+      <CheckStepScript />
+
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
@@ -215,7 +218,7 @@ const Home: React.FC = () => {
       </Suspense>
 
       <SideNav />
-    </>
+    </div>
   );
 };
 
