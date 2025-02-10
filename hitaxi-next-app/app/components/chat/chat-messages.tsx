@@ -1,15 +1,15 @@
 import React, { FC } from 'react';
 
-interface ChatMessagesProps {
-  messages: Message[];
-  messagesEndRef: React.RefObject<HTMLDivElement>;
-}
-
 interface Message {
   type: 'incoming' | 'outgoing';
   content: string;
   time: string;
   isRead?: boolean;
+}
+
+interface ChatMessagesProps {
+  messages: Message[];
+  messagesEndRef: React.RefObject<HTMLDivElement>;
 }
 
 const ChatMessages: FC<ChatMessagesProps> = ({ messages, messagesEndRef }) => (
@@ -27,12 +27,13 @@ const ChatMessages: FC<ChatMessagesProps> = ({ messages, messagesEndRef }) => (
       >
         {message.content}
         <span className="absolute bottom-1 right-2 text-xs text-gray-400">{message.time}</span>
-        {message.type === 'outgoing' && (
-          <span className="absolute bottom-1 left-2 text-xs text-green-400">{message.isRead ? '✓✓' : '✓'}</span>
+        {message.type === 'outgoing' && message.isRead && (
+          <span className="absolute bottom-1 left-2 text-xs text-green-400">✓</span>
         )}
       </div>
     ))}
     <div ref={messagesEndRef} />
   </div>
 );
+
 export default ChatMessages;

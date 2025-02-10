@@ -2,8 +2,8 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
-import UserChat from './UserChat';
-import CustomerServiceChat from './CustomerServiceChat';
+import UserChat from './user-chat';
+import CustomerServiceChat from './customer-service-chat';
 
 const ChatContainer = () => {
   const { User, isLoading: isUserLoading } = useGetUser();
