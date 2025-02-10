@@ -19,12 +19,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 
-
-
-
 public class Program
 {
-     private static void RegisterApplicationServices(IServiceCollection services)
+    private static void RegisterApplicationServices(IServiceCollection services)
     {
         // Register JwtTokenService here
         services.AddScoped<JwtTokenService>();
@@ -62,7 +59,7 @@ public class Program
 
         services.AddScoped<ITripService, TripService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ITripRepository, TripRepository>(); // Register IUserService and its implementation UserService
-        
+
         services.AddScoped<ICarService, CarService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ICarRepository, CarRepository>(); // Register IUserService and its implementation UserService
         services.AddScoped<CarValidator>();
@@ -78,8 +75,8 @@ public class Program
         services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
         services.AddScoped<ReviewValidator>();
         services.AddScoped<WebPushService>();
-
     }
+
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
         // Load Settings
@@ -90,11 +87,10 @@ public class Program
             options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 40)))
         );
 
-
         // Configure Authentication
         ConfigureAuthentication(services, configuration);
         // Register Application Services
-        
+
         RegisterApplicationServices(services);
         // Add CORS Service
 
@@ -355,7 +351,7 @@ public class Program
         ConfigureMiddlewares(app);
 
         app.MapControllers();
-        app.MapHub<ChatHub>("/chatHub"); // Map your SignalR Hub endpoint
+        app.MapHub<ChatHub>("api/chatHub"); // Map your SignalR Hub endpoint
         app.Run();
     }
 }
