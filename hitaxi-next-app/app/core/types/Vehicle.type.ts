@@ -27,8 +27,6 @@ export type Vehicle = {
     plateNum: string;
     model: string;
     vehicleType: VehicleType;
-    driverId: string;
-    vehicleId:string;
   };
   export type VehicleDelete = {
     VehicleId: any;
