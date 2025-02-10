@@ -1,14 +1,17 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
+import { getItem, setItem } from '@/app/core/utils/storage.service';
 import { useAssignCar } from '@/app/hooks/useAssignCar';
 import { useAssignPromo } from '@/app/hooks/useAssignPromo';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
 import useGetTripById from '@/app/hooks/useGetTripById';
+import { SetAllInformations, SetTripObj } from '@/app/lib/features/TripSlice';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 
 type PropsType = {
@@ -17,6 +20,7 @@ type PropsType = {
 
 export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const router = useRouter();
+  const dispatch = useDispatch();
   const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
@@ -58,13 +62,13 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   };
 
   useEffect(() => {
-    AssignPromosOperation();
-    AssignCarOperation();
-
-    // checking are we in Booking flow or not
-    if (TripInformations.PendingTripResponseObj.id == undefined) {
-      toast.error('Please First Start your trip');
-      router.push('/home');
+    const currentStep = getItem('TaxiBookingStep');
+    if (currentStep.step === 'search-driver') {
+      dispatch(SetAllInformations(currentStep.information));
+      setIsWaitingForDriver(true);
+    } else {
+      AssignPromosOperation();
+      AssignCarOperation();
     }
   }, []);
 
@@ -81,6 +85,8 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
         },
         tripId: TripInformations.PendingTripResponseObj.id,
       });
+
+      setItem('TaxiBookingStep', { step: 'search-driver', information: TripInformations });
       setIsWaitingForDriver(true);
     }
   }, [isCarSuccess]);
@@ -114,6 +120,7 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   }, [CurrentTrip]);
 
   const AcceptedTripHandler = () => {
+    setItem('TaxiBookingStep', { step: 'trip', information: TripInformations });
     router.push('/trip');
     toast.success('your trip accepted');
   };
