@@ -9,15 +9,26 @@ export const useInviteFreindsHandler = () => {
       return;
     }
 
+    // // ✅ Telegram bot invite link
+    // const inviteText = encodeURIComponent('🚀 Join this amazing app!');
+    // const inviteLink = `https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=invite`;
+
+    // // ✅ Open Telegram share UI
+    // if (typeof webApp.openLink === 'function') {
+    //   webApp.openLink(`${inviteLink}&text=${inviteText}`);
+    // } else {
+    //   toast.error('Your Telegram browser does not support inviting friends.');
+    // }
+
     // ✅ Create a shareable invite link for your bot
-    const inviteText = encodeURIComponent('🚀 Join this amazing HiTaxi App! Click below to get started:');
+    const inviteText = encodeURIComponent('🚀 Join this amazing app! Click below to get started:');
     const inviteLink = encodeURIComponent(`https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=invite`);
 
     // ✅ Telegram share URL
     const shareUrl = `tg://msg_url?text=${inviteText}&url=${inviteLink}`;
 
     if (typeof webApp.openTelegramLink === 'function') {
-      webApp.openLink(inviteLink);
+      webApp.openTelegramLink(shareUrl);
     } else {
       toast.error('Your Telegram browser does not support inviting friends.');
     }
