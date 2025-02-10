@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { sendMessage } from '../core/services/api/chat';
+import { sendMessage } from '../core/services/api/start-conversation';
 import { Message } from '../core/types/message.type';
 
 export function useSendMessage() {
@@ -15,9 +15,7 @@ export function useSendMessage() {
     },
   });
 
-  isPending
-    ? toast.loading('Starting Conversation ...', { id: 'LoadingToast' })
-    : toast.dismiss('LoadingToast');
+  isPending ? toast.loading('Starting Conversation ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate, isPending };
 }
