@@ -7,6 +7,8 @@ import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
 import { useEditVehicle } from '@/app/hooks/useEditVehicle';
 import { getItem } from '@/app/core/utils/storage.service';
 import { VehicleType } from '@/app/core/types/Vehicle.type';  
+import toast from 'react-hot-toast';
+
 const VehicleForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,7 +37,7 @@ const VehicleForm = () => {
 
   const handleSubmit = async () => {
     if (!plateNum || !model || !driverId) {
-      alert('Please fill in all fields.');
+      toast.error(`Please fill in all fields.`);
       return;
     }
 
