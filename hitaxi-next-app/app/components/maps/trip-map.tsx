@@ -41,12 +41,10 @@ export default function TripMap() {
   );
   const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false); // New state variable
 
-  const [pickupLocation, setPickupLocation] = useState(TripInformations.pickupAddress);
-  const [dropoffLocation, setDropoffLocation] = useState(TripInformations.dropoffAddress);
+  const [pickupLocation, setPickupLocation] = useState<any>(null);
+  const [dropoffLocation, setDropoffLocation] = useState<any>(null);
 
-  const { DriverProfile: driverProfile, isLoading: isFetchingDriverProfile } = useGetDriverProfile(
-    CurrentTrip?.data.driverId
-  );
+  const { DriverProfile: driverProfile } = useGetDriverProfile(CurrentTrip?.data.driverId);
 
   useEffect(() => {
     const currentStep = getItem('TaxiBookingStep');
@@ -65,6 +63,7 @@ export default function TripMap() {
           queryClient.invalidateQueries({ queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj.id] });
         }
       }, 30000);
+
       return () => clearInterval(interval);
     }
   }, [TripInformations.PendingTripResponseObj]);
@@ -78,12 +77,35 @@ export default function TripMap() {
   useEffect(() => {
     if (CurrentTrip?.data.status === 3) {
       // For phase one :
-      console.log('Driver Is Coming:');
-      console.log('Your Location :', TripInformations.pickupAddress);
-      console.log('Driver Location :', DriverLocation?.data);
+      // console.log('Driver Is Coming:');
+      // console.log('Your Location :', {
+      //   lat: TripInformations.pickupAddress.lat,
+      //   lng: TripInformations.pickupAddress.lng,
+      // });
+      // console.log('Driver Location :', {
+      //   lat: Number(DriverLocation?.data.lat),
+      //   lng: Number(DriverLocation?.data.lng),
+      // });
+
+      setDropoffLocation({
+        lat: TripInformations.pickupAddress.lat,
+        lng: TripInformations.pickupAddress.lng,
+      });
+      setPickupLocation({
+        lat: Number(DriverLocation?.data.lat),
+        lng: Number(DriverLocation?.data.lng),
+      });
     } else if (CurrentTrip?.data.status === 4) {
       setIsWaitingForDriverToStart(false);
       setCurrentModal('trip'); // Show trip modal
+      setDropoffLocation({
+        lat: Number(DriverLocation?.data.lat),
+        lng: Number(DriverLocation?.data.lng),
+      });
+      setPickupLocation({
+        lat: TripInformations.dropoffAddress.lat,
+        lng: TripInformations.dropoffAddress.lng,
+      });
     } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
       setCurrentModal('arrived');
       setHasShownArrivedModal(true);
@@ -110,7 +132,7 @@ export default function TripMap() {
 
   const handleMoodSubmit = (mood: number) => {
     setSelectedMood(mood);
-    setCurrentModal('rate'); // Transition to rate modal
+    setCurrentModal('rate');
   };
 
   useEffect(() => {
@@ -174,53 +196,58 @@ export default function TripMap() {
       );
     };
 
-    if (isMapInitialized) {
-      setRoute();
-    }
+    /* if (isMapInitialized) { */
+    setRoute();
+    // }
   }, [googleMapsService, pickupLocation, dropoffLocation, isMapInitialized, setRouteMarker]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
-      <div ref={mapContainerRef} className="w-full h-full" />
-      {currentModal === 'arriving' && driverProfile && (
-        <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
+      {dropoffLocation && pickupLocation ? (
+        <div ref={mapContainerRef} className="w-full h-full">
+          {currentModal === 'arriving' && driverProfile && (
+            <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
+          )}
+          {currentModal === 'trip' && driverProfile && CurrentTrip && (
+            <TripToDestinationModal
+              Driver={driverProfile}
+              FromAddress={pickupLocation}
+              ToAddress={dropoffLocation}
+              DistanceInKm={CurrentTrip.data.distance}
+            />
+          )}
+          {currentModal === 'arrived' && (
+            <ArrivedTripModal
+              isOpen={true}
+              onCloseModal={() => setCurrentModal('mood')} // Transition to mood modal when "OK" is clicked
+            />
+          )}
+          {currentModal === 'mood' && (
+            <YourMoodModal
+              Driver={driverProfile}
+              openModal={true}
+              setOpenModal={(isOpen) => {
+                if (!isOpen) closeModal();
+              }}
+              onSubmit={handleMoodSubmit} // Pass the selected mood to the parent
+            />
+          )}
+          {currentModal === 'rate' && (
+            <RateDriverModal
+              Driver={driverProfile}
+              mood={selectedMood!} // Pass the selected mood
+              onSubmit={() => setCurrentModal('tip')} // Transition to tip modal
+              openModal={true}
+              setOpenModal={(isOpen) => {
+                if (!isOpen) closeModal();
+              }}
+            />
+          )}
+          {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
+        </div>
+      ) : (
+        <div className="w-fit m-auto mt-10">Loading...</div>
       )}
-      {currentModal === 'trip' && driverProfile && CurrentTrip && (
-        <TripToDestinationModal
-          Driver={driverProfile}
-          FromAddress={pickupLocation}
-          ToAddress={dropoffLocation}
-          DistanceInKm={CurrentTrip.data.distance}
-        />
-      )}
-      {currentModal === 'arrived' && (
-        <ArrivedTripModal
-          isOpen={true}
-          onCloseModal={() => setCurrentModal('mood')} // Transition to mood modal when "OK" is clicked
-        />
-      )}
-      {currentModal === 'mood' && (
-        <YourMoodModal
-          Driver={driverProfile}
-          openModal={true}
-          setOpenModal={(isOpen) => {
-            if (!isOpen) closeModal();
-          }}
-          onSubmit={handleMoodSubmit} // Pass the selected mood to the parent
-        />
-      )}
-      {currentModal === 'rate' && (
-        <RateDriverModal
-          Driver={driverProfile}
-          mood={selectedMood!} // Pass the selected mood
-          onSubmit={() => setCurrentModal('tip')} // Transition to tip modal
-          openModal={true}
-          setOpenModal={(isOpen) => {
-            if (!isOpen) closeModal();
-          }}
-        />
-      )}{' '}
-      {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
     </div>
   );
 }
