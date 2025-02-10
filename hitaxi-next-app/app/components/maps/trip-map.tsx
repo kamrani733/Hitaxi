@@ -32,9 +32,6 @@ export default function TripMap() {
   const { Trip: CurrentTrip } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
-  const { DriverLocation } = useGetDriverLocation(
-    TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
-  );
   const [isWaitingForDriverToStart, setIsWaitingForDriverToStart] = useState(false);
   const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>(
     'arriving'
@@ -43,8 +40,8 @@ export default function TripMap() {
 
   const [pickupLocation, setPickupLocation] = useState<any>(null);
   const [dropoffLocation, setDropoffLocation] = useState<any>(null);
-
   const { DriverProfile: driverProfile } = useGetDriverProfile(CurrentTrip?.data.driverId);
+  const { DriverLocation } = useGetDriverLocation(CurrentTrip?.data.id);
 
   useEffect(() => {
     const currentStep = getItem('TaxiBookingStep');
@@ -126,6 +123,16 @@ export default function TripMap() {
       setHasShownArrivedModal(false); // Reset the state variable
     }
   };
+
+  useEffect(() => {
+    if (CurrentTrip?.data.status === 4) {
+      setIsWaitingForDriverToStart(false);
+      setCurrentModal('trip'); // Show trip modal
+    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
+      setCurrentModal('arrived');
+      setHasShownArrivedModal(true);
+    }
+  }, [CurrentTrip, hasShownArrivedModal]);
 
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
