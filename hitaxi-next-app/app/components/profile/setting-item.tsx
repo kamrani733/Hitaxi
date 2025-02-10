@@ -23,11 +23,11 @@ type OptionObjType = {
   type?: string;
   hideArrowIcon?: boolean;
 };
-declare global {
-  interface Window {
-    Telegram: any;
-  }
-}
+// declare global {
+//   interface Window {
+//     Telegram: any;
+//   }
+// }
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
