@@ -115,7 +115,7 @@ namespace HitaxiApi.Controllers
 
                 if (conversations == null || !conversations.Any())
                 {
-                    return NotFound(new { error = "No conversations found for the user." });
+                    return Ok(new List<AllConversationsResponse>());
                 }
 
                 var response = conversations.Select(AllConversationsResponse.MapToDto).ToList();
