@@ -9,12 +9,30 @@ export const useInviteFreindsHandler = () => {
       return;
     }
 
-    const inviteLink = `https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=invite`;
+    const inviteText = encodeURIComponent(
+      `Join me on this amazing bot! 🚀 Click here: https://t.me/${process.env.NEXT_PUBLIC_TELEGRAM_BOT_NAME}?start=invite`
+    );
 
-    if (typeof webApp.openTelegramLink === 'function') {
-      webApp.openTelegramLink(inviteLink);
+    const inviteLink = `tg://msg_url?url=${inviteText}`;
+
+    if (typeof webApp.showPopup === 'function') {
+      webApp.showPopup({
+        title: 'Invite Friends',
+        message: 'Select friends to invite to this bot!',
+        buttons: [
+          {
+            text: 'Invite Friends',
+            type: 'default',
+          },
+        ],
+      });
+
+      // Open the Telegram contact selector after the popup
+      setTimeout(() => {
+        window.location.href = inviteLink;
+      }, 500); // Delay slightly after popup
     } else {
-      toast.error('Your Telegram browser does not support inviting friends.');
+      toast.error('Popup feature not supported.');
     }
   };
 
