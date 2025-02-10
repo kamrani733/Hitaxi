@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-
 import CloseIcon from '@/public/svg/searching/close.svg';
 import { useRouter } from 'next/navigation';
 import Draggable, { DraggableData, DraggableEvent } from 'react-draggable';
