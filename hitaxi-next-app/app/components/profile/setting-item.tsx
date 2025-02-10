@@ -7,7 +7,6 @@ import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/hooks/useUser';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
-import toast from 'react-hot-toast';
 import { useInviteFreindsHandler } from '@/app/hooks/useInviteFriendsHandler';
 
 // import { useTranslations } from 'next-intl';

@@ -43,4 +43,5 @@ export interface IWebApp {
   showPopup?: (params: { title: string; message: string; buttons: { text: string; type: string }[] }) => void;
   showAlert?: (message: string) => void;
   openTelegramLink: (url: string) => void;
+  openLink: (url: string) => void;
 }
