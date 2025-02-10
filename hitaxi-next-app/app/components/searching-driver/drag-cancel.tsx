@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useRef, useState } from 'react';
 import CloseIcon from '@/public/svg/searching/close.svg';
 import { useRouter } from 'next/navigation';
@@ -20,7 +19,7 @@ const DragCancel: React.FC = () => {
 
   const handleDragEnd = (e: DraggableEvent, data: DraggableData) => {
     setIsDragging(false);
-    if (data.x == 140) {
+    if (data.x >= 120) {
       onCancel();
     }
   };
@@ -37,7 +36,7 @@ const DragCancel: React.FC = () => {
       >
         <div
           ref={nodeRef}
-          className={`w-16 h-16 bg-primary200  text-black flex items-center z-50 justify-center rounded-full shadow-md cursor-pointer absolute top-3 left-4 ${
+          className={`w-16 h-16 bg-primary200 text-black flex items-center z-50 justify-center rounded-full shadow-md cursor-pointer absolute top-3 left-4 ${
             isDragging ? 'opacity-100' : 'opacity-100'
           }`}
         >
@@ -46,7 +45,7 @@ const DragCancel: React.FC = () => {
       </Draggable>
 
       {isDragging ? (
-        <p className="absolute right-5 top-1 mb-5 text-white text-[20px] animate-blink">{'>>>>>>>>>'}</p>
+        <p className="absolute right-5 top-1 mb-5 text-white text-[20px] animate-blink">{'> > > > > > >'}</p>
       ) : (
         <p className="absolute right-4 top-2 mb-5  text-white">Slide to Cancels</p>
       )}
