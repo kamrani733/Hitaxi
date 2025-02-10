@@ -3,16 +3,8 @@ import { ApiRoutes } from '../api-routs';
 import { getItem } from '../../utils/storage.service';
 
 async function GetVehicle() {
-  if (getItem('token')) {
-    try {
-      const response = await http.get(ApiRoutes.getVehicle);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  } else {
-    console.log("user is not authenticated");
-  }
+  const response = await http.get(ApiRoutes.getVehicle);
+  return response.data;
 }
 
 export { GetVehicle };
