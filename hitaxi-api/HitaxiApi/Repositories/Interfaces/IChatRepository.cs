@@ -9,10 +9,12 @@ namespace HitaxiApi.Repositories
         Task<Conversation?> GetConversationByUsersAsync(string senderId, string receiverId);
         Task<List<Conversation>> GetConversationsByUserIdAsync(string userId);
         Task<Conversation> CreateConversationAsync(string senderId, string receiverId);
+        Task MarkMessagesAsRead(string conversationId, string userId);
         Task SaveMessageAsync(Message message);
         Task CloseConversationAsync(string conversationId);
         Task<User> GetUserAsync(string userId);
-
+        Task UpdateConversationAsync(Conversation conversation);
+        Task<List<Conversation>> GetPendingConversationsForUserAsync(string userId);
         Task DeleteConversationAsync(string conversationId);
         Task<List<Message>> GetMessagesByConversationId(string conversationId);
 

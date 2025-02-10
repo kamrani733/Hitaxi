@@ -23,5 +23,8 @@ namespace HitaxiApi.Models
 
         [ForeignKey(nameof(ConversationId))]
         public virtual Conversation Conversation { get; set; } = null!; // Link to Conversation
+
+        public bool IsDelivered { get; set; } // updated when delivered
+        public bool IsRead { get; set; } // updated when the other party reads it
     }
 }

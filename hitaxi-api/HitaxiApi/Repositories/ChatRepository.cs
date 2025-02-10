@@ -53,7 +53,7 @@ namespace HitaxiApi.Repositories
             {
                 Participant1Id = senderId,
                 Participant2Id = receiverId,
-                Status = ConversationStatus.Open,
+                Status = ConversationStatus.Pending, // <-- Set to Pending initially
                 Category = ConversationCategory.GeneralInquiry,
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
@@ -129,6 +129,15 @@ namespace HitaxiApi.Repositories
             return conversation.Messages.OrderBy(m => m.SentAt).ToList();
         }
 
+        public async Task UpdateConversationAsync(Conversation conversation)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            _context.Conversations.Update(conversation);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task DeleteConversationAsync(string conversationId)
         {
             var conversation = await GetConversationOrThrowAsync(conversationId);
@@ -166,7 +175,7 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Conversations set cannot be null.");
 
             var conversations = await _context
-                .Conversations!.Where(c =>
+                .Conversations.Where(c =>
                     (c.Participant1Id == senderId && c.Participant2Id == receiverId)
                     || (c.Participant1Id == receiverId && c.Participant2Id == senderId)
                 )
@@ -183,6 +192,45 @@ namespace HitaxiApi.Repositories
             }
 
             await _context.SaveChangesAsync();
+        }
+
+        public async Task MarkMessagesAsRead(string conversationId, string userId)
+        {
+            if (_context.Messages == null)
+                throw new InvalidOperationException("Messages set cannot be null.");
+
+            var messages = await _context
+                .Messages.Where(m =>
+                    m.ConversationId == conversationId && m.SenderId != userId && !m.IsRead
+                )
+                .ToListAsync();
+            Console.WriteLine($"messages: {messages}, userId: {userId}");
+
+            foreach (var message in messages)
+            {
+                message.IsRead = true;
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Conversation>> GetPendingConversationsForUserAsync(string userId)
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            var conversations = await _context
+                .Conversations.Where(m =>
+                    m.Status == ConversationStatus.Pending
+                    && (m.Participant2Id == userId || m.Participant1Id == userId)
+                )
+                .Include(c => c.Participant1)
+                .Include(c => c.Participant2)
+                .Include(c => c.Messages) // If needed
+                .ToListAsync();
+            if (conversations == null)
+                return new List<Conversation>();
+            return conversations;
         }
     }
 }
