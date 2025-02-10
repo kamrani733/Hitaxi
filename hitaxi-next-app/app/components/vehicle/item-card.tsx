@@ -135,7 +135,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
             </div>
             <div
               onClick={handleEdit}
-              className="flex text-md h-10 mb-2 dark:text-dark1 w-full items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
+              className="flex mx-5 my-5 mt-10 text-md h-10 mb-2 dark:text-dark1  items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
             >
               Edit
             </div>
