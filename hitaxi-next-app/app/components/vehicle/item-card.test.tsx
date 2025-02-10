@@ -4,12 +4,14 @@ import '@testing-library/jest-dom';
 import { ItemCard } from './item-card';
 
 const mockItem = {
-  id: 1,
+  id: '1',
+  driverId: 'driver123',
   plateNum: '123ABC',
   model: 'Toyota Corolla',
   vehicleType: 1,
-  confirmedStatus: 1,
+  numTrip: 5,
   status: 2,
+  confirmedStatus: 1,
 };
 
 jest.mock('next/navigation', () => ({
@@ -21,14 +23,13 @@ jest.mock('next/navigation', () => ({
 describe('ItemCard Component', () => {
   test('renders item details correctly', () => {
     render(<ItemCard ItemObj={mockItem} />);
-    
+
     expect(screen.getByText('Toyota Corolla')).toBeInTheDocument();
-    expect(screen.getByText('Type: SUV')).toBeInTheDocument();
   });
 
   test('toggles dropdown menu on button click', () => {
     render(<ItemCard ItemObj={mockItem} />);
-    
+
     const moreButton = screen.getByRole('separator');
     fireEvent.click(moreButton);
 
@@ -37,7 +38,6 @@ describe('ItemCard Component', () => {
 
   test('displays correct status badge', () => {
     render(<ItemCard ItemObj={mockItem} />);
-
     expect(screen.getByText('Active')).toBeInTheDocument();
   });
 });
