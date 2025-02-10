@@ -12,11 +12,7 @@ export interface ITelegramContext {
 
 export const TelegramContext = createContext<ITelegramContext>({});
 
-export const TelegramProvider = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+export const TelegramProvider = ({ children }: { children: React.ReactNode }) => {
   const [webApp, setWebApp] = useState<IWebApp | null>(null);
 
   useEffect(() => {
@@ -39,10 +35,7 @@ export const TelegramProvider = ({
 
   return (
     <TelegramContext.Provider value={value}>
-      <Script
-        src="https://telegram.org/js/telegram-web-app.js"
-        strategy="beforeInteractive"
-      />
+      <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       {children}
     </TelegramContext.Provider>
   );

@@ -8,7 +8,7 @@ import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/hooks/useUser';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
 import toast from 'react-hot-toast';
-import { InviteFreindsHandler } from '@/app/core/utils/InviteFriendsHandler';
+import { useInviteFreindsHandler } from '@/app/hooks/useInviteFriendsHandler';
 // import { useTranslations } from 'next-intl';
 
 interface propTypes {
@@ -33,6 +33,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
+  const { InviteHandler } = useInviteFreindsHandler();
 
   // const t = useTranslations('profilePage');
 
@@ -81,7 +82,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
-      onClick={OptionObj.type === 'invite' ? InviteFreindsHandler : onClick == null ? () => {} : onClick}
+      onClick={OptionObj.type === 'invite' ? InviteHandler : onClick == null ? () => {} : onClick}
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
