@@ -5,7 +5,7 @@ import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
 import { useEditVehicle } from '@/app/hooks/useEditVehicle';
 import { getItem } from '@/app/core/utils/storage.service';
-import { VehicleType } from '@/app/core/types/Vehicle.type';  
+import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 
 const VehicleForm = () => {
@@ -14,29 +14,33 @@ const VehicleForm = () => {
   const [plateNum, setPlateNum] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
-  const [driverId, setDriverId] = useState(getItem('driverId') || '');
+  const [vehicleId, setVehicleId] = useState('');
   const [buttonTitle, setButtonTitle] = useState('');
+
   const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle({
     onSuccess: () => {
       toast.success('Vehicle created successfully');
       router.push('/profile/vehicle');
-    }
+    },
   });
+
   const { mutate: editVehicle, isPending: isEditing } = useEditVehicle({
     onSuccess: () => {
       toast.success('Vehicle edited successfully');
       router.push('/profile/vehicle');
-    }
+    },
   });
 
   useEffect(() => {
     const plateNumFromQuery = searchParams.get('plateNum');
     const modelFromQuery = searchParams.get('model');
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
+    const vehicleIdFromQuery = searchParams.get('vehicleId');
 
     if (plateNumFromQuery) {
       setPlateNum(plateNumFromQuery || '');
       setModel(modelFromQuery || '');
+      setVehicleId(vehicleIdFromQuery || '');
       setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
       setButtonTitle('Edit Vehicle');
     } else {
@@ -45,15 +49,15 @@ const VehicleForm = () => {
   }, [searchParams]);
 
   const handleSubmit = async () => {
-    if (!plateNum || !model || !driverId) {
+    if (!plateNum || !model) {
       toast.error(`Please fill in all fields.`);
       return;
     }
 
-    const vehicleData = { plateNum, model, vehicleType, driverId };
+    const vehicleData = { plateNum, model, vehicleType };
 
     if (searchParams.get('plateNum')) {
-      editVehicle(vehicleData);
+      editVehicle({ vehicleObj: vehicleData, vehicleId });
     } else {
       createVehicle(vehicleData);
     }
@@ -85,9 +89,7 @@ const VehicleForm = () => {
         <div>
           <select
             value={vehicleType}
-            onChange={(e) =>
-              setVehicleType(Number(e.target.value) as VehicleType)
-            }
+            onChange={(e) => setVehicleType(Number(e.target.value) as VehicleType)}
             className="w-full px-5 border-0 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
           >
             <option value={VehicleType.Sedan}>Sedan</option>

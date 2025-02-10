@@ -2,17 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { GetVehicle } from '../core/services/api/getVehicle-api';
 
 export function useGetVehicle() {
-  const { data, isLoading, isError, error, isSuccess } = useQuery({
+  const { data, isLoading, isError, error, isSuccess, refetch } = useQuery({
     queryKey: ['vehicle'],  
     queryFn: GetVehicle,
     staleTime: Infinity, 
   });
-
-  console.log(data, "data");  
-
   const vehicle = data || [];  
-
-  console.log(vehicle, "vehicle"); 
-
-  return { vehicle, isLoading, isError, error, isSuccess };
+  return { vehicle, isLoading, isError, error, isSuccess, refetch }; 
 }

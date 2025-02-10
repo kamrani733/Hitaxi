@@ -14,7 +14,7 @@ export default function AddNewVehiclePage() {
 
   return (
     <div>
-      <Navbar title="Add Vehicle" hasChildNode />
+      <Navbar title="Add Or Edit Vehicle" hasChildNode />
       <Container />
     </div>
   );

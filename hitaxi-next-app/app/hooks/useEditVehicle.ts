@@ -3,14 +3,17 @@ import { EditVehicle } from '../core/services/api/edit-vehicle';
 import { VehicleInput } from '../core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 
-export function useEditVehicle(p0: { onSuccess: () => void; }) {
+export function useEditVehicle({ onSuccess }: { onSuccess: () => void }) {
   const { mutate, isPending, data, error } = useMutation({
-    mutationFn: (vehicleObj: VehicleInput) => EditVehicle(vehicleObj),
+    mutationFn: ({ vehicleObj, vehicleId }: { vehicleObj: VehicleInput; vehicleId: string }) =>
+      EditVehicle(vehicleObj, vehicleId),
     onSuccess: () => {
-        toast.success('Address added successfully');   
-      },
+      toast.success('Vehicle updated successfully');
+      onSuccess();
+    },
     onError: (error) => {
-       console.error("Error creating vehicle:", error);
+      console.error('Error updating vehicle:', error);
+      toast.error('Failed to update vehicle');
     },
   });
 

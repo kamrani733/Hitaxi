@@ -55,7 +55,7 @@ export const ItemCard = ({
 
   const handleEdit = () => {
     router.push(
-      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}`
+      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
     );
   };
 

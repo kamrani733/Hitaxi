@@ -2,13 +2,17 @@ import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
 import { VehicleInput } from '../../types/Vehicle.type';
 
-async function EditVehicle(vehicleObj: VehicleInput) {
-  const response = await http.put(ApiRoutes.getVehicle, {
+async function EditVehicle(vehicleObj: VehicleInput, vehicleId: string) {
+  // Construct the URL with the vehicleId as a path parameter
+  const url = `${ApiRoutes.getVehicle}/${vehicleId}`;
+
+  // Send the PUT request with the updated URL and the vehicle data
+  const response = await http.put(url, {
     PlateNum: vehicleObj.plateNum,
-    Model: vehicleObj.model,
     VehicleType: vehicleObj.vehicleType,
-    DriverId: vehicleObj.driverId,
+    Model: vehicleObj.model,
   });
+
   return response;
 }
 

@@ -6,8 +6,12 @@ import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { ItemCard } from '@/app/components/vehicle/item-card';
 
 export default function VehiclePage() {
-  const { vehicle, isLoading, isError, error } = useGetVehicle();
+  const { vehicle, isLoading, isError, error, refetch } = useGetVehicle();  
   const [vehicleData, setVehicleData] = useState<any[]>([]);
+
+   useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   useEffect(() => {
     if (!isLoading && vehicle) {
