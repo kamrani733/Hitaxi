@@ -4,24 +4,13 @@ import DeleteModal from '../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/hooks/useDeleteVehicle';
 import { useRouter } from 'next/navigation';
-
-// Icons:
+import { ItemObjType } from '@/app/core/types/Vehicle.type';
+import { getStatusLabel, getCarType } from '@/app/core/constants/status';
 import MoreIcon from '@/public/svg/more-dot.svg';
 import CabIcon from '@/public/svg/vehicle/cab.svg';
 import Down from '@/public/svg/vehicle/down.svg';
 
-type ItemObjType = {
-  id: string;
-  driverId: string;
-  model: string;
-  plateNum: string;
-  vehicleType: number;
-  numTrip: number;
-  status: number;
-  confirmedStatus: number;
-};
-
-export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean })=> {
+export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -40,7 +29,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
       {
         onSuccess: () => {
           onClose();
-           onOpenChange();  
+          onOpenChange();
         },
       }
     );
@@ -63,32 +52,6 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
     router.push(
       `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}`
     );
-  };
-
-  const getStatusLabel = (status: number) => {
-    switch (status) {
-      case 0:
-        return 'Active';
-      case 1:
-        return 'Repair';
-      default:
-        return 'Inactive';
-    }
-  };
-
-  const getCarType = (status: number) => {
-    switch (status) {
-      case 0:
-        return 'Sedan';
-      case 1:
-        return 'SUV';
-      case 2:
-        return 'Truck';
-      case 3:
-        return 'Van';
-      default:
-        return 'Other';
-    }
   };
 
   return (

@@ -5,7 +5,16 @@ export type Vehicle = {
     vehicleType: VehicleType;
     driverId: string;
   };
-  
+  export type ItemObjType={
+    id: string;
+    driverId: string;
+    model: string;
+    plateNum: string;
+    vehicleType: number;
+    numTrip: number;
+    status: number;
+    confirmedStatus: number;
+  }
   export enum VehicleType {
     Sedan = 0,
     SUV = 1,
