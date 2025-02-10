@@ -1,4 +1,3 @@
-'use client';
 import { useDisclosure } from '@nextui-org/react';
 import DeleteModal from '../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
@@ -10,18 +9,23 @@ import MoreIcon from '@/public/svg/more-dot.svg';
 import CabIcon from '@/public/svg/vehicle/cab.svg';
 import Down from '@/public/svg/vehicle/down.svg';
 
-export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean }) => {
+export const ItemCard = ({
+  isBottom,
+  ItemObj,
+  setVehicleData,
+}: {
+  ItemObj: ItemObjType;
+  isBottom?: boolean;
+  setVehicleData: React.Dispatch<React.SetStateAction<any[]>>;
+}) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [showMoreRef, setShowMoreRef] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const router = useRouter();
+  const { mutate: deleteVehicle } = useDeleteVehicle();
 
-  const { mutate: deleteVehicle, isPending } = useDeleteVehicle();
-
-  const toggleDropdown = () => {
-    setIsDropOpen(!isDropOpen);
-  };
+  const toggleDropdown = () => setIsDropOpen((prev) => !prev);
 
   const DeleteHandler = (onClose: () => void) => {
     deleteVehicle(
@@ -30,6 +34,7 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
         onSuccess: () => {
           onClose();
           onOpenChange();
+          setVehicleData((prev) => prev.filter((vehicle) => vehicle.id !== ItemObj.id));
         },
       }
     );
@@ -87,47 +92,35 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
                   Active
                 </div>
               )}
-
-              <button
-                className="flex items-center justify-center hover:scale-105 transition-all"
-                onClick={toggleDropdown}
-              >
-                <span role="separator" className="text-[20px] mb-2">
-                  <MoreIcon className="dark:fill-white fill-dark rotate-90" />
-                </span>
+              <button className="flex items-center justify-center hover:scale-105 transition-all" onClick={toggleDropdown}>
+                <MoreIcon className="dark:fill-white fill-dark rotate-90" />
               </button>
             </div>
             {isDropOpen && (
               <div
                 className="origin-top-right z-50 absolute right-0 mt-2 w-fit text-center rounded-md shadow-lg dark:bg-dark1 bg-light0 ring-1 ring-dark ring-opacity-5 focus:outline-none"
-                role="menu"
-                aria-orientation="vertical"
-                aria-labelledby="menu-button"
                 ref={dropdownRef}
               >
                 {ItemObj.status === 2 && (
-                  <div role="none">
-                    <div
-                      onClick={() => {
-                        onOpen();
-                        toggleDropdown();
-                      }}
-                      className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
-                    >
-                      Delete
-                    </div>
+                  <div
+                    onClick={() => {
+                      onOpen();
+                      toggleDropdown();
+                    }}
+                    className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
+                  >
+                    Delete
                   </div>
                 )}
               </div>
             )}
           </div>
         </div>
-        {showMoreRef && (
-          <>
-            <div className="flex justify-between my-5">
+        {showMore && (
+          <div className="my-5">
+            <div className="flex justify-between">
               <div>
-                Status:
-                <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
+                Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
               </div>
               <div>
                 Plate: <span className="ml-1">{ItemObj.plateNum}</span>
@@ -135,14 +128,14 @@ export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom
             </div>
             <div
               onClick={handleEdit}
-              className="flex mx-5 my-5 mt-10 text-md h-10 mb-2 dark:text-dark1  items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
+              className="flex text-md mt-10 h-10 mb-2 dark:text-dark1  my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
             >
               Edit
             </div>
-          </>
+          </div>
         )}
-        <div onClick={() => setShowMoreRef(!showMoreRef)} className="flex items-center justify-center">
-          <Down className={`cursor-pointer mt-1 ${showMoreRef ? 'rotate-180' : ''}`} />
+        <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
+          <Down className={`cursor-pointer mt-1 ${showMore ? 'rotate-180' : ''}`} />
         </div>
       </div>
       {isBottom && <span className="w-full h-0 border-light0 dark:border-dark1 block rounded-full"></span>}

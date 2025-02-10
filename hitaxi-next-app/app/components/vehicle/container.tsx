@@ -1,6 +1,5 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Spinner } from '@nextui-org/react';
 import { useGetVehicle } from '@/app/hooks/useVehicle';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
@@ -9,6 +8,7 @@ import { ItemCard } from '@/app/components/vehicle/item-card';
 export default function VehiclePage() {
   const { vehicle, isLoading, isError, error } = useGetVehicle();
   const [vehicleData, setVehicleData] = useState<any[]>([]);
+
   useEffect(() => {
     if (!isLoading && vehicle) {
       setVehicleData([...vehicle]);
@@ -30,17 +30,9 @@ export default function VehiclePage() {
               vehicleData.map((item: any) => (
                 <ItemCard
                   key={item.id}
-                  ItemObj={{
-                    id: item.id,
-                    driverId: item.driverId,
-                    model: item.model,
-                    plateNum: item.plateNum,
-                    vehicleType: item.vehicleType,
-                    numTrip: item.numTrip,
-                    status: item.status,
-                    confirmedStatus: item.confirmedStatus,
-                  }}
+                  ItemObj={item}
                   isBottom
+                  setVehicleData={setVehicleData}
                 />
               ))
             ) : (
