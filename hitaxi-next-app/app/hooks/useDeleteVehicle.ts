@@ -14,6 +14,8 @@ export function useDeleteVehicle() {
       toast.error("Failed to delete vehicle. Please try again.");
     },
   });
-
+  isPending
+    ? toast.loading('Delete Vahicle ...', { id: 'LoadingToast' })
+    : toast.dismiss('LoadingToast');
   return { mutate, mutateAsync, isPending, data, error };
 }
