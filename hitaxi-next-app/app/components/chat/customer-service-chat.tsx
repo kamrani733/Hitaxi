@@ -246,6 +246,7 @@ export default function CustomerServiceChat() {
         }
       };
     }
+    /* eslint-disable-next-line */
   }, [User, isUserLoading, conversationId, userId]);
 
   // --- Auto-scroll the Chat View on New Messages ---

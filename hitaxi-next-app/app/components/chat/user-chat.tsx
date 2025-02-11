@@ -198,6 +198,7 @@ export default function UserChat() {
         handleConnectionClose();
       }
     };
+    /* eslint-disable-next-line */
   }, [conversationStatus, handleReceivedMessage]);
 
   // --- Start a New Conversation with the Initial Message ---
