@@ -114,6 +114,7 @@ export default function CustomerServiceChat() {
       const intervalId = setInterval(pollPending, 5000);
       return () => clearInterval(intervalId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, getPendingConversations, conversations, isChatClosed]);
 
   // --- Accept a Pending Conversation ---

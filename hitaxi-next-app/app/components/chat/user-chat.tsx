@@ -99,6 +99,7 @@ export default function UserChat() {
     // Refetch all conversations after closing
     invalidateConversations();
     console.log('WebSocket connection closed and state reset');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- Set Active or Pending Conversation Based on the Conversations List ---
