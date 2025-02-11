@@ -1,12 +1,9 @@
 import React from 'react';
-//icons
 import CarIcon from '@/public/svg/vehicle/car.svg';
 import PlateIcon from '@/public/svg/vehicle/plate.svg';
 import { VehicleType } from '@/app/core/types/Vehicle.type';
 
- 
-
- const getVehicleTypeName = (type: number | null): string => {
+const getVehicleTypeName = (type: number | null): string => {
   switch (type) {
     case VehicleType.Sedan:
       return 'Sedan';
@@ -19,7 +16,7 @@ import { VehicleType } from '@/app/core/types/Vehicle.type';
     case VehicleType.Other:
       return 'Other';
     default:
-      return '.................';
+      return '-----------------';
   }
 };
 
@@ -29,21 +26,21 @@ export default function HeroCard({
   Detail?: { carName: string | null; type: number | null; plate: string | null };
 }) {
   return (
-    <div className="w-full h-[170px] mt-5 mb-10 dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none">
-      <div className="flex flex-col gap-5">
-        <h1 className="text-[24px] my-2 font-bold text-dark11 text-center">
-          {Detail?.plate ? Detail.carName : '.................'}
+    <div className="w-full h-[260px] mt-5 mb-10 dark:bg-dark2 bg-light0 rounded-[16px] shadow-lg px-6 py-6 outline-none transition-transform hover:scale-105">
+      <div className="flex flex-col gap-6 h-full justify-center">
+        <h1 className="text-2xl font-bold text-dark11 text-center truncate">
+          {Detail?.plate ? Detail.carName : 'Car Name'}
         </h1>
-        <div className="text-[24px] text-dark11 flex justify-center gap-4">
-          <div className="flex   gap-2 items-center">
-            <CarIcon className="stroke-dark11 w-6 h-6" />
-            <span>
-              {Detail?.plate ? getVehicleTypeName(Detail.type) : '.................'}
-            </span>
+
+        <div className="text-lg text-dark11 flex flex-col sm:flex-row justify-center gap-6 sm:gap-10">
+          <div className="flex gap-2 items-center justify-center">
+            <CarIcon className="stroke-dark11 w-8 h-8" />
+            <span className="font-medium">{Detail?.plate ? getVehicleTypeName(Detail.type) : 'Plat Number'}</span>
           </div>
-          <div className="  flex gap-2 items-center">
-            <PlateIcon className="fill-dark11 w-6 h-6"  />
-            <span>{Detail?.plate ? Detail.plate : '.................'}</span>
+
+          <div className="flex gap-2 items-center justify-center">
+            <PlateIcon className="fill-dark11 w-8 h-8" />
+            <span className="font-medium">{Detail?.plate ? Detail.plate : 'Car type'}</span>
           </div>
         </div>
       </div>
