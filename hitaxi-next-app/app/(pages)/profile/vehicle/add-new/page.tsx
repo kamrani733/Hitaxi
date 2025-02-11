@@ -8,13 +8,11 @@ import React from 'react';
 
 export default function AddNewVehiclePage() {
   const searchParams = useSearchParams();
-  const plateNum = searchParams.get('plateNum') || '';
   const model = searchParams.get('model') || '';
-  const vehicleType = searchParams.get('vehicleType') || '0';  
 
   return (
     <div>
-      <Navbar title="Add Or Edit Vehicle" hasChildNode />
+      <Navbar title={model ? 'Edit Vehicle' : 'Add Vehicle'} hasChildNode />
       <Container />
     </div>
   );

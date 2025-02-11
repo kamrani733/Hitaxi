@@ -16,31 +16,33 @@ const getVehicleTypeName = (type: number | null): string => {
     case VehicleType.Other:
       return 'Other';
     default:
-      return '-----------------';
+      return 'Unknown';
   }
 };
 
 export default function HeroCard({
   Detail,
 }: {
-  Detail?: { carName: string | null; type: number | null; plate: string | null };
+  Detail: { carName: string; type: number; plate: string };
 }) {
   return (
     <div className="w-full h-[260px] mt-5 mb-10 dark:bg-dark2 bg-light0 rounded-[16px] shadow-lg px-6 py-6 outline-none transition-transform hover:scale-105">
       <div className="flex flex-col gap-6 h-full justify-center">
+        {/* Car Name */}
         <h1 className="text-2xl font-bold text-dark11 text-center truncate">
-          {Detail?.plate ? Detail.carName : 'Car Name'}
+          {Detail.carName || 'Car Name'}
         </h1>
 
+        {/* Vehicle Type and Plate Number */}
         <div className="text-lg text-dark11 flex flex-col sm:flex-row justify-center gap-6 sm:gap-10">
           <div className="flex w-3/6 gap-2 items-center justify-center">
             <CarIcon className="stroke-dark11 w-8 h-8" />
-            <span className="font-medium">{Detail?.plate ? getVehicleTypeName(Detail.type) : 'Plat Number'}</span>
+            <span className="font-medium">{getVehicleTypeName(Detail.type)}</span>
           </div>
 
           <div className="flex w-3/6 gap-2 items-center justify-center">
             <PlateIcon className="fill-dark11 w-8 h-8" />
-            <span className="font-medium">{Detail?.plate ? Detail.plate : 'Car type'}</span>
+            <span className="font-medium">{Detail.plate || 'Plate Number'}</span>
           </div>
         </div>
       </div>

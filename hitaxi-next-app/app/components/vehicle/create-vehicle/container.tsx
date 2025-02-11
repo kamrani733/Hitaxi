@@ -11,6 +11,7 @@ import HeroCard from '../hero-card';
 const VehicleForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const [plateNum, setPlateNum] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
@@ -37,15 +38,16 @@ const VehicleForm = () => {
     const modelFromQuery = searchParams.get('model');
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
-
+  
     if (plateNumFromQuery) {
-      setPlateNum(plateNumFromQuery || '');
+      setPlateNum(plateNumFromQuery);
       setModel(modelFromQuery || '');
       setVehicleId(vehicleIdFromQuery || '');
       setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
       setButtonTitle('Edit Vehicle');
     }
   }, [searchParams]);
+  
 
   const handleSubmit = async () => {
     if (!plateNum || !model) {
@@ -56,16 +58,17 @@ const VehicleForm = () => {
     setIsLoading(true);
     const vehicleData = { plateNum, model, vehicleType };
 
-    if (searchParams.get('plateNum')) {
+    if (vehicleId) {
       editVehicle({ vehicleObj: vehicleData, vehicleId });
     } else {
       createVehicle(vehicleData);
     }
   };
 
+
   return (
     <div className="mb-[48px] h-full flex justify-between flex-col">
-      <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} />
+        <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
 
       <div>
         <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="model" >
