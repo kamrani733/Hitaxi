@@ -49,8 +49,7 @@ namespace HitaxiApi.Services
         public async Task SendMessage(SendMessageRequest request)
         {
             var conversation = await _repository.GetConversationByUsersAsync(
-                request.SenderId,
-                request.ReceiverId
+                request.ConversationId
             );
             if (conversation == null)
                 throw new InvalidOperationException("Conversation not found.");
@@ -78,12 +77,9 @@ namespace HitaxiApi.Services
             await _repository.SaveMessageAsync(message);
         }
 
-        public async Task<Conversation?> GetConversationByUsersAsync(
-            string senderId,
-            string receiverId
-        )
+        public async Task<Conversation?> GetConversationByUsersAsync(string conversationId)
         {
-            return await _repository.GetConversationByUsersAsync(senderId, receiverId);
+            return await _repository.GetConversationByUsersAsync(conversationId);
         }
 
         public async Task<List<Conversation>> GetConversationsByUserIdAsync(string userId)
