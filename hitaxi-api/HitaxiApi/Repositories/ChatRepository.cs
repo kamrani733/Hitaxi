@@ -70,18 +70,12 @@ namespace HitaxiApi.Repositories
             return await GetConversationOrThrowAsync(conversationId);
         }
 
-        public async Task<Conversation?> GetConversationByUsersAsync(
-            string senderId,
-            string receiverId
-        )
+        public async Task<Conversation?> GetConversationByUsersAsync(string conversationId)
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
 
-            return await _context.Conversations.FirstOrDefaultAsync(c =>
-                (c.Participant1Id == receiverId && c.Participant2Id == senderId)
-                || (c.Participant1Id == senderId && c.Participant2Id == receiverId)
-            );
+            return await _context.Conversations.FirstOrDefaultAsync(c => c.Id == conversationId);
         }
 
         public async Task SaveMessageAsync(Message message)
@@ -184,7 +178,7 @@ namespace HitaxiApi.Repositories
 
             foreach (var conversation in conversations)
             {
-                if (conversation.CreatedAt.AddHours(12) < DateTime.UtcNow)
+                if (conversation.CreatedAt.AddHours(1) < DateTime.UtcNow)
                 {
                     conversation.Status = ConversationStatus.Closed;
                     _context.Conversations.Update(conversation);
