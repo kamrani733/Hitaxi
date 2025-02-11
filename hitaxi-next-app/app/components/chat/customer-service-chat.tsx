@@ -45,6 +45,10 @@ export default function CustomerServiceChat() {
   // The receiver for the active conversation is set when accepting a pending request.
   const [receiverId, setReceiverId] = useState<string | null>(null);
 
+  // --- Chat Closed Flag ---
+  // When true, we ignore any conversation from the conversation list.
+  const [isChatClosed, setIsChatClosed] = useState(false);
+
   // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
@@ -58,42 +62,18 @@ export default function CustomerServiceChat() {
 
   // --- Poll for Pending Conversations Every 5 Seconds ---
   useEffect(() => {
-    if (conversationId) {
-      getConversation(conversationId, {
-        onSuccess: (response) => {
-          // Assuming your API returns the conversation details with messages in response.data.messages
-          if (!messagesLoadedRef.current && response.data?.messages) {
-            const loadedMessages = response.data.messages;
-            if (messages.length == 0) {
-              const formattedMessages = loadedMessages.map((msg: Message) => ({
-                // Adjust the mapping as needed (here we assume each message has senderId, text, and createdAt)
-                type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
-                content: msg.messageContent,
-                time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              }));
-              setMessages(formattedMessages);
-            }
-          }
-        },
-        onError: (error: any) => {
-          console.error('Error loading conversation messages:', error);
-        },
-      });
-    }
-  }, [conversationId, User]);
-
-  useEffect(() => {
     if (!conversationId) {
-      // First, check if there is any active conversation in the updated list.
-      // (This will only set conversationId if there is truly an active one.)
-      const activeConversation = conversations?.data?.find((conv: Conversation) => conv.status === 0);
-      if (activeConversation) {
-        setConversationId(activeConversation.id);
-        setConversationStatus(0);
-        setReceiverId(activeConversation.participant1.userName);
-        return;
+      // If a conversation has been closed, do not immediately reassign conversationId.
+      if (!isChatClosed) {
+        // First, check if there is any active conversation in the updated list.
+        const activeConversation = conversations?.data?.find((conv: Conversation) => conv.status === 0);
+        if (activeConversation) {
+          setConversationId(activeConversation.id);
+          setConversationStatus(0);
+          setReceiverId(activeConversation.participant1.userName);
+          return;
+        }
       }
-
       // Otherwise, poll for pending conversations.
       const pollPending = () => {
         getPendingConversations(undefined, {
@@ -114,40 +94,57 @@ export default function CustomerServiceChat() {
       const intervalId = setInterval(pollPending, 5000);
       return () => clearInterval(intervalId);
     }
-  }, [conversationId, getPendingConversations, conversations]);
+  }, [conversationId, getPendingConversations, conversations, isChatClosed]);
 
   // --- Accept a Pending Conversation ---
-  // When accepting, use the conversation's Participant1 id as the receiver.
+  // When accepting, clear the closed flag.
   const handleAcceptConversation = (convId: string, conv: any) => {
     acceptConversation(convId, {
       onSuccess: () => {
         setConversationId(convId);
         setConversationStatus(0); // mark as open
-        // Set receiver to the initiating user's id (from participant1)
         setReceiverId(conv.participant1.userName);
-        // Clear pending conversations so modal disappears.
         setPendingConversations([]);
+        setIsChatClosed(false);
+
+        // Send an automatic welcome message
+        const welcomeMessage = 'Hi Taxi Team, how can I help you?';
+        sendMessage(userId!, receiverId!, welcomeMessage)
+          .then(() => {
+            setMessages((prev) => [
+              ...prev,
+              {
+                type: 'outgoing',
+                content: welcomeMessage,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              },
+            ]);
+          })
+          .catch((error) => console.error('Error sending welcome message:', error));
       },
       onError: (error: any) => {
         console.error('Error accepting conversation:', error);
       },
     });
   };
+
+  // --- Close Conversation Handler ---
   const handleConnectionClose = () => {
     setIsConnected(false);
     if (connectionRef.current) {
       connectionRef.current.off('ReceiveMessage');
       connectionRef.current = null;
     }
-    setMessages([]); // Clear messages when the connection is closed
-    setConversationId(null); // Reset conversationId to null
-    setConversationStatus(null); // Reset conversationStatus to null
+    setMessages([]);
+    setConversationId(null);
+    setConversationStatus(null);
     messagesLoadedRef.current = false;
-
+    // Set the closed flag so that the conversation is not re-established immediately.
+    setIsChatClosed(true);
     console.log('WebSocket connection closed and messages cleared');
   };
+
   // --- Dismiss a Pending Conversation ---
-  // On dismiss, close the pending conversation and update the pending list.
   const handleDismissConversation = (convId: string) => {
     closeConversation(convId, {
       onSuccess: () => {
@@ -295,10 +292,8 @@ export default function CustomerServiceChat() {
                   closeConversation(conversationId, {
                     onSuccess: () => {
                       console.log('Closed conversation:', conversationId);
-                      // Reset the conversation state:
-
+                      // Reset the conversation state and prevent reconnection.
                       handleConnectionClose();
-                      // Optionally, if you need to disconnect SignalR, do it here.
                     },
                     onError: (error: any) => {
                       console.error('Error closing conversation:', error);
