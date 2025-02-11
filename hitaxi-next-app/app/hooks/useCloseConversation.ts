@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { closeConversation } from '../core/services/api/start-conversation';
+import { closeConversation } from '../core/services/api/close-conversation';
 
 export function useCloseConversation() {
   const { mutate, isPending } = useMutation({

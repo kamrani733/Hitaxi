@@ -57,7 +57,7 @@ namespace HitaxiApi.Controllers
                 );
                 if (pendingConversations == null || !pendingConversations.Any())
                 {
-                    return NotFound(new { error = "No pending conversations found." });
+                    return Ok(new List<AllConversationsResponse>());
                 }
 
                 var response = pendingConversations

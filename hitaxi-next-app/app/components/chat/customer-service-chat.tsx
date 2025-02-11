@@ -1,141 +1,159 @@
 'use client';
-import { useState, useEffect, useRef, ChangeEvent } from 'react';
+
+import { useState, useEffect, useRef } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
-import useStartConversation from '@/app/hooks/useStartConversation';
 import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import useGetConversation from '@/app/hooks/useGetConversation';
 import ChatInput from '@/app/components/chat/chat-input';
 import ChatMessages from '@/app/components/chat/chat-messages';
-import useGetConversations from '@/app/hooks/useGetAllTheConversations';
+import { useGetPendingConversation } from '@/app/hooks/useGetPendingConversation';
+import { useAcceptConversation } from '@/app/hooks/useAcceptConversation';
 import { useCloseConversation } from '@/app/hooks/useCloseConversation';
+import { PendingConversationModal } from '@/app/components/chat/pending-conversations';
+import useGetConversations from '@/app/hooks/useGetAllTheConversations';
+import { Conversation } from '@/app/core/types/conversation.type';
 
-export default function UserChat() {
-  // --- State declarations ---
-  const [messages, setMessages] = useState<any[]>([]);
+export default function CustomerServiceChat() {
+  // --- Active Conversation & Chat State ---
   const [conversationId, setConversationId] = useState<string | null>(null);
-  // conversationStatus: 0 = open, 2 = pending, 1 = accepted/other
+  // conversationStatus: 0 = open, 2 = pending, 1 = closed/other
   const [conversationStatus, setConversationStatus] = useState<number | null>(null);
-  const [isConversationLoading, setIsConversationLoading] = useState(false);
-  const CUSTOMER_SERVICE_ID = process.env.NEXT_PUBLIC_CUSTOMER_SERIVE_ID || 'c3927749-1e41-4bcf-adba-6259f34d9286';
-  console.log('CUSTOMER_SERVICE_ID:', CUSTOMER_SERVICE_ID);
-
-  const [userId, setUserId] = useState<string | null>(null);
-  const [receiverId, setReceiverId] = useState<string | null>(null);
-  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const debouncedMessage = useDebounce(newMessage, 300);
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  // Used to display a waiting message/modal if conversation is pending.
-  const [waitingForCustomer, setWaitingForCustomer] = useState(false);
 
-  // --- Hooks for API calls ---
+  // --- Pending Conversations State ---
+  const [pendingConversations, setPendingConversations] = useState<any[]>([]);
+
+  // --- API Hooks ---
   const { User, isLoading: isUserLoading } = useGetUser();
-  const { mutate: startConversation } = useStartConversation();
-  const { mutate: getConversation } = useGetConversation();
-  const { conversations, isLoading: isConversationLodaing } = useGetConversations();
+  const { mutate: getPendingConversations } = useGetPendingConversation();
+  const { mutate: acceptConversation } = useAcceptConversation();
   const { mutate: closeConversation } = useCloseConversation();
+  const { conversations } = useGetConversations();
 
-  // --- SignalR connection state ---
+  // --- Local User & Receiver IDs ---
+  const [userId, setUserId] = useState<string | null>(null);
+  // The receiver for the active conversation is set when accepting a pending request.
+  const [receiverId, setReceiverId] = useState<string | null>(null);
+
+  // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
-  const API_BASE_URL = process.env.NEXT_PUBLIC_HUB_URL || 'wss://localhost:7217/api/chatHub';
 
-  // --- Initialize user and receiver IDs (without auto-starting a conversation) ---
+  // --- Initialize User ---
   useEffect(() => {
     if (!isUserLoading && User) {
       setUserId(User.id);
-      // For a regular user, the receiver is customer service.
-      if (CUSTOMER_SERVICE_ID !== User.id) {
-        setReceiverId(CUSTOMER_SERVICE_ID);
-      }
     }
-  }, [CUSTOMER_SERVICE_ID, User, isUserLoading]);
+  }, [User, isUserLoading]);
 
-  // --- Function to start a new conversation with the given message ---
-  const startNewConversation = (initialMessage: string) => {
-    if (!User) return;
-    // Call the startConversation endpoint with the first message
-    startConversation(
-      {
-        senderId: User.id,
-        receiverId: CUSTOMER_SERVICE_ID,
-        text: initialMessage,
-      },
-      {
-        onSuccess: (data: any) => {
-          const newConversationId = data?.conversationId;
-          if (newConversationId) {
-            setConversationId(newConversationId);
-            console.log('Started new conversation:', newConversationId);
-            // Add the initial outgoing message to the local messages state.
-            setMessages((prev) => [
-              ...prev,
-              {
-                type: 'outgoing',
-                content: initialMessage,
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              },
-            ]);
-            setNewMessage('');
-          }
-        },
-        onError: (error: any) => {
-          console.error('Failed to start conversation:', error);
-        },
-      }
-    );
-  };
-
-  // --- Poll conversation status if waiting for customer service ---
+  // --- Poll for Pending Conversations Every 5 Seconds ---
+  // --- Poll for Pending Conversations Every 5 Seconds ---
   useEffect(() => {
-    if (waitingForCustomer && conversationId) {
-      const intervalId = setInterval(() => {
-        getConversation(conversationId, {
+    if (!conversationId) {
+      // Check if there's an active conversation (status 0)
+      const activeConversation = conversations?.data?.find((conv: Conversation) => conv.status === 0);
+
+      if (activeConversation) {
+        setConversationId(activeConversation.id);
+        setConversationStatus(0);
+        setReceiverId(activeConversation.participant1.userName); // <-- Ensure receiverId is set
+        return; // Skip checking for pending conversations
+      }
+
+      // Otherwise, poll for pending conversations every 5 seconds
+      const pollPending = () => {
+        getPendingConversations(undefined, {
           onSuccess: (response) => {
-            const status = response.data?.status;
-            setConversationStatus(status);
-            // If status is no longer pending (2), then stop waiting.
-            if (status !== 2) {
-              setWaitingForCustomer(false);
+            if (response.data?.length > 0) {
+              setPendingConversations(response.data);
+            } else {
+              setPendingConversations([]);
             }
           },
           onError: (error: any) => {
-            console.error('Error polling conversation status:', error);
+            console.error('Error fetching pending conversations:', error);
           },
         });
-      }, 5000);
+      };
+
+      pollPending();
+      const intervalId = setInterval(pollPending, 5000);
       return () => clearInterval(intervalId);
     }
-  }, [waitingForCustomer, conversationId, getConversation]);
+  }, [conversationId, getPendingConversations, conversations]);
 
-  // --- Handle outgoing message (triggered when user clicks Send) ---
+  // --- Accept a Pending Conversation ---
+  // When accepting, use the conversation's Participant1 id as the receiver.
+  const handleAcceptConversation = (convId: string, conv: any) => {
+    acceptConversation(convId, {
+      onSuccess: () => {
+        console.log('Accepted conversation:', convId);
+        setConversationId(convId);
+        setConversationStatus(0); // mark as open
+        // Set receiver to the initiating user's id (from participant1)
+        setReceiverId(conv.participant1.userName);
+        // Clear pending conversations so modal disappears.
+        setPendingConversations([]);
+      },
+      onError: (error: any) => {
+        console.error('Error accepting conversation:', error);
+      },
+    });
+  };
+
+  // --- Dismiss a Pending Conversation ---
+  // On dismiss, close the pending conversation and update the pending list.
+  const handleDismissConversation = (convId: string) => {
+    closeConversation(convId, {
+      onSuccess: () => {
+        console.log('Dismissed conversation:', convId);
+        setPendingConversations((prev) => prev.filter((conv: any) => conv.id !== convId));
+      },
+      onError: (error: any) => {
+        console.error('Error dismissing conversation:', error);
+      },
+    });
+  };
+
+  // --- SignalR: Handle Incoming Messages ---
+  const handleReceivedMessage = (senderId: string, text: string) => {
+    if (senderId === User?.id) return;
+    setMessages((prev) => [
+      ...prev,
+      {
+        type: 'incoming',
+        content: text,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      },
+    ]);
+  };
+
+  // --- Use SignalR for Outgoing Messaging ---
+  const { sendMessage } = useSignalR({
+    connectionRef,
+    userId: userId,
+    receiverId: receiverId!,
+    conversationId: conversationId!,
+    onMessageReceived: handleReceivedMessage,
+    setIsConnected,
+  });
+
+  // --- Send Outgoing Message ---
   const sendMessageToReceiver = async () => {
-    if (!debouncedMessage.trim() || isSending || !userId) return;
-
-    // If there is no conversation yet, start one using this message.
-    if (!conversationId) {
-      setIsConversationLoading(true);
-      startNewConversation(debouncedMessage);
-      setIsConversationLoading(false);
-      return;
-    }
-    // If a conversation exists but its status is pending (2), do not send a new one.
-    if (conversationStatus === 2) {
-      // Display a waiting message or modal.
-      setWaitingForCustomer(true);
-      console.log('Waiting for customer service to join the conversation...');
-      return;
-    }
-    // Otherwise, send the message normally via SignalR.
+    if (!debouncedMessage.trim() || isSending || !userId || !conversationId) return;
     setIsSending(true);
     try {
+      console.log('Sending message with:', { userId, receiverId, conversationId });
+
       await sendMessage(userId, receiverId!, debouncedMessage);
-      setMessages((prevMessages) => [
-        ...prevMessages,
+      setMessages((prev) => [
+        ...prev,
         {
           type: 'outgoing',
           content: debouncedMessage,
@@ -150,46 +168,11 @@ export default function UserChat() {
     }
   };
 
-  // --- Handle incoming messages ---
-  const handleReceivedMessage = (senderId: string, text: string) => {
-    if (senderId === User?.id) return;
-    console.log('Received message:', text, 'from', senderId);
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      {
-        type: 'incoming',
-        content: text,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
-  };
-
-  // --- Handle image upload (optional) ---
-  const handleImageUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setUploadedImage(imageUrl);
-    }
-  };
-
-  // --- SignalR: get sendMessage function ---
-  const { sendMessage } = useSignalR({
-    connectionRef,
-    userId: userId,
-    receiverId: receiverId!,
-    conversationId: conversationId!,
-    onMessageReceived: handleReceivedMessage,
-    setIsConnected,
-  });
-
-  // --- Establish the WebSocket connection once a conversation is available ---
+  // --- Establish the WebSocket Connection Once a Conversation is Active ---
   useEffect(() => {
     if (!isUserLoading && User && conversationId) {
       const hubConnection = new HubConnectionBuilder()
-        .withUrl(API_BASE_URL, {
-          accessTokenFactory: () => localStorage.getItem('token') || '',
-        })
+        .withUrl('https://localhost:7217/api/chatHub')
         .withAutomaticReconnect([0, 2000, 10000, 30000])
         .build();
 
@@ -211,6 +194,7 @@ export default function UserChat() {
           try {
             await hubConnection.start();
             console.log('WebSocket connection established');
+
             await hubConnection.invoke('JoinConversation', conversationId);
             setIsConnected(true);
           } catch (error) {
@@ -223,7 +207,6 @@ export default function UserChat() {
 
       return () => {
         if (connectionRef.current) {
-          console.log('Cleaning up connection');
           connectionRef.current.off('ReceiveMessage');
           connectionRef.current = null;
         }
@@ -231,15 +214,15 @@ export default function UserChat() {
     }
   }, [User, isUserLoading, conversationId, userId]);
 
-  // --- Auto-scroll to the bottom of the chat on new messages ---
+  // --- Auto-scroll the Chat View on New Messages ---
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
 
+  // --- Render the UI ---
   return (
     <>
       <Navbar
@@ -251,23 +234,54 @@ export default function UserChat() {
       />
       <div className="flex flex-col h-screen">
         <div className="flex w-auto justify-center">
-          <TopStatusBar status="Today" />
+          <TopStatusBar status={conversationId ? 'Active Chat' : 'Pending Chats'} />
         </div>
-        {/* Optionally, show a waiting modal or message if conversation is pending */}
-        {waitingForCustomer && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded">
-              <p>Waiting for customer service to join the conversation...</p>
-            </div>
-          </div>
+
+        {/* Show Pending Conversation Modal(s) if no active conversation */}
+        {!conversationId &&
+          pendingConversations.length > 0 &&
+          pendingConversations.map((conv: any) => (
+            <PendingConversationModal
+              key={conv.id}
+              conversation={conv}
+              onAccept={(convId: string) => handleAcceptConversation(convId, conv)}
+              onDismiss={(convId: string) => handleDismissConversation(convId)}
+            />
+          ))}
+
+        {/* Active Chat Interface */}
+        {conversationId && (
+          <>
+            <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
+            <ChatInput
+              newMessage={newMessage}
+              setNewMessage={setNewMessage}
+              sendMessage={sendMessageToReceiver}
+              handleImageUpload={() => {}}
+            />
+            <button
+              onClick={() => {
+                if (conversationId) {
+                  closeConversation(conversationId, {
+                    onSuccess: () => {
+                      console.log('Closed conversation:', conversationId);
+                      setConversationId(null);
+                      setConversationStatus(null);
+                      setMessages([]);
+                      // Optionally, resume polling for pending conversations.
+                    },
+                    onError: (error: any) => {
+                      console.error('Error closing conversation:', error);
+                    },
+                  });
+                }
+              }}
+              className="mt-2 px-4 py-2 bg-red-500 text-white rounded"
+            >
+              Close Conversation
+            </button>
+          </>
         )}
-        <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
-        <ChatInput
-          newMessage={newMessage}
-          setNewMessage={setNewMessage}
-          sendMessage={sendMessageToReceiver}
-          handleImageUpload={handleImageUpload}
-        />
       </div>
     </>
   );
