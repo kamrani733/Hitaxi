@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { GetConversations } from '../core/services/api/get-conversations';
 
 export default function useGetConversations() {
+  const queryClient = useQueryClient();
+
   const {
     data: conversations,
     isLoading,
@@ -13,5 +15,9 @@ export default function useGetConversations() {
     staleTime: Infinity,
   });
 
-  return { conversations, isLoading, isError, error };
+  const invalidateConversations = () => {
+    queryClient.invalidateQueries({ queryKey: ['Conversations'] });
+  };
+
+  return { conversations, isLoading, isError, error, invalidateConversations };
 }

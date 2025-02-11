@@ -60,6 +60,24 @@ export default function CustomerServiceChat() {
     }
   }, [User, isUserLoading]);
 
+  const pollConversation = (activeConversationId: string) => {
+    getConversation(activeConversationId, {
+      onSuccess: (response) => {
+        if (!messagesLoadedRef.current && response.data?.messages) {
+          const formattedMessages = response.data.messages.map((msg: Message) => ({
+            type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
+            content: msg.messageContent,
+            time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          }));
+          setMessages(formattedMessages);
+          messagesLoadedRef.current = true;
+        }
+      },
+      onError: (error: any) => {
+        console.error('Error polling conversation:', error);
+      },
+    });
+  };
   // --- Poll for Pending Conversations Every 5 Seconds ---
   useEffect(() => {
     if (!conversationId) {
@@ -71,6 +89,8 @@ export default function CustomerServiceChat() {
           setConversationId(activeConversation.id);
           setConversationStatus(0);
           setReceiverId(activeConversation.participant1.userName);
+          pollConversation(activeConversation.id);
+
           return;
         }
       }
@@ -106,10 +126,11 @@ export default function CustomerServiceChat() {
         setReceiverId(conv.participant1.userName);
         setPendingConversations([]);
         setIsChatClosed(false);
+        console.log('Sending message to:', receiverId, 'in conversation:', conversationId);
 
         // Send an automatic welcome message
         const welcomeMessage = 'Hi Taxi Team, how can I help you?';
-        sendMessage(userId!, receiverId!, welcomeMessage)
+        sendMessage(User.id, conv.participant1.userName, welcomeMessage)
           .then(() => {
             setMessages((prev) => [
               ...prev,
@@ -292,7 +313,6 @@ export default function CustomerServiceChat() {
                 if (conversationId) {
                   closeConversation(conversationId, {
                     onSuccess: () => {
-                      console.log('Closed conversation:', conversationId);
                       // Reset the conversation state and prevent reconnection.
                       handleConnectionClose();
                     },
@@ -312,6 +332,7 @@ export default function CustomerServiceChat() {
               setNewMessage={setNewMessage}
               sendMessage={sendMessageToReceiver}
               handleImageUpload={() => {}}
+              isSending={isSending}
             />
           </>
         )}

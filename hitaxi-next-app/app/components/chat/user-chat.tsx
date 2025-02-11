@@ -11,6 +11,8 @@ import ChatInput from '@/app/components/chat/chat-input';
 import ChatMessages from '@/app/components/chat/chat-messages';
 import useGetConversations from '@/app/hooks/useGetAllTheConversations';
 import { Message } from '@/app/core/types/message.type';
+import { useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 
 export default function UserChat() {
   // --- UI State ---
@@ -19,24 +21,24 @@ export default function UserChat() {
   const debouncedMessage = useDebounce(newMessage, 300);
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const queryClient = useQueryClient();
 
   // --- Conversation State ---
   const [conversationId, setConversationId] = useState<string | null>(null);
-  // conversationStatus: 0 = open, 1 = accepted, 2 = pending
   const [conversationStatus, setConversationStatus] = useState<number | null>(null);
   const [isConversationLoading, setIsConversationLoading] = useState(false);
   const CUSTOMER_SERVICE_ID = process.env.NEXT_PUBLIC_CUSTOMER_SERIVE_ID || 'c3927749-1e41-4bcf-adba-6259f34d9286';
-  const [isConversationsPending, setIsConversationsPending] = useState<boolean>(false);
 
   // --- User and Receiver IDs ---
   const [userId, setUserId] = useState<string | null>(null);
   const [receiverId, setReceiverId] = useState<string | null>(null);
+  const [isToastShown, setIsToastShown] = useState<boolean>(false);
 
   // --- API Hooks ---
   const { User, isLoading: isUserLoading } = useGetUser();
   const { mutate: startConversation } = useStartConversation();
   const { mutate: getConversation } = useGetConversation();
-  const { conversations } = useGetConversations();
+  const { conversations, invalidateConversations } = useGetConversations();
 
   // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);
@@ -48,7 +50,6 @@ export default function UserChat() {
   // --- SignalR: Handle Incoming Messages ---
   const handleReceivedMessage = useCallback(
     (senderId: string, text: string) => {
-      // Prevent adding our own messages again.
       if (senderId === User?.id) return;
       setMessages((prev) => [
         ...prev,
@@ -76,7 +77,6 @@ export default function UserChat() {
   useEffect(() => {
     if (!isUserLoading && User) {
       setUserId(User.id);
-      // For regular users, set the receiver to customer service.
       if (CUSTOMER_SERVICE_ID !== User.id) {
         setReceiverId(CUSTOMER_SERVICE_ID);
       }
@@ -90,10 +90,14 @@ export default function UserChat() {
       connectionRef.current.off('ReceiveMessage');
       connectionRef.current = null;
     }
+
+    // Reset all chat-related state
     setMessages([]);
     setConversationId(null);
     setConversationStatus(null);
     messagesLoadedRef.current = false;
+    // Refetch all conversations after closing
+    invalidateConversations();
     console.log('WebSocket connection closed and state reset');
   }, []);
 
@@ -116,18 +120,38 @@ export default function UserChat() {
     }
   }, [conversations, connectionRef.current?.state]);
 
-  // --- Poll Conversation for Status Updates and Load Messages Once ---
+  // Pull Conversation each 5sec to check status
+  // Poll Conversation for Status Updates and Load Messages Once
   useEffect(() => {
     if (conversationId) {
       const pollConversation = () => {
         getConversation(conversationId, {
           onSuccess: (response) => {
             const status = response.data?.status;
-            if (status === 1) {
-              console.log('Conversation closed');
+
+            if (status === 1 && conversationStatus !== 1) {
+              // Conversation closed
+              if (!isToastShown) {
+                if (conversationStatus === 2 && conversationId) {
+                  toast.error('Customer service is not available. Please try again later.');
+                } else {
+                  toast.error('Conversation closed. Please start a new conversation.');
+                }
+                setIsToastShown(true); // Prevent multiple toasts
+              }
+              setConversationStatus(1); // Immediately set status to closed
               return;
             }
-            // Only load messages once (on initial poll)
+
+            if (status === 0 && conversationStatus !== 0) {
+              // Customer service joined
+              if (!isToastShown) {
+                toast.success('Customer service has joined the conversation!');
+                setIsToastShown(true); // Prevent multiple toasts
+                setConversationStatus(0); // Immediately set status to active
+              }
+            }
+
             if (!messagesLoadedRef.current && response.data?.messages) {
               const formattedMessages = response.data.messages.map((msg: Message) => ({
                 type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
@@ -144,18 +168,16 @@ export default function UserChat() {
         });
       };
 
-      // Do an immediate poll then set an interval.
       pollConversation();
       const intervalId = setInterval(pollConversation, 5000);
       return () => clearInterval(intervalId);
     }
-  }, [conversationId, getConversation, User]);
+  }, [conversationId, getConversation, User, conversationStatus, isToastShown]);
 
   // --- Establish WebSocket Connection When Conversation Is Active ---
   useEffect(() => {
     if (!isUserLoading && User && conversationId && (conversationStatus === 0 || conversationStatus === 1)) {
       if (!connectionRef.current) {
-        // Ensure connection isn't created multiple times
         const hubConnection = new HubConnectionBuilder()
           .withUrl('https://localhost:7217/api/chatHub', {
             accessTokenFactory: () => localStorage.getItem('token') || '',
@@ -198,13 +220,15 @@ export default function UserChat() {
         handleConnectionClose();
       }
     };
-    /* eslint-disable-next-line */
-  }, [conversationStatus, handleReceivedMessage]);
+  }, [conversationStatus, handleReceivedMessage, User, isUserLoading, conversationId, userId, handleConnectionClose]);
 
   // --- Start a New Conversation with the Initial Message ---
   const startNewConversationWithMessage = (initialMessage: string) => {
     if (!User) return;
+
     setIsConversationLoading(true);
+    setConversationStatus(2); // Immediately set status to pending
+
     startConversation(
       {
         senderId: User.id,
@@ -216,8 +240,6 @@ export default function UserChat() {
           const newConvId = data?.conversationId;
           if (newConvId) {
             setConversationId(newConvId);
-            setConversationStatus(2); // Mark as pending
-            setIsConversationsPending(true);
             setMessages([
               {
                 type: 'outgoing',
@@ -229,6 +251,7 @@ export default function UserChat() {
             messagesLoadedRef.current = true;
           }
           setIsConversationLoading(false);
+          invalidateConversations();
         },
         onError: (error: any) => {
           console.error('Failed to start conversation:', error);
@@ -244,7 +267,6 @@ export default function UserChat() {
     if (isConversationLoading) return;
     if (!conversationId && conversationStatus !== 0) {
       if (conversationStatus === 2) {
-        // Conversation is pending; store message locally.
         setMessages((prev) => [
           ...prev,
           {
@@ -253,12 +275,9 @@ export default function UserChat() {
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
-        setIsConversationsPending(true);
         setNewMessage('');
         return;
       } else {
-        // Start a new conversation if one doesn’t exist.
-        setIsConversationsPending(false);
         startNewConversationWithMessage(debouncedMessage);
       }
       return;
@@ -312,7 +331,7 @@ export default function UserChat() {
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
         </div>
-        {isConversationsPending && (
+        {conversationStatus == 2 && (
           <div className="bg-yellow-100 text-yellow-800 p-2 text-center">
             Waiting for customer service to join the conversation. Please wait...
           </div>
@@ -323,6 +342,7 @@ export default function UserChat() {
           setNewMessage={setNewMessage}
           sendMessage={sendMessageToReceiver}
           handleImageUpload={() => {}}
+          isSending={isSending}
         />
       </div>
     </>

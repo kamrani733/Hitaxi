@@ -10,7 +10,7 @@ export default function useStartConversation() {
     onSuccess: (response) => {
       const conversationId = response.data.conversationId; // Accessing conversationId from the response data
 
-      toast.success('Conversation started successfully!');
+      toast.success('Conversation Request Sent successfully. Please wait for operator to accept the request.');
       setItem('conversationId', conversationId);
     },
     onError: (error: any) => {
