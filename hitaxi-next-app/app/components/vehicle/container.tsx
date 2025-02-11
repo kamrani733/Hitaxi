@@ -6,21 +6,21 @@ import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { ItemCard } from '@/app/components/vehicle/item-card';
 
 export default function VehiclePage() {
-  const { vehicle, isLoading, isError, error, refetch } = useGetVehicle();  
+  const { vehicle, isLoading, isError, error, refetch } = useGetVehicle();
   const [vehicleData, setVehicleData] = useState<any[]>([]);
 
-   useEffect(() => {
+  useEffect(() => {
     refetch();
   }, [refetch]);
 
   useEffect(() => {
-    if (!isLoading && vehicle) {
-      setVehicleData([...vehicle]);
+    if (!isLoading && vehicle !== undefined) {
+      setVehicleData(Array.isArray(vehicle) ? [...vehicle] : []);
     }
   }, [isLoading, vehicle]);
 
   if (isError) {
-    return <div>Error: {error?.message}</div>;
+    return <div>Error: {error?.message || 'An unexpected error occurred.'}</div>;
   }
 
   return (
@@ -31,9 +31,9 @@ export default function VehiclePage() {
         ) : (
           <>
             {vehicleData.length > 0 ? (
-              vehicleData.map((item: any) => (
+              vehicleData.map((item) => (
                 <ItemCard
-                  key={item.id}
+                  key={item?.id || Math.random()} 
                   ItemObj={item}
                   isBottom
                   setVehicleData={setVehicleData}
@@ -42,7 +42,11 @@ export default function VehiclePage() {
             ) : (
               <div>No vehicle data found.</div>
             )}
-            <CustomBT title="Add New Vehicle" link="/profile/vehicle/add-new" disabled={vehicleData.length >= 4} />
+            <CustomBT
+              title="Add New Vehicle"
+              link="/profile/vehicle/add-new"
+              disabled={vehicleData.length >= 4}
+            />
           </>
         )}
       </div>
