@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef, ChangeEvent } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useGetUser } from '@/app/hooks/useUser';
 import useStartConversation from '@/app/hooks/useStartConversation';
 import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
@@ -10,163 +10,154 @@ import useGetConversation from '@/app/hooks/useGetConversation';
 import ChatInput from '@/app/components/chat/chat-input';
 import ChatMessages from '@/app/components/chat/chat-messages';
 import useGetConversations from '@/app/hooks/useGetAllTheConversations';
-import { useCloseConversation } from '@/app/hooks/useCloseConversation';
-import useSignalRConnection from '@/app/hooks/useSignalRConnection'; // Import the custom hook
+import { Message } from '@/app/core/types/message.type';
 
 export default function UserChat() {
-  // --- UI state ---
+  // --- UI State ---
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState('');
   const debouncedMessage = useDebounce(newMessage, 300);
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // --- Conversation state ---
+  // --- Conversation State ---
   const [conversationId, setConversationId] = useState<string | null>(null);
   // conversationStatus: 0 = open, 1 = accepted, 2 = pending
   const [conversationStatus, setConversationStatus] = useState<number | null>(null);
   const [isConversationLoading, setIsConversationLoading] = useState(false);
   const CUSTOMER_SERVICE_ID = process.env.NEXT_PUBLIC_CUSTOMER_SERIVE_ID || 'c3927749-1e41-4bcf-adba-6259f34d9286';
-  const [isConversationsPending, setisConversationsPending] = useState<boolean>(false);
+  const [isConversationsPending, setIsConversationsPending] = useState<boolean>(false);
 
-  // --- User and receiver IDs ---
+  // --- User and Receiver IDs ---
   const [userId, setUserId] = useState<string | null>(null);
   const [receiverId, setReceiverId] = useState<string | null>(null);
 
-  // --- API hooks ---
+  // --- API Hooks ---
   const { User, isLoading: isUserLoading } = useGetUser();
   const { mutate: startConversation } = useStartConversation();
   const { mutate: getConversation } = useGetConversation();
-  const { conversations, isLoading } = useGetConversations();
+  const { conversations } = useGetConversations();
 
-  // --- SignalR connection state ---
+  // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
-  // Use HTTP for local development; in production, set NEXT_PUBLIC_HUB_URL to an HTTPS endpoint.
+
+  // --- Ref to avoid reloading messages repeatedly ---
+  const messagesLoadedRef = useRef(false);
 
   // --- SignalR: Handle Incoming Messages ---
-  const handleReceivedMessage = (senderId: string, text: string) => {
-    if (senderId === User?.id) return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        type: 'incoming',
-        content: text,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
-  };
+  const handleReceivedMessage = useCallback(
+    (senderId: string, text: string) => {
+      // Prevent adding our own messages again.
+      if (senderId === User?.id) return;
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: 'incoming',
+          content: text,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    },
+    [User]
+  );
 
   // --- Use SignalR for Outgoing Messaging ---
   const { sendMessage } = useSignalR({
     connectionRef,
-    userId: User.id,
+    userId: User?.id!,
     receiverId: receiverId!,
     conversationId: conversationId!,
     onMessageReceived: handleReceivedMessage,
     setIsConnected,
   });
 
-  // --- Initialize user and receiver IDs ---
+  // --- Initialize User and Receiver IDs ---
   useEffect(() => {
     if (!isUserLoading && User) {
       setUserId(User.id);
-      // For a regular user, receiver is set to customer service.
+      // For regular users, set the receiver to customer service.
       if (CUSTOMER_SERVICE_ID !== User.id) {
         setReceiverId(CUSTOMER_SERVICE_ID);
       }
     }
   }, [CUSTOMER_SERVICE_ID, User, isUserLoading]);
 
-  // --- Function to handle the disconnection and reset state ---
-  const handleConnectionClose = () => {
+  // --- Function to Reset Connection and Conversation State ---
+  const handleConnectionClose = useCallback(() => {
     setIsConnected(false);
     if (connectionRef.current) {
-      connectionRef.current.off('ReceiveMessage'); // Unsubscribe from event
-      connectionRef.current = null; // Reset connection reference
+      connectionRef.current.off('ReceiveMessage');
+      connectionRef.current = null;
     }
-    setMessages([]); // Clear messages when the connection is closed
-    setConversationId(null); // Reset conversationId to null
-    setConversationStatus(null); // Reset conversationStatus to null
-    console.log('WebSocket connection closed and messages cleared');
-  };
+    setMessages([]);
+    setConversationId(null);
+    setConversationStatus(null);
+    messagesLoadedRef.current = false;
+    console.log('WebSocket connection closed and state reset');
+  }, []);
 
-  // --- 1. Load all conversations, then load the open one (if any) ---
-  // Update the fetchConversations function for regular users
-  // --- Poll conversations every 30 seconds to update conversation state ---
+  // --- Set Active or Pending Conversation Based on the Conversations List ---
   useEffect(() => {
     if (conversations?.data && conversations.data.length > 0) {
-      // Look for an active conversation (status 0 or 1)
       const activeConv = conversations.data.find((conv: any) => conv.status === 0);
-      const pendingconv = conversations.data.find((conv: any) => conv.status === 2);
+      const pendingConv = conversations.data.find((conv: any) => conv.status === 2);
 
       if (activeConv) {
         setConversationId(activeConv.id);
         setConversationStatus(activeConv.status);
-        setisConversationsPending(false);
-        setReceiverId(activeConv.participant2.userName); // <-- Ensure receiverId is set
+        setIsConversationsPending(false);
+        if (activeConv.participant2?.userName) {
+          setReceiverId(activeConv.participant2.userName);
+        }
       } else {
         setConversationId(null);
         setConversationStatus(null);
-        if (pendingconv) {
-          setisConversationsPending(true);
-        } else {
-          setisConversationsPending(false);
-        }
+        setIsConversationsPending(!!pendingConv);
       }
     }
-  }, [conversations]);
+  }, [conversations, connectionRef.current?.state]);
 
+  // --- Poll Conversation for Status Updates and Load Messages Once ---
   useEffect(() => {
     if (conversationId) {
-      const intervalId = setInterval(() => {
+      const pollConversation = () => {
         getConversation(conversationId, {
           onSuccess: (response) => {
             const status = response.data?.status;
-            setConversationStatus(status);
-            if (status === 1) {
-              console.log('Conversation closed');
-              handleConnectionClose(); // Close the connection and reset state
-              setIsConnected(false);
-            }
-          },
-          onError: (error: any) => {
-            console.error('Error polling conversation status:', error);
-          },
-        });
-      }, 10000); // Poll every 30 seconds
-      return () => clearInterval(intervalId); // Cleanup interval on component unmount
-    }
-  }, [conversationId, getConversation]);
-
-  // --- Poll the single conversation's status every 30 seconds if one exists ---
-  useEffect(() => {
-    if (conversationId) {
-      const intervalId = setInterval(() => {
-        getConversation(conversationId, {
-          onSuccess: (response) => {
-            const status = response.data?.status;
-            setConversationStatus(status);
             if (status === 1) {
               console.log('Conversation closed');
               handleConnectionClose();
-              setIsConnected(false);
+              return;
+            }
+            // Only load messages once (on initial poll)
+            if (!messagesLoadedRef.current && response.data?.messages) {
+              const formattedMessages = response.data.messages.map((msg: Message) => ({
+                type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
+                content: msg.messageContent,
+                time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              }));
+              setMessages(formattedMessages);
+              messagesLoadedRef.current = true;
             }
           },
           onError: (error: any) => {
-            console.error('Error polling conversation status:', error);
+            console.error('Error polling conversation:', error);
           },
         });
-      }, 30000);
+      };
+
+      // Do an immediate poll then set an interval.
+      pollConversation();
+      const intervalId = setInterval(pollConversation, 50000);
       return () => clearInterval(intervalId);
     }
-  }, [conversationId, getConversation]);
+  }, [conversationId, getConversation, handleConnectionClose, User]);
 
-  // --- Start WebSocket connection only when conversation is active (status 0 or 1) ---
+  // --- Establish WebSocket Connection When Conversation Is Active ---
   useEffect(() => {
     if (!isUserLoading && User && conversationId && (conversationStatus === 0 || conversationStatus === 1)) {
       if (!connectionRef.current) {
-        // Prevent reconnecting if already connected
         const hubConnection = new HubConnectionBuilder()
           .withUrl('https://localhost:7217/api/chatHub', {
             accessTokenFactory: () => localStorage.getItem('token') || '',
@@ -176,21 +167,14 @@ export default function UserChat() {
 
         hubConnection.on('ReceiveMessage', (senderId, text) => {
           if (senderId !== userId) {
-            setMessages((prev) => [
-              ...prev,
-              {
-                type: 'incoming',
-                content: text,
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              },
-            ]);
+            handleReceivedMessage(senderId, text);
           }
         });
 
         hubConnection.onclose((error) => {
           console.error('Connection closed:', error);
           setIsConnected(false);
-          handleConnectionClose(); // Call the handler when the connection closes
+          handleConnectionClose();
         });
 
         const startConnection = async () => {
@@ -216,13 +200,12 @@ export default function UserChat() {
         handleConnectionClose();
       }
     };
-  }, [User, isUserLoading, conversationId, conversationStatus, userId]);
+  }, [User, isUserLoading, conversationId, conversationStatus, userId, handleReceivedMessage, handleConnectionClose]);
 
-  // --- Function to start a new conversation with the initial message ---
-  // When there is no active conversation, this function is called.
-  // It calls the startConversation endpoint and explicitly sets conversationStatus to pending (2).
+  // --- Start a New Conversation with the Initial Message ---
   const startNewConversationWithMessage = (initialMessage: string) => {
     if (!User) return;
+    setIsConversationLoading(true);
     startConversation(
       {
         senderId: User.id,
@@ -235,9 +218,7 @@ export default function UserChat() {
           if (newConvId) {
             setConversationId(newConvId);
             setConversationStatus(2); // Mark as pending
-            // Append the initial outgoing message to local state.
-            setMessages((prev) => [
-              ...prev,
+            setMessages([
               {
                 type: 'outgoing',
                 content: initialMessage,
@@ -245,6 +226,7 @@ export default function UserChat() {
               },
             ]);
             setNewMessage('');
+            messagesLoadedRef.current = true;
           }
           setIsConversationLoading(false);
         },
@@ -256,16 +238,13 @@ export default function UserChat() {
     );
   };
 
+  // --- Send a Message via SignalR or Start a Conversation If Necessary ---
   const sendMessageToReceiver = async () => {
     if (!debouncedMessage.trim() || isSending || !userId) return;
-
-    // Prevent sending if a conversation is currently being initiated.
     if (isConversationLoading) return;
-    // If there’s no conversation yet...
     if (!conversationId && conversationStatus !== 0) {
-      // If the conversation is marked as pending (status 2), just store the message locally.
       if (conversationStatus === 2) {
-        console.log('Conversation is pending; message stored locally.');
+        // Conversation is pending; store message locally.
         setMessages((prev) => [
           ...prev,
           {
@@ -277,43 +256,30 @@ export default function UserChat() {
         setNewMessage('');
         return;
       }
-      // Otherwise, start a new conversation.
-      setIsConversationLoading(true);
-      if (!isConversationsPending) startNewConversationWithMessage(debouncedMessage);
-      // Do not clear isConversationLoading here – let the API callback handle that.
+      // Start a new conversation if one doesn’t exist.
+      startNewConversationWithMessage(debouncedMessage);
       return;
     }
-
-    // At this point, a conversation exists.
     if (!isConnected) {
       console.error('Not connected to the chat server.');
-      // Optionally, you can attempt reconnection here.
       return;
     }
-
-    // Send the message via SignalR.
     setIsSending(true);
     try {
-      console.log('Sending message with:', { userId, receiverId, conversationId });
-      console.log('Connection state:', connectionRef.current?.state);
-
       if (connectionRef.current?.state !== 'Connected') {
         console.error('SignalR connection is not established.');
         return;
       }
-      if (connectionRef.current && connectionRef.current.state === 'Connected') {
-        await sendMessage(userId, receiverId!, debouncedMessage);
-        console.log('Message sent:', debouncedMessage);
-        setMessages((prev) => [
-          ...prev,
-          {
-            type: 'outgoing',
-            content: debouncedMessage,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-        setNewMessage('');
-      }
+      await sendMessage(userId, receiverId!, debouncedMessage);
+      setMessages((prev) => [
+        ...prev,
+        {
+          type: 'outgoing',
+          content: debouncedMessage,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
     } finally {
@@ -321,10 +287,11 @@ export default function UserChat() {
     }
   };
 
-  // --- Auto-scroll chat view ---
+  // --- Auto-Scroll Chat View When Messages Update ---
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
+
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
@@ -347,7 +314,6 @@ export default function UserChat() {
             Waiting for customer service to join the conversation. Please wait...
           </div>
         )}
-
         <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         <ChatInput
           newMessage={newMessage}

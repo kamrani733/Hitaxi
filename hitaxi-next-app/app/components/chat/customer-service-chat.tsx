@@ -14,6 +14,8 @@ import { useCloseConversation } from '@/app/hooks/useCloseConversation';
 import { PendingConversationModal } from '@/app/components/chat/pending-conversations';
 import useGetConversations from '@/app/hooks/useGetAllTheConversations';
 import { Conversation } from '@/app/core/types/conversation.type';
+import { Message } from 'postcss';
+import useGetConversation from '@/app/hooks/useGetConversation';
 
 export default function CustomerServiceChat() {
   // --- Active Conversation & Chat State ---
@@ -25,6 +27,8 @@ export default function CustomerServiceChat() {
   const debouncedMessage = useDebounce(newMessage, 300);
   const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { mutate: getConversation } = useGetConversation();
+  const messagesLoadedRef = useRef(false);
 
   // --- Pending Conversations State ---
   const [pendingConversations, setPendingConversations] = useState<any[]>([]);
@@ -53,20 +57,44 @@ export default function CustomerServiceChat() {
   }, [User, isUserLoading]);
 
   // --- Poll for Pending Conversations Every 5 Seconds ---
-  // --- Poll for Pending Conversations Every 5 Seconds ---
+  useEffect(() => {
+    if (conversationId) {
+      getConversation(conversationId, {
+        onSuccess: (response) => {
+          // Assuming your API returns the conversation details with messages in response.data.messages
+          if (!messagesLoadedRef.current && response.data?.messages) {
+            const loadedMessages = response.data.messages;
+            if (messages.length == 0) {
+              const formattedMessages = loadedMessages.map((msg: Message) => ({
+                // Adjust the mapping as needed (here we assume each message has senderId, text, and createdAt)
+                type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
+                content: msg.messageContent,
+                time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              }));
+              setMessages(formattedMessages);
+            }
+          }
+        },
+        onError: (error: any) => {
+          console.error('Error loading conversation messages:', error);
+        },
+      });
+    }
+  }, [conversationId, User]);
+
   useEffect(() => {
     if (!conversationId) {
-      // Check if there's an active conversation (status 0)
+      // First, check if there is any active conversation in the updated list.
+      // (This will only set conversationId if there is truly an active one.)
       const activeConversation = conversations?.data?.find((conv: Conversation) => conv.status === 0);
-
       if (activeConversation) {
         setConversationId(activeConversation.id);
         setConversationStatus(0);
-        setReceiverId(activeConversation.participant1.userName); // <-- Ensure receiverId is set
-        return; // Skip checking for pending conversations
+        setReceiverId(activeConversation.participant1.userName);
+        return;
       }
 
-      // Otherwise, poll for pending conversations every 5 seconds
+      // Otherwise, poll for pending conversations.
       const pollPending = () => {
         getPendingConversations(undefined, {
           onSuccess: (response) => {
@@ -93,7 +121,6 @@ export default function CustomerServiceChat() {
   const handleAcceptConversation = (convId: string, conv: any) => {
     acceptConversation(convId, {
       onSuccess: () => {
-        console.log('Accepted conversation:', convId);
         setConversationId(convId);
         setConversationStatus(0); // mark as open
         // Set receiver to the initiating user's id (from participant1)
@@ -106,7 +133,19 @@ export default function CustomerServiceChat() {
       },
     });
   };
+  const handleConnectionClose = () => {
+    setIsConnected(false);
+    if (connectionRef.current) {
+      connectionRef.current.off('ReceiveMessage');
+      connectionRef.current = null;
+    }
+    setMessages([]); // Clear messages when the connection is closed
+    setConversationId(null); // Reset conversationId to null
+    setConversationStatus(null); // Reset conversationStatus to null
+    messagesLoadedRef.current = false;
 
+    console.log('WebSocket connection closed and messages cleared');
+  };
   // --- Dismiss a Pending Conversation ---
   // On dismiss, close the pending conversation and update the pending list.
   const handleDismissConversation = (convId: string) => {
@@ -149,8 +188,6 @@ export default function CustomerServiceChat() {
     if (!debouncedMessage.trim() || isSending || !userId || !conversationId) return;
     setIsSending(true);
     try {
-      console.log('Sending message with:', { userId, receiverId, conversationId });
-
       await sendMessage(userId, receiverId!, debouncedMessage);
       setMessages((prev) => [
         ...prev,
@@ -252,23 +289,16 @@ export default function CustomerServiceChat() {
         {/* Active Chat Interface */}
         {conversationId && (
           <>
-            <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
-            <ChatInput
-              newMessage={newMessage}
-              setNewMessage={setNewMessage}
-              sendMessage={sendMessageToReceiver}
-              handleImageUpload={() => {}}
-            />
             <button
               onClick={() => {
                 if (conversationId) {
                   closeConversation(conversationId, {
                     onSuccess: () => {
                       console.log('Closed conversation:', conversationId);
-                      setConversationId(null);
-                      setConversationStatus(null);
-                      setMessages([]);
-                      // Optionally, resume polling for pending conversations.
+                      // Reset the conversation state:
+
+                      handleConnectionClose();
+                      // Optionally, if you need to disconnect SignalR, do it here.
                     },
                     onError: (error: any) => {
                       console.error('Error closing conversation:', error);
@@ -276,10 +306,17 @@ export default function CustomerServiceChat() {
                   });
                 }
               }}
-              className="mt-2 px-4 py-2 bg-red-500 text-white rounded"
+              className="mb-4 w-[70%] px-4 py-2 rounded-md bg-red-500 text-light1 self-center"
             >
               Close Conversation
             </button>
+            <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
+            <ChatInput
+              newMessage={newMessage}
+              setNewMessage={setNewMessage}
+              sendMessage={sendMessageToReceiver}
+              handleImageUpload={() => {}}
+            />
           </>
         )}
       </div>
