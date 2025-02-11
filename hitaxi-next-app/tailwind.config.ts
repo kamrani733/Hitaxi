@@ -52,6 +52,7 @@ const config: Config = {
         dark8: '#E2E4E9',
         dark9: '#1f2937',
         dark10: '#E0E0E0',
+        dark11:'#cecccc',
         light0: '#FAFAFA',
         light1: '#F5F7FA',
         light2: '#F9FAFB',

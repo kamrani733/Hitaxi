@@ -16,6 +16,8 @@ export function useEditVehicle({ onSuccess }: { onSuccess: () => void }) {
       toast.error('Failed to update vehicle');
     },
   });
-
+  isPending
+    ? toast.loading('Editing Vahicle ...', { id: 'LoadingToast' })
+    : toast.dismiss('LoadingToast');
   return { mutate, isPending, data, error };
 }

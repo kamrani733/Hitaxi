@@ -4,9 +4,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
 import { useEditVehicle } from '@/app/hooks/useEditVehicle';
-import { getItem } from '@/app/core/utils/storage.service';
 import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
+import HeroCard from '../hero-card';
 
 const VehicleForm = () => {
   const router = useRouter();
@@ -15,7 +15,8 @@ const VehicleForm = () => {
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
   const [vehicleId, setVehicleId] = useState('');
-  const [buttonTitle, setButtonTitle] = useState('');
+  const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
+  const [isLoading, setIsLoading] = useState(false);
 
   const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle({
     onSuccess: () => {
@@ -43,17 +44,16 @@ const VehicleForm = () => {
       setVehicleId(vehicleIdFromQuery || '');
       setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
       setButtonTitle('Edit Vehicle');
-    } else {
-      setButtonTitle('Save Vehicle');
     }
   }, [searchParams]);
 
   const handleSubmit = async () => {
     if (!plateNum || !model) {
-      toast.error(`Please fill in all fields.`);
+      toast.error('Please fill in all fields.');
       return;
     }
 
+    setIsLoading(true);
     const vehicleData = { plateNum, model, vehicleType };
 
     if (searchParams.get('plateNum')) {
@@ -65,9 +65,29 @@ const VehicleForm = () => {
 
   return (
     <div className="mb-[48px] h-full flex justify-between flex-col">
-      <div className="flex flex-col gap-[24px] flex-grow">
-        <div>
+      <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} />
+
+      <div>
+        <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="model" >
+          Model
+        </label>
+        <input
+          id="model"
+          type="text"
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          className="w-full h-[56px] dark:bg-dark2 bg-light0 mb-7 rounded-[12px] px-[20px] py-[18px] outline-none"
+          placeholder="Model"
+          required
+        />
+      </div>
+      <div className="flex   gap-[24px] flex-grow">
+        <div className='w-1/4'>
+          <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="plateNum" >
+            Plate Number
+          </label>
           <input
+            id="plateNum"
             type="text"
             value={plateNum}
             onChange={(e) => setPlateNum(e.target.value)}
@@ -76,18 +96,12 @@ const VehicleForm = () => {
             required
           />
         </div>
-        <div>
-          <input
-            type="text"
-            value={model}
-            onChange={(e) => setModel(e.target.value)}
-            className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
-            placeholder="Model"
-            required
-          />
-        </div>
-        <div>
+        <div className='w-3/4'>
+          <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="vehicleType" >
+            Vehicle Type
+          </label>
           <select
+            id="vehicleType"
             value={vehicleType}
             onChange={(e) => setVehicleType(Number(e.target.value) as VehicleType)}
             className="w-full px-5 border-0 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
@@ -104,7 +118,6 @@ const VehicleForm = () => {
         <CustomBT
           title={isCreating || isEditing ? 'Saving Vehicle...' : buttonTitle}
           onclick={handleSubmit}
-          disabled={isCreating || isEditing}
         />
       </div>
     </div>

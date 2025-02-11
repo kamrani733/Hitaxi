@@ -13,6 +13,8 @@ export function useCreateVehicle(p0: { onSuccess: () => void; }) {
        console.error("Error creating vehicle:", error);
     },
   });
-
+  isPending
+    ? toast.loading('Creating Vahicle ...', { id: 'LoadingToast' })
+    : toast.dismiss('LoadingToast');
   return { mutate, isPending, data, error };
 }
