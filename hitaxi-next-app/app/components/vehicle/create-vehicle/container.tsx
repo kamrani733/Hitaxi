@@ -116,7 +116,7 @@ const VehicleForm = () => {
       </div>
       <div className="mt-52">
         <CustomBT
-          title={isCreating || isEditing ? 'Saving Vehicle...' : buttonTitle}
+          title={ buttonTitle}
           onclick={handleSubmit}
         />
       </div>
