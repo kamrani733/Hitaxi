@@ -7,7 +7,6 @@ import { useEditVehicle } from '@/app/hooks/useEditVehicle';
 import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';
-
 const VehicleForm = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,24 +31,32 @@ const VehicleForm = () => {
       router.push('/profile/vehicle');
     },
   });
-
   useEffect(() => {
     const plateNumFromQuery = searchParams.get('plateNum');
     const modelFromQuery = searchParams.get('model');
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
   
-    if (plateNumFromQuery) {
+     if (plateNumFromQuery && plateNum !== plateNumFromQuery) {
       setPlateNum(plateNumFromQuery);
-      setModel(modelFromQuery || '');
-      setVehicleId(vehicleIdFromQuery || '');
+    }
+    if (modelFromQuery && model !== modelFromQuery) {
+      setModel(modelFromQuery);
+    }
+    if (vehicleTypeFromQuery && vehicleType !== Number(vehicleTypeFromQuery)) {
       setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
+    }
+    if (vehicleIdFromQuery && vehicleId !== vehicleIdFromQuery) {
+      setVehicleId(vehicleIdFromQuery);
+    }
+  
+     if (plateNumFromQuery) {
       setButtonTitle('Edit Vehicle');
     }
-  }, [searchParams]);
+  }, [searchParams, plateNum, model, vehicleType, vehicleId]);
   
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!plateNum || !model) {
       toast.error('Please fill in all fields.');
       return;
@@ -59,19 +66,33 @@ const VehicleForm = () => {
     const vehicleData = { plateNum, model, vehicleType };
 
     if (vehicleId) {
-      editVehicle({ vehicleObj: vehicleData, vehicleId });
+      toast.loading('Editing Vehicle...', { id: 'vehicleToast' });
+      editVehicle(
+        { vehicleObj: vehicleData, vehicleId },
+        {
+          onSettled: () => {
+            setIsLoading(false);
+            toast.dismiss('vehicleToast');
+          },
+        }
+      );
     } else {
-      createVehicle(vehicleData);
+      toast.loading('Creating Vehicle...', { id: 'vehicleToast' });
+      createVehicle(vehicleData, {
+        onSettled: () => {
+          setIsLoading(false);
+          toast.dismiss('vehicleToast');
+        },
+      });
     }
   };
 
-
   return (
     <div className="mb-[48px] h-full flex justify-between flex-col">
-        <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
+      <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
 
       <div>
-        <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="model" >
+        <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="model">
           Model
         </label>
         <input
@@ -84,9 +105,9 @@ const VehicleForm = () => {
           required
         />
       </div>
-      <div className="flex   gap-[24px] flex-grow">
-        <div className='w-1/4'>
-          <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="plateNum" >
+      <div className="flex gap-[24px] flex-grow">
+        <div className="w-1/4">
+          <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="plateNum">
             Plate Number
           </label>
           <input
@@ -99,8 +120,8 @@ const VehicleForm = () => {
             required
           />
         </div>
-        <div className='w-3/4'>
-          <label className='font-bold mb-2 mx-2 text-dark11' htmlFor="vehicleType" >
+        <div className="w-3/4">
+          <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="vehicleType">
             Vehicle Type
           </label>
           <select
@@ -118,10 +139,7 @@ const VehicleForm = () => {
         </div>
       </div>
       <div className="mt-52">
-        <CustomBT
-          title={ buttonTitle}
-          onclick={handleSubmit}
-        />
+        <CustomBT title={buttonTitle} onclick={handleSubmit} />
       </div>
     </div>
   );

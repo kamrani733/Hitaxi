@@ -22,8 +22,28 @@ export const ItemCard = ({
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [showMore, setShowMore] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { mutate: deleteVehicle } = useDeleteVehicle();
+  const [maxHeight, setMaxHeight] = useState<number>(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setMaxHeight(contentRef.current.scrollHeight);
+    }
+  }, [showMore]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const toggleDropdown = () => setIsDropOpen((prev) => !prev);
 
@@ -39,19 +59,6 @@ export const ItemCard = ({
       }
     );
   };
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   const handleEdit = () => {
     router.push(
@@ -92,7 +99,10 @@ export const ItemCard = ({
                   Active
                 </div>
               )}
-              <button className="flex items-center justify-center hover:scale-105 transition-all" onClick={toggleDropdown}>
+              <button
+                className="flex items-center justify-center hover:scale-105 transition-all"
+                onClick={toggleDropdown}
+              >
                 <MoreIcon className="dark:fill-white fill-dark rotate-90" />
               </button>
             </div>
@@ -117,7 +127,13 @@ export const ItemCard = ({
           </div>
         </div>
         {showMore && (
-          <div className="my-5">
+          <div
+            ref={contentRef}
+            style={{
+              maxHeight: showMore ? '85px' : `${maxHeight}px`,
+            }}
+            className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
+          >
             <div className="flex justify-between">
               <div>
                 Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
@@ -128,14 +144,16 @@ export const ItemCard = ({
             </div>
             <div
               onClick={handleEdit}
-              className="flex text-md mt-10 h-10 mb-2 dark:text-dark1  my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
+              className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
             >
               Edit
             </div>
           </div>
         )}
         <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
-          <Down className={`cursor-pointer mt-1 ${showMore ? 'rotate-180' : ''}`} />
+          <Down
+            className={`cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
+          />
         </div>
       </div>
       {isBottom && <span className="w-full h-0 border-light0 dark:border-dark1 block rounded-full"></span>}
