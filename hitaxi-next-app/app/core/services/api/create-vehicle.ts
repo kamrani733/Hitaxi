@@ -7,7 +7,6 @@ async function CreateVehicle(vehicleObj: VehicleInput) {
     PlateNum: vehicleObj.plateNum,
     Model: vehicleObj.model,
     VehicleType: vehicleObj.vehicleType,
-    DriverId: vehicleObj.driverId,
   });
   return response;
 }
