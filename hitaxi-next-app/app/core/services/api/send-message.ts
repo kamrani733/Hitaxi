@@ -1,8 +1,7 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { Message } from '../../types/message.type';
 
-async function sendMessage(MessageObj: Message) {
+async function sendMessage(MessageObj: any) {
   try {
     const Response = await http.post(ApiRoutes.SendMessage, {
       ReceiverId: MessageObj.receiverId,
