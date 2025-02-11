@@ -106,14 +106,12 @@ export default function UserChat() {
       if (activeConv) {
         setConversationId(activeConv.id);
         setConversationStatus(activeConv.status);
-        setIsConversationsPending(false);
-        if (activeConv.participant2?.userName) {
-          setReceiverId(activeConv.participant2.userName);
-        }
+      } else if (pendingConv) {
+        setConversationId(pendingConv.id);
+        setConversationStatus(pendingConv.status);
       } else {
         setConversationId(null);
         setConversationStatus(null);
-        setIsConversationsPending(!!pendingConv);
       }
     }
   }, [conversations, connectionRef.current?.state]);
@@ -127,7 +125,6 @@ export default function UserChat() {
             const status = response.data?.status;
             if (status === 1) {
               console.log('Conversation closed');
-              handleConnectionClose();
               return;
             }
             // Only load messages once (on initial poll)
@@ -149,15 +146,16 @@ export default function UserChat() {
 
       // Do an immediate poll then set an interval.
       pollConversation();
-      const intervalId = setInterval(pollConversation, 50000);
+      const intervalId = setInterval(pollConversation, 5000);
       return () => clearInterval(intervalId);
     }
-  }, [conversationId, getConversation, handleConnectionClose, User]);
+  }, [conversationId, getConversation, User]);
 
   // --- Establish WebSocket Connection When Conversation Is Active ---
   useEffect(() => {
     if (!isUserLoading && User && conversationId && (conversationStatus === 0 || conversationStatus === 1)) {
       if (!connectionRef.current) {
+        // Ensure connection isn't created multiple times
         const hubConnection = new HubConnectionBuilder()
           .withUrl('https://localhost:7217/api/chatHub', {
             accessTokenFactory: () => localStorage.getItem('token') || '',
@@ -200,7 +198,7 @@ export default function UserChat() {
         handleConnectionClose();
       }
     };
-  }, [User, isUserLoading, conversationId, conversationStatus, userId, handleReceivedMessage, handleConnectionClose]);
+  }, [conversationStatus, handleReceivedMessage]);
 
   // --- Start a New Conversation with the Initial Message ---
   const startNewConversationWithMessage = (initialMessage: string) => {
@@ -218,6 +216,7 @@ export default function UserChat() {
           if (newConvId) {
             setConversationId(newConvId);
             setConversationStatus(2); // Mark as pending
+            setIsConversationsPending(true);
             setMessages([
               {
                 type: 'outgoing',
@@ -253,11 +252,14 @@ export default function UserChat() {
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
+        setIsConversationsPending(true);
         setNewMessage('');
         return;
+      } else {
+        // Start a new conversation if one doesn’t exist.
+        setIsConversationsPending(false);
+        startNewConversationWithMessage(debouncedMessage);
       }
-      // Start a new conversation if one doesn’t exist.
-      startNewConversationWithMessage(debouncedMessage);
       return;
     }
     if (!isConnected) {
