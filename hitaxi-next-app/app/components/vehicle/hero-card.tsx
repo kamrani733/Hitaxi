@@ -33,12 +33,12 @@ export default function HeroCard({
         </h1>
 
         <div className="text-lg text-dark11 flex flex-col sm:flex-row justify-center gap-6 sm:gap-10">
-          <div className="flex gap-2 items-center justify-center">
+          <div className="flex w-3/6 gap-2 items-center justify-center">
             <CarIcon className="stroke-dark11 w-8 h-8" />
             <span className="font-medium">{Detail?.plate ? getVehicleTypeName(Detail.type) : 'Plat Number'}</span>
           </div>
 
-          <div className="flex gap-2 items-center justify-center">
+          <div className="flex w-3/6 gap-2 items-center justify-center">
             <PlateIcon className="fill-dark11 w-8 h-8" />
             <span className="font-medium">{Detail?.plate ? Detail.plate : 'Car type'}</span>
           </div>
