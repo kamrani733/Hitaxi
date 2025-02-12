@@ -56,7 +56,7 @@ const VehicleForm = () => {
       <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
 
       <div>
-        <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="model">
+        <label className="font-bold mx-2 text-dark11" htmlFor="model">
           Model
         </label>
         <input
@@ -64,14 +64,14 @@ const VehicleForm = () => {
           type="text"
           value={model}
           onChange={(e) => setModel(e.target.value)}
-          className="w-full h-[56px] dark:bg-dark2 bg-light0 mb-7 rounded-[12px] px-[20px] py-[18px] outline-none"
+          className="w-full h-[56px] mt-2 dark:bg-dark2 bg-light0 mb-7 rounded-[12px] px-[20px] py-[18px] outline-none"
           placeholder="Model"
           required
         />
       </div>
       <div className="flex gap-[24px] flex-grow">
         <div className="w-1/4">
-          <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="plateNum">
+          <label className="font-bold mx-2 text-dark11" htmlFor="plateNum">
             Plate Number
           </label>
           <input
@@ -79,20 +79,20 @@ const VehicleForm = () => {
             type="text"
             value={plateNum}
             onChange={(e) => setPlateNum(e.target.value)}
-            className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
+            className="w-full h-[56px] dark:bg-dark2 bg-light0 mt-2 rounded-[12px] px-[20px] py-[18px] outline-none"
             placeholder="Plate Number"
             required
           />
         </div>
         <div className="w-3/4">
-          <label className="font-bold mb-2 mx-2 text-dark11" htmlFor="vehicleType">
+          <label className="font-bold mx-2 text-dark11" htmlFor="vehicleType">
             Vehicle Type
           </label>
           <select
             id="vehicleType"
             value={vehicleType}
             onChange={(e) => setVehicleType(Number(e.target.value) as VehicleType)}
-            className="w-full px-5 border-0 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
+            className="w-full px-5 border-0 mt-2 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
           >
             <option value={VehicleType.Sedan}>Sedan</option>
             <option value={VehicleType.SUV}>SUV</option>

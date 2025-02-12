@@ -20,18 +20,12 @@ const getVehicleTypeName = (type: number | null): string => {
   }
 };
 
-export default function HeroCard({
-  Detail,
-}: {
-  Detail: { carName: string; type: number; plate: string };
-}) {
+export default function HeroCard({ Detail }: { Detail: { carName: string; type: number; plate: string } }) {
   return (
-    <div className="w-full h-[260px] mt-5 mb-10 dark:bg-dark2 bg-light0 rounded-[16px] shadow-lg px-6 py-6 outline-none transition-transform hover:scale-105">
+    <div className="w-full h-[260px] mt-5 mb-10 dark:bg-dark2 bg-light0 rounded-[16px] shadow-lg px-6 py-6 outline-none">
       <div className="flex flex-col gap-6 h-full justify-center">
         {/* Car Name */}
-        <h1 className="text-2xl font-bold text-dark11 text-center truncate">
-          {Detail.carName || 'Car Name'}
-        </h1>
+        <h1 className="text-2xl font-bold text-dark11 text-center truncate">{Detail.carName || 'Car Name'}</h1>
 
         {/* Vehicle Type and Plate Number */}
         <div className="text-lg text-dark11 flex flex-col sm:flex-row justify-center gap-6 sm:gap-10">
