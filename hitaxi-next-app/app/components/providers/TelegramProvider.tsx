@@ -42,6 +42,7 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
   return (
     <TelegramContext.Provider value={value}>
       <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
+
       {children}
     </TelegramContext.Provider>
   );
