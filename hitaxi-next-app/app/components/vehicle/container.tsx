@@ -25,7 +25,7 @@ export default function VehiclePage() {
 
   return (
     <div className="mb-[90px]">
-      <div className="flex flex-col gap-[20px]">
+      <div className="flex flex-col gap-[20px] mt-5">
         {isLoading ? (
           <Spinner className="h-[200px]" />
         ) : (
@@ -35,7 +35,7 @@ export default function VehiclePage() {
                 <ItemCard key={item?.id || Math.random()} ItemObj={item} isBottom setVehicleData={setVehicleData} />
               ))
             ) : (
-              <div className="">No vehicle data found.</div>
+              <div className="m-auto mt-10">No Vehicle Found </div>
             )}
             <CustomBT title="Add New Vehicle" link="/profile/vehicle/add-new" />
           </>
