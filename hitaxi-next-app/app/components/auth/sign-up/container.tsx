@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
 
-export default function Signup(): JSX.Element {
+export default function Container() {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -37,10 +37,7 @@ export default function Signup(): JSX.Element {
       password: Yup.string()
         .min(8, 'Password must be 8 characters or more')
         .matches(/[A-Z]/, 'Password must have at least one uppercase letter')
-        .matches(
-          /[^a-zA-Z0-9]/,
-          'Password must have at least one non-alphanumeric character'
-        )
+        .matches(/[^a-zA-Z0-9]/, 'Password must have at least one non-alphanumeric character')
         .required('Password is required'),
     }),
     onSubmit: (values) => {
@@ -96,9 +93,7 @@ export default function Signup(): JSX.Element {
   return (
     <div className="w-full flex flex-col flex-grow">
       <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
-        <h1 className="text-center text-5xl font-bold leading-tight">
-          Create your Account
-        </h1>
+        <h1 className="text-center text-5xl font-bold leading-tight">Create your Account</h1>
 
         <div className="text-red-500">
           {formik.errors.password && formik.touched.password && (
@@ -109,10 +104,7 @@ export default function Signup(): JSX.Element {
         </div>
 
         <div className="flex flex-col flex-grow justify-between space-y-5 sm:space-y-10">
-          <form
-            className="flex flex-col items-center justify-center space-y-5"
-            onSubmit={formik.handleSubmit}
-          >
+          <form className="flex flex-col items-center justify-center space-y-5" onSubmit={formik.handleSubmit}>
             <EmailInput
               className="w-full"
               name="email"

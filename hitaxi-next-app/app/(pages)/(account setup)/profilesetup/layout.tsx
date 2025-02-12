@@ -1,5 +1,3 @@
-import Navbar from '@/app/components/layout/navbar';
-
 export default function ProfileSetupLayout({
   children,
 }: Readonly<{
