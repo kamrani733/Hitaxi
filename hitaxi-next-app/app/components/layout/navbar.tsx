@@ -57,13 +57,13 @@ export default function Navbar({
               className="h-6 w-6"
             >
               <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
+                fillRule="evenodd"
+                clipRule="evenodd"
                 d="M13.453 14.551C18.107 19.2036 19.1628 13.821 22.1259 16.7821C24.9827 19.6381 26.6246 20.2102 23.0051 23.8287C22.5518 24.193 19.6712 28.5765 9.54805 18.4561C-0.576376 8.3345 3.80453 5.45102 4.16898 4.99778C7.79719 1.36932 8.35952 3.02078 11.2163 5.87672C14.1794 8.83908 8.79912 9.89832 13.453 14.551Z"
                 stroke="white"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               />
             </svg>
           </button>

@@ -450,6 +450,12 @@ namespace HitaxiApi.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
+                    b.Property<bool>("IsDelivered")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("MessageContent")
                         .IsRequired()
                         .HasColumnType("longtext");

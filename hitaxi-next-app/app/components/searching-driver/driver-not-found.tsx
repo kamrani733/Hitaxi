@@ -2,11 +2,13 @@
 import React from 'react';
 import { EnableLocationIcon } from '../svgs';
 import { useRouter } from 'next/navigation';
+import { removeItem } from '@/app/core/utils/storage.service';
 
 export default function DriverNotFound({ ShowModal }: { ShowModal: boolean }) {
   const router = useRouter();
   const GoHome = () => {
     router.push('/home');
+    removeItem('TaxiBookingStep');
   };
   return (
     <div

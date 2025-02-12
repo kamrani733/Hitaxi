@@ -1,31 +1,15 @@
-using HitaxiApi.Models; // Ensure this is imported for Conversation and Message models
+using HitaxiApi.Models;
 
 namespace HitaxiApi.DTOs.Responses
 {
     public class ConversationResponse
     {
-        public enum ConversationCategory
-        {
-            GeneralInquiry,
-            TechnicalSupport,
-            BillingInquiry,
-            Feedback,
-            Complaint,
-        }
-
-        public enum ConversationStatus
-        {
-            Open,
-            Closed,
-            Pending,
-        }
-
         public required string Id { get; set; }
-        public required ParticipantResponse Participant1 { get; set; } // First participant
-        public required ParticipantResponse Participant2 { get; set; } // Second participant
+        public required ParticipantResponse Participant1 { get; set; }
+        public required ParticipantResponse Participant2 { get; set; }
         public ConversationStatus Status { get; set; }
         public ConversationCategory Category { get; set; }
-        public IEnumerable<string>? Messages { get; set; }
+        public IEnumerable<MessageResponse>? Messages { get; set; } // Changed from IEnumerable<string> to MessageResponse
 
         public static ConversationResponse MapToDto(Conversation conversation)
         {
@@ -46,9 +30,10 @@ namespace HitaxiApi.DTOs.Responses
                             nameof(conversation.Participant2),
                             "Participant2 cannot be null"
                         ),
-                Status = (ConversationStatus)conversation.Status,
-                Category = (ConversationCategory)conversation.Category,
-                Messages = conversation.Messages?.Select(m => m.MessageContent),
+                Status = conversation.Status,
+                Category = conversation.Category,
+                // Map each message to a MessageResponse DTO, which now includes the IsRead property.
+                Messages = conversation.Messages?.Select(m => MessageResponse.MapToDto(m)),
             };
         }
     }
