@@ -37,23 +37,16 @@ const VehicleForm = () => {
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
   
-     if (plateNumFromQuery && plateNum !== plateNumFromQuery) {
+    if (plateNumFromQuery) {
       setPlateNum(plateNumFromQuery);
-    }
-    if (modelFromQuery && model !== modelFromQuery) {
-      setModel(modelFromQuery);
-    }
-    if (vehicleTypeFromQuery && vehicleType !== Number(vehicleTypeFromQuery)) {
-      setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
-    }
-    if (vehicleIdFromQuery && vehicleId !== vehicleIdFromQuery) {
-      setVehicleId(vehicleIdFromQuery);
-    }
-  
-     if (plateNumFromQuery) {
       setButtonTitle('Edit Vehicle');
     }
-  }, [searchParams, plateNum, model, vehicleType, vehicleId]);
+    if (modelFromQuery) setModel(modelFromQuery);
+    if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
+    if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
+  
+  }, [searchParams]);  
+  
   
 
   const handleSubmit = () => {
