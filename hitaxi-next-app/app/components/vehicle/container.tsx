@@ -32,21 +32,12 @@ export default function VehiclePage() {
           <>
             {vehicleData.length > 0 ? (
               vehicleData.map((item) => (
-                <ItemCard
-                  key={item?.id || Math.random()} 
-                  ItemObj={item}
-                  isBottom
-                  setVehicleData={setVehicleData}
-                />
+                <ItemCard key={item?.id || Math.random()} ItemObj={item} isBottom setVehicleData={setVehicleData} />
               ))
             ) : (
-              <div>No vehicle data found.</div>
+              <div className="">No vehicle data found.</div>
             )}
-            <CustomBT
-              title="Add New Vehicle"
-              link="/profile/vehicle/add-new"
-              disabled={vehicleData.length >= 4}
-            />
+            <CustomBT title="Add New Vehicle" link="/profile/vehicle/add-new" />
           </>
         )}
       </div>
