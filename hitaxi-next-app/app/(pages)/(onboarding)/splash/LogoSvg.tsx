@@ -2,10 +2,7 @@ export default function LogoSvg() {
   function AnimationGenerator() {
     let maxDuration = 2;
     let minDuration = 0.1;
-    let RandomDuration = (
-      Math.random() * (maxDuration - minDuration) +
-      minDuration
-    ).toFixed(2);
+    let RandomDuration = (Math.random() * (maxDuration - minDuration) + minDuration).toFixed(2);
 
     return ` scale-up ${RandomDuration}s ease-in-out`;
   }
@@ -19,87 +16,21 @@ export default function LogoSvg() {
       xmlns="http://www.w3.org/2000/svg"
       className="overflow-visible"
     >
-      <circle
-        cx="156"
-        cy="413"
-        r="6"
-        fill="#FED676"
-        style={{ animation: ' scale-up 1.69s ease-in-out' }}
-      />
-      <circle
-        cx="57"
-        cy="395"
-        r="3"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="227"
-        cy="385"
-        r="10"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="93"
-        cy="353"
-        r="7"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="312"
-        cy="353"
-        r="20"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="10"
-        cy="310"
-        r="10"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="361"
-        cy="285"
-        r="6"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="16"
-        cy="205"
-        r="6"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="356"
-        cy="200"
-        r="3"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="54"
-        cy="134"
-        r="3"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="346"
-        cy="103"
-        r="14"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
+      <circle cx="156" cy="413" r="6" fill="#FED676" style={{ animation: ' scale-up 1.69s ease-in-out' }} />
+      <circle cx="57" cy="395" r="3" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="227" cy="385" r="10" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="93" cy="353" r="7" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="312" cy="353" r="20" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="10" cy="310" r="10" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="361" cy="285" r="6" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="16" cy="205" r="6" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="356" cy="200" r="3" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="54" cy="134" r="3" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="346" cy="103" r="14" fill="#FED676" style={{ animation: AnimationGenerator() }} />
       <g className="animate-opacity-show">
         <path
-          fill-rule="evenodd"
-          clip-rule="evenodd"
+          fillRule="evenodd"
+          clipRule="evenodd"
           d="M208.688 298.245C210.84 294.518 214.425 291.871 218.518 290.538C260.917 276.724 291.558 236.871 291.558 189.862C291.558 131.396 244.162 84 185.696 84C127.23 84 79.834 131.396 79.834 189.862C79.834 236.872 110.475 276.725 152.875 290.538C156.968 291.871 160.553 294.518 162.705 298.246L184.83 336.568C185.215 337.234 186.178 337.234 186.562 336.568L208.688 298.245Z"
           fill="url(#paint0_linear_1248_41831)"
         />
@@ -128,27 +59,9 @@ export default function LogoSvg() {
           fill="#35383F"
         />
       </g>
-      <circle
-        cx="30"
-        cy="68"
-        r="20"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="276"
-        cy="33"
-        r="7"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
-      <circle
-        cx="135"
-        cy="6"
-        r="6"
-        fill="#FED676"
-        style={{ animation: AnimationGenerator() }}
-      />
+      <circle cx="30" cy="68" r="20" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="276" cy="33" r="7" fill="#FED676" style={{ animation: AnimationGenerator() }} />
+      <circle cx="135" cy="6" r="6" fill="#FED676" style={{ animation: AnimationGenerator() }} />
       <defs>
         <linearGradient
           id="paint0_linear_1248_41831"

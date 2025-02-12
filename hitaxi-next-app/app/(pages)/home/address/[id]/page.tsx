@@ -11,13 +11,7 @@ export default function AddressPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
-  const {
-    mapInstance,
-    googleMapsService,
-    updateAddresses,
-    fromAddress,
-    selectedLocation,
-  } = useMap();
+  const { mapInstance, googleMapsService, updateAddresses, fromAddress, selectedLocation } = useMap();
 
   const [location, setLocation] = useState<{
     lat: number;
@@ -59,8 +53,7 @@ export default function AddressPage() {
       const map = new google.maps.Map(mapContainerRef.current, mapOptions);
       mapInstance.current = map;
 
-      const { AdvancedMarkerElement } =
-        await google.maps.importLibrary('marker');
+      const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
 
       // Create the destination icon
       const destinationLocationIcon = document.createElement('img');
@@ -77,7 +70,7 @@ export default function AddressPage() {
       const labelMarkerIcon = document.createElement('div');
       labelMarkerIcon.innerHTML = `
         <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
-          <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" stroke-width="1"/>
+          <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" strokeWidth="1"/>
           <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
         </svg>
       `;

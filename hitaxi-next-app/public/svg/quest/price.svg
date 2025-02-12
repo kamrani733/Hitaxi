@@ -1,6 +1,6 @@
 <svg width="29" height="28" viewBox="0 0 29 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M25.3643 17.1212H20.8298C19.1787 17.1212 17.8398 15.7824 17.8398 14.1301C17.8398 12.479 19.1787 11.1401 20.8298 11.1401H25.3287"  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M21.3422 14.0619H20.9955"  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M9.53906 9.50087H14.2757"  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path fill-rule="evenodd" clip-rule="evenodd" d="M3.83203 14.2952C3.83203 6.82301 6.54425 4.33301 14.6831 4.33301C22.8209 4.33301 25.5331 6.82301 25.5331 14.2952C25.5331 21.7663 22.8209 24.2575 14.6831 24.2575C6.54425 24.2575 3.83203 21.7663 3.83203 14.2952Z"  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.3643 17.1212H20.8298C19.1787 17.1212 17.8398 15.7824 17.8398 14.1301C17.8398 12.479 19.1787 11.1401 20.8298 11.1401H25.3287"  strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M21.3422 14.0619H20.9955"  strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M9.53906 9.50087H14.2757"  strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+<path fillRule="evenodd" clipRule="evenodd" d="M3.83203 14.2952C3.83203 6.82301 6.54425 4.33301 14.6831 4.33301C22.8209 4.33301 25.5331 6.82301 25.5331 14.2952C25.5331 21.7663 22.8209 24.2575 14.6831 24.2575C6.54425 24.2575 3.83203 21.7663 3.83203 14.2952Z"  strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
 </svg>

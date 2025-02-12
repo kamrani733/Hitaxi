@@ -4,26 +4,14 @@ namespace HitaxiApi.DTOs.Responses
 {
     public class AllConversationsResponse
     {
-        public enum ConversationCategory
-        {
-            GeneralInquiry,
-            TechnicalSupport,
-            BillingInquiry,
-            Feedback,
-            Complaint,
-        }
-
-        public enum ConversationStatus
-        {
-            Open,
-            Closed,
-            Pending,
-        }
-
         public required string Id { get; set; }
         public required ParticipantResponse Participant1 { get; set; } // First participant
         public required ParticipantResponse Participant2 { get; set; } // Second participant
         public string? LastMessage { get; set; }
+
+        public ConversationStatus Status { get; set; }
+
+        public ConversationCategory Category { get; set; }
 
         public static AllConversationsResponse MapToDto(Conversation conversation)
         {
@@ -35,6 +23,8 @@ namespace HitaxiApi.DTOs.Responses
             return new AllConversationsResponse
             {
                 Id = conversation.Id,
+                Status = conversation.Status,
+                Category = conversation.Category,
                 Participant1 =
                     conversation.Participant1 != null
                         ? ParticipantResponse.MapToDto(conversation.Participant1)

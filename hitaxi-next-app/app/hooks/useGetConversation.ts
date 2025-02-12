@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getConversation } from '../core/services/api/chat';
+import { getConversation } from '../core/services/api/get-conversation';
 import { removeItem } from '../core/utils/storage.service';
 
 export default function useGetConversation() {

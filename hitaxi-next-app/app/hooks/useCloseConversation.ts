@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { closeConversation } from '../core/services/api/chat';
+import { closeConversation } from '../core/services/api/close-conversation';
 
 export function useCloseConversation() {
   const { mutate, isPending } = useMutation({
@@ -14,9 +14,7 @@ export function useCloseConversation() {
     },
   });
 
-  isPending
-    ? toast.loading('Closing Conversation ...', { id: 'LoadingToast' })
-    : toast.dismiss('LoadingToast');
+  isPending ? toast.loading('Closing Conversation ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate, isPending };
 }

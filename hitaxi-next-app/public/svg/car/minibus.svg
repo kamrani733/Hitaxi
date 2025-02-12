@@ -10,6 +10,6 @@
 	<style>
 		.s0 { fill: url(#g1) } 
 	</style>
-	<path fill-rule="evenodd" class="s0" d="m26 0c14.4 0 26 11.6 26 26 0 14.4-11.6 26-26 26-14.4 0-26-11.6-26-26 0-14.4 11.6-26 26-26z"/>
+	<path fillRule="evenodd" class="s0" d="m26 0c14.4 0 26 11.6 26 26 0 14.4-11.6 26-26 26-14.4 0-26-11.6-26-26 0-14.4 11.6-26 26-26z"/>
 	<use id="Layer 1" href="#img1" x="7" y="19"/>
 </svg>

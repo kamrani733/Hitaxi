@@ -6,16 +6,17 @@ namespace HitaxiApi.Data
     public class SeedData
     {
         public static async Task Initialize(
-            IServiceProvider serviceProvider, 
+            IServiceProvider serviceProvider,
             UserManager<User> userManager,
-            string? defaultPassword)
+            string? defaultPassword
+        )
         {
             /**
              * Seed Users
              */
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            string[] roleNames = { "Admin", "Driver", "User" };
+            string[] roleNames = { "Admin", "Driver", "User", "CustomerService" };
             IdentityResult roleResult;
 
             foreach (var roleName in roleNames)
@@ -36,9 +37,9 @@ namespace HitaxiApi.Data
                 {
                     UserName = "admin@hitaxi.com",
                     Email = "admin@hitaxi.com",
-                    FirstName = "Admin"
+                    FirstName = "Admin",
                 };
-                
+
                 var result = await userManager.CreateAsync(user, defaultPassword ?? "Password@123");
 
                 if (result.Succeeded)
