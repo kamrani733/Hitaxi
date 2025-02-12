@@ -81,7 +81,6 @@ export const ItemCard = ({
               </div>
             </div>
           </div>
-
           <div className="relative inline-block text-left">
             <div className="flex gap-3">
               {ItemObj.confirmedStatus === 0 && (
@@ -126,30 +125,26 @@ export const ItemCard = ({
             )}
           </div>
         </div>
-        {showMore && (
-          <div
-            ref={contentRef}
-            style={{
-              maxHeight: showMore ? '85px' : `${maxHeight}px`,
-            }}
-            className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
-          >
-            <div className="flex justify-between">
-              <div>
-                Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
-              </div>
-              <div>
-                Plate: <span className="ml-1">{ItemObj.plateNum}</span>
-              </div>
+        <div
+          ref={contentRef}
+          style={{ maxHeight: showMore ? `${maxHeight}px` : '0px' }}
+          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
+        >
+          <div className="flex justify-between">
+            <div>
+              Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
             </div>
-            <div
-              onClick={handleEdit}
-              className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
-            >
-              Edit
+            <div>
+              Plate: <span className="ml-1">{ItemObj.plateNum}</span>
             </div>
           </div>
-        )}
+          <div
+            onClick={handleEdit}
+            className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
+          >
+            Edit
+          </div>
+        </div>
         <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
           <Down
             className={`cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
