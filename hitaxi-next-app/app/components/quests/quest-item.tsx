@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
@@ -14,6 +16,11 @@ import CustomBT from '../common/Button/Custom-BT';
 import { QuestType } from '@/app/core/types/quest.type';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
 import toast from 'react-hot-toast';
+import { useAcceptQuest } from '@/app/hooks/useAcceptQuest';
+import { Spinner } from '@nextui-org/react';
+import { useRouter } from 'next/navigation';
+import { useDispatch } from 'react-redux';
+import { SetTripObj } from '@/app/lib/features/TripSlice';
 
 type Props = {
   ItemObj: any;
@@ -24,7 +31,9 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
-  const { mutate: EditTrip, isPending, isSuccess } = useEditTrip();
+  const { mutate: AcceptQuest, isPending, isSuccess, data } = useAcceptQuest();
+  const router = useRouter();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (contentRef.current) {
@@ -37,15 +46,17 @@ export default function QuestItem({ ItemObj, type }: Props) {
   };
 
   const AcceptHandler = () => {
-    EditTrip({
-      variables: {
-        Status: 3,
-      },
-      tripId: ItemObj.id,
-    });
-
+    AcceptQuest(ItemObj.id);
     isPending ? toast.loading('Accepting the Quest', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('You Accepted The Quest Successfully');
+      dispatch(SetTripObj(data));
+      router.push('/driver-home');
+    }
+  }, [isSuccess, data, router, dispatch]);
 
   return (
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
@@ -112,7 +123,13 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
         </div>
 
-        {type == 'active' && <CustomBT title="Accept Quest" style={{ height: '32px' }} onclick={AcceptHandler} />}
+        {type == 'active' && isPending ? (
+          <div className="w-full h-[50px] flex justify-center items-center">
+            <Spinner />
+          </div>
+        ) : (
+          <CustomBT title="Accept Quest" style={{ height: '32px' }} onclick={AcceptHandler} />
+        )}
       </div>
 
       <div className="w-full h-[40px] cursor-pointer" onClick={CloseHandler}>

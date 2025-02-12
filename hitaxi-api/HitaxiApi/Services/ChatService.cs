@@ -12,19 +12,44 @@ namespace HitaxiApi.Services
         private readonly IHubContext<ChatHub> _chatHubContext;
         private readonly ChatValidator _chatValidator;
 
-        public ChatService(ChatValidator chatValidator, IChatRepository repository, IHubContext<ChatHub> chatHubContext)
+        public ChatService(
+            ChatValidator chatValidator,
+            IChatRepository repository,
+            IHubContext<ChatHub> chatHubContext
+        )
         {
             _repository = repository;
             _chatHubContext = chatHubContext;
             _chatValidator = chatValidator;
+        }
 
+        public async Task MarkMessagesAsRead(string conversationId, string userId)
+        {
+            await _repository.MarkMessagesAsRead(conversationId, userId);
+        }
+
+        public async Task<List<Conversation>> GetPendingConversationsForUser(string userId)
+        {
+            return await _repository.GetPendingConversationsForUserAsync(userId);
+        }
+
+        public async Task UpdateConversationAsync(string conversationId)
+        {
+            // Update the conversation status to Open.
+            var existimgConversation = await _repository.GetConversationByIdAsync(conversationId);
+            if (existimgConversation == null)
+            {
+                throw new InvalidOperationException("Conversation not found.");
+            }
+            existimgConversation.Status = ConversationStatus.Open;
+            existimgConversation.UpdatedAt = DateTime.UtcNow;
+            await _repository.UpdateConversationAsync(existimgConversation);
         }
 
         public async Task SendMessage(SendMessageRequest request)
         {
             var conversation = await _repository.GetConversationByUsersAsync(
-                request.SenderId,
-                request.ReceiverId
+                request.ConversationId
             );
             if (conversation == null)
                 throw new InvalidOperationException("Conversation not found.");
@@ -52,12 +77,9 @@ namespace HitaxiApi.Services
             await _repository.SaveMessageAsync(message);
         }
 
-        public async Task<Conversation?> GetConversationByUsersAsync(
-            string senderId,
-            string receiverId
-        )
+        public async Task<Conversation?> GetConversationByUsersAsync(string conversationId)
         {
-            return await _repository.GetConversationByUsersAsync(senderId, receiverId);
+            return await _repository.GetConversationByUsersAsync(conversationId);
         }
 
         public async Task<List<Conversation>> GetConversationsByUserIdAsync(string userId)

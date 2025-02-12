@@ -213,6 +213,24 @@ namespace HitaxiApi.Controllers
             return Ok(new { token = accessToken, User = userResponse });
         }
 
+        [HttpPost("forget-password")]
+        public async Task<IActionResult> ForgetPassword([FromBody] ForgetPasswordRequest request)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+            {
+                return BadRequest("Invalid Email.");
+            }
+
+            // Save the reset code in the database (expires in 10 minutes)
+            await _userService.RequestForgetPassword(request.Email);
+
+            return Ok(new { Message = "Password reset code sent to your email." });
+        }
+
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
@@ -270,6 +288,72 @@ namespace HitaxiApi.Controllers
             userResponse.IsDriver = isDriver;
             // Return the token and user details
             return Ok(new { user = userResponse });
+        }
+
+        [HttpPost("verify-password-reset-code")]
+        public async Task<IActionResult> VerifyPasswordResetCode(
+            [FromBody] VerifyPasswordResetCodeRequest request
+        )
+        {
+            if (!ModelState.IsValid)
+            {
+                _logger.LogWarning("Invalid request: {Request}", request);
+                return BadRequest("Invalid request.");
+            }
+            if (request.Email == null)
+            {
+                return BadRequest("Email is required.");
+            }
+            // Get the authenticated user's ID from the token
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+            {
+                _logger.LogWarning("User not found.");
+                return BadRequest("User not found.");
+            }
+
+            var result = await _userService.VerifyPasswordResetCode(user.Id, request.Code);
+            if (!result.Succeeded)
+            {
+                _logger.LogError(
+                    "Password reset code verification failed. Errors: {Errors}",
+                    result.Errors
+                );
+                return BadRequest(
+                    new { Message = "Invalid or expired code.", Errors = result.Errors }
+                );
+            }
+
+            _logger.LogInformation("Password reset code verified for user {UserId}.", user.Id);
+            return Ok(new { Message = "Code verified. You can now reset your password." });
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetForgottenPassword(
+            [FromBody] ResetPasswordRequest request
+        )
+        {
+            if (!ModelState.IsValid)
+                return BadRequest("Invalid request.");
+            if (request.Email == null)
+            {
+                return BadRequest("Email is required.");
+            }
+            // Get the authenticated user's ID from the token
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+            {
+                _logger.LogWarning("User not found.");
+                return BadRequest("User not found.");
+            }
+
+            // Reset the password
+            var result = await _userManager.RemovePasswordAsync(user);
+            if (!result.Succeeded)
+                return BadRequest("Failed to remove old password.");
+
+            await _userManager.AddPasswordAsync(user, request.NewPassword);
+            return Ok(new { Message = "Your password has been reset successfully." });
         }
 
         [HttpPost("telegram")]

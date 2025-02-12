@@ -41,6 +41,10 @@ export const useSignalR = ({
       const hubConnection = connectionRef.current;
 
       if (hubConnection.state === 'Disconnected') {
+        // In the SignalR connection setup
+        hubConnection.on('ConversationClosedError', (message: string) => {
+          console.error('Server reported closed conversation:', message);
+        });
         hubConnection.on('ReceiveMessage', (senderId, text) => {
           if (senderId !== userId) {
             onMessageReceived(senderId, text); // Pass the received message to the parent component
@@ -77,29 +81,13 @@ export const useSignalR = ({
         };
       }
     }
-  }, [
-    connectionRef,
-    userId,
-    receiverId,
-    conversationId,
-    onMessageReceived,
-    setIsConnected,
-  ]);
+  }, [connectionRef, userId, receiverId, conversationId, onMessageReceived, setIsConnected]);
 
-  const sendMessage = async (
-    senderId: string,
-    receiverId: string,
-    text: string
-  ) => {
+  const sendMessage = async (senderId: string, receiverId: string, text: string) => {
     if (connectionRef.current && connectionRef.current.state === 'Connected') {
       try {
-        await connectionRef.current.invoke(
-          'SendMessage',
-          senderId,
-          receiverId,
-          text,
-          conversationId
-        );
+        console.log('Sending hook:', senderId, receiverId, text, conversationId);
+        await connectionRef.current.invoke('SendMessage', senderId, receiverId, text, conversationId);
         console.log('Message sent:', text);
       } catch (error) {
         console.error('Error sending message:', error);

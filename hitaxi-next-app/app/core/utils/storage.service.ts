@@ -2,7 +2,7 @@ const setItem = (key: string, value: any): void => {
   localStorage.setItem(key, JSON.stringify(value));
 };
 
-const getItem = (key: string): string | null => {
+const getItem = (key: string): string | null | any => {
   if (localStorage.getItem(key)) return JSON.parse(localStorage.getItem(key)!);
   return null;
 };
@@ -23,11 +23,4 @@ const clearStorage = (): void => {
   localStorage.clear();
 };
 
-export {
-  setItem,
-  getItem,
-  removeItem,
-  clearStorage,
-  setItemGeneric,
-  getItemGeneric,
-};
+export { setItem, getItem, removeItem, clearStorage, setItemGeneric, getItemGeneric };

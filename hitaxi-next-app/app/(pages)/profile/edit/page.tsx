@@ -138,7 +138,6 @@ export default function Page() {
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
-          
           className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
             control: (base) => ({

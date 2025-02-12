@@ -1,17 +1,13 @@
 'use client';
 import React, { useEffect, useState, useRef, Suspense, useMemo } from 'react';
-import FloatingHeader from '@/app/components/overlays/floating-header';
 import LocationFab from '@/app/components/overlays/location-fab';
-import SlidingFab from '@/app/components/overlays/sliding-fab';
 import SideNav from '@/app/components/navbars/side-nav';
 import GoogleMap from '@/app/components/maps/google-map';
 import EnableLocationModal from '@/app/components/modals/enable-location';
 import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
-import LocationInput from '@/app/components/forms/locaion-input';
-import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
-import RouteModal from '@/app/components/modals/route-modal';
+import SendStatus from '@/app/components/driver-home/send-status';
 
 const Home: React.FC = () => {
   const [isClient, setIsClient] = useState(false);
@@ -21,7 +17,6 @@ const Home: React.FC = () => {
 
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
   const { googleMapsService, setRouteMarker, updateAddresses, fromAddress, toAddress } = useMap(); // Access the GoogleMapsService from context
-  const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
@@ -42,24 +37,12 @@ const Home: React.FC = () => {
       setEnableLocationModalOpen(true); // Show modal if geolocation is unavailable
       return;
     }
-
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const newLocation = { lat: latitude, lng: longitude };
         setLocation(newLocation);
         setRecenterView(!recenterView);
-        updateAddresses(
-          {
-            lat: newLocation.lat.toString(),
-            lng: newLocation.lng.toString(),
-            name: 'Current Location',
-            id: 'current-id',
-            description: 'This is where you are',
-            distance: 0,
-          },
-          toAddress
-        );
       },
       (error) => {
         console.error('Error retrieving location:', error.message);
@@ -86,8 +69,15 @@ const Home: React.FC = () => {
         )}
 
         <GoogleMap recenterView={recenterView} location={location} />
+        <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
+          <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
+            <div className="self-end">
+              <LocationFab onLocationClick={handleLocationClick} />
+            </div>
+          </div>
+        </div>
       </Suspense>
-
+      <SendStatus />
       <SideNav />
     </>
   );

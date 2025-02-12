@@ -9,21 +9,21 @@ namespace HitaxiApi.Models
         SUV,
         Truck,
         Van,
-        Other
+        Other,
     }
 
     public enum ConfirmedStatus
     {
         Pending,
         Confirmed,
-        Rejected
+        Rejected,
     }
-    
+
     public enum VehicleStatus
     {
         Active,
         InRepair,
-        Inactive
+        Inactive,
     }
 
     public class Vehicle

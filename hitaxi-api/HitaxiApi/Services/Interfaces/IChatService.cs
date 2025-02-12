@@ -7,11 +7,14 @@ namespace HitaxiApi.Services
 {
     public interface IChatService
     {
-        Task SendMessage(SendMessageRequest request);
+        Task<List<Conversation>> GetPendingConversationsForUser(string userId);
+        Task UpdateConversationAsync(string conversationId);
 
+        Task SendMessage(SendMessageRequest request);
+        Task MarkMessagesAsRead(string conversationId, string userId);
         Task<List<Conversation>> GetConversationsByUserIdAsync(string userId);
         Task<Conversation?> GetConversationByIdAsync(string id);
-        Task<Conversation?> GetConversationByUsersAsync(string senderId, string receiverId);
+        Task<Conversation?> GetConversationByUsersAsync(string conversationId);
         Task<string> StartConversation(SendMessageRequest request);
         Task CloseConversationAsync(string conversationId);
         Task DeleteConversationAsync(string conversationId);

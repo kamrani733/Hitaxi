@@ -282,9 +282,6 @@ namespace HitaxiApi.Repositories
         public async Task DeleteTripAsync(string tripId)
         {
             // First, delete the related TripPromos for this trip.
-            if (_context.TripPromos == null || _context.Trips == null)
-                throw new InvalidOperationException("TripPromos set cannot be null.");
-
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
 
             if (tripPromos.Any())
@@ -411,10 +408,10 @@ namespace HitaxiApi.Repositories
 
         public async Task DeletePendingTripsAsync(string userId)
         {
-            if (_context.Trips == null || _context.TripPromos == null)
-                throw new InvalidOperationException("Trips or TripQuests set cannot be null.");
-
             // Fetch all pending trips for the given user
+            if (_context.Trips == null || _context.TripPromos == null)
+                throw new InvalidOperationException("Trips set cannot be null.");
+
             var pendingTrips = await _context
                 .Trips.Where(t =>
                     t.UserId == userId && t.Status == TripStatus.Pending && !t.IsDeleted
@@ -511,6 +508,7 @@ namespace HitaxiApi.Repositories
                 await SearchForDriverAsync(trip.Id);
                 await _context.SaveChangesAsync();
             }
+
             return trip; // Ensure a Trip object is returned
         }
 
@@ -644,27 +642,41 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException(
                     "Trips set, TripPromos set, or Promos set cannot be null."
                 );
-            var trips = await _context
+
+            // Fetch trips with valid quest status
+            var validTripQuests = await _context
                 .TripQuests.Where(tq =>
                     tq.DriverId == userId && tq.QuestStatus == QuestStatus.Valid
                 )
-                .Select(tq => tq.Trip) // Select only the valid trips
+                .Include(tq => tq.Trip) // Include the associated trip
                 .ToListAsync();
 
-            if (trips == null || !trips.Any())
+            if (validTripQuests == null || !validTripQuests.Any())
                 return new List<TripResponse>(); // Return an empty list if no trips found for the user
 
             // Initialize a list to store trip responses with promos
             var tripResponses = new List<TripResponse>();
 
-            // For each trip, fetch the associated promo codes
-            foreach (var trip in trips)
+            // For each trip quest, check the trip status
+            foreach (var tripQuest in validTripQuests)
             {
-                // Map the Trip to the TripResponse, including the Promos list
-                var tripResponse = TripResponse.MapToDto(trip);
-                // Add the trip response to the list
-                tripResponses.Add(tripResponse);
+                if (tripQuest.Trip.Status != TripStatus.SearchingForDriver)
+                {
+                    // If the trip status is not "searching for driver," invalidate the quest
+                    tripQuest.QuestStatus = QuestStatus.NotValid;
+                    _context.TripQuests.Update(tripQuest);
+                }
+                else
+                {
+                    // Map the Trip to the TripResponse, including the Promos list
+                    var tripResponse = TripResponse.MapToDto(tripQuest.Trip);
+                    // Add the trip response to the list
+                    tripResponses.Add(tripResponse);
+                }
             }
+
+            // Save changes to the database
+            await _context.SaveChangesAsync();
 
             return tripResponses;
         }

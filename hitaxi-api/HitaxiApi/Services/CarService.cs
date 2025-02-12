@@ -3,7 +3,6 @@ using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using HitaxiApi.Validators;
 
-
 namespace HitaxiApi.Services
 {
     public class CarService : ICarService
@@ -13,23 +12,18 @@ namespace HitaxiApi.Services
 
         public CarService(CarValidator carValidator, ICarRepository carRepository)
         {
-            _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
+            _carRepository =
+                carRepository ?? throw new ArgumentNullException(nameof(carRepository));
             _carValidator = carValidator;
-
         }
 
         public async Task<Car?> AddCarToTripAsync(AddCarRequest request)
         {
-            var validationResult = _carValidator.ValidateEditCarRequest(request);
-            if (!validationResult.IsValid)
-            {
-                throw new ArgumentException("Invalid car edit request.");
-            }
             var car = new Car
             {
                 TripId = request.TripId,
                 CarType = request.Type,
-                WeatherType = request.WeatherType
+                WeatherType = request.WeatherType,
             };
 
             return await _carRepository.AddCarToTripAsync(car, request.TripId);

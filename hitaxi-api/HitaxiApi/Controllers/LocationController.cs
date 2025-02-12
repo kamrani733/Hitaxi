@@ -20,7 +20,6 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ILocationService _locationService;
 
-
         public LocationController(
             ILogger<UserController> logger,
             IUserService userService,
@@ -32,49 +31,40 @@ namespace HitaxiApi.Controllers
             _userService = userService;
             _locationService = locationService;
             _userManager = userManager;
-
         }
 
         // Endpoint to set up the user profile
         [HttpPost]
         public async Task<IActionResult> SendLocation([FromBody] SendLocationRequest request)
         {
-             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
             var location = await _locationService.SendLocation(request, userId);
-            if(location == null){
-               return BadRequest(
-                new {Message = "The location did not recieved." }
-            );
+            if (location == null)
+            {
+                return BadRequest(new { Message = "The location did not recieved." });
             }
-            return Ok(
-                new { Success = true, Message = "The Location has been updated." }
-            );
+            return Ok(new { Success = true, Message = "The Location has been updated." });
         }
 
         [HttpGet("driver/{tripId}")]
         public async Task<IActionResult> GetDriverLocation(string tripId)
         {
-        
-
             var location = await _locationService.GetTripLastAsync(tripId);
             if (location == null)
                 return NotFound(new { Message = "Location not found." });
             var response = LocationResponse.MapToDto(location);
 
-            return Ok(
-                response
-            );
+            return Ok(response);
         }
 
         // Endpoint to edit user profile
-        [HttpGet]        
+        [HttpGet]
         public async Task<IActionResult> GetLatestLocation()
         {
-           
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-              if (string.IsNullOrEmpty(userId))
+            if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
 
             var location = await _locationService.GetUserLastAsync(userId);
@@ -82,12 +72,7 @@ namespace HitaxiApi.Controllers
                 return NotFound(new { Message = "Location not found." });
             var response = LocationResponse.MapToDto(location);
 
-            return Ok(
-                response
-            );
+            return Ok(response);
         }
-
-        
-
     }
 }

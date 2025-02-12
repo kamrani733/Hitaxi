@@ -1,6 +1,7 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Services;
 using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
 
@@ -27,10 +28,10 @@ public class EmailService : IEmailService
         {
             var host = smtpSettings["Host"] ?? throw new ArgumentNullException("Host");
             var port = smtpSettings["Port"] ?? throw new ArgumentNullException("Port");
-            var useSSL = smtpSettings["UseSSL"] ?? throw new ArgumentNullException("UseSSL");
-
-            smtpClient.Connect(host, int.Parse(port), bool.Parse(useSSL));
-            smtpClient.Authenticate(smtpSettings["Username"], smtpSettings["Password"]);
+            var username = smtpSettings["Username"] ?? throw new ArgumentNullException("Username");
+            var password = smtpSettings["Password"] ?? throw new ArgumentNullException("Password");
+            smtpClient.Connect(host, int.Parse(port), SecureSocketOptions.StartTls); // 🔥 Use StartTLS
+            smtpClient.Authenticate(username, password);
             smtpClient.Send(email);
             smtpClient.Disconnect(true);
         }

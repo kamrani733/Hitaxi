@@ -3,19 +3,21 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
-  public enum CarType
+    public enum CarType
     {
         Standard,
         Comfort,
         Business,
         Minibus,
     }
-      public enum WeatherType
+
+    public enum WeatherType
     {
         Normal,
         Rainy,
         Snowy,
     }
+
     public class Car
     {
         [Key]

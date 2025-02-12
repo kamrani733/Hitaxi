@@ -9,10 +9,14 @@ import { useCancelTrip } from '@/app/hooks/useCancelTrip';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
+import { useDispatch } from 'react-redux';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
+import { resetState } from '@/app/lib/features/AddressSlice';
+import { removeItem } from '@/app/core/utils/storage.service';
 
 export default function Container() {
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
-  const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
+  const { mutate: EditTrip, isSuccess: isEditSuccess } = useEditTrip();
   const [reasons, setReasons] = useState<any>(
     cancelReasons.reduce((value, item) => {
       return Object.assign(value, { [item.key]: false });
@@ -20,9 +24,10 @@ export default function Container() {
   );
   const [otherReason, setOtherReason] = useState<string>('');
   const [showCancelModal, setShowCancelModal] = useState(false);
-  const { mutate: CancelTrip } = useCancelTrip();
+  const { mutate: CancelTrip, isSuccess: isCancelSuccess } = useCancelTrip();
 
   const router = useRouter();
+  const dispatch = useDispatch();
 
   const handleChange = (key: string) => {
     const newValue = Object.assign(reasons, { [key]: !reasons[key] });
@@ -40,7 +45,17 @@ export default function Container() {
       },
       tripId: TripInformations.PendingTripResponseObj.id,
     });
+    removeItem('TaxiBookingStep');
   };
+
+  useEffect(() => {
+    if (isEditSuccess && isCancelSuccess) {
+      router.push('home');
+      // do something Here for clearing home page cash
+      removeItem('TaxiBookinStep');
+    }
+  }, [isEditSuccess, isCancelSuccess, router, dispatch]);
+
   return (
     <>
       <div className="mt-6">
