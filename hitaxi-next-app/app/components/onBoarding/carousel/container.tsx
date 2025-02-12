@@ -11,7 +11,7 @@ type SlideData = {
   caption: string;
 }
 
-export default function Carousel(): JSX.Element {
+export default function Container(): JSX.Element {
   const slides: SlideData[] = [
     { id: 1, src: "/svg/carousel-slide1.svg", alt: "Slide 1", caption: "We provide professional taxi services for you" },
     { id: 2, src: "/svg/carousel-slide2.svg", alt: "Slide 2", caption: "Your satisfaction is our number one priority" },
