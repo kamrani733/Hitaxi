@@ -20,7 +20,7 @@ export default function VehiclePage() {
   }, [isLoading, vehicle]);
 
   if (isError) {
-    return <div>Error: {error?.message || 'An unexpected error occurred.'}</div>;
+    return <div className="m-auto mt-10">Error: {error?.message || 'An unexpected error occurred.'}</div>;
   }
 
   return (

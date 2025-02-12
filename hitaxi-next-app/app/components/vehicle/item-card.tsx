@@ -72,7 +72,7 @@ export const ItemCard = ({
         <div className="flex border-b-1 dark:border-dark3 items-center">
           <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
-              <CabIcon className="w-1/5" />
+              <CabIcon className="min-w-1/5 " />
               <div className="flex justify-between w-4/5">
                 <div>
                   <h3 className="text-[15px] font-[700]">{ItemObj.model}</h3>
