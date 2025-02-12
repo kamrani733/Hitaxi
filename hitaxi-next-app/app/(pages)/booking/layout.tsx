@@ -1,15 +1,11 @@
-import HeaderNav from '@/app/components/navbars/header-nav';
-import SideNav from '@/app/components/navbars/side-nav';
 export default function AuthLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>): JSX.Element {
   return (
-    <div className="w-full max-w-screen-sm flex flex-col items-center">
-      <HeaderNav />
-      <div className=" flex-grow flex flex-col w-full">{children}</div>
-      <SideNav />
+    <div className="relative p-6 w-full flex flex-col flex-grow items-start justify-start">
+      <div className="flex-grow w-full">{children}</div>
     </div>
   );
 }
