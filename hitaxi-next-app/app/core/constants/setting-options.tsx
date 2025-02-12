@@ -64,7 +64,8 @@ export const settingOptions = [
   {
     label: 'Invite Friends',
     icon: <InviteProfileIcon className={iconsClassNames} />,
-    href: '/profile/invite-friend',
+    type: 'invite',
+    // href: '/profile/invite-friend',
   },
 ];
 export const DriversettingOptions = [

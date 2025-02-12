@@ -7,6 +7,8 @@ import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/hooks/useUser';
 import { useEditProfile } from '@/app/hooks/useEditProfile';
+import { useInviteFreindsHandler } from '@/app/hooks/useInviteFriendsHandler';
+
 // import { useTranslations } from 'next-intl';
 
 interface propTypes {
@@ -21,11 +23,17 @@ type OptionObjType = {
   type?: string;
   hideArrowIcon?: boolean;
 };
+// declare global {
+//   interface Window {
+//     Telegram: any;
+//   }
+// }
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
+  const { InviteHandler } = useInviteFreindsHandler();
 
   // const t = useTranslations('profilePage');
 
@@ -74,7 +82,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
-      onClick={onClick == null ? () => {} : onClick}
+      onClick={OptionObj.type === 'invite' ? InviteHandler : onClick == null ? () => {} : onClick}
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
@@ -84,25 +92,14 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       </div>
 
       <div className="flex gap-[16px]">
-        {OptionObj.type === 'select' ? (
-          <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span>
-        ) : null}
-        {OptionObj.type === 'toggle' ? (
-          <ThemeSwitch onToggle={handleToggle} />
-        ) : null}
+        {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span> : null}
+        {OptionObj.type === 'toggle' ? <ThemeSwitch onToggle={handleToggle} /> : null}
         {OptionObj.hideArrowIcon ? null : (
-          <DynamicSvgImage
-            src={`svg/setting/profile-arrow.svg`}
-            alt="Example SVG"
-            width={18}
-            height={18}
-          />
+          <DynamicSvgImage src={`svg/setting/profile-arrow.svg`} alt="Example SVG" width={18} height={18} />
         )}
       </div>
 
-      {OptionObj.href ? (
-        <Link className="absolute w-full h-full" href={OptionObj.href}></Link>
-      ) : null}
+      {OptionObj.href ? <Link className="absolute w-full h-full" href={OptionObj.href}></Link> : null}
     </div>
   );
 }
