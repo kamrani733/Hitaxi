@@ -16,21 +16,11 @@ const VehicleForm = () => {
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
   const [vehicleId, setVehicleId] = useState('');
   const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
-  const [isLoading, setIsLoading] = useState(false);
 
-  const { mutate: createVehicle, isPending: isCreating } = useCreateVehicle({
-    onSuccess: () => {
-      toast.success('Vehicle created successfully');
-      router.push('/profile/vehicle');
-    },
-  });
+  const { mutate: createVehicle } = useCreateVehicle();
 
-  const { mutate: editVehicle, isPending: isEditing } = useEditVehicle({
-    onSuccess: () => {
-      toast.success('Vehicle edited successfully');
-      router.push('/profile/vehicle');
-    },
-  });
+  const { mutate: editVehicle } = useEditVehicle();
+
   useEffect(() => {
     const plateNumFromQuery = searchParams.get('plateNum');
     const modelFromQuery = searchParams.get('model');
@@ -52,28 +42,12 @@ const VehicleForm = () => {
       return;
     }
 
-    setIsLoading(true);
     const vehicleData = { plateNum, model, vehicleType };
 
     if (vehicleId) {
-      toast.loading('Editing Vehicle...', { id: 'vehicleToast' });
-      editVehicle(
-        { vehicleObj: vehicleData, vehicleId },
-        {
-          onSettled: () => {
-            setIsLoading(false);
-            toast.dismiss('vehicleToast');
-          },
-        }
-      );
+      editVehicle({ vehicleObj: vehicleData, vehicleId });
     } else {
-      toast.loading('Creating Vehicle...', { id: 'vehicleToast' });
-      createVehicle(vehicleData, {
-        onSettled: () => {
-          setIsLoading(false);
-          toast.dismiss('vehicleToast');
-        },
-      });
+      createVehicle(vehicleData);
     }
   };
 
