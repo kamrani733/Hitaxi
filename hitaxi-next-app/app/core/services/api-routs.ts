@@ -33,6 +33,7 @@ export const ApiRoutes = {
   AcceptQuest: '/trip/trip-quests',
   UserReview: '/review',
   GetDriverProfile: '/user/driver',
+  getVehicle: '/vehicle',
   closeConversation: '/chat/close-conversation',
   AcceptConversation: '/chat/accept-conversation',
   MarkasRead: '/chat/mark-as-read',

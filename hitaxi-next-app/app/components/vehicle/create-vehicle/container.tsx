@@ -1,68 +1,112 @@
 'use client';
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
+import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
+import { useEditVehicle } from '@/app/hooks/useEditVehicle';
+import { VehicleType } from '@/app/core/types/Vehicle.type';
+import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';
+const VehicleForm = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-type CarType = {
-  CarModel: string | null;
-  PlateNumber: string | null;
-  Type: string | null;
-};
+  const [plateNum, setPlateNum] = useState('');
+  const [model, setModel] = useState('');
+  const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
+  const [vehicleId, setVehicleId] = useState('');
+  const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
 
-export default function Container() {
-  const [CarObj, setCarObj] = useState<CarType>({
-    CarModel: null,
-    PlateNumber: null,
-    Type: null,
-  });
+  const { mutate: createVehicle } = useCreateVehicle();
+
+  const { mutate: editVehicle } = useEditVehicle();
+
+  useEffect(() => {
+    const plateNumFromQuery = searchParams.get('plateNum');
+    const modelFromQuery = searchParams.get('model');
+    const vehicleTypeFromQuery = searchParams.get('vehicleType');
+    const vehicleIdFromQuery = searchParams.get('vehicleId');
+
+    if (plateNumFromQuery) {
+      setPlateNum(plateNumFromQuery);
+      setButtonTitle('Edit Vehicle');
+    }
+    if (modelFromQuery) setModel(modelFromQuery);
+    if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
+    if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
+  }, [searchParams]);
+
+  const handleSubmit = () => {
+    if (!plateNum || !model) {
+      toast.error('Please fill in all fields.');
+      return;
+    }
+
+    const vehicleData = { plateNum, model, vehicleType };
+
+    if (vehicleId) {
+      editVehicle({ vehicleObj: vehicleData, vehicleId });
+    } else {
+      createVehicle(vehicleData);
+    }
+  };
 
   return (
-    <div>
-      <HeroCard Detail={{ carName: CarObj.CarModel, plate: CarObj.PlateNumber, type: CarObj.Type }} />
+    <div className="mb-[48px] h-full flex justify-between flex-col">
+      <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
 
-      <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Card Name</h1>
-      <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
+      <div>
+        <label className="font-bold mx-2 text-dark11" htmlFor="model">
+          Model
+        </label>
         <input
-          className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
+          id="model"
           type="text"
-          value={CarObj.CarModel ? CarObj.CarModel : ''}
-          onChange={(e) => {
-            setCarObj({ ...CarObj, CarModel: e.target.value });
-          }}
-          placeholder="Write your CarModel"
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          className="w-full h-[56px] mt-2 dark:bg-dark2 bg-light0 mb-7 rounded-[12px] px-[20px] py-[18px] outline-none"
+          placeholder="Model"
+          required
         />
       </div>
-
-      <div className="flex justify-between gap-6">
-        <div className="w-[70%]">
-          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Plate Number</h1>
-          <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
-            <input
-              className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-              type="text"
-              value={CarObj.PlateNumber ? CarObj.PlateNumber : ''}
-              onChange={(e) => {
-                setCarObj({ ...CarObj, PlateNumber: e.target.value });
-              }}
-              placeholder="Add your Plater Number"
-            />
-          </div>
+      <div className="flex gap-[24px] flex-grow">
+        <div className="w-1/4">
+          <label className="font-bold mx-2 text-dark11" htmlFor="plateNum">
+            Plate Number
+          </label>
+          <input
+            id="plateNum"
+            type="text"
+            value={plateNum}
+            onChange={(e) => setPlateNum(e.target.value)}
+            className="w-full h-[56px] dark:bg-dark2 bg-light0 mt-2 rounded-[12px] px-[20px] py-[18px] outline-none"
+            placeholder="Plate Number"
+            required
+          />
         </div>
-        <div className="w-[30%]">
-          <h1 className="text-[18px] mb-[12px] mt-[24px] ml-1">Card Type</h1>
-          <div className="w-full h-[56px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] px-[20px] py-[18px]">
-            <input
-              className="h-full w-full outline-none text-[14px] bg-dark flex items-center bg-transparent"
-              type="text"
-              value={CarObj.Type ? CarObj.Type : ''}
-              onChange={(e) => {
-                setCarObj({ ...CarObj, Type: e.target.value });
-              }}
-              placeholder="Select"
-            />
-          </div>
+        <div className="w-3/4">
+          <label className="font-bold mx-2 text-dark11" htmlFor="vehicleType">
+            Vehicle Type
+          </label>
+          <select
+            id="vehicleType"
+            value={vehicleType}
+            onChange={(e) => setVehicleType(Number(e.target.value) as VehicleType)}
+            className="w-full px-5 border-0 mt-2 h-[56px] dark:bg-dark2 bg-light0 dark:text-light0 text-dark2 rounded-[12px] outline-none"
+          >
+            <option value={VehicleType.Sedan}>Sedan</option>
+            <option value={VehicleType.SUV}>SUV</option>
+            <option value={VehicleType.Truck}>Truck</option>
+            <option value={VehicleType.Van}>Van</option>
+            <option value={VehicleType.Other}>Other</option>
+          </select>
         </div>
+      </div>
+      <div className="mt-10">
+        <CustomBT title={buttonTitle} onclick={handleSubmit} />
       </div>
     </div>
   );
-}
+};
+
+export default VehicleForm;

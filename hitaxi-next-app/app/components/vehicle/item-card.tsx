@@ -1,115 +1,163 @@
-'use client';
-
 import { useDisclosure } from '@nextui-org/react';
 import DeleteModal from '../common/modal/delete-modal';
-import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
-
-//icons :
+import { useDeleteVehicle } from '@/app/hooks/useDeleteVehicle';
+import { useRouter } from 'next/navigation';
+import { ItemObjType } from '@/app/core/types/Vehicle.type';
+import { getStatusLabel, getCarType } from '@/app/core/constants/status';
 import MoreIcon from '@/public/svg/more-dot.svg';
-import CarIcon from '@/public/svg/vehicle/car.svg';
-import PlateIcon from '@/public/svg/vehicle/plate.svg';
+import CabIcon from '@/public/svg/vehicle/cab.svg';
+import Down from '@/public/svg/vehicle/down.svg';
 
-type ItemObjType = {
-  CarModel: string;
-  CarType: string;
-  CarNumber: string;
-};
-
-export const ItemCard = ({ isBottom, ItemObj }: { ItemObj: ItemObjType; isBottom?: boolean }) => {
+export const ItemCard = ({
+  isBottom,
+  ItemObj,
+  setVehicleData,
+}: {
+  ItemObj: ItemObjType;
+  isBottom?: boolean;
+  setVehicleData: React.Dispatch<React.SetStateAction<any[]>>;
+}) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [showMore, setShowMore] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const toggleDropdown = () => {
-    setIsDropOpen(!isDropOpen);
-  };
+  const { mutate: deleteVehicle } = useDeleteVehicle();
+  const [maxHeight, setMaxHeight] = useState<number>(0);
 
-  function DeleteHandler(onClose: () => void) {
-    alert('deleted');
-  }
+  useEffect(() => {
+    if (contentRef.current) {
+      setMaxHeight(contentRef.current.scrollHeight);
+    }
+  }, [showMore]);
 
-  // Handle clicks outside the dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsDropOpen(false);
       }
     };
-
     document.addEventListener('mousedown', handleClickOutside);
-
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
 
+  const toggleDropdown = () => setIsDropOpen((prev) => !prev);
+
+  const DeleteHandler = (onClose: () => void) => {
+    deleteVehicle(
+      { VehicleId: ItemObj.id },
+      {
+        onSuccess: () => {
+          onClose();
+          onOpenChange();
+          setVehicleData((prev) => prev.filter((vehicle) => vehicle.id !== ItemObj.id));
+        },
+      }
+    );
+  };
+
+  const handleEdit = () => {
+    router.push(
+      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
+    );
+  };
+
   return (
     <>
-      <div className="flex items-center justify-between mt-6">
-        <div className="flex flex-col gap-[6px] ml-2">
-          <h3 className="text-[15px] font-[700]">{ItemObj.CarModel}</h3>
-          <div className="flex gap-4">
+      <div className="rounded-2xl p-5 dark:bg-dark2 shadow-customLight dark:shadow-none">
+        <div className="flex border-b-1 dark:border-dark3 items-center">
+          <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
-              <CarIcon className="dark:stroke-white stroke-black" />
-              <span>{ItemObj.CarType}</span>
-            </div>
-            <div className="flex gap-2 items-center">
-              <PlateIcon className="dark:fill-white fill-black w-5" />
-              <span>{ItemObj.CarNumber}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative inline-block text-left">
-          <div ref={dropdownRef}>
-            <button
-              className="flex items-center justify-center hover:scale-105 transition-all "
-              onClick={toggleDropdown}
-            >
-              <span role="separator" className="text-[20px] mb-2">
-                <MoreIcon className="dark:fill-white fill-black" />
-              </span>
-            </button>
-          </div>
-
-          {isDropOpen && (
-            <div
-              className="origin-top-right z-50 absolute right-0 mt-2 w-fit text-center rounded-md shadow-lg dark:bg-dark1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
-              role="menu"
-              aria-orientation="vertical"
-              aria-labelledby="menu-button"
-              ref={dropdownRef}
-            >
-              <div className="py-1" role="none">
-                <div
-                  onClick={() => {
-                    alert('Updating');
-                  }}
-                  className="cursor-pointer text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:text-white dark:hover:bg-blue-500 transition duration-150 ease-in-out rounded-md p-2"
-                >
-                  Edit
-                </div>
-                <div
-                  onClick={() => {
-                    onOpen();
-                    toggleDropdown();
-                  }}
-                  className="cursor-pointer text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-500 dark:hover:text-white transition duration-150 ease-in-out rounded-md p-2"
-                >
-                  Delete
+              <CabIcon className="min-w-1/5 " />
+              <div className="flex justify-between w-4/5">
+                <div>
+                  <h3 className="text-[15px] font-[700]">{ItemObj.model}</h3>
+                  <span className="dark:text-dark10 text-black text-sm">Type: {getCarType(ItemObj.vehicleType)}</span>
                 </div>
               </div>
             </div>
-          )}
+          </div>
+          <div className="relative inline-block text-left">
+            <div className="flex gap-3">
+              {ItemObj.confirmedStatus === 0 && (
+                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-error justify-center hover:scale-105 transition-all">
+                  InActive
+                </div>
+              )}
+              {ItemObj.confirmedStatus === 2 && (
+                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-primary justify-center hover:scale-105 transition-all">
+                  Repair
+                </div>
+              )}
+              {ItemObj.confirmedStatus === 1 && (
+                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-success justify-center hover:scale-105 transition-all">
+                  Active
+                </div>
+              )}
+              <button
+                className="flex items-center justify-center hover:scale-105 transition-all"
+                onClick={toggleDropdown}
+              >
+                <MoreIcon className="dark:fill-white fill-dark rotate-90" />
+              </button>
+            </div>
+            {isDropOpen && (
+              <div
+                className="origin-top-right z-50 absolute right-0 mt-2 w-fit text-center rounded-md shadow-lg dark:bg-dark1 bg-light0 ring-1 ring-dark ring-opacity-5 focus:outline-none"
+                ref={dropdownRef}
+              >
+                {ItemObj.status === 2 && (
+                  <div
+                    onClick={() => {
+                      onOpen();
+                      toggleDropdown();
+                    }}
+                    className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
+                  >
+                    Delete
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+        <div
+          ref={contentRef}
+          style={{ maxHeight: showMore ? `${maxHeight}px` : '0px' }}
+          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4 "
+        >
+          <div className="flex justify-between">
+            <div>
+              Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
+            </div>
+            <div>
+              Plate: <span className="ml-1">{ItemObj.plateNum}</span>
+            </div>
+          </div>
+          <div
+            onClick={handleEdit}
+            className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center cursor-pointer"
+          >
+            Edit
+          </div>
+        </div>
+        <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
+          <Down
+            className={`dark:stroke-white stroke-black cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
+          />
         </div>
       </div>
-
-      {isBottom ? (
-        <span className="w-full h-0 border border-[#EEEEEE]  dark:border-[#35383F] block rounded-full mt-3"></span>
-      ) : null}
-
-      <DeleteModal DeleteHandler={DeleteHandler} isOpen={isOpen} onOpenChange={onOpenChange} Title={'d'} />
+      {isBottom && <span className="w-full h-0 border-light0 dark:border-dark1 block rounded-full"></span>}
+      <DeleteModal
+        DeleteHandler={DeleteHandler}
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        Title={`Delete ${ItemObj.model}`}
+      />
     </>
   );
 };
