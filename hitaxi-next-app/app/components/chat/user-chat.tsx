@@ -180,7 +180,7 @@ export default function UserChat() {
     if (!isUserLoading && User && conversationId && (conversationStatus === 0 || conversationStatus === 1)) {
       if (!connectionRef.current) {
         const hubConnection = new HubConnectionBuilder()
-          .withUrl('https://localhost:7217/api/chatHub', {
+          .withUrl(process.env.NEXT_PUBLIC_HUB_URL || 'https://localhost:7217/api/chatHub', {
             accessTokenFactory: () => localStorage.getItem('token') || '',
           })
           .withAutomaticReconnect([0, 2000, 10000, 30000])

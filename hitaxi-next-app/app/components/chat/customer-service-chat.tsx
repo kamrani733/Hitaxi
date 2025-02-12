@@ -228,7 +228,7 @@ export default function CustomerServiceChat() {
   useEffect(() => {
     if (!isUserLoading && User && conversationId) {
       const hubConnection = new HubConnectionBuilder()
-        .withUrl('https://localhost:7217/api/chatHub')
+        .withUrl(process.env.NEXT_PUBLIC_HUB_URL || 'https://localhost:7217/api/chatHub')
         .withAutomaticReconnect([0, 2000, 10000, 30000])
         .build();
 
