@@ -68,7 +68,7 @@ export const ItemCard = ({
 
   return (
     <>
-      <div className="rounded-2xl p-5 dark:bg-dark2">
+      <div className="rounded-2xl p-5 dark:bg-dark2 shadow-customLight dark:shadow-none">
         <div className="flex border-b-1 dark:border-dark3 items-center">
           <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
@@ -76,7 +76,7 @@ export const ItemCard = ({
               <div className="flex justify-between w-4/5">
                 <div>
                   <h3 className="text-[15px] font-[700]">{ItemObj.model}</h3>
-                  <span className="text-dark10 text-sm">Type: {getCarType(ItemObj.vehicleType)}</span>
+                  <span className="dark:text-dark10 text-black text-sm">Type: {getCarType(ItemObj.vehicleType)}</span>
                 </div>
               </div>
             </div>
@@ -128,7 +128,7 @@ export const ItemCard = ({
         <div
           ref={contentRef}
           style={{ maxHeight: showMore ? `${maxHeight}px` : '0px' }}
-          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
+          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4 "
         >
           <div className="flex justify-between">
             <div>
@@ -140,14 +140,14 @@ export const ItemCard = ({
           </div>
           <div
             onClick={handleEdit}
-            className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center hover:scale-105 transition-all cursor-pointer"
+            className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center cursor-pointer"
           >
             Edit
           </div>
         </div>
         <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
           <Down
-            className={`cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
+            className={`dark:stroke-white stroke-black cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
           />
         </div>
       </div>
