@@ -36,7 +36,7 @@ const VehicleForm = () => {
     const modelFromQuery = searchParams.get('model');
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
-  
+
     if (plateNumFromQuery) {
       setPlateNum(plateNumFromQuery);
       setButtonTitle('Edit Vehicle');
@@ -44,10 +44,7 @@ const VehicleForm = () => {
     if (modelFromQuery) setModel(modelFromQuery);
     if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
     if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
-  
-  }, [searchParams]);  
-  
-  
+  }, [searchParams]);
 
   const handleSubmit = () => {
     if (!plateNum || !model) {
@@ -131,7 +128,7 @@ const VehicleForm = () => {
           </select>
         </div>
       </div>
-      <div className="mt-52">
+      <div className="mt-10">
         <CustomBT title={buttonTitle} onclick={handleSubmit} />
       </div>
     </div>
