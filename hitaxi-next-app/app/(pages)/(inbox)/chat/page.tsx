@@ -1,46 +1,10 @@
-'use client';
-
-import Link from 'next/link';
-import ChatItem from '@/app/components/items/chat-item';
-import chatData from '@/app/config/mock/chats.json';
-import AddButton from '@/public/svg/add-button.svg';
-import HorizontalBar from '@/app/components/layout/horizontal-bar';
-import Navbar from '@/app/components/layout/navbar';
-import SideNav from '@/app/components/navbars/side-nav';
-import BottomBar from '@/app/components/layout/bottom-bar';
+import Container from '@/app/components/inbox/chat/container';
 
 export default function Chat(): JSX.Element {
   return (
-    <div className="max-h-full max-w-screen-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
-      <Navbar
-        title="Inbox"
-        hasChildNode={false}
-        searchEnable={true}
-        moreOptionEnable={true}
-      />
-
-      <HorizontalBar initialRoute={'chat'} />
-      {chatData.map((chat, index) => {
-        return (
-          <Link key={index} href="/chat/chatdetail">
-            <ChatItem
-              name={chat.name}
-              message={
-                chat.messages.length > 0
-                  ? chat.messages[chat.messages.length - 1].content
-                  : 'No messages yet'
-              }
-              avatarUrl={chat.avatarUrl}
-              unreadCount={chat.unreadCount}
-              lastMessageTime={chat.lastMessageTime}
-            />
-          </Link>
-        );
-      })}
-      <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" />
-      <div className="fixed bottom-0">
-        <SideNav />
-      </div>
-    </div>
+    <>
+      <Container />
+    </>
   );
 }
+ 
