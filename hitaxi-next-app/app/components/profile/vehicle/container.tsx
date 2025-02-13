@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Spinner } from '@nextui-org/react';
 import { useGetVehicle } from '@/app/hooks/useVehicle';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
-import { ItemCard } from '@/app/components/vehicle/item-card';
+import { ItemCard } from '@/app/components/profile/vehicle/item-card';
 
 export default function VehiclePage() {
   const { vehicle, isLoading, isError, error, refetch } = useGetVehicle();

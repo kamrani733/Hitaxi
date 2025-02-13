@@ -1,5 +1,5 @@
 import { useDisclosure } from '@nextui-org/react';
-import DeleteModal from '../common/modal/delete-modal';
+import DeleteModal from '../../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/hooks/useDeleteVehicle';
 import { useRouter } from 'next/navigation';

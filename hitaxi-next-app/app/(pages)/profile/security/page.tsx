@@ -1,4 +1,4 @@
-import Container from '@/app/components/security/container';
+import Container from '@/app/components/profile/security/container';
 
 export default function Page(): JSX.Element {
   return (

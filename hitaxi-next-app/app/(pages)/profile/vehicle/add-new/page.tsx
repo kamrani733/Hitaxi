@@ -2,7 +2,7 @@
 'use client';
 
 import Navbar from '@/app/components/layout/navbar';
-import Container from '@/app/components/vehicle/create-vehicle/container';
+import Container from '@/app/components/profile/vehicle/create-vehicle/container';
 import { useSearchParams } from 'next/navigation';
 import React from 'react';
 

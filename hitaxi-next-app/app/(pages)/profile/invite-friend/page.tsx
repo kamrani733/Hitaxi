@@ -1,4 +1,4 @@
-import Container from '@/app/components/invite-friend/container';
+import Container from '@/app/components/profile/invite-friend/container';
 
 export default function Page(): JSX.Element {
   return (

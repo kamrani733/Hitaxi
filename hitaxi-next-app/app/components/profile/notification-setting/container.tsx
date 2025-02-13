@@ -3,7 +3,7 @@
 import Item from './item';
 import useGetSettingNotification from '@/app/hooks/useGetSettingNotification';
 import { Spinner } from '@nextui-org/react';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/hooks/useEditNotificationSetting';
