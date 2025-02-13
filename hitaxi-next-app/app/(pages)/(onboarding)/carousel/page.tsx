@@ -1,4 +1,4 @@
-import Container from '@/app/components/onBoarding/carousel/container';
+import Container from '@/app/components/on-boarding/carousel/container';
 
 export default function Carousel(): JSX.Element {
   return (

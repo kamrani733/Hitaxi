@@ -1,4 +1,4 @@
-import Container from '@/app/components/onBoarding/splash/container';
+import Container from '@/app/components/on-boarding/splash/container';
 
 export default function Splash(): JSX.Element {
   return (
