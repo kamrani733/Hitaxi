@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import SelectCarOptions from '@/app/config/mock/select-car.json';
-import { SelectCarCard } from '../items/select-car-item';
+import { SelectCarCard } from '../../items/select-car-item';
 import AddIcon from '@/public/svg/car/add.svg';
 import { useRouter } from 'next/navigation';
 
@@ -13,10 +13,9 @@ import { RootState } from '@/app/lib/store';
 import { useDispatch } from 'react-redux';
 import { DeletePromo, SetAllInformations, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import { useGetTripPrices } from '@/app/hooks/useGetTripPrices';
 import { getItemGeneric, setItem } from '@/app/core/utils/storage.service';
-import CheckStepScript from '../common/check-step-script';
 
 export default function SelectCarCards() {
   const router = useRouter();

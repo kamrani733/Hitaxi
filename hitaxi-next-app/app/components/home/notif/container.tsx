@@ -1,0 +1,31 @@
+'use client';
+
+import BackNav from '@/app/components/navbars/back-nav';
+import { useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
+import { parseISO, compareDesc } from 'date-fns';
+import notifications from '@/public/mock_data/notifications.json';
+import NotificationItem from '@/app/components/items/notification-item';
+
+export default function Container() {
+  const router = useRouter();
+
+  const handleBack = () => {
+    router.push('/home');
+  };
+
+  const sortedNotifications = notifications.sort((a, b) => compareDesc(parseISO(a.date), parseISO(b.date)));
+
+  return (
+    <div className="max-w-screen-sm w-full flex flex-col gap-y-4">
+      <BackNav headerName="Notification" onClick={handleBack} />
+      <ul className="flex-grow overflow-auto flex flex-col gap-4 mt-16 p-4">
+        {sortedNotifications.map((notificationGroup) => (
+          <li key={notificationGroup.id}>
+            <NotificationItem date={notificationGroup.date} notifications={notificationGroup.notifications} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

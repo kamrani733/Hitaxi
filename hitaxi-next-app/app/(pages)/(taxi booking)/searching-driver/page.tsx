@@ -1,10 +1,10 @@
 import React from 'react';
 import Logo from '@/public/svg/searching/logo.svg';
 import MapPath from '@/public/svg/searching/map-path.svg';
-import { PulsatingDots } from '@/app/components/searching-driver/pulsating-dots';
-import DragCancel from '@/app/components/searching-driver/drag-cancel';
-import ContentLoading from '@/app/components/searching-driver/content-loading';
-import Container from '@/app/components/searching-driver/container';
+import { PulsatingDots } from '@/app/components/taxi-booking/searching-driver/pulsating-dots';
+import DragCancel from '@/app/components/taxi-booking/searching-driver/drag-cancel';
+import ContentLoading from '@/app/components/taxi-booking/searching-driver/content-loading';
+import Container from '@/app/components/taxi-booking/searching-driver/container';
 
 export default function page() {
   return (
