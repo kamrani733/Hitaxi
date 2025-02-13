@@ -1,6 +1,6 @@
 import { Spinner } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
-import CustomBT from '../../common/Button/Custom-BT';
+import CustomBT from '@/app/components/common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useSendLocation } from '@/app/hooks/useSendLocation';
 import { useGetQuests } from '@/app/hooks/useGetQuests';

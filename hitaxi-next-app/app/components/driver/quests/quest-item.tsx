@@ -12,7 +12,7 @@ import LocationIcon from '@/public/svg/quest/location.svg';
 import PriceIcon from '@/public/svg/quest/price.svg';
 import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import { QuestType } from '@/app/core/types/quest.type';
 import { useEditTrip } from '@/app/hooks/useEditTrip';
 import toast from 'react-hot-toast';
