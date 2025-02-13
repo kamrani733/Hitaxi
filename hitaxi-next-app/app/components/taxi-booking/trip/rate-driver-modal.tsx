@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { StarIcon } from '../svgs';
+import { StarIcon } from '../../svgs';
 import Image from 'next/image';
 import { useSetUserReview } from '@/app/hooks/useSetUserReview';
 import toast from 'react-hot-toast';

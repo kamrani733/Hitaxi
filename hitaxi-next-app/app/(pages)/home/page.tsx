@@ -13,7 +13,6 @@ import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';
 import { useSearchParams } from 'next/navigation';
-import DriverNotFound from '@/app/components/searching-driver/driver-not-found';
 import CheckStepScript from '@/app/components/common/check-step-script';
 
 const SearchParamsHandler: React.FC<{

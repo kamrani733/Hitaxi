@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import SwipeDownDrawer from '../modals/swipe-down-drawer';
+import SwipeDownDrawer from '../../modals/swipe-down-drawer';
 import Image from 'next/image';
 import { MoodOptions } from '@/app/core/constants/mood-options';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useRouter } from 'next/navigation';
-import { StarIcon } from '../svgs';
+import { StarIcon } from '../../svgs';
 
 type Driver = {
   userName: string;

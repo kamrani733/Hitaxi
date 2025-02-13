@@ -1,6 +1,6 @@
 'use client';
-import React from 'react';
-import { EnableLocationIcon } from '../svgs';
+
+import { EnableLocationIcon } from '../../svgs';
 import { useRouter } from 'next/navigation';
 import { removeItem } from '@/app/core/utils/storage.service';
 

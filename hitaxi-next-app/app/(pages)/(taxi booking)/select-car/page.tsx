@@ -1,5 +1,5 @@
 import Navbar from '@/app/components/layout/navbar';
-import Container from '@/app/components/select-car/select-car-cards';
+import Container from '@/app/components/taxi-booking/select-car/select-car-cards';
 
 export default function Page() {
   return (

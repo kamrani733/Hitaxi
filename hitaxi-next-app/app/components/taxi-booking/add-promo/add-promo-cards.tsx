@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { PromoCard } from '../items/promo-item';
+import { PromoCard } from '../../items/promo-item';
 import { useRouter } from 'next/navigation';
-import CustomBT from '../common/Button/Custom-BT';
+import CustomBT from '../../common/Button/Custom-BT';
 import { useGetPromo } from '@/app/hooks/useGetPromo';
 import { PromoType } from '@/app/core/types/promos.type';
 import { Spinner } from '@nextui-org/react';
@@ -16,9 +16,7 @@ import toast from 'react-hot-toast';
 export default function AddPromoCards() {
   const router = useRouter();
   const dispatch = useDispatch();
-  const SavedPromos = useSelector(
-    (state: RootState) => state.TripInformations.promos
-  );
+  const SavedPromos = useSelector((state: RootState) => state.TripInformations.promos);
   const { Promos, isLoading } = useGetPromo();
   const [selectedPromo, setSelectedPromo] = useState<PromoType | null>();
 
@@ -54,18 +52,12 @@ export default function AddPromoCards() {
       ) : Promos?.data.length > 0 && Promos ? (
         <>
           {Promos.data.map((item: PromoType) => (
-            <PromoCard
-              key={item.id}
-              PromoObj={item}
-              handleSelectPromo={setSelectedPromo}
-            />
+            <PromoCard key={item.id} PromoObj={item} handleSelectPromo={setSelectedPromo} />
           ))}
           <CustomBT title="Apply Promo" onclick={handlePromoselection} />
         </>
       ) : (
-        <h1 className="text-[26px] text-center mt-10">
-          You Dont Have Any Available Promotion
-        </h1>
+        <h1 className="text-[26px] text-center mt-10">You Dont Have Any Available Promotion</h1>
       )}
       <CustomBT style={{ marginTop: 0 }} title="Next" onclick={handleSkip} />
     </div>
