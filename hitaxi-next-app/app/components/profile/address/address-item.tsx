@@ -6,7 +6,7 @@ import { useDisclosure } from '@nextui-org/react';
 import DeleteModal from '../../common/modal/delete-modal';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
-import { useDeleteAddress } from '@/app/hooks/useDeleteAddress';
+import { useDeleteAddress } from '@/app/core/services/hooks/address/useDeleteAddress';
 
 export const AddressItem = ({
   title,

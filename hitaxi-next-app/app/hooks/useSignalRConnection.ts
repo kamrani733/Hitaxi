@@ -1,4 +1,3 @@
-// hooks/useSignalRConnection.ts
 import { useState, useEffect, useRef } from 'react';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 

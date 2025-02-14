@@ -1,16 +1,16 @@
 'use client';
 
 import Item from './item';
-import useGetSettingNotification from '@/app/hooks/useGetSettingNotification';
+import useGetSettingNotification from '@/app/core/services/hooks/notification/useGetSettingNotification';
 import { Spinner } from '@nextui-org/react';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
-import { useEditNotificationSetting } from '@/app/hooks/useEditNotificationSetting';
+import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
 import { requestNotificationPermission } from '@/app/core/utils/requestNotificationPermission';
 import { subscribeToPush } from '@/app/core/utils/subscribeToPush';
-import { useGetUser } from '@/app/hooks/useUser';
-import { useEditNotificationKeys } from '@/app/hooks/useEditNotificaitonKeys';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useEditNotificationKeys } from '@/app/core/services/hooks/notification/useEditNotificaitonKeys';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
@@ -18,8 +18,7 @@ export default function Container() {
   const { User } = useGetUser();
   const { mutate: UpdateUser } = useEditNotificationKeys();
 
-  const [ChangableData, setChangableData] =
-    useState<NotificationSettingOptionType[]>();
+  const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
   const [ShowSave, setShowSave] = useState<boolean>(false);
 
   const Data = useMemo(() => {

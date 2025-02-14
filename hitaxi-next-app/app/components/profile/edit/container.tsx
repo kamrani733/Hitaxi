@@ -6,16 +6,13 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
-import { useEditProfile } from '@/app/hooks/useEditProfile';
+import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 import { useRouter } from 'next/navigation';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import emojiFlags from 'emoji-flags';
-
-// Icons
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import { inherits } from 'util';
 
 // Types
 type Country = {

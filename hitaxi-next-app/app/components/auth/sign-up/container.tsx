@@ -12,10 +12,10 @@ import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { useGoogleLogin } from '@react-oauth/google';
-import { useRegister } from '@/app/hooks/useRegister';
+import { useRegister } from '@/app/core/services/hooks/auth/useRegister';
 import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
-import { useTelegramRegister } from '@/app/hooks/useTelegramRegister';
+import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
 
 export default function Container() {
   const router = useRouter();

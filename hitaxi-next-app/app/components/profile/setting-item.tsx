@@ -5,8 +5,8 @@ import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
-import { useGetUser } from '@/app/hooks/useUser';
-import { useEditProfile } from '@/app/hooks/useEditProfile';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 import { useInviteFreindsHandler } from '@/app/hooks/useInviteFriendsHandler';
 
 // import { useTranslations } from 'next-intl';
