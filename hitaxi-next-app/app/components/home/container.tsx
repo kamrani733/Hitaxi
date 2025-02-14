@@ -176,7 +176,7 @@ export default function Container() {
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
-            <div className="self-start">
+            <div className="self-start w-full overflow-x-scroll">
               <SlidingFab />
             </div>
           </div>

@@ -61,7 +61,7 @@ export default function SlidingFab() {
       ) : Addresses?.data.message ? (
         <h1 className="text-[18px] m-auto">{Addresses?.data.message}</h1>
       ) : (
-        <div className="items-start ">
+        <div className="items-start  ">
           {/* Scrollable Container */}
           <div className="flex overflow-x-auto space-x-2 max-w-[100vw] whitespace-nowrap">
             {/* Button 1 */}
@@ -76,7 +76,7 @@ export default function SlidingFab() {
                       id: item.id,
                     })
                   }
-                  className="border flex items-center bg-transparent border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
+                  className="border flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
                 >
                   <FontAwesomeIcon
                     icon={faLocationDot}
