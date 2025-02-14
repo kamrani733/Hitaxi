@@ -5,13 +5,11 @@ import { useRouter } from 'next/navigation';
 import cancelReasons from '@/public/mock_data/cancel-reasons.json';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import CancelTaxiModal from '@/app/components/modals/cancel-taxi-modal';
-import { useCancelTrip } from '@/app/hooks/useCancelTrip';
+import { useCancelTrip } from '@/app/core/services/hooks/trip/useCancelTrip';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
-import { useEditTrip } from '@/app/hooks/useEditTrip';
+import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import { useDispatch } from 'react-redux';
-import { ResetTripStates } from '@/app/lib/features/TripSlice';
-import { resetState } from '@/app/lib/features/AddressSlice';
 import { removeItem } from '@/app/core/utils/storage.service';
 
 export default function Container() {

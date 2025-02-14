@@ -12,8 +12,8 @@ import { genderOptions } from '@/app/core/constants/gender-options';
 import AvatarInput from '@/app/components/forms/avatar-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { useSetupProfile } from '@/app/hooks/useSetupProfile';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useSetupProfile } from '@/app/core/services/hooks/auth/useSetupProfile';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Container() {
   const [error, setError] = useState<string | null>(null);

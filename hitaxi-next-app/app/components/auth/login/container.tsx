@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import { useContext } from 'react';
 import toast from 'react-hot-toast';
-import { useTelegramLogin } from '@/app/hooks/useTelegramLogin';
+import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 
 export default function Container() {
   const router = useRouter();

@@ -4,6 +4,7 @@ import YearsIcon from '@/public/svg/driver-detail/years.svg';
 import TripsIcon from '@/public/svg/driver-detail/trips.svg';
 import RateIcon from '@/public/svg/driver-detail/rate.svg';
 import DriverData from '@/app/config/mock/driver.json';
+
 const Data = DriverData[0];
 
 export default function ContentSection() {

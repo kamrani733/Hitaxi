@@ -13,7 +13,7 @@ import { settingOptions } from '@/app/core/constants/setting-options';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { Spinner } from '@nextui-org/react';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';

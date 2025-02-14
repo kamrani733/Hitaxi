@@ -1,21 +1,21 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
 import ChatInput from '@/app/components/chat/chat-input';
 import ChatMessages from '@/app/components/chat/chat-messages';
-import { useGetPendingConversation } from '@/app/hooks/useGetPendingConversation';
-import { useAcceptConversation } from '@/app/hooks/useAcceptConversation';
-import { useCloseConversation } from '@/app/hooks/useCloseConversation';
+import { useGetPendingConversation } from '@/app/core/services/hooks/coversation/useGetPendingConversation';
+import { useAcceptConversation } from '@/app/core/services/hooks/coversation/useAcceptConversation';
+import { useCloseConversation } from '@/app/core/services/hooks/coversation/useCloseConversation';
 import { PendingConversationModal } from '@/app/components/chat/pending-conversations';
-import useGetConversations from '@/app/hooks/useGetAllTheConversations';
+import useGetConversations from '@/app/core/services/hooks/notification/useGetAllTheConversations';
 import { Conversation } from '@/app/core/types/conversation.type';
 import { Message } from 'postcss';
-import useGetConversation from '@/app/hooks/useGetConversation';
+import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
 
 export default function CustomerServiceChat() {
   // --- Active Conversation & Chat State ---

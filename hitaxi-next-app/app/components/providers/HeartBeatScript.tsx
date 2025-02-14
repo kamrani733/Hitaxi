@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 import { getItem } from '@/app/core/utils/storage.service';
-import { useHeartBeats } from '@/app/hooks/useHeartBeats';
+import { useHeartBeats } from '@/app/core/services/hooks/profile/useHeartBeats';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 

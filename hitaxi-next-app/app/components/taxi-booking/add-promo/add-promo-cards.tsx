@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { PromoCard } from '../../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../../common/Button/Custom-BT';
-import { useGetPromo } from '@/app/hooks/useGetPromo';
+import { useGetPromo } from '@/app/core/services/hooks/trip/useGetPromo';
 import { PromoType } from '@/app/core/types/promos.type';
 import { Spinner } from '@nextui-org/react';
 import { useDispatch } from 'react-redux';

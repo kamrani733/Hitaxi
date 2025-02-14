@@ -7,7 +7,7 @@ import EnableLocationModal from '@/app/components/modals/enable-location';
 import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
-import SendStatus from '@/app/components/driver-home/send-status';
+import SendStatus from '@/app/components/driver/driver-home/send-status';
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {

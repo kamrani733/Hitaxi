@@ -1,14 +1,9 @@
-// Home.tsx
-
 'use client';
 import { SearchNotFound } from '../svgs';
 
 export default function NoSearchMatch(): JSX.Element {
   return (
-    <div
-      className="flex text-white text-center flex-col items-center justify-center"
-      // Add your image path here
-    >
+    <div className="flex text-white text-center flex-col items-center justify-center">
       <SearchNotFound />
       <p className="p-3 text-sm font-bold">Not Found</p>
       <p className="text-xs p-3">

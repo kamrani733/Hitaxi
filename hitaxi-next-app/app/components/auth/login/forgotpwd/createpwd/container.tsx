@@ -9,8 +9,8 @@ import Image from 'next/image';
 import PasswordInput from '@/app/components/forms/password-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { useResetPassword } from '@/app/hooks/useResetPassword';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useResetPassword } from '@/app/core/services/hooks/auth/useResetPassword';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Container() {
   const router = useRouter();
