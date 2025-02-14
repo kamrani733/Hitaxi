@@ -2,7 +2,7 @@ import React from 'react';
 
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import Navbar from '@/app/components/layout/navbar';
-import Container from '@/app/components/address/container';
+import Container from '@/app/components/profile/address/container';
 
 export default function page() {
   return (
