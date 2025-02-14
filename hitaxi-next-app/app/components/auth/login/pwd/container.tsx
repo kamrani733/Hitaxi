@@ -12,10 +12,10 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useGoogleLogin } from '@react-oauth/google';
-import { useLogin } from '@/app/hooks/useLogin';
+import { useLogin } from '@/app/core/services/hooks/auth/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
-import { useTelegramLogin } from '@/app/hooks/useTelegramLogin';
+import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 
 export default function Container() {
   const router = useRouter();

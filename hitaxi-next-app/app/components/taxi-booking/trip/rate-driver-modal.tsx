@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { StarIcon } from '../../svgs';
 import Image from 'next/image';
-import { useSetUserReview } from '@/app/hooks/useSetUserReview';
+import { useSetUserReview } from '@/app/core/services/hooks/trip/useSetUserReview';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';

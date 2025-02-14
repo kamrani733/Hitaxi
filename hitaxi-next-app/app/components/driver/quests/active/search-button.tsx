@@ -2,8 +2,7 @@ import { Spinner } from '@nextui-org/react';
 import { useEffect, useState } from 'react';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import toast from 'react-hot-toast';
-import { useSendLocation } from '@/app/hooks/useSendLocation';
-import { useGetQuests } from '@/app/hooks/useGetQuests';
+import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import { useQueryClient } from '@tanstack/react-query';
 
 export default function SearchButton({

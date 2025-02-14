@@ -1,8 +1,7 @@
-
 // src/components/chat/ChatContainer.tsx
 'use client';
 import React, { useEffect, useState } from 'react';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import UserChat from '@/app/components/chat/user-chat';
 import CustomerServiceChat from '@/app/components/chat/customer-service-chat';
 

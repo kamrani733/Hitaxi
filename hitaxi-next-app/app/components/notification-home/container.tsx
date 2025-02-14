@@ -13,8 +13,8 @@ import notificationsData from '@/app/config/mock/notifications.json';
 import { useEffect } from 'react';
 import { requestNotificationPermission } from '@/app/core/utils/requestNotificationPermission';
 import { subscribeToPush } from '@/app/core/utils/subscribeToPush';
-import { useEditNotificationKeys } from '@/app/hooks/useEditNotificaitonKeys';
-import { useGetUser } from '@/app/hooks/useUser';
+import { useEditNotificationKeys } from '@/app/core/services/hooks/notification/useEditNotificaitonKeys';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Container() {
   const { User } = useGetUser();

@@ -3,7 +3,7 @@
 import React from 'react';
 import { AddressItem } from './address-item';
 import { Spinner } from '@nextui-org/react';
-import useGetAddresses from '@/app/hooks/useGetAddresses';
+import useGetAddresses from '@/app/core/services/hooks/address/useGetAddresses';
 
 type AddressObjType = {
   id: string;

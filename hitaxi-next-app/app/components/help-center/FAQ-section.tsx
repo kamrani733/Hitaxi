@@ -16,7 +16,7 @@ import SearchIcon from '@/public/svg/help/search.svg';
 
 // Components
 import FAQItem from './FAQ-item';
-import useGetFaq from '@/app/hooks/useGetFaq';
+import useGetFaq from '@/app/core/services/hooks/profile/useGetFaq';
 
 type FAQType = {
   id: string;
@@ -62,18 +62,12 @@ export default function FAQSection() {
 
   const renderFAQItems = () => {
     if (isLoading) return <Spinner className="m-auto" />;
-    if (FAQs?.data.message)
-      return <h1 className="text-[18px] m-auto">{FAQs.data.message}</h1>;
+    if (FAQs?.data.message) return <h1 className="text-[18px] m-auto">{FAQs.data.message}</h1>;
 
     const dataToRender = filteredData ?? FAQs?.data;
 
     return dataToRender?.map((item: FAQType) => (
-      <FAQItem
-        key={item.id}
-        Question={item.question}
-        Answer={item.answer}
-        Type={item.keyword}
-      />
+      <FAQItem key={item.id} Question={item.question} Answer={item.answer} Type={item.keyword} />
     ));
   };
 

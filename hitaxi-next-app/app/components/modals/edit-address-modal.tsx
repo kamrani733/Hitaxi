@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import CustomBT from '../common/Button/Custom-BT';
 import SwipeDownDrawer from './swipe-down-drawer';
 import { Address } from '@/app/core/types/Address.type';
-import { useEditAddress } from '@/app/hooks/useEditAddress';
+import { useEditAddress } from '@/app/core/services/hooks/address/useEditAddress';
 
 export default function EditAddressModal({
   openMobileModal,
@@ -43,17 +43,10 @@ export default function EditAddressModal({
   };
 
   return (
-    <SwipeDownDrawer
-      open={openMobileModal}
-      setOpen={setOpenMobileModal}
-      type="AddAddress"
-      height={600}
-    >
+    <SwipeDownDrawer open={openMobileModal} setOpen={setOpenMobileModal} type="AddAddress" height={600}>
       <div className="max-h-[350px] overflow-y-scroll overflow-x-hidden scrollbar-hide">
         <div className="w-full h-fit rounded-[16px] flex flex-col items-center gap-1">
-          <h1 className="dark:text-white text-[24px] font-[600]">
-            Address Details
-          </h1>
+          <h1 className="dark:text-white text-[24px] font-[600]">Address Details</h1>
           <span className="w-[80%] h-0 my-2 border dark:border-dark3 border-gray-200 block rounded-full"></span>
 
           <div className="w-full max-w-[600px]">
@@ -86,11 +79,7 @@ export default function EditAddressModal({
             </div>
           </div>
 
-          <CustomBT
-            title="Add Address"
-            className="mt-0 mb-0 max-w-[600px]"
-            onclick={finishAddAddress}
-          />
+          <CustomBT title="Add Address" className="mt-0 mb-0 max-w-[600px]" onclick={finishAddAddress} />
         </div>
       </div>
     </SwipeDownDrawer>

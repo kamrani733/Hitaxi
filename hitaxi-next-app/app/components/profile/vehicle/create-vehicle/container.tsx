@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
-import { useCreateVehicle } from '@/app/hooks/useCreateVehicle';
-import { useEditVehicle } from '@/app/hooks/useEditVehicle';
+import { useCreateVehicle } from '@/app/core/services/hooks/vehicle/useCreateVehicle';
+import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
 import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';

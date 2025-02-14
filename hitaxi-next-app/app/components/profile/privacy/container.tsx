@@ -2,9 +2,7 @@
 
 import React from 'react';
 import { Item } from './item';
-import Data from '@/app/config/mock/Privacy.json';
-import useGetPrivacy from '@/app/hooks/useGetPrivacy';
-import { Skeleton } from '@nextui-org/react';
+import useGetPrivacy from '@/app/core/services/hooks/profile/useGetPrivacy';
 import { PrivacySkeleton } from './privacy-skeleton';
 
 type PrivacyType = {
@@ -27,12 +25,7 @@ export default function Container() {
           ))
         : Privacies &&
           Privacies.data.map((item: PrivacyType, index: any) => (
-            <Item
-              key={item.id}
-              question={item.title}
-              answer={item.text}
-              index={index}
-            />
+            <Item key={item.id} question={item.title} answer={item.text} index={index} />
           ))}
     </div>
   );

@@ -9,8 +9,8 @@ import ArrivedTripModal from '../modals/arrived-modal';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
-import useGetTripById from '@/app/hooks/useGetTripById';
-import { useGetDriverProfile } from '@/app/hooks/useGetDriverProfile';
+import useGetTripById from '@/app/core/services/hooks/trip/useGetTripById';
+import { useGetDriverProfile } from '@/app/core/services/hooks/profile/useGetDriverProfile';
 import useSetRoute from '@/app/hooks/useSetRoute';
 import YourMoodModal from '../taxi-booking/trip/your-review-modal';
 import RateDriverModal from '../taxi-booking/trip/rate-driver-modal';
@@ -18,7 +18,7 @@ import TipForDriverModal from '../modals/tip-for-driver-modal';
 import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
 import { getItem } from '@/app/core/utils/storage.service';
-import useGetDriverLocation from '@/app/hooks/useGetDriverLocation';
+import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
 
 export default function TripMap() {
   const queryClient = useQueryClient();

@@ -13,8 +13,8 @@ import { Address } from '@/app/core/types/Address.type';
 import { useDispatch } from 'react-redux';
 import { SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
-import { useCreateTripAddress } from '@/app/hooks/useCreateTripAddress';
-import { useCreateTrip } from '@/app/hooks/useCreateTrip';
+import { useCreateTripAddress } from '@/app/core/services/hooks/trip/useCreateTripAddress';
+import { useCreateTrip } from '@/app/core/services/hooks/trip/useCreateTrip';
 
 type RouteModalProps = {
   initialFromAddress: Address;

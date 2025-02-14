@@ -3,12 +3,10 @@
 //icons
 import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
-
 import Navbar from '@/app/components/layout/navbar';
 import CardSVG from '@/app/components/profile/card-SVG';
 import { CalendarDate, DateValue } from '@nextui-org/calendar';
 import CustomCalendar from '@/app/components/profile/custom-calendar';
-
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
@@ -18,9 +16,7 @@ export default function Page() {
   const [cardNumber, setCardNumber] = useState<string>('2672 4738 7837 7285');
   const [cvv, setCvv] = useState<number>(699);
   const [isShowCalendar, setIsShowCalendar] = useState<boolean>(false);
-  const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(
-    parseDate('2024-03-07')
-  );
+  const [selectedDate, setSelectedDate] = useState<DateValue | undefined>(parseDate('2024-03-07'));
 
   const showCalendar = () => {
     setIsShowCalendar(!isShowCalendar);
@@ -34,26 +30,17 @@ export default function Page() {
     if (Array.isArray(selectedDate)) {
       return selectedDate.length > 0
         ? selectedDate.map((date: CalendarDate, index) => (
-            <span key={index}>
-              {new Date(date.toDate(timeZone)).toDateString()}
-            </span>
+            <span key={index}>{new Date(date.toDate(timeZone)).toDateString()}</span>
           ))
         : 'None';
     }
 
-    return new Date(
-      (selectedDate as CalendarDate).toDate(timeZone)
-    ).toDateString();
+    return new Date((selectedDate as CalendarDate).toDate(timeZone)).toDateString();
   };
 
   return (
     <div className="mb-[50px]">
-      <Navbar
-        title="Add New Card"
-        titleClassName="mt-1"
-        hasChildNode
-        moreOptionEnable
-      />
+      <Navbar title="Add New Card" titleClassName="mt-1" hasChildNode moreOptionEnable />
 
       <CardSVG />
 
@@ -106,10 +93,7 @@ export default function Page() {
 
             {isShowCalendar ? (
               <div className="absolute top-[-315px] left-[100%] transform -translate-x-1/2 z-50">
-                <CustomCalendar
-                  selectedDate={selectedDate}
-                  setSelectedDate={setSelectedDate}
-                />
+                <CustomCalendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
               </div>
             ) : null}
           </div>

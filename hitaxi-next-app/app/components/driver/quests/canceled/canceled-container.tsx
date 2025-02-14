@@ -1,6 +1,6 @@
 'use client';
 import { QuestResponseType } from '@/app/core/types/quest.type';
-import { useGetQuests } from '@/app/hooks/useGetQuests';
+import { useGetQuests } from '@/app/core/services/hooks/trip/useGetQuests';
 import React from 'react';
 import QuestItem from '../quest-item';
 

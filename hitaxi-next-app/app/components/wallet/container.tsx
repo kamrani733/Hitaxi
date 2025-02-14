@@ -7,6 +7,7 @@ import TransactionData from '@/app/config/mock/walle-history.json';
 import TransactionItem from '@/app/components/items/transaction-item';
 import CreditCardData from '@/app/config/mock/credit-card-data.json';
 import SideNav from '@/app/components/navbars/side-nav';
+
 export default function Container(): JSX.Element {
   const router = useRouter();
   const activeCard = CreditCardData[0];
