@@ -14,7 +14,7 @@ import { useDispatch } from 'react-redux';
 import { DeletePromo, SetAllInformations, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import CustomBT from '../../common/Button/Custom-BT';
-import { useGetTripPrices } from '@/app/hooks/useGetTripPrices';
+import { useGetTripPrices } from '@/app/core/services/hooks/trip/useGetTripPrices';
 import { getItemGeneric, setItem } from '@/app/core/utils/storage.service';
 
 export default function SelectCarCards() {
