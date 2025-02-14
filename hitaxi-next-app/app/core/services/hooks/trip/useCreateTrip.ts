@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { CreateTrip } from '../../api/create-trip';
+import { CreateTrip } from '../../api/trip/create-trip';
 
 export function useCreateTrip() {
   const { mutate, isPending, data } = useMutation({

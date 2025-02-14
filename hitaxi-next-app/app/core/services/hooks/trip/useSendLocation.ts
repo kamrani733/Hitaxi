@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { SendLocation } from '../../api/send-location';
+import { SendLocation } from '../../api/trip/send-location';
 
 export function useSendLocation() {
   const { mutate, isPending, data } = useMutation({

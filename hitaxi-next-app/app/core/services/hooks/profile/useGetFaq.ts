@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetFAQs } from '../../api/FAQs';
+import { GetFAQs } from '../../api/profile/faq';
 
 export default function useGetGetFaq() {
   const {

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetSettingNotifications } from '../../api/notification-setting';
+import { GetSettingNotifications } from '../../api/notification/notification-setting';
 
 export default function useGetSettingNotification() {
   const {

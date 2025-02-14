@@ -1,9 +1,7 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import EmailIcon from '@/public/svg/email-icon.svg';
 import SmsIcon from '@/public/svg/sms_inbox.svg';
 import MessageIcon from '@/public/svg/message_icon.svg';
 import { useFormik } from 'formik';

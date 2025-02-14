@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { TripType } from '../../types/trip.type';
+import { TripType } from '../../../types/trip.type';
 
 async function EditTrip(TripObj: TripType, TripId: string) {
   const controller = new AbortController();

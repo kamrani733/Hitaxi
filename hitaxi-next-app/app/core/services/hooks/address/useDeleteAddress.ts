@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { DeleteAddress } from '../../api/delete-address';
+import { DeleteAddress } from '../../api/address/delete-address';
 import toast from 'react-hot-toast';
 
 export function useDeleteAddress() {

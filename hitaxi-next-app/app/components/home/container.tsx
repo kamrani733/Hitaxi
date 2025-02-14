@@ -9,7 +9,7 @@ import GoogleMap from '@/app/components/maps/google-map';
 import EnableLocationModal from '@/app/components/modals/enable-location';
 import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
-import LocationInput from '@/app/components/forms/locaion-input';
+import LocationInput from '../forms/location-input';
 import SelectAddressInput from '@/app/components/forms/select-address-input';
 import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import RouteModal from '@/app/components/modals/route-modal';

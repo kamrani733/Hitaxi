@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Address } from '../../../types/Address.type';
-import { CreateAddress } from '../../api/create-address';
+import { CreateAddress } from '../../api/address/create-address';
 
 export function useCreateAddress() {
   const queryClient = useQueryClient();

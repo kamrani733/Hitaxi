@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { TripPrices } from '../../api/trip-prices';
+import { TripPrices } from '../../api/trip/trip-prices';
 
 export function useGetTripPrices() {
   const { mutate, isPending, data } = useMutation({

@@ -1,15 +1,9 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { setItem } from '../../utils/storage.service';
-import { ITelegramUser } from '../../types/telegram-user.type';
+import { setItem } from '../../../utils/storage.service';
+import { ITelegramUser } from '../../../types/telegram-user.type';
 
-async function TelegramRegister({
-  user,
-  hash,
-}: {
-  user: ITelegramUser;
-  hash: string;
-}) {
+async function TelegramRegister({ user, hash }: { user: ITelegramUser; hash: string }) {
   const response = await http.post(ApiRoutes.Telegram, {
     id: user.id,
     firstName: user.first_name,
@@ -22,7 +16,7 @@ async function TelegramRegister({
   });
 
   if (response.data && response.data.token) {
-    setItem('token', response.data.token); // Save token
+    setItem('token', response.data.token);
   }
 
   return response.data;

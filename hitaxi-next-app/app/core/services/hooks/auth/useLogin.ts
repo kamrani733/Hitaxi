@@ -1,6 +1,6 @@
 'use client';
 import { useMutation } from '@tanstack/react-query';
-import { Login } from '../../api/login-api';
+import { Login } from '../../api/auth/login-api';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 

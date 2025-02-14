@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetPromo } from '../../api/getPromo-api';
+import { GetPromo } from '../../api/trip/get-promo';
 
 export function useGetPromo() {
   const {

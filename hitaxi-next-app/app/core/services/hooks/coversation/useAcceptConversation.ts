@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { AcceptConversation } from '../../api/accept-conversation';
+import { AcceptConversation } from '../../api/convorsation/accept-conversation';
 
 export function useAcceptConversation() {
   const { mutate, isPending, data, isSuccess } = useMutation({

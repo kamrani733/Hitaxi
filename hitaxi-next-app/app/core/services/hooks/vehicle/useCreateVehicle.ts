@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CreateVehicle } from '../../api/create-vehicle';
+import { CreateVehicle } from '../../api/vehicle/create-vehicle';
 import { VehicleInput } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';

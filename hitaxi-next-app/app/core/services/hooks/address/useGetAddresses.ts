@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetAddresses } from '../../api/addresses';
+import { GetAddresses } from '../../api/address/addresses';
 
 export default function useGetAddresses() {
   const {

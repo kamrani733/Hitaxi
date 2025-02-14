@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetQuests } from '../../api/GetQuests';
+import { GetQuests } from '../../api/trip/get-quests';
 
 export function useGetQuests() {
   const {
