@@ -17,7 +17,8 @@ type AddressObjType = {
 };
 
 export default function SlidingFab() {
-  const { setCurrentLocation, selectedLocation, changeCurrentLocation } = useMap();
+  const { setCurrentLocation, selectedLocation, changeCurrentLocation } =
+    useMap();
   const { Addresses, isLoading } = useGetAddresses();
   const [isClicked, setIsClicked] = useState(false); // Tracks if a location button was clicked
   const addressRefs = useRef<(HTMLButtonElement | null)[]>([]); // Store references to buttons
@@ -37,14 +38,12 @@ export default function SlidingFab() {
   };
 
   useEffect(() => {
-    // Check if the selected location is the same as the clicked location
     if (
       isClicked &&
       selectedLocation &&
       selectedLocation.lat &&
       selectedLocation.lng
     ) {
-      // Compare lat and lng of selected location and the clicked location
       Addresses?.data.forEach((item: AddressObjType) => {
         const clickedLocation = {
           lat: parseFloat(item.lat),
@@ -55,7 +54,6 @@ export default function SlidingFab() {
           selectedLocation.lat === clickedLocation.lat &&
           selectedLocation.lng === clickedLocation.lng
         ) {
-          // If location matches, call changeCurrentLocation
           changeCurrentLocation();
         }
       });
@@ -85,16 +83,16 @@ export default function SlidingFab() {
                       lat: parseFloat(item.lat),
                       lng: parseFloat(item.lng),
                       id: item.id,
-                    })
-                  }
-                  className="border flex items-center bg-transparent border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
-                >
-                  <FontAwesomeIcon
-                    icon={faLocationDot}
-                    className="text-yellow-500"
-                  />
-                  <span className="text-xs px-1">{item.addressName}</span>
-                </button>
+                    },
+                    index
+                  )
+                }
+                className="border flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
+              >
+                <FontAwesomeIcon icon={faLocationDot} className="text-yellow-500" />
+                <span className="text-xs px-1">{item.addressName}</span>
+              </button>
+              
               ))}
           </div>
         </div>
