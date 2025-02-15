@@ -75,6 +75,8 @@ public class Program
         services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
         services.AddScoped<ReviewValidator>();
         services.AddScoped<WebPushService>();
+
+        services.AddScoped<IStripeService, StripeService>();
     }
 
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -326,6 +328,7 @@ public class Program
         ConfigureServices(builder.Services, builder.Configuration);
         builder.Services.AddHostedService<HeartbeatMonitor>();
         builder.Services.AddTransient<IEmailService, EmailService>();
+
         builder.Services.AddSignalR(options =>
         {
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds

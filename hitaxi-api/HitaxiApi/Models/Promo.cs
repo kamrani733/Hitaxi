@@ -3,19 +3,19 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
-  public enum DiscountType
-  {
-    General,
-    Refferal
-    
-  }
+    public enum DiscountType
+    {
+        General,
+        Refferal,
+    }
 
-  public enum PromoStatus
-{
-    Active,
-    Inactive,
-    Expired
-}
+    public enum PromoStatus
+    {
+        Active,
+        Inactive,
+        Expired,
+    }
+
     public class Promo
     {
         [Key]
@@ -28,7 +28,7 @@ namespace HitaxiApi.Models
         public PromoStatus Status { get; set; } = PromoStatus.Active;
         public int UsageCount { get; set; } = 0; // Track how many times it has been used
         public required string Code { get; set; }
-        
+
         public virtual DiscountType DiscountType { get; set; }
 
         public decimal MaxUsage { get; set; } = 1;
