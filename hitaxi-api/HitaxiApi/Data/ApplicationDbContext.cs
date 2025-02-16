@@ -38,6 +38,7 @@ namespace HitaxiApi.Data
         public DbSet<City>? Cities { get; set; }
 
         public DbSet<PasswordResetCode>? PasswordResetCodes { get; set; }
+        public DbSet<StripeCustomer>? StripeCustomers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

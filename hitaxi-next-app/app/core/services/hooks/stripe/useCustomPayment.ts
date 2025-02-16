@@ -1,0 +1,20 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { BuyCustomAmount } from '../../api/buy-custom-amount';
+
+export function useBuyCustomAmount() {
+  const { mutate, isPending } = useMutation({
+    mutationFn: ({ amount, email }: { amount: number; email: string }) => BuyCustomAmount(email, amount),
+    onSuccess: (data) => {
+      window.location.href = data.data.url; // Redirect to Stripe Checkout
+    },
+    onError: (error) => {
+      toast.error('There is a problem with Product');
+      throw error;
+    },
+  });
+
+  isPending ? toast.loading('Saving ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+
+  return { mutate, isPending };
+}

@@ -7,21 +7,21 @@ namespace HitaxiApi.Services
 {
     public class StripeService : IStripeService
     {
-        private readonly IPromoRepository _promoRepository;
+        private readonly IStripeRepository _stripeRepository;
 
-        public StripeService(IPromoRepository promoRepository, PromoValidator promoValidator)
+        public StripeService(IStripeRepository stripeRepository)
         {
-            _promoRepository = promoRepository;
+            _stripeRepository = stripeRepository;
         }
 
-        public Task<StripeCustomer?> CreateStripeCustomer(string userId)
+        public async Task<StripeCustomer?> CreateStripeCustomer(StripeCustomer customerInfo)
         {
-            throw new NotImplementedException();
+            return await _stripeRepository.CreateStripeCustomer(customerInfo);
         }
 
-        public Task<StripeCustomer?> GetStripeCustomer(string userId)
+        public async Task<string?> GetCustomerIdByEmail(string email)
         {
-            throw new NotImplementedException();
+            return await _stripeRepository.GetCustomerIdByEmail(email);
         }
     }
 }

@@ -687,6 +687,28 @@ namespace HitaxiApi.Migrations
                     b.ToTable("Promos");
                 });
 
+            modelBuilder.Entity("HitaxiApi.Models.StripeCustomer", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("CustomerId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StripeCustomers");
+                });
+
             modelBuilder.Entity("HitaxiApi.Models.Trip", b =>
                 {
                     b.Property<string>("Id")

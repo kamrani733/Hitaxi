@@ -10,7 +10,8 @@ public class PolicyService : IPolicyService
     public PolicyService(IPolicyRepository policyRepository, PolicyValidator policyValidator)
     {
         _policyRepository = policyRepository;
-        _policyValidator = policyValidator ?? throw new ArgumentNullException(nameof(policyValidator));
+        _policyValidator =
+            policyValidator ?? throw new ArgumentNullException(nameof(policyValidator));
     }
 
     public async Task<List<PrivacyPolicy>> GetAllPolicies()

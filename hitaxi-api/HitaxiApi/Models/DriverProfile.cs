@@ -7,16 +7,17 @@ namespace HitaxiApi.Models
     {
         Active,
         Inactive,
-        OffDuty
+        OffDuty,
     }
+
     public enum DriverSubscription
     {
         NotSubscribed,
-        OneDay,
-        ThreeDays,
-        SevenDays,
-        FourteenDays,
-        Monthly,
+        OneDay, //3.99 $
+        ThreeDays, //12.99
+        SevenDays, //28.99
+        FourteenDays, //54.99
+        Monthly, //99.99
     }
 
     public class DriverProfile
