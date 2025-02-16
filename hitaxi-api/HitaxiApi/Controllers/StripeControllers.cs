@@ -95,10 +95,19 @@ namespace HitaxiApi.Controllers
 
         // Add to StripeController.cs
         [HttpPost("custom-payment")]
-        public IActionResult CustomPayment([FromBody] CustomPaymentRequest request)
+        public async Task<IActionResult> CustomPaymentAsync([FromBody] CustomPaymentRequest request)
         {
             var stripeSettings = _configuration.GetSection("Stripe");
             StripeConfiguration.ApiKey = stripeSettings.GetValue<string>("SecretKey");
+
+            // Validate currency
+            var validCurrencies = new List<string> { "usd", "uah" };
+            if (!validCurrencies.Contains(request.Currency.ToLower()))
+            {
+                return BadRequest(
+                    new { message = "Invalid currency. Only USD and UAH are allowed." }
+                );
+            }
 
             var options = new SessionCreateOptions
             {
@@ -108,8 +117,8 @@ namespace HitaxiApi.Controllers
                     {
                         PriceData = new SessionLineItemPriceDataOptions
                         {
-                            Currency = "usd",
-                            UnitAmount = request.Amount * 100,
+                            Currency = request.Currency.ToLower(), // Use the currency passed in the request
+                            UnitAmount = request.Amount * 100, // Convert to cents
                             ProductData = new SessionLineItemPriceDataProductDataOptions
                             {
                                 Name = "Custom Payment",
@@ -122,6 +131,9 @@ namespace HitaxiApi.Controllers
                 SuccessUrl = stripeSettings["SuccessUrl"],
                 CancelUrl = stripeSettings["CancelUrl"],
             };
+
+            var customerId = await _stripeService.GetCustomerIdByEmail(request.Email);
+            options.Customer = customerId;
 
             try
             {

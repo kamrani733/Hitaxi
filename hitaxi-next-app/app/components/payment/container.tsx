@@ -75,7 +75,7 @@ export default function PaymentPage() {
       toast.error('Please enter at least $1');
       return;
     }
-    buyCustomAmount({ amount, email: User.email });
+    buyCustomAmount({ amount, email: User.email, currency: 'UAH' });
   };
 
   if (isUserLoading) return <div>Loading user data...</div>;

@@ -5,5 +5,7 @@ namespace HitaxiApi.DTOs.Requests
         public required long Amount { get; set; }
 
         public required string Email { get; set; }
+
+        public required string Currency { get; set; }
     }
 }

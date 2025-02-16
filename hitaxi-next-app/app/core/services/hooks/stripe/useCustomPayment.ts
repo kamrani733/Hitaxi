@@ -4,7 +4,8 @@ import { BuyCustomAmount } from '../../api/buy-custom-amount';
 
 export function useBuyCustomAmount() {
   const { mutate, isPending } = useMutation({
-    mutationFn: ({ amount, email }: { amount: number; email: string }) => BuyCustomAmount(email, amount),
+    mutationFn: ({ amount, email, currency }: { amount: number; email: string; currency: string }) =>
+      BuyCustomAmount(email, amount, currency),
     onSuccess: (data) => {
       window.location.href = data.data.url; // Redirect to Stripe Checkout
     },
