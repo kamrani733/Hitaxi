@@ -10,7 +10,6 @@ export default function useGetAddresses() {
   } = useQuery({
     queryKey: ['Addresses'],
     queryFn: GetAddresses,
-    staleTime: Infinity,
   });
 
   return { Addresses, isLoading, isError, error };
