@@ -167,6 +167,16 @@ namespace HitaxiApi.Repositories
             return existingProfile;
         }
 
+        public async Task<DriverProfile?> UpdateSubscriptionAsync(DriverProfile existingProfile)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("Vehicles set cannot be null.");
+
+            _context.DriverProfiles.Update(existingProfile);
+            await _context.SaveChangesAsync();
+            return existingProfile;
+        }
+
         public async Task<string> GenerateRefreshToken(RefreshToken refreshToken)
         {
             // Save to the database

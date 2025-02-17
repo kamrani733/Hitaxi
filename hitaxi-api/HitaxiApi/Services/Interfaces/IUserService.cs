@@ -24,5 +24,6 @@ public interface IUserService
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
     Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal user);
     Task<bool> UpdateHeartbeat(ClaimsPrincipal user);
+    Task<DriverProfile?> EditDriverSubscription(string userId, DriverSubscription newSubscription);
     Task<DriverProfile?> EditDriverProfile(CreateDirverProfileRequest request, string profileId);
 }

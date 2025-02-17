@@ -303,6 +303,22 @@ public class UserService : IUserService
         return await _userRepository.UpdateAsync(request, profileId);
     }
 
+    public async Task<DriverProfile?> EditDriverSubscription(
+        string userId,
+        DriverSubscription newSubscription
+    )
+    {
+        var existingProfile = await _userRepository.GetDriverProfileByUserId(userId);
+
+        if (existingProfile == null)
+        {
+            return null;
+        }
+        existingProfile.UpdatedAt = DateTime.UtcNow;
+        existingProfile.DriverSubscription = newSubscription;
+        return await _userRepository.UpdateSubscriptionAsync(existingProfile);
+    }
+
     public async Task<DriverProfile?> GetProfileByUserId(string userId)
     {
         return await _userRepository.GetDriverProfileByUserId(userId);

@@ -2,6 +2,7 @@ using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Stripe;
 using Stripe.Checkout;
@@ -11,18 +12,49 @@ namespace HitaxiApi.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-    public class StripeController(
-        IConfiguration configuration,
-        IStripeService stripeService,
-        CustomerService customerService,
-        ProductService productService
-    ) : ControllerBase
+    public class StripeController : ControllerBase
     {
-        private readonly IStripeService _stripeService = stripeService;
-        private readonly IConfiguration _configuration = configuration;
-        private readonly CustomerService _customerService = customerService;
-        private readonly ProductService _productService = productService;
+        private readonly IUserService _userService;
+        private readonly IStripeService _stripeService;
+        private readonly IConfiguration _configuration;
+        private readonly CustomerService _customerService;
+        private readonly ProductService _productService;
+        private readonly UserManager<User> _userManager;
         private readonly SessionService _sessionService = new SessionService();
+
+        public StripeController(
+            IConfiguration configuration,
+            IStripeService stripeService,
+            CustomerService customerService,
+            UserManager<User> userManager,
+            ProductService productService,
+            IUserService userService
+        )
+        {
+            _configuration = configuration;
+            _stripeService = stripeService;
+            _customerService = customerService;
+            _userManager = userManager;
+            _productService = productService;
+            _userService = userService;
+        }
+
+        private static readonly Dictionary<string, DriverSubscription> SubscriptionMapping = new()
+        {
+            { "HiTaxi One Day Subscription", DriverSubscription.OneDay },
+            { "HiTaxi Three Days Subscription", DriverSubscription.ThreeDays },
+            { "HiTaxi One Week Subscription", DriverSubscription.SevenDays },
+            { "HiTaxi Fortnight Subscription", DriverSubscription.FourteenDays },
+            { "HiTaxi One Month Subscription", DriverSubscription.Monthly },
+        };
+
+        private static bool TryGetSubscriptionType(
+            string subscriptionName,
+            out DriverSubscription subscription
+        )
+        {
+            return SubscriptionMapping.TryGetValue(subscriptionName, out subscription);
+        }
 
         [HttpPost("buy-subscription")]
         public async Task<IActionResult> Pay([FromBody] BuySubscriptionRequest request)
@@ -30,6 +62,29 @@ namespace HitaxiApi.Controllers
             var stripeSettings = _configuration.GetSection("Stripe");
             StripeConfiguration.ApiKey = stripeSettings.GetValue<string>("SecretKey");
 
+            var priceService = new PriceService();
+            var productService = new ProductService();
+
+            var price = priceService.Get(request.PriceId);
+            if (price == null)
+            {
+                return BadRequest("Invalid Price ID.");
+            }
+
+            // Step 2: Get the Product using the Product ID
+            var product = productService.Get(price.ProductId);
+            if (product == null)
+            {
+                return BadRequest("Invalid Product.");
+            }
+
+            // Step 3: Extract the product name
+            string productName = product.Name;
+            // Step 4: Map Product Name to Subscription Type
+            if (!TryGetSubscriptionType(productName, out DriverSubscription newSubscription))
+            {
+                return BadRequest("Invalid subscription type.");
+            }
             // If the price is a one-time price, use 'payment' mode
             var options = new SessionCreateOptions
             {
@@ -48,6 +103,18 @@ namespace HitaxiApi.Controllers
             try
             {
                 Session session = _sessionService.Create(options);
+                // Get User by Email
+                var user = await _userManager.FindByEmailAsync(request.Email);
+                if (user == null)
+                {
+                    return Unauthorized("Invalid login attempt.");
+                }
+
+                var updatedDriver = await _userService.EditDriverSubscription(
+                    user.Id,
+                    newSubscription
+                );
+
                 return Ok(new { session.Url });
             }
             catch (StripeException ex)
