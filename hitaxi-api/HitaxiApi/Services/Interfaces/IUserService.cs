@@ -15,6 +15,8 @@ public interface IUserService
     Task RemoveRefreshToken(string token);
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetProfileByUserId(string userId);
+    Task<DriverProfile?> ActiveTheDriver(string userId);
+
     Task<DriverProfile?> CreateDriverProfile(
         CreateDirverProfileRequest request,
         ClaimsPrincipal userPrincipal
@@ -24,5 +26,6 @@ public interface IUserService
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
     Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal user);
     Task<bool> UpdateHeartbeat(ClaimsPrincipal user);
+    Task<DriverProfile?> EditDriverSubscription(string userId, DriverSubscription newSubscription);
     Task<DriverProfile?> EditDriverProfile(CreateDirverProfileRequest request, string profileId);
 }

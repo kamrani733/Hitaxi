@@ -158,10 +158,19 @@ namespace HitaxiApi.Repositories
 
             // Update the Promo properties
             existingProfile.UpdatedAt = DateTime.UtcNow;
-            existingProfile.Status = request.Status;
             existingProfile.DriverSubscription = request.Subscription;
-            existingProfile.LicenseNo = request.LicenseNo;
+            existingProfile.LicenseNumber = request.LicenseNumber;
             existingProfile.UpdatedAt = DateTime.UtcNow;
+            _context.DriverProfiles.Update(existingProfile);
+            await _context.SaveChangesAsync();
+            return existingProfile;
+        }
+
+        public async Task<DriverProfile?> UpdateSubscriptionAsync(DriverProfile existingProfile)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("Vehicles set cannot be null.");
+
             _context.DriverProfiles.Update(existingProfile);
             await _context.SaveChangesAsync();
             return existingProfile;

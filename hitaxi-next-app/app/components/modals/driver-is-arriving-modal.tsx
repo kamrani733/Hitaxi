@@ -15,7 +15,8 @@ type Driver = {
   id: string;
   profileImageUrl: string;
   memberSince: string;
-  licenseNo: string;
+  licenseNumber: string;
+  licenseImgUrl: string;
 };
 
 type DriverIsArrivingModalProp = {

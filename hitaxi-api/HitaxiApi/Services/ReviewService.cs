@@ -1,43 +1,53 @@
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
-using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Validators;
 
 namespace HitaxiApi.Services
 {
-    public class ReviewService : IReviewService
+    public class ReviewUserService : IReviewUserService
     {
         private readonly IReviewRepository _reviewRepository;
         private readonly ReviewValidator _reviewValidator;
 
-        public ReviewService(IReviewRepository reviewRepository, ReviewValidator reviewValidator)
+        public ReviewUserService(
+            IReviewRepository reviewRepository,
+            ReviewValidator reviewValidator
+        )
         {
             _reviewRepository = reviewRepository;
-            _reviewValidator = reviewValidator ?? throw new ArgumentNullException(nameof(reviewValidator));
+            _reviewValidator =
+                reviewValidator ?? throw new ArgumentNullException(nameof(reviewValidator));
         }
-
 
         public async Task<UserReview?> GetUserReviewByIdAsync(string reviewId)
         {
-            return await _reviewRepository.GetUserReviewByIdAsync(reviewId); ;
+            return await _reviewRepository.GetUserReviewByIdAsync(reviewId);
+            ;
         }
 
         public async Task<DriverReview?> GetDriverReviewByIdAsync(string reviewId)
         {
-            return await _reviewRepository.GetDriverReviewByIdAsync(reviewId); ;
+            return await _reviewRepository.GetDriverReviewByIdAsync(reviewId);
+            ;
         }
 
         public async Task<List<UserReview>?> GetUserReviewsAsync(string userId)
         {
-            return await _reviewRepository.GetUserReviewsAsync(userId); ;
+            return await _reviewRepository.GetUserReviewsAsync(userId);
+            ;
         }
 
         public async Task<List<DriverReview>?> GetDriverReviewsAsync(string userId)
         {
-            return await _reviewRepository.GetDriverReviewsAsync(userId); ;
+            return await _reviewRepository.GetDriverReviewsAsync(userId);
+            ;
         }
 
-        public async Task<UserReview?> CreateUserReviewAsync(CreateUserReviewRequest request, string userId)
+        public async Task<UserReview?> CreateUserReviewAsync(
+            CreateUserReviewRequest request,
+            string userId
+        )
         {
             // Check if a review already exists for this trip
             var existingReview = await _reviewRepository.GetReviewByTripIdAsync(request.TripId);
@@ -77,9 +87,13 @@ namespace HitaxiApi.Services
 
             return await _reviewRepository.CreateUserReviewAsync(review);
         }
-        public async Task<DriverReview?> CreateDriverReviewAsync(CreateDriverReviewRequest request, string userId)
+
+        public async Task<DriverReview?> CreateDriverReviewAsync(
+            CreateDriverReviewRequest request,
+            string userId
+        )
         {
-             var validationResult = _reviewValidator.ValidateCreateDriverReviewRequest(request);
+            var validationResult = _reviewValidator.ValidateCreateDriverReviewRequest(request);
             if (!validationResult.IsValid)
             {
                 throw new ArgumentException("Invalid Review request.");
@@ -99,6 +113,5 @@ namespace HitaxiApi.Services
         {
             return _reviewRepository.GetReviewByTripIdAsync(tripId);
         }
-
     }
 }

@@ -1,9 +1,9 @@
-using HitaxiApi.Models;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using HitaxiApi.DTOs.Responses;
 
 namespace HitaxiApi.Controllers
 {
@@ -12,11 +12,11 @@ namespace HitaxiApi.Controllers
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class ReviewController : ControllerBase
     {
-        private readonly IReviewService _reviewService;
+        private readonly IReviewUserService _reviewService;
         private readonly IUserService _userService;
 
         // Constructor - injecting services
-        public ReviewController(IReviewService reviewService, IUserService userService)
+        public ReviewController(IReviewUserService reviewService, IUserService userService)
         {
             _reviewService = reviewService;
             _userService = userService;
@@ -45,7 +45,6 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
-
         [HttpGet("/driver/{id}")]
         public async Task<IActionResult> GetDriverReviewById(string id)
         {
@@ -67,7 +66,7 @@ namespace HitaxiApi.Controllers
 
             var reviews = await _reviewService.GetUserReviewsAsync(userId);
             if (reviews == null || !reviews.Any())
-                return Ok(new List<UserReview>());  // Return an empty list if no reviews found.
+                return Ok(new List<UserReview>()); // Return an empty list if no reviews found.
 
             var response = reviews.Select(UserReviewResponse.MapToDto).ToList();
             return Ok(response);
@@ -75,7 +74,9 @@ namespace HitaxiApi.Controllers
 
         // Create a user review
         [HttpPost]
-        public async Task<IActionResult> CreateUserReview([FromBody] CreateUserReviewRequest request)
+        public async Task<IActionResult> CreateUserReview(
+            [FromBody] CreateUserReviewRequest request
+        )
         {
             try
             {
@@ -99,13 +100,22 @@ namespace HitaxiApi.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { Message = "An error occurred while creating the review.", Details = ex.Message });
+                return StatusCode(
+                    500,
+                    new
+                    {
+                        Message = "An error occurred while creating the review.",
+                        Details = ex.Message,
+                    }
+                );
             }
         }
 
         // Create a driver review
         [HttpPost("driver")]
-        public async Task<IActionResult> CreateDriverReview([FromBody] CreateDriverReviewRequest request)
+        public async Task<IActionResult> CreateDriverReview(
+            [FromBody] CreateDriverReviewRequest request
+        )
         {
             var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
