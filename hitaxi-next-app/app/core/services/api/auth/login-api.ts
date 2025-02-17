@@ -1,5 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
-import { removeItem, setItem } from '../../utils/storage.service';
+import { removeItem, setItem } from '../../../utils/storage.service';
 import { ApiRoutes } from '../api-routs';
 
 async function Login({ email, password }: { email: string; password: string }) {

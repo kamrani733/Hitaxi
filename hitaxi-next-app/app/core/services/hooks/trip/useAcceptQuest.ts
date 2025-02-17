@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { AcceptQuest } from '../../api/accept-quest';
+import { AcceptQuest } from '../../api/trip/accept-quest';
 
 export function useAcceptQuest() {
   const { mutate, isPending, data, isSuccess } = useMutation({

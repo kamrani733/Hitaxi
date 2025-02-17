@@ -13,14 +13,7 @@ type Option = {
   label: string;
 };
 
-export default function SelectInput({
-  placeholder,
-  name,
-  value,
-  options,
-  onChange,
-  errors,
-}: Props): JSX.Element {
+export default function SelectInput({ placeholder, name, value, options, onChange, errors }: Props): JSX.Element {
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     onChange?.(event.target.value);
   };

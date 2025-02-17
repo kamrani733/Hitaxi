@@ -7,17 +7,11 @@ import AddButton from '@/public/svg/add-button.svg';
 import HorizontalBar from '@/app/components/layout/horizontal-bar';
 import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
-import BottomBar from '@/app/components/layout/bottom-bar';
 
 export default function Container(): JSX.Element {
   return (
     <div className="max-h-full max-w-screen-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
-      <Navbar
-        title="Inbox"
-        hasChildNode={false}
-        searchEnable={true}
-        moreOptionEnable={true}
-      />
+      <Navbar title="Inbox" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
 
       <HorizontalBar initialRoute={'chat'} />
       {chatData.map((chat, index) => {
@@ -25,11 +19,7 @@ export default function Container(): JSX.Element {
           <Link key={index} href="/chat/chatdetail">
             <ChatItem
               name={chat.name}
-              message={
-                chat.messages.length > 0
-                  ? chat.messages[chat.messages.length - 1].content
-                  : 'No messages yet'
-              }
+              message={chat.messages.length > 0 ? chat.messages[chat.messages.length - 1].content : 'No messages yet'}
               avatarUrl={chat.avatarUrl}
               unreadCount={chat.unreadCount}
               lastMessageTime={chat.lastMessageTime}

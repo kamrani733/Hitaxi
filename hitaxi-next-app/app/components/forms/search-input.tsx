@@ -38,10 +38,7 @@ export default function SearchInput({
         onSubmit();
       }}
     >
-      <label
-        htmlFor="default-search"
-        className="mb-2 text-sm font-medium dark:text-light1 sr-only"
-      ></label>
+      <label htmlFor="default-search" className="mb-2 text-sm font-medium dark:text-light1 sr-only"></label>
       <div className="relative">
         <button
           className="absolute inset-y-0 left-3 flex items-center cursor-pointer"

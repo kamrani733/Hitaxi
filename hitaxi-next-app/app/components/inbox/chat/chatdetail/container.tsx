@@ -70,13 +70,7 @@ export default function Container(): JSX.Element {
 
   return (
     <div>
-      <Navbar
-        title="Inbox"
-        hasChildNode={true}
-        searchEnable={false}
-        moreOptionEnable={true}
-        callEnable={true}
-      />
+      <Navbar title="Inbox" hasChildNode={true} searchEnable={false} moreOptionEnable={true} callEnable={true} />
       <div className="flex flex-col">
         <div className="flex w-auto justify-center">
           <TopStatusBar status="Today" />
@@ -85,17 +79,11 @@ export default function Container(): JSX.Element {
           sortedMessages?.map((chat, index) => {
             return chat.type === 'outgoing' ? (
               <div key={index} className="flex justify-end">
-                <OutgoingChatItem
-                  message={chat.content}
-                  created_at={chat.time}
-                />
+                <OutgoingChatItem message={chat.content} created_at={chat.time} />
               </div>
             ) : (
               <div key={index} className="flex justify-start">
-                <IncomingChatItem
-                  message={chat.content}
-                  created_at={chat.time}
-                />
+                <IncomingChatItem message={chat.content} created_at={chat.time} />
               </div>
             );
           })

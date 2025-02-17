@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetDriverLocation } from '../../api/driver-location';
+import { GetDriverLocation } from '../../api/trip/driver-location';
 
 export default function useGetDriverLocation(id: string) {
   const {

@@ -14,14 +14,7 @@ type Props = {
   finishedSearch: boolean;
   lat: number;
   lng: number;
-  onClick: (
-    name: string,
-    description: string,
-    id: string,
-    distance: number,
-    lat: number,
-    lng: number
-  ) => void; // Corrected onClick signature
+  onClick: (name: string, description: string, id: string, distance: number, lat: number, lng: number) => void; // Corrected onClick signature
 };
 
 export default function AddressItem({
@@ -49,15 +42,10 @@ export default function AddressItem({
   };
 
   return (
-    <div
-      className="flex w-full items-center justify-between py-2 cursor-pointer"
-      onClick={handleNavigate}
-    >
+    <div className="flex w-full items-center justify-between py-2 cursor-pointer" onClick={handleNavigate}>
       <div className="flex items-center space-x-4">
         {finishedSearch ? (
-          <IconWithBorder
-            icon={<LocationIcon className="text-dark1 w-3 h-3" />}
-          />
+          <IconWithBorder icon={<LocationIcon className="text-dark1 w-3 h-3" />} />
         ) : (
           <ClockIcon className="text-dark6 w-5 h-5" />
         )}

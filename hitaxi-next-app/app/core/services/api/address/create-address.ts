@@ -1,15 +1,9 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { Address } from '../../types/Address.type';
+import { Address } from '../../../types/Address.type';
 
-async function EditAddress({
-  AddressId,
-  AddressObj,
-}: {
-  AddressId: string;
-  AddressObj: Address;
-}) {
-  const Response = await http.put(ApiRoutes.GetAddresses + '/' + AddressId, {
+async function CreateAddress(AddressObj: Address) {
+  const Response = await http.post(ApiRoutes.GetAddresses, {
     PlaceId: AddressObj.id,
     Lng: AddressObj.lng,
     Lat: AddressObj.lat,
@@ -19,4 +13,4 @@ async function EditAddress({
   return Response;
 }
 
-export { EditAddress };
+export { CreateAddress };

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { UserReview } from '../../api/user-reveiw';
+import { UserReview } from '../../api/trip/user-reveiw';
 
 type ItemType = {
   Score: number;

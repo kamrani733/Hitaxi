@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetDriverProfile } from '../../api/get-driver-profile';
+import { GetDriverProfile } from '../../api/profile/get-driver-profile';
 
 export function useGetDriverProfile(id: string) {
   const {

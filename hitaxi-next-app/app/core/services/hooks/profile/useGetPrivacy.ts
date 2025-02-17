@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetPrivacies } from '../../api/privacies';
+import { GetPrivacies } from '../../api/profile/privacies';
 
 export default function useGetPrivacy() {
   const {
