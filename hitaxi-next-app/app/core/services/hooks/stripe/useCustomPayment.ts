@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { BuyCustomAmount } from '../../api/buy-custom-amount';
+import { BuyCustomAmount } from '../../api/payment/buy-custom-amount';
 
 export function useBuyCustomAmount() {
   const { mutate, isPending } = useMutation({

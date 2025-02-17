@@ -1,6 +1,5 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-
 async function BuyCustomAmount(email: string, amount: number, currency: string) {
   const url = `${ApiRoutes.BuyCustomAmount}`;
 

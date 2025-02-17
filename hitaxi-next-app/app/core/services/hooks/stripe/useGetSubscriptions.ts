@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetAllSubscriptions } from '../../api/get-subscriptions';
+import { GetAllSubscriptions } from '../../api/payment/get-subscriptions';
 
 export default function useGetSubscriptions() {
   const {

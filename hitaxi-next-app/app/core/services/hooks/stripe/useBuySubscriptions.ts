@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { BuySubscription } from '../../api/buy-subscription';
+import { BuySubscription } from '../../api/payment/buy-subscription';
 
 export function useBuySubscriptions() {
   const { mutate, isPending } = useMutation({

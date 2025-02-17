@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { CreateCustomer } from '../../api/create-customer';
+import { CreateCustomer } from '../../api/payment/create-customer';
 
 export function useCreateCustomer() {
   const { mutate, isPending } = useMutation({
