@@ -3,14 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { getItem } from '../../core/utils/storage.service';
-import { ApiRoutes } from '@/app/core/services/api-routs';
+import { ApiRoutes } from '@/app/core/services/api/api-routs';
 import http from '@/app/core/services/interceptor/index.interceptor';
 
-export default function ProtectedRoute({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
@@ -50,9 +46,7 @@ export default function ProtectedRoute({
       if (pathname === '/') {
         router.push('/welcome');
       } else if (
-        !['login', 'signup', 'splash', 'welcome', 'carousel', 'swagger'].some(
-          (route) => pathname.includes(route)
-        )
+        !['login', 'signup', 'splash', 'welcome', 'carousel', 'swagger'].some((route) => pathname.includes(route))
       ) {
         router.push('/login');
       }

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { Address } from '@/app/core/types/Address.type';
-import { EditAddress } from '../../api/edit-address';
+import { EditAddress } from '../../api/address/edit-address';
 
 export function useEditAddress() {
   const queryClient = useQueryClient();

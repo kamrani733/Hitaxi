@@ -2,7 +2,7 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import { TelegramRegister } from '../../api/telegram';
+import { TelegramRegister } from '../../api/auth/telegram';
 import { ITelegramUser } from '@/app/core/types/telegram-user.type';
 
 export function useTelegramRegister() {

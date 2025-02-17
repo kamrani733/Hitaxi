@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { DeleteVehicle } from '../../api/deleteVehicle';
+import { DeleteVehicle } from '../../api/vehicle/delete-vehicle';
 import { VehicleDelete } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 

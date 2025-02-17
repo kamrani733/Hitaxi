@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { SetupProfile } from '../../api/setupProfile-api';
+import { SetupProfile } from '../../api/profile/setup-profile';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 

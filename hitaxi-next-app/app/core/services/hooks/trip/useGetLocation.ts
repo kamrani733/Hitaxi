@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetLocation } from '../../api/get-location';
+import { GetLocation } from '../../api/trip/get-location';
 
 export function useGetLocation(id: string) {
   const {

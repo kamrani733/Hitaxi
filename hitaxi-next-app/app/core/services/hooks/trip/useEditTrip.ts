@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { EditTrip } from '../../api/edit-trip';
+import { EditTrip } from '../../api/trip/edit-trip';
 import toast from 'react-hot-toast';
 import { TripType } from '@/app/core/types/trip.type';
 

@@ -29,24 +29,12 @@ export default function Container(): JSX.Element {
   return (
     <div className="flex flex-col ">
       <div className="relative mb-16 max-w-screen-sm p-5 flex flex-col flex-grow flex-auto justify-between">
-        <Navbar
-          title="Top Up E-Wallet"
-          hasChildNode={true}
-          searchEnable={true}
-          moreOptionEnable={true}
-        />
+        <Navbar title="Top Up E-Wallet" hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
         <div className="mt-2">Select the top up method you want to use.</div>
         <div className="flex">
           <div className="w-full">
             {cards.map((card, index) => {
-              return (
-                <CardChoiceItem
-                  key={index}
-                  nameId={card.nameId}
-                  name={card.name}
-                  avatarUrl={card.avatarUrl}
-                />
-              );
+              return <CardChoiceItem key={index} nameId={card.nameId} name={card.name} avatarUrl={card.avatarUrl} />;
             })}
           </div>
         </div>
@@ -56,10 +44,7 @@ export default function Container(): JSX.Element {
       </div>
       <div className="fixed max-w-sm px-4 bottom-0 w-full">
         <div className="flex rounded-2xl py-3 border-t-[1px] border-gray-500">
-          <button
-            className="primary-btn my-2 w-full"
-            onClick={() => router.push('./enterpin')}
-          >
+          <button className="primary-btn my-2 w-full" onClick={() => router.push('./enterpin')}>
             Continue
           </button>
         </div>

@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { getItem } from '../../utils/storage.service';
+import { getItem } from '../../../utils/storage.service';
 
 async function GetUser() {
   if (getItem('token')) {
@@ -13,7 +13,7 @@ async function GetUser() {
       throw error;
     }
   } else {
-    console.log("user is not authenticated");
+    console.log('user is not authenticated');
   }
 }
 

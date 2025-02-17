@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { VehicleInput } from '../../types/Vehicle.type';
+import { VehicleInput } from '../../../types/Vehicle.type';
 
 async function CreateVehicle(vehicleObj: VehicleInput) {
   const response = await http.post(ApiRoutes.getVehicle, {

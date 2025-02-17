@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { EditProfile } from '../../api/editProfile-api';
+import { EditProfile } from '../../api/profile/edit-profile';
 import toast from 'react-hot-toast';
 
 export function useEditNotificationKeys() {

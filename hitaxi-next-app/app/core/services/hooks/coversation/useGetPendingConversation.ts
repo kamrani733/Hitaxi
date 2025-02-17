@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { GetPendingConversations } from '../../api/get-pending-conversation';
+import { GetPendingConversations } from '../../api/convorsation/get-pending-conversation';
 import toast from 'react-hot-toast';
 
 export function useGetPendingConversation() {

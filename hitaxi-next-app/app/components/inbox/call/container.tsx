@@ -15,22 +15,11 @@ export default function Container(): JSX.Element {
   return (
     <div className="max-w-screen-sm flex flex-col flex-grow h-screen ">
       <div className="max-h-full overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
-        <Navbar
-          title="Inbox"
-          hasChildNode={false}
-          searchEnable={true}
-          moreOptionEnable={true}
-        />
+        <Navbar title="Inbox" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
 
         <HorizontalBar initialRoute={'call'} />
         {callData.map((call) => (
-          <CallItem
-            key={call.id}
-            name={call.name}
-            type={call.type}
-            date={call.date}
-            imageUrl={call.avatarUrl}
-          />
+          <CallItem key={call.id} name={call.name} type={call.type} date={call.date} imageUrl={call.avatarUrl} />
         ))}
         <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" />
       </div>

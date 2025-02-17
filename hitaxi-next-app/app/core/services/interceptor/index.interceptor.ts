@@ -1,7 +1,7 @@
 import axios, { AxiosResponse } from 'axios';
 import { getItem, removeItem, setItem } from '../../utils/storage.service';
 import Router from 'next/router';
-import { ApiRoutes } from '../api-routs';
+import { ApiRoutes } from '../api/api-routs';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const instance = axios.create({

@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { Address } from '../../types/Address.type';
+import { Address } from '../../../types/Address.type';
 
 async function CreateTripAddress(AddressObj: Address) {
   const Response = await http.post(ApiRoutes.CreateTripAddress, {
