@@ -1,5 +1,3 @@
-import { BuyCustomAmount } from './api/buy-custom-amount';
-
 export const ApiRoutes = {
   login: '/auth/login',
   refreshToken: '/auth/refresh-token',
