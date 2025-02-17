@@ -2,7 +2,7 @@
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
-import { Register } from '../../api/register';
+import { Register } from '../../api/auth/register';
 
 export function useRegister() {
   const router = useRouter();

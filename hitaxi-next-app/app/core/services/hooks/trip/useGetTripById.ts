@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetTrip } from '../../api/trip';
+import { GetTrip } from '../../api/trip/trip';
 
 export default function useGetTripById(id: string) {
   const {

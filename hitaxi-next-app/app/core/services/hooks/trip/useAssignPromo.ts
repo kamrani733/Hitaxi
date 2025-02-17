@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { AssignPromo } from '../../api/assign-promo';
+import { AssignPromo } from '../../api/trip/assign-promo';
 import { profileToTrip } from '@/app/core/types/promo.type';
 
 export function useAssignPromo() {

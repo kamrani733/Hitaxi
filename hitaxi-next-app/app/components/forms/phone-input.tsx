@@ -12,14 +12,7 @@ type Props = {
   errors?: string;
 };
 
-export default function PhoneNumberInput({
-  className,
-  name,
-  value,
-  onChange,
-  onBlur,
-  errors,
-}: Props): JSX.Element {
+export default function PhoneNumberInput({ className, name, value, onChange, onBlur, errors }: Props): JSX.Element {
   const [phoneNumber, setPhoneNumber] = useState<string>(value ?? '');
 
   const handlePhoneChange = (value?: string) => {

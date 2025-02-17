@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { GetConversations } from '../../api/get-conversations';
+import { GetConversations } from '../../api/convorsation/get-conversations';
 
 export default function useGetConversations() {
   const queryClient = useQueryClient();

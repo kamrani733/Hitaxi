@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { CancelTripType } from '@/app/core/types/CancelTrip.type';
-import { CancelTrip } from '../../api/cancel-trip';
+import { CancelTrip } from '../../api/trip/cancel-trip';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 

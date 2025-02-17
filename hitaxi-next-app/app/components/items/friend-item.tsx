@@ -12,13 +12,7 @@ type FriendObjType = {
   isInvited?: boolean | undefined;
 };
 
-export default function FriendItem({
-  id,
-  name,
-  phoneNumber,
-  img,
-  isInvited,
-}: FriendObjType) {
+export default function FriendItem({ id, name, phoneNumber, img, isInvited }: FriendObjType) {
   const [isSelected, setIsSelected] = useState<boolean | undefined>(isInvited);
 
   const InviteHandler = () => {
@@ -38,9 +32,7 @@ export default function FriendItem({
         />
         <div className="flex flex-col gap-[4px]">
           <span className="text-[18px] font-[700]">{name}</span>
-          <span className=" dark:text-[#E0E0E0] text-[#616161] text-[14px] font-[500] w-fit">
-            {phoneNumber}
-          </span>
+          <span className=" dark:text-[#E0E0E0] text-[#616161] text-[14px] font-[500] w-fit">{phoneNumber}</span>
         </div>
       </div>
       {isSelected ? (

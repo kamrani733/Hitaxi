@@ -8,12 +8,7 @@ type AddressItemListProps = {
     description: string;
     distance: number;
   }[];
-  onSelect: (address: {
-    id: string;
-    name: string;
-    description: string;
-    distance: number;
-  }) => void;
+  onSelect: (address: { id: string; name: string; description: string; distance: number }) => void;
 };
 
 const AddressItemList = ({ addresses, onSelect }: AddressItemListProps) => {

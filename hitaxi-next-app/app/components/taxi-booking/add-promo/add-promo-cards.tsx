@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { PromoCard } from '../../items/promo-item';
 import { useRouter } from 'next/navigation';
 import CustomBT from '../../common/Button/Custom-BT';

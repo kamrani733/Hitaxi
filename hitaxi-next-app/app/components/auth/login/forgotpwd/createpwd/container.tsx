@@ -6,7 +6,7 @@ import { useFormik, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
-import PasswordInput from '@/app/components/forms/password-input';
+import PasswordInput from '@/app/components/forms/email-input';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 import { useResetPassword } from '@/app/core/services/hooks/auth/useResetPassword';

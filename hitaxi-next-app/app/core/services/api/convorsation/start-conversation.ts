@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { PendingConversation } from '../../types/conversation.type';
+import { PendingConversation } from '@/app/core/types/conversation.type';
 
 async function startConversation(ConversationObj: PendingConversation) {
   try {

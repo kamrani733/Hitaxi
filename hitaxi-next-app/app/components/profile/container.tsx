@@ -18,7 +18,7 @@ import { Spinner } from '@nextui-org/react';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
-import { sendNotification } from '@/app/core/services/api/notification-api';
+import { sendNotification } from '@/app/core/services/api/notification/notification-api';
 import LogOut from '@/app/core/utils/LogOut';
 // import { useTranslations } from 'next-intl';
 

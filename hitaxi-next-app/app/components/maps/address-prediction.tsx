@@ -17,11 +17,7 @@ type AddressPredictionProps = {
   clearHistory: () => void; // Add clearHistory prop
 };
 
-export default function AddressPrediction({
-  query,
-  finishedSearch,
-  clearHistory,
-}: AddressPredictionProps) {
+export default function AddressPrediction({ query, finishedSearch, clearHistory }: AddressPredictionProps) {
   const onSelectAddress = (
     name: string,
     description: string,
@@ -45,8 +41,7 @@ export default function AddressPrediction({
       lng: number;
     }[]
   >([]);
-  const [autocompleteService, setAutocompleteService] =
-    useState<google.maps.places.AutocompleteService | null>(null);
+  const [autocompleteService, setAutocompleteService] = useState<google.maps.places.AutocompleteService | null>(null);
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
@@ -64,73 +59,62 @@ export default function AddressPrediction({
   }, [clearHistory]);
   useEffect(() => {
     if (query && autocompleteService && selectedLocation) {
-      autocompleteService.getPlacePredictions(
-        { input: query },
-        async (predictions, status) => {
-          if (
-            status === google.maps.places.PlacesServiceStatus.OK &&
-            predictions
-          ) {
-            // Fetch full place details (including coordinates)
-            const placesWithDistances = await Promise.all(
-              predictions.map(async (prediction) => {
-                try {
-                  const place =
-                    await GoogleMapsService.getInstance().getPlaceDetails(
-                      prediction.place_id
-                    );
-                  const lat = place?.geometry?.location?.lat();
-                  const lng = place?.geometry?.location?.lng();
+      autocompleteService.getPlacePredictions({ input: query }, async (predictions, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
+          // Fetch full place details (including coordinates)
+          const placesWithDistances = await Promise.all(
+            predictions.map(async (prediction) => {
+              try {
+                const place = await GoogleMapsService.getInstance().getPlaceDetails(prediction.place_id);
+                const lat = place?.geometry?.location?.lat();
+                const lng = place?.geometry?.location?.lng();
 
-                  if (lat && lng) {
-                    const distance =
-                      await GoogleMapsService.getInstance().calculateDistance(
-                        selectedLocation,
-                        { lat, lng }
-                      );
-                    const distanceString =
-                      (typeof distance.distance === 'string'
-                        ? parseFloat(distance.distance) // Convert string to number if necessary
-                        : distance.distance) / 1000;
-                    const formattedDistanceString = distanceString.toFixed(2);
+                if (lat && lng) {
+                  const distance = await GoogleMapsService.getInstance().calculateDistance(selectedLocation, {
+                    lat,
+                    lng,
+                  });
+                  const distanceString =
+                    (typeof distance.distance === 'string'
+                      ? parseFloat(distance.distance) // Convert string to number if necessary
+                      : distance.distance) / 1000;
+                  const formattedDistanceString = distanceString.toFixed(2);
 
-                    return {
-                      id: prediction.place_id,
-                      name: prediction.structured_formatting.main_text,
-                      description:
-                        prediction.structured_formatting.secondary_text,
-                      distance: formattedDistanceString, // Store as a string
-                      lat: lat,
-                      lng: lng,
-                    };
-                  }
-                } catch (error) {
-                  console.error('Error fetching place details:', error);
-                }
-                return null; // Return null if there's an issue
-              })
-            );
-
-            // Filter out null values and set the founded addresses
-            const placesWithNumericDistance = placesWithDistances
-              .map((place) => {
-                if (place !== null) {
                   return {
-                    ...place,
-                    distance: parseFloat(place.distance) || 0, // Convert 'distance' to number and provide fallback if NaN
+                    id: prediction.place_id,
+                    name: prediction.structured_formatting.main_text,
+                    description: prediction.structured_formatting.secondary_text,
+                    distance: formattedDistanceString, // Store as a string
+                    lat: lat,
+                    lng: lng,
                   };
                 }
-                return null;
-              })
-              .filter((place) => place !== null); // Remove null values
+              } catch (error) {
+                console.error('Error fetching place details:', error);
+              }
+              return null; // Return null if there's an issue
+            })
+          );
 
-            // Update the state with the new array where 'distance' is a number
-            setFoundedAddresses(placesWithNumericDistance);
-          } else {
-            setFoundedAddresses([]);
-          }
+          // Filter out null values and set the founded addresses
+          const placesWithNumericDistance = placesWithDistances
+            .map((place) => {
+              if (place !== null) {
+                return {
+                  ...place,
+                  distance: parseFloat(place.distance) || 0, // Convert 'distance' to number and provide fallback if NaN
+                };
+              }
+              return null;
+            })
+            .filter((place) => place !== null); // Remove null values
+
+          // Update the state with the new array where 'distance' is a number
+          setFoundedAddresses(placesWithNumericDistance);
+        } else {
+          setFoundedAddresses([]);
         }
-      );
+      });
     }
   }, [query, autocompleteService, selectedLocation]);
 
