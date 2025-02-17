@@ -1,6 +1,6 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { setItem } from '../../../utils/storage.service';
+import { clearStorage, setItem } from '../../../utils/storage.service';
 
 async function Register({ email, password }: { email: string; password: string }) {
   const response = await http.post(ApiRoutes.register, {
@@ -10,6 +10,9 @@ async function Register({ email, password }: { email: string; password: string }
   });
 
   if (response.data && response.data.token) {
+    // clear localstorage first :
+    clearStorage();
+
     setItem('token', response.data.token); // Save token
   }
 
