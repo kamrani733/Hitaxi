@@ -15,6 +15,8 @@ public interface IUserService
     Task RemoveRefreshToken(string token);
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetProfileByUserId(string userId);
+    Task<DriverProfile?> ActiveTheDriver(string userId);
+
     Task<DriverProfile?> CreateDriverProfile(
         CreateDirverProfileRequest request,
         ClaimsPrincipal userPrincipal

@@ -182,6 +182,18 @@ namespace HitaxiApi.Controllers
             return Ok(new { Message = "Password reset code sent to your email." });
         }
 
+        [HttpPost("driver/activate-driver/{userId}")]
+        public async Task<IActionResult> ActiveDriver(string userId)
+        {
+            var result = await _userService.ActiveTheDriver(userId);
+            if (result == null)
+            {
+                return BadRequest(new { Message = "Couldn't Active The Driver." });
+            }
+
+            return Ok(new { Message = "Driver Activated Successfully!" });
+        }
+
         [HttpPost("verify-password-reset-code")]
         public async Task<IActionResult> VerifyPasswordResetCode(
             [FromBody] VerifyPasswordResetCodeRequest request

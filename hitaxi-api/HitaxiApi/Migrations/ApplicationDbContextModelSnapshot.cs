@@ -286,7 +286,11 @@ namespace HitaxiApi.Migrations
                     b.Property<int>("DriverSubscription")
                         .HasColumnType("int");
 
-                    b.Property<string>("LicenseNo")
+                    b.Property<string>("LicenseImgUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("LicenseNumber")
                         .IsRequired()
                         .HasColumnType("longtext");
 

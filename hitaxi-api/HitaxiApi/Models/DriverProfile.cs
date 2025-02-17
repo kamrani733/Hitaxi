@@ -25,15 +25,18 @@ namespace HitaxiApi.Models
         public string Id { get; set; } = Guid.NewGuid().ToString();
 
         [Required]
-        public string LicenseNo { get; set; } = string.Empty;
+        public string LicenseNumber { get; set; } = string.Empty;
 
-        public DriverSubscription DriverSubscription { get; set; } = DriverSubscription.OneDay;
+        public DriverSubscription DriverSubscription { get; set; } =
+            DriverSubscription.NotSubscribed;
 
-        public DriverStatus Status { get; set; } = DriverStatus.Active;
+        public DriverStatus Status { get; set; } = DriverStatus.Inactive;
 
         public double NumTrips { get; set; } = 0.0;
 
         public double Rating { get; set; } = 0.0;
+
+        public string LicenseImgUrl { get; set; } = string.Empty;
 
         [Required]
         public string UserId { get; set; } = string.Empty;

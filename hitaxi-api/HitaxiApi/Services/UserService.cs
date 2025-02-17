@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
@@ -286,7 +287,8 @@ public class UserService : IUserService
         var driverProfile = new DriverProfile
         {
             DriverSubscription = request.Subscription,
-            LicenseNo = request.LicenseNo,
+            LicenseNumber = request.LicenseNumber,
+            LicenseImgUrl = request.LicenseImgUrl,
             Status = request.Status,
             Rating = 0,
             UpdatedAt = DateTime.UtcNow,
@@ -322,5 +324,18 @@ public class UserService : IUserService
     public async Task<DriverProfile?> GetProfileByUserId(string userId)
     {
         return await _userRepository.GetDriverProfileByUserId(userId);
+    }
+
+    public async Task<DriverProfile?> ActiveTheDriver(string userId)
+    {
+        var existingProfile = await _userRepository.GetDriverProfileByUserId(userId);
+
+        if (existingProfile == null)
+        {
+            return null;
+        }
+        existingProfile.UpdatedAt = DateTime.UtcNow;
+        existingProfile.Status = 0;
+        return await _userRepository.UpdateSubscriptionAsync(existingProfile);
     }
 }

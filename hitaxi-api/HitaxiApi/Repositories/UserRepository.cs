@@ -158,9 +158,8 @@ namespace HitaxiApi.Repositories
 
             // Update the Promo properties
             existingProfile.UpdatedAt = DateTime.UtcNow;
-            existingProfile.Status = request.Status;
             existingProfile.DriverSubscription = request.Subscription;
-            existingProfile.LicenseNo = request.LicenseNo;
+            existingProfile.LicenseNumber = request.LicenseNumber;
             existingProfile.UpdatedAt = DateTime.UtcNow;
             _context.DriverProfiles.Update(existingProfile);
             await _context.SaveChangesAsync();
