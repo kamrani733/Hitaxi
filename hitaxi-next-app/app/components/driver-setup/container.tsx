@@ -5,7 +5,7 @@ import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import TextInput from '@/app/components/forms/text-input';
-import AvatarInput from '@/app/components/forms/avatar-input';
+import UploadFile from '@/app/components/forms/upload-file';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 import { useSetupProfile } from '@/app/core/services/hooks/auth/useSetupProfile';
@@ -79,9 +79,17 @@ export default function Container() {
             onBlur={formik.handleBlur}
             errors={formik.errors.firstName}
           />
-          <AvatarInput
+          <UploadFile
             name="avatar"
             value={formik.values.avatar}
+            placeholder="Licence Card Image (jpg)"
+            onChange={(value) => formik.setFieldValue('avatar', value)}
+            errors={formik.errors.avatar}
+          />
+          <UploadFile
+            name="avatar"
+            value={formik.values.avatar}
+            placeholder="Identification Card Image (jpg)"
             onChange={(value) => formik.setFieldValue('avatar', value)}
             errors={formik.errors.avatar}
           />
