@@ -40,7 +40,7 @@ export default function UploadFile({ name, value, onChange, onBlur, errors, read
         onClick={handleEditClick}
           className={`flex relative h-12 cursor-pointer   flex-row items-center justify-start space-x-3 py-3 px-5 bg-light2 dark:bg-dark2 rounded-xl w-full text-gray-900 dark:text-white ${errors ? 'border-red-500 border-[1px]' : ''}`}
         >
-           <span className="font-semibold text-sm font-urbanist text-gray-900 dark:text-white "> {placeholder}</span>
+           <span className="font-semibold text-sm font-urbanist text-gray-900 dark:text-dark6 "> {placeholder}</span>
           <button type="button" className="absolute top-[6px] right-1 rounded-full" >
             <Image src="/svg/edit-icon.svg" alt="Avatar" width={35} height={35} />
           </button>
