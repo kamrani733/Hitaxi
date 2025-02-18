@@ -71,8 +71,8 @@ export default function LogoSvg() {
           y2="274.5"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stop-color="#FEBB1B" />
-          <stop offset="1" stop-color="#FFC740" />
+          <stop stopColor="#FEBB1B" />
+          <stop offset="1" stopColor="#FFC740" />
         </linearGradient>
       </defs>
     </svg>
