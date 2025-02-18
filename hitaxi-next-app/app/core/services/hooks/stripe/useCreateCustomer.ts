@@ -6,7 +6,7 @@ export function useCreateCustomer() {
   const { mutate, isPending } = useMutation({
     mutationFn: ({ userName, email }: { userName: string; email: string }) => CreateCustomer(userName, email),
     onSuccess: () => {
-      toast.success('Customer created successfully');
+      // toast.success('Customer created successfully');
     },
     onError: (error) => {
       toast.error('There is a problem with Customer');
@@ -14,7 +14,7 @@ export function useCreateCustomer() {
     },
   });
 
-  isPending ? toast.loading('Saving ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+  // isPending ? toast.loading('Saving ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate, isPending };
 }
