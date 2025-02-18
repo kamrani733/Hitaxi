@@ -11,7 +11,7 @@ type Props = {
   iconRight?: boolean;
 };
 
-export default function PasswordInput({
+export default function EmailInput({
   className,
   name,
   value,
