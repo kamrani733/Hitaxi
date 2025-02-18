@@ -11,7 +11,7 @@ type Props = {
   errors?: string;
 };
 
-export default function EmailInput({ className, name, value, onChange, onBlur, errors }: Props): JSX.Element {
+export default function PasswordInput({ className, name, value, onChange, onBlur, errors }: Props): JSX.Element {
   const [password, setPassword] = useState<string>(value ?? '');
   const [showPassword, setShowPassword] = useState<boolean>(false);
 

@@ -27,7 +27,7 @@ namespace HitaxiApi.Controllers
         )
         {
             _userManager = userManager;
-             _webPushService = webPushService;
+            _webPushService = webPushService;
             _notificationService =
                 notificationService ?? throw new ArgumentNullException(nameof(notificationService));
             _userService = userService ?? throw new ArgumentNullException(nameof(userService));
@@ -40,8 +40,9 @@ namespace HitaxiApi.Controllers
             try
             {
                 // Await the asynchronous call to get the user
-                var user = await _userManager.GetUserAsync(User);       
-                if (user == null){
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null)
+                {
                     return BadRequest($"Error:User Is not Authenticated");
                 }
                 // Pass the user to the WebPushService
@@ -101,7 +102,7 @@ namespace HitaxiApi.Controllers
             // Retrieve the userId from the authenticated user
             var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
-                            return Unauthorized(new { Message = "User not authenticated." });
+                return Unauthorized(new { Message = "User not authenticated." });
 
             // Get the list of notifications for the user
             var notifications = await _notificationService.GetNotificationsByUserIdAsync(userId);

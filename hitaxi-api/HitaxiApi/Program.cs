@@ -18,6 +18,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
+using Stripe;
+using Stripe.TestHelpers;
 
 public class Program
 {
@@ -71,10 +73,17 @@ public class Program
         services.AddScoped<ILocationRepository, LocationRepository>(); // Register IUserService and its implementation UserService
         services.AddScoped<LocationValidator>();
 
-        services.AddScoped<IReviewService, ReviewService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<IReviewUserService, ReviewUserService>(); // Register IUserService and its implementation UserService
         services.AddScoped<IReviewRepository, ReviewRepository>(); // Register IUserService and its implementation UserService
         services.AddScoped<ReviewValidator>();
         services.AddScoped<WebPushService>();
+
+        services.AddScoped<IStripeService, StripeService>();
+        services.AddScoped<IStripeRepository, StripeRepository>();
+
+        services.AddScoped<Stripe.CustomerService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ChargeService>(); // Register IUserService and its implementation UserService
+        services.AddScoped<ProductService>(); // Register IUserService and its implementation UserService
     }
 
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -285,8 +294,12 @@ public class Program
     private static void ConfigureMiddlewares(WebApplication app)
     {
         app.UseSwagger();
-        app.UseSwaggerUI();
-
+        app.UseSwagger();
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
+            c.RoutePrefix = "swagger"; // Allows access at "/swagger"
+        });
         var staticFilesPath = Path.Combine(Directory.GetCurrentDirectory(), "Public");
         if (!Directory.Exists(staticFilesPath))
         {
@@ -326,6 +339,7 @@ public class Program
         ConfigureServices(builder.Services, builder.Configuration);
         builder.Services.AddHostedService<HeartbeatMonitor>();
         builder.Services.AddTransient<IEmailService, EmailService>();
+
         builder.Services.AddSignalR(options =>
         {
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds

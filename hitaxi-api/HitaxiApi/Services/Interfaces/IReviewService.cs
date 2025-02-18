@@ -1,7 +1,7 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 
-public interface IReviewService
+public interface IReviewUserService
 {
     Task<UserReview?> GetReviewByTripIdAsync(string tripId);
     Task<UserReview?> GetUserReviewByIdAsync(string reviewId);
@@ -10,5 +10,4 @@ public interface IReviewService
     Task<List<DriverReview>?> GetDriverReviewsAsync(string userId);
     Task<UserReview?> CreateUserReviewAsync(CreateUserReviewRequest request, string userId);
     Task<DriverReview?> CreateDriverReviewAsync(CreateDriverReviewRequest request, string userId);
-  }
-
+}
