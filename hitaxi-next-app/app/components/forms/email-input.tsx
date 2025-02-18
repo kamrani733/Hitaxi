@@ -11,19 +11,16 @@ type Props = {
   errors?: string;
 };
 
-export default function EmailInput({ className, name, value, onChange, onBlur, errors }: Props): JSX.Element {
-  const [password, setPassword] = useState<string>(value ?? '');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-
-  const handlePasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setPassword(event.target.value);
-    onChange?.(event);
-  };
-
-  const toggleShowPassword = () => {
-    setShowPassword(!showPassword);
-  };
-
+export default function EmailInput({
+  className,
+  name,
+  value,
+  onChange,
+  onBlur,
+  errors,
+  readOnly,
+  iconRight,
+}: Props): JSX.Element {
   return (
     <div className="flex flex-col items-center justify-center w-full">
       <div
