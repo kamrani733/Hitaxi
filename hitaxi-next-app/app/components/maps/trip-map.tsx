@@ -51,24 +51,23 @@ export default function TripMap() {
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
 
-  let intervalId: ReturnType<typeof setInterval>;
-
   // Update the initial data loading useEffect
   useEffect(() => {
     // Only run if we don't have trip info in Redux'
     if (!TripInformations.PendingTripResponseObj || Object.keys(TripInformations.PendingTripResponseObj).length === 0) {
+      if (!pickupAddress) return;
       const currentStep = getItem('TaxiBookingStep');
       if (currentStep?.step === 'trip' && currentStep.information?.id) {
         dispatch(SetAllInformations(currentStep.information));
 
         // Set locations directly from localStorage
         setPickupLocation({
-          lat: parseFloat(currentStep.information.pickupAddress.lat),
-          lng: parseFloat(currentStep.information.pickupAddress.lng),
+          lat: pickupAddress.lat,
+          lng: pickupAddress.lng,
         });
         setDropoffLocation({
-          lat: parseFloat(currentStep.information.dropoffAddress.lat),
-          lng: parseFloat(currentStep.information.dropoffAddress.lng),
+          lat: dropoffAddress.lat,
+          lng: dropoffAddress.lng,
         });
         setCurrentModal('arriving');
         if (TripInformations.PendingTripResponseObj?.id) {
@@ -94,28 +93,28 @@ export default function TripMap() {
 
   // Poll for updates
   useEffect(() => {
-    const startPolling = (tripId: string) => {
-      intervalId = setInterval(async () => {
-        console.log('Polling updates for trip:', tripId, TripInformations.PendingTripResponseObj, CurrentTrip);
+    let intervalId: number | null = null;
+
+    if (TripInformations.PendingTripResponseObj?.id) {
+      intervalId = window.setInterval(async () => {
+        console.log('Polling updates for trip:', TripInformations.PendingTripResponseObj?.id);
 
         // Refresh trip data
         await queryClient.invalidateQueries({
-          queryKey: ['Trip', tripId],
+          queryKey: ['Trip', TripInformations.PendingTripResponseObj?.id],
         });
 
         // Refresh driver location
         await queryClient.invalidateQueries({
-          queryKey: ['DriverLocation', tripId],
+          queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj?.id],
         });
-      }, 5000);
-    };
-
-    if (TripInformations.PendingTripResponseObj?.id) {
-      startPolling(TripInformations.PendingTripResponseObj.id);
+      }, 15000);
     }
 
     return () => {
-      if (intervalId) clearInterval(intervalId);
+      if (intervalId !== null) {
+        window.clearInterval(intervalId);
+      }
     };
   }, [TripInformations.PendingTripResponseObj?.id, queryClient, CurrentTrip?.data.driverId]);
 
