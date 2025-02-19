@@ -13,7 +13,7 @@ import { useContext } from 'react';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 
-export default function Container() {
+export default function Container(): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const googleLogin = useGoogleLogin({
