@@ -4,13 +4,12 @@ import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFormik, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import Navbar from '@/app/components/layout/navbar';
 import Image from 'next/image';
-import PasswordInput from '@/app/components/forms/email-input';
-import Modal from '@/app/components/modals/modal';
-import LoaderIcon from '@/public/svg/loader.svg';
+import PasswordInput from '@/app/components/forms/password-input';
 import { useResetPassword } from '@/app/core/services/hooks/auth/useResetPassword';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useForgotPassword } from '@/app/core/services/hooks/auth/useForgotPassword';
+import { getItem } from '@/app/core/utils/storage.service';
 
 export default function Container() {
   const router = useRouter();
@@ -18,19 +17,7 @@ export default function Container() {
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { SetNewPassword: mutate } = useResetPassword();
-
-  const [selectedButton, setSelectedButton] = useState(null);
-
-  const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] = useState<boolean>(false);
-
-  const openCongratulationsModal = () => {
-    setIsCongratulationsModalOpen(true);
-  };
-
-  const closeCongratulationsModal = () => {
-    setIsCongratulationsModalOpen(false);
-  };
+  const { SetNewPassword: mutate } = useForgotPassword();
 
   const formik = useFormik({
     initialValues: {
@@ -59,30 +46,11 @@ export default function Container() {
       }
 
       if (values.password1 === values.password2) {
-        // Fetch current user (e.g., from local storage)
-        if (!isLoading && User) {
-          setErrorMessage('User not found. Please log in again.');
-          return;
-        }
-        mutate(
-          {
-            newPassword: values.password1,
-            rememberMe: rememberMe,
-          },
-          {
-            onSuccess: () => {
-              setSuccess('Your password has been updated successfully!');
-              openCongratulationsModal();
-            },
-            onError: (error) => {
-              setErrorMessage(error.message || 'Failed to update password.');
-              setSuccess(null);
-              if (error.message.includes('401')) {
-                router.push('/login'); // Redirect to login page
-              }
-            },
-          }
-        );
+        const email = getItem('Forgot_Email');
+        mutate({
+          newPassword: values.password1,
+          email: email,
+        });
       } else {
         setErrorMessage('Passwords do not match.');
       }
@@ -91,27 +59,16 @@ export default function Container() {
       setSuccess(null);
     }
   };
+
   const handleRememberMeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setRememberMe(event.target.checked);
   };
 
-  useEffect(() => {
-    if (isCongratulationsModalOpen) {
-      const timer = setTimeout(() => {
-        router.push('/home');
-      }, 3000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isCongratulationsModalOpen, router]);
-
   return (
-    <div className="w-full flex flex-col flex-grow justify-between">
-      <Navbar title={'Create New Password'} hasChildNode={true} />
-      <div className="flex flex-col items-center space-y-5 sm:space-y-10 m-6 sm:py-6 max-w-screen-sm">
+    <div className="w-full flex flex-col flex-grow ">
+      <div className="flex flex-col items-center sm:space-y-10 m-6 sm:py-6 max-w-screen-sm ">
         <Image alt="Forgot_PWD" src="/img/create_pwd.png" height={250} width={275} />
       </div>
-      <div className="flex flex-col items-start my-3">Create Your New Password</div>
 
       <form className="flex flex-col items-center justify-center space-y-5" onSubmit={formik.handleSubmit}>
         <PasswordInput
@@ -163,15 +120,6 @@ export default function Container() {
         {error && <div className="text-red-500">{errorMessage}</div>}
         {success && <div className="text-green-500">{success}</div>}
       </form>
-
-      <Modal isOpen={isCongratulationsModalOpen} onClose={closeCongratulationsModal} title="Congratulations!">
-        <div className="flex flex-col items-center justify-center space-y-8">
-          <p className="font-urbanist text-base text-center">
-            Your account is ready to use. You will be redirected to the Home page in a few seconds..
-          </p>
-          <LoaderIcon className="animate-spin" />
-        </div>
-      </Modal>
     </div>
   );
 }
