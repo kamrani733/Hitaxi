@@ -9,22 +9,22 @@ async function EditTrip(TripObj: TripType, TripId: string) {
   // Log the request details
   console.log('Sending PUT request to:', ApiRoutes.CreateTrip + '/' + TripId);
   console.log('Request Payload:', {
-    Status: TripObj.Status,
-    TotalCost: TripObj.TotalCost,
-    Tip: TripObj.Tip,
-    FinalCost: TripObj.FinalCost,
-    Promos: TripObj.Promos,
+    Status: TripObj.status,
+    TotalCost: TripObj.totalCost,
+    Tip: TripObj.tip,
+    FinalCost: TripObj.finalCost,
+    Promos: TripObj.promos,
   });
 
   try {
     const response = await http.put(
       ApiRoutes.CreateTrip + '/' + TripId,
       {
-        Status: TripObj.Status,
-        TotalCost: TripObj.TotalCost,
-        Tip: TripObj.Tip,
-        FinalCost: TripObj.FinalCost,
-        Promos: TripObj.Promos,
+        Status: TripObj.status,
+        TotalCost: TripObj.totalCost,
+        Tip: TripObj.tip,
+        FinalCost: TripObj.finalCost,
+        Promos: TripObj.promos,
       },
       { signal: controller.signal } // Pass the AbortController signal
     );
