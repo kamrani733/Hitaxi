@@ -21,17 +21,26 @@ export default function Splash() {
   useEffect(() => {
     if (!isThemeLoaded) return; 
 
+    const redirectTimeout = setTimeout(() => {
+      router.push('/welcome');
+    }, 10000); 
+
     if (user) {
+      clearTimeout(redirectTimeout);
       router.push('/home');
     } else if (webApp) {
       loginByTelegram(webApp.initDataUnsafe.user, webApp.initDataUnsafe.hash)
         .then(() => {
+          clearTimeout(redirectTimeout);
           router.push('/home');
         })
         .catch(() => {
+          clearTimeout(redirectTimeout);
           router.push('/welcome');
         });
     }
+
+    return () => clearTimeout(redirectTimeout); 
   }, [router, user, webApp, loginByTelegram, isThemeLoaded]);
 
   if (!isThemeLoaded) {
@@ -49,4 +58,3 @@ export default function Splash() {
     </div>
   );
 }
-
