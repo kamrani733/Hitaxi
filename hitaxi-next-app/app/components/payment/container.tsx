@@ -21,7 +21,7 @@ export default function PaymentPage() {
     if (User?.email && User?.fullName && !isCreatingCustomer) {
       createCustomer({ userName: User.fullName, email: User.email });
     }
-  }, [User]);
+  }, [User, createCustomer, isCreatingCustomer]);
 
   if (isUserLoading)
     return (
