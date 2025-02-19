@@ -7,12 +7,30 @@ async function ResetPassword({ newPassword, rememberMe }: { newPassword: string;
       NewPassword: newPassword,
       RememberMe: rememberMe,
     });
-    console.log(response);
     return response.data;
   } catch (error) {
-    console.log(error);
     throw error;
   }
 }
 
-export { ResetPassword };
+async function RequestResetPassword() {
+  try {
+    const response = await http.post(ApiRoutes.requestResetPassword);
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+async function VerifyResetPassword({ code }: { code: string }) {
+  try {
+    const response = await http.post(ApiRoutes.verifyResetPassword, {
+      code: code,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export { ResetPassword, RequestResetPassword, VerifyResetPassword };
