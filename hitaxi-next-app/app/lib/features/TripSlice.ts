@@ -21,12 +21,14 @@ const initialState: InitialStateType = {
     lng: 0,
     name: '',
     description: '',
+    id: 'pickup',
   },
   dropoffAddress: {
     lat: 0,
     lng: 0,
     name: '',
     description: '',
+    id: 'dropoff',
   },
 };
 

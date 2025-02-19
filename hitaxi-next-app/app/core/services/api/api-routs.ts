@@ -7,6 +7,7 @@ export const ApiRoutes = {
   resetPassword: '/user/reset-password',
   setupProfile: '/user/setup-profile',
   GetAddresses: '/saved-address',
+  GetAddressById: '/address',
   CreateTripAddress: '/address',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',

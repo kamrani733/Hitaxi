@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
 import { getItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
+import { Root } from 'postcss';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -29,183 +30,197 @@ export default function TripMap() {
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
   const router = useRouter();
   const dispatch = useDispatch();
-  const { Trip: CurrentTrip } = useGetTripById(
-    TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
-  );
-  const [isWaitingForDriverToStart, setIsWaitingForDriverToStart] = useState(false);
+  const [isModalShown, setIsModalShown] = useState(false);
   const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>(
-    'arriving'
+    null
   );
-  const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false); // New state variable
 
+  const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false);
   const [pickupLocation, setPickupLocation] = useState<any>(null);
   const [dropoffLocation, setDropoffLocation] = useState<any>(null);
-  const { DriverProfile: driverProfile } = useGetDriverProfile(CurrentTrip?.data.driverId);
-  const { DriverLocation } = useGetDriverLocation(CurrentTrip?.data.id);
+  const tripId = TripInformations?.PendingTripResponseObj?.id;
+  const { Trip: CurrentTrip } = useGetTripById(tripId);
 
-  useEffect(() => {
-    const currentStep = getItem('TaxiBookingStep');
-    if (currentStep) {
-      currentStep.step === 'trip' ? dispatch(SetAllInformations(currentStep.information)) : router.push('/home');
-    } else {
-      router.push('/home');
-    }
-  }, []);
+  const driverId = CurrentTrip?.data?.driverId;
+  const { DriverProfile: driverProfile } = useGetDriverProfile(driverId);
 
-  useEffect(() => {
-    if (TripInformations.PendingTripResponseObj) {
-      const interval = setInterval(() => {
-        if (TripInformations.PendingTripResponseObj?.id) {
-          queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
-          queryClient.invalidateQueries({ queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj.id] });
-        }
-      }, 30000);
-
-      return () => clearInterval(interval);
-    }
-  }, [TripInformations.PendingTripResponseObj]);
-
-  // useEffect(() => {
-  //   if (DriverLocation) {
-  //     setPickupLocation(DriverLocation.data.lng);
-  //   }
-  // }, [DriverLocation]);
-
-  useEffect(() => {
-    if (CurrentTrip?.data.status === 3) {
-      // For phase one :
-      // console.log('Driver Is Coming:');
-      // console.log('Your Location :', {
-      //   lat: TripInformations.pickupAddress.lat,
-      //   lng: TripInformations.pickupAddress.lng,
-      // });
-      // console.log('Driver Location :', {
-      //   lat: Number(DriverLocation?.data.lat),
-      //   lng: Number(DriverLocation?.data.lng),
-      // });
-
-      setDropoffLocation({
-        lat: TripInformations.pickupAddress.lat,
-        lng: TripInformations.pickupAddress.lng,
-      });
-      setPickupLocation({
-        lat: Number(DriverLocation?.data.lat),
-        lng: Number(DriverLocation?.data.lng),
-      });
-    } else if (CurrentTrip?.data.status === 4) {
-      setIsWaitingForDriverToStart(false);
-      setCurrentModal('trip'); // Show trip modal
-      setDropoffLocation({
-        lat: Number(DriverLocation?.data.lat),
-        lng: Number(DriverLocation?.data.lng),
-      });
-      setPickupLocation({
-        lat: TripInformations.dropoffAddress.lat,
-        lng: TripInformations.dropoffAddress.lng,
-      });
-    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
-      setCurrentModal('arrived');
-      setHasShownArrivedModal(true);
-    }
-  }, [CurrentTrip, hasShownArrivedModal]);
-
-  const closeModal = () => {
-    if (currentModal === 'arrived') {
-      setCurrentModal('mood'); // Transition to mood modal
-    } else if (currentModal === 'mood') {
-      setCurrentModal('rate'); // Transition to rate modal
-    } else if (currentModal === 'rate') {
-      setCurrentModal('tip'); // Transition to tip modal
-    } else if (currentModal === 'tip') {
-      setCurrentModal(null); // Close all modals
-      // router.push('/home'); // Navigate to home
-      dispatch(ResetTripStates()); // Reset trip states
-      setHasShownArrivedModal(false); // Reset the state variable
-    }
-  };
-
-  useEffect(() => {
-    if (CurrentTrip?.data.status === 4) {
-      setIsWaitingForDriverToStart(false);
-      setCurrentModal('trip'); // Show trip modal
-    } else if (CurrentTrip?.data.status === 5 && !hasShownArrivedModal) {
-      setCurrentModal('arrived');
-      setHasShownArrivedModal(true);
-    }
-  }, [CurrentTrip, hasShownArrivedModal]);
+  // For driver location, assuming it uses the trip ID:
+  const { DriverLocation } = useGetDriverLocation(tripId);
 
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
+  const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
 
+  // Update the initial data loading useEffect
+  useEffect(() => {
+    // Only run if we don't have trip info in Redux'
+    console.log('PendingTripResponseObj', TripInformations.PendingTripResponseObj);
+    if (!TripInformations.PendingTripResponseObj || Object.keys(TripInformations.PendingTripResponseObj).length === 0) {
+      const currentStep = getItem('TaxiBookingStep');
+      if (currentStep?.step === 'trip' && currentStep.information?.id) {
+        console.log('Loading trip from localStorage:', currentStep.information);
+        dispatch(SetAllInformations(currentStep.information));
+
+        // Set locations directly from localStorage
+        setPickupLocation({
+          lat: parseFloat(currentStep.information.pickupAddress.lat),
+          lng: parseFloat(currentStep.information.pickupAddress.lng),
+        });
+        setDropoffLocation({
+          lat: parseFloat(currentStep.information.dropoffAddress.lat),
+          lng: parseFloat(currentStep.information.dropoffAddress.lng),
+        });
+        setCurrentModal('arriving');
+        if (TripInformations.PendingTripResponseObj?.id) {
+          console.log('is available', TripInformations.PendingTripResponseObj);
+          // Force immediate query for trip data
+          queryClient.invalidateQueries({
+            queryKey: ['Trip', currentStep.information.id],
+          });
+          queryClient.invalidateQueries({
+            queryKey: ['DriverProfile', currentStep.information.driverId],
+          });
+        }
+      } else {
+        router.push('/home');
+      }
+    }
+  }, [dispatch, router, TripInformations.PendingTripResponseObj]); // Add TripInformations to dependencies
   const handleMoodSubmit = (mood: number) => {
     setSelectedMood(mood);
     setCurrentModal('rate');
   };
-
   useEffect(() => {
-    const initializeMap = async () => {
-      if (!googleMapsService || !mapContainerRef.current) {
-        console.error('Google Maps service or map instance is not available.');
-        return;
-      }
+    let intervalId: NodeJS.Timeout;
 
+    const startPolling = (tripId: string) => {
+      intervalId = setInterval(async () => {
+        console.log('Polling updates for trip:', tripId, TripInformations.PendingTripResponseObj, CurrentTrip);
+
+        // Refresh trip data
+        await queryClient.invalidateQueries({
+          queryKey: ['Trip', tripId],
+        });
+
+        // Refresh driver location
+        await queryClient.invalidateQueries({
+          queryKey: ['DriverLocation', tripId],
+        });
+      }, 5000);
+    };
+
+    if (TripInformations.PendingTripResponseObj?.id) {
+      startPolling(TripInformations.PendingTripResponseObj.id);
+    }
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [TripInformations.PendingTripResponseObj?.id, queryClient, CurrentTrip?.data.driverId]);
+  // Handle status changes
+  useEffect(() => {
+    console.log(
+      'current trip',
+      CurrentTrip?.data,
+      'driver location',
+      DriverLocation?.data,
+      'trip info',
+      TripInformations.PendingTripResponseObj
+    );
+
+    if (!CurrentTrip?.data || !DriverLocation?.data || !TripInformations.PendingTripResponseObj) return;
+    console.log('inside', isModalShown);
+    switch (CurrentTrip?.data?.status) {
+      case 3: // Arriving
+        setPickupLocation({
+          lat: Number(DriverLocation?.data.lat),
+          lng: Number(DriverLocation?.data.lng),
+        });
+        setDropoffLocation({
+          lat: Number(pickupAddress.lat),
+          lng: Number(pickupAddress.lng),
+        });
+        setCurrentModal('arriving');
+        break;
+
+      case 4: // In progress
+        setPickupLocation({
+          lat: Number(DriverLocation?.data.lat),
+          lng: Number(DriverLocation?.data.lng),
+        });
+        setDropoffLocation({
+          lat: Number(dropoffAddress.lat),
+          lng: Number(dropoffAddress.lng),
+        });
+        setCurrentModal('trip');
+        break;
+
+      case 5: // Arrived
+        if (!hasShownArrivedModal) {
+          setCurrentModal('arrived');
+          setHasShownArrivedModal(true);
+        }
+        break;
+    }
+  }, [CurrentTrip?.data.status, DriverLocation, TripInformations.PendingTripResponseObj, hasShownArrivedModal]);
+
+  // Modal transitions
+  const closeModal = () => {
+    switch (currentModal) {
+      case 'arrived':
+        setCurrentModal('mood');
+        break;
+      case 'mood':
+        setCurrentModal('rate');
+        break;
+      case 'rate':
+        setCurrentModal('tip');
+        break;
+      case 'tip':
+        setCurrentModal(null);
+        dispatch(ResetTripStates());
+        setHasShownArrivedModal(false);
+        router.push('/home');
+        break;
+    }
+  };
+
+  // Map initialization
+  useEffect(() => {
+    if (!googleMapsService || !mapContainerRef.current || isMapInitialized || !pickupLocation) return;
+
+    const initializeMap = async () => {
       try {
         const google = await googleMapsService.loadGoogleMaps();
-        if (!google) {
-          console.error('Failed to load Google Maps.');
-          return;
-        }
+        if (!google) return;
 
-        const mapOptions = {
+        const map = new google.maps.Map(mapContainerRef.current!, {
           zoom: 16,
           disableDefaultUI: true,
-          center: { lat: pickupLocation.lat, lng: pickupLocation.lng },
-          mapTypeId: 'roadmap',
-          streetViewControl: false,
-          mapTypeControl: false,
-          zoomControl: false,
-          fullscreenControl: false,
+          center: pickupLocation,
           mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
-        };
+        });
 
-        const map = new google.maps.Map(mapContainerRef.current, mapOptions);
         mapInstance.current = map;
         mapInstanceYtipMap.current = map;
         setIsMapInitialized(true);
       } catch (error) {
-        console.error('Error during map initialization:', error);
+        console.error('Map initialization error:', error);
       }
     };
 
     initializeMap();
-  }, [googleMapsService, mapInstance, pickupLocation]);
+  }, [googleMapsService, isMapInitialized, pickupLocation]);
 
+  // Route updates
   useEffect(() => {
-    const setRoute = async () => {
-      if (!googleMapsService || !setRouteMarker || !isMapInitialized) {
-        console.error('Google Maps service, setRouteMarker, map instance, or map is not initialized.');
-        return;
-      }
+    if (!isMapInitialized || !pickupLocation || !dropoffLocation) return;
 
-      if (
-        isNaN(pickupLocation.lat) ||
-        isNaN(pickupLocation.lng) ||
-        isNaN(dropoffLocation.lat) ||
-        isNaN(dropoffLocation.lng)
-      ) {
-        console.error('Invalid pickup or dropoff location: lat or lng is NaN');
-        return;
-      }
-      setRouteMarker(
-        { lat: pickupLocation.lat, lng: pickupLocation.lng },
-        { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
-        true
-      );
-    };
-
-    /* if (isMapInitialized) { */
-    setRoute();
-    // }
+    setRouteMarker(
+      { lat: pickupLocation.lat, lng: pickupLocation.lng },
+      { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
+      true
+    );
   }, [googleMapsService, pickupLocation, dropoffLocation, isMapInitialized, setRouteMarker]);
 
   return (
