@@ -37,11 +37,9 @@ export default function TripToDestinationModal({
   Driver,
 }: TripToDestinationModalProp) {
   const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
-
   const toggleExpand = () => {
     setExpandTripInfo((prev) => !prev); // Fix toggle logic
   };
-  console.log('FromAddress', FromAddress);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">

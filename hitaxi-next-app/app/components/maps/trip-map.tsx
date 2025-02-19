@@ -17,9 +17,9 @@ import RateDriverModal from '../taxi-booking/trip/rate-driver-modal';
 import TipForDriverModal from '../modals/tip-for-driver-modal';
 import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
-import { getItem } from '@/app/core/utils/storage.service';
+import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
-import { Root } from 'postcss';
+import { clearInterval } from 'timers';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -51,14 +51,14 @@ export default function TripMap() {
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
 
+  let intervalId: ReturnType<typeof setInterval>;
+
   // Update the initial data loading useEffect
   useEffect(() => {
     // Only run if we don't have trip info in Redux'
-    console.log('PendingTripResponseObj', TripInformations.PendingTripResponseObj);
     if (!TripInformations.PendingTripResponseObj || Object.keys(TripInformations.PendingTripResponseObj).length === 0) {
       const currentStep = getItem('TaxiBookingStep');
       if (currentStep?.step === 'trip' && currentStep.information?.id) {
-        console.log('Loading trip from localStorage:', currentStep.information);
         dispatch(SetAllInformations(currentStep.information));
 
         // Set locations directly from localStorage
@@ -86,13 +86,14 @@ export default function TripMap() {
       }
     }
   }, [dispatch, router, TripInformations.PendingTripResponseObj]); // Add TripInformations to dependencies
+
   const handleMoodSubmit = (mood: number) => {
     setSelectedMood(mood);
     setCurrentModal('rate');
   };
-  useEffect(() => {
-    let intervalId: NodeJS.Timeout;
 
+  // Poll for updates
+  useEffect(() => {
     const startPolling = (tripId: string) => {
       intervalId = setInterval(async () => {
         console.log('Polling updates for trip:', tripId, TripInformations.PendingTripResponseObj, CurrentTrip);
@@ -117,19 +118,10 @@ export default function TripMap() {
       if (intervalId) clearInterval(intervalId);
     };
   }, [TripInformations.PendingTripResponseObj?.id, queryClient, CurrentTrip?.data.driverId]);
+
   // Handle status changes
   useEffect(() => {
-    console.log(
-      'current trip',
-      CurrentTrip?.data,
-      'driver location',
-      DriverLocation?.data,
-      'trip info',
-      TripInformations.PendingTripResponseObj
-    );
-
     if (!CurrentTrip?.data || !DriverLocation?.data || !TripInformations.PendingTripResponseObj) return;
-    console.log('inside', isModalShown);
     switch (CurrentTrip?.data?.status) {
       case 3: // Arriving
         setPickupLocation({
@@ -181,6 +173,7 @@ export default function TripMap() {
         dispatch(ResetTripStates());
         setHasShownArrivedModal(false);
         router.push('/home');
+        removeItem('TaxiBookingStep');
         break;
     }
   };
@@ -233,8 +226,8 @@ export default function TripMap() {
           {currentModal === 'trip' && driverProfile && CurrentTrip && (
             <TripToDestinationModal
               Driver={driverProfile}
-              FromAddress={pickupLocation}
-              ToAddress={dropoffLocation}
+              FromAddress={pickupAddress}
+              ToAddress={dropoffAddress}
               DistanceInKm={CurrentTrip.data.distance}
             />
           )}

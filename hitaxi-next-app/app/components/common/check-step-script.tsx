@@ -27,7 +27,7 @@ export default function CheckStepScript() {
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {
     if (AllTrips && AllTrips.data.length > 0) {
-      const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4, 5].includes(trip.status));
+      const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4].includes(trip.status));
       if (tripWithStatus) {
         // Store the trip object and set it as active.
         dispatch(SetTripObj(tripWithStatus));
@@ -55,46 +55,14 @@ export default function CheckStepScript() {
           onSuccess: (fromAddress) => {
             // Always validate API response
             if (fromAddress?.data) {
-              const { lat, lng, name, description, id } = fromAddress.data;
-
-              dispatch(
-                SetPickupAddress({
-                  lat: parseFloat(lat),
-                  lng: parseFloat(lng),
-                  name: name || '',
-                  description: description || '',
-                  id: id || 'pickup',
-                })
-              );
-            }
-          },
-          onError: (error) => {
-            console.error('Failed to fetch pickup address:', error);
-            // Consider adding error state handling here
-          },
-        }
-      );
-    }
-  }, [activeTrip, dispatch, getFromAddress]);
-
-  // 2. Once an active trip is set, fetch the addresses.
-  useEffect(() => {
-    if (activeTrip) {
-      // Get pickup address.
-      getFromAddress(
-        { AddressId: activeTrip.pickupId },
-        {
-          onSuccess: (fromAddress) => {
-            // Always validate API response
-            if (fromAddress?.data) {
-              const { lat, lng, name, description, id } = fromAddress.data;
+              const { lat, lng, addressName, addressDetail, id } = fromAddress.data;
 
               dispatch(
                 SetDropoffAddress({
                   lat: parseFloat(lat),
                   lng: parseFloat(lng),
-                  name: name || '',
-                  description: description || '',
+                  name: addressName || '',
+                  description: addressDetail || '',
                   id: id || 'pickup',
                 })
               );
@@ -113,14 +81,14 @@ export default function CheckStepScript() {
           onSuccess: (toAddress) => {
             // Always validate API response
             if (toAddress?.data) {
-              const { lat, lng, name, description, id } = toAddress.data;
+              const { lat, lng, addressName, addressDetail, id } = toAddress.data;
 
               dispatch(
                 SetDropoffAddress({
                   lat: parseFloat(lat),
                   lng: parseFloat(lng),
-                  name: name || '',
-                  description: description || '',
+                  name: addressName || '',
+                  description: addressDetail || '',
                   id: id || 'dropoff',
                 })
               );
@@ -150,6 +118,7 @@ export default function CheckStepScript() {
       setItem('TaxiBookingStep', { step: 'trip', information: fullTripInfo });
       router.push('/trip');
     }
+    /* eslint-disable react-hooks/exhaustive-deps */
   }, [pickupAddress, dropoffAddress, router]);
 
   return null;
