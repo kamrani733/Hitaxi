@@ -9,6 +9,7 @@ async function ResetPassword({ newPassword, rememberMe }: { newPassword: string;
     });
     return response.data;
   } catch (error) {
+    console.log(error);
     throw error;
   }
 }
@@ -18,6 +19,7 @@ async function RequestResetPassword() {
     const response = await http.post(ApiRoutes.requestResetPassword);
     return response.data;
   } catch (error) {
+    console.log(error);
     throw error;
   }
 }
@@ -29,6 +31,7 @@ async function VerifyResetPassword({ code }: { code: string }) {
     });
     return response.data;
   } catch (error) {
+    console.log(error);
     throw error;
   }
 }

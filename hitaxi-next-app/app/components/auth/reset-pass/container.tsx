@@ -9,7 +9,7 @@ export default function Container(): JSX.Element {
 
   useEffect(() => {
     SendVerifyRequest();
-  }, []);
+  }, [SendVerifyRequest]);
 
   const handleSubmit = () => {
     let CompleteCode = '';
