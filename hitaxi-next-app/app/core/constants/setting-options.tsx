@@ -23,11 +23,15 @@ export const settingOptions = [
     icon: <AddressProfileIcon className={iconsClassNames} />,
     href: '/profile/address',
   },
-
   {
     label: 'Notification',
     icon: <NotificationProfileIcon className={iconsClassNames} />,
     href: '/profile/notification',
+  },
+  {
+    label: 'Reset Password',
+    icon: <SecurityProfileIcon className={iconsClassNames} />,
+    href: '/reset-password',
   },
   {
     label: 'Payment',

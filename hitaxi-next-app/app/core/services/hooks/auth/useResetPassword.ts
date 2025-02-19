@@ -12,7 +12,7 @@ export function useResetPassword() {
         rememberMe,
       }),
     onSuccess: () => {
-      toast.success('Your Password changed sucessfully');
+      toast.success('Your Password Updated sucessfully');
       router.push('/profile');
     },
     onError: (error) => {
@@ -20,9 +20,7 @@ export function useResetPassword() {
       throw error;
     },
   });
-  isPending_1
-    ? toast.loading('Sending Code To Your Gmail ...', { id: 'LoadingToast1' })
-    : toast.dismiss('LoadingToast1');
+  isPending_1 ? toast.loading('Updating Your Password ...', { id: 'LoadingToast1' }) : toast.dismiss('LoadingToast1');
 
   const { mutate: SendVerifyRequest, isPending: isPending_2 } = useMutation({
     mutationFn: RequestResetPassword,
