@@ -1,60 +1,40 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import TextInput from '@/app/components/forms/text-input';
 import UploadFile from '@/app/components/forms/upload-file';
 import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
-import { useSetupProfile } from '@/app/core/services/hooks/auth/useSetupProfile';
-import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useCreateDriverProfile } from '@/app/core/services/hooks/driver/useDriver';
 
 export default function Container() {
   const [error, setError] = useState<string | null>(null);
-  const { mutate } = useSetupProfile();
-  const [userEmail, setUserEmail] = useState<string>('');
-  const { User, isSuccess } = useGetUser();
+  const { mutate } = useCreateDriverProfile();
 
   const formik = useFormik({
     initialValues: {
-      firstName: '',
-      lastName: '',
-      dateOfBirth: '',
-      phoneNumber: '',
-      gender: 'male',
-      avatar: undefined,
+      LicenseNumber: '',
+      LicenseImg: '',
     },
     validationSchema: Yup.object().shape({
-      firstName: Yup.string(),
-      lastName: Yup.string(),
-      gender: Yup.string(),
+      LicenseNumber: Yup.string(),
+      LicenseImg: Yup.string(),
     }),
     onSubmit: async (values) => {
       try {
-        if (!User) {
-          setError('User not found. Please log in again.');
-          return;
-        }
-
         mutate({
-          firstName: values.firstName,
-          lastName: values.lastName,
-          dateOfBirth: values.dateOfBirth,
-          email: userEmail,
-          gender: values.gender,
-          phoneNumber: values.phoneNumber,
+          LicenseNumber: values.LicenseNumber,
+          LicenseImgUrl: values.LicenseImg,
         });
       } catch (error) {
-        console.error('Profile setup failed:', error);
+        console.error('Create Profile Driver failed:', error);
       }
     },
   });
 
-  useEffect(() => {
-    isSuccess && setUserEmail(User.email);
-  }, [isSuccess, User]);
+ 
 
   const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] = useState<boolean>(false);
 
@@ -72,26 +52,26 @@ export default function Container() {
         <div className="flex flex-col space-y-5 w-full">
           <TextInput
             className="w-full"
-            name="firstName"
-            placeholder="First Name"
-            value={formik.values.firstName}
+            name="LicenseNumber"
+            placeholder="License Number"
+            value={formik.values.LicenseNumber}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
-            errors={formik.errors.firstName}
+            errors={formik.errors.LicenseNumber}
           />
           <UploadFile
-            name="avatar"
-            value={formik.values.avatar}
+            name="LicenseImg"
+            value={formik.values.LicenseImg}
             placeholder="Licence Card Image (jpg)"
-            onChange={(value) => formik.setFieldValue('avatar', value)}
-            errors={formik.errors.avatar}
+            onChange={(value) => formik.setFieldValue('LicenseImg', value)}
+            errors={formik.errors.LicenseImg}
           />
           <UploadFile
-            name="avatar"
-            value={formik.values.avatar}
+            name="LicenseImg"
+            value={formik.values.LicenseImg}
             placeholder="Identification Card Image (jpg)"
-            onChange={(value) => formik.setFieldValue('avatar', value)}
-            errors={formik.errors.avatar}
+            onChange={(value) => formik.setFieldValue('LicenseImg', value)}
+            errors={formik.errors.LicenseImg}
           />
         </div>
         {error && <div className="text-red-500">{error}</div>}

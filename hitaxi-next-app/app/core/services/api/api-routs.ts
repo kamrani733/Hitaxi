@@ -43,4 +43,5 @@ export const ApiRoutes = {
   BuySubscription: '/stripe/buy-subscription',
   CreateCustomer: '/stripe/create-customer',
   BuyCustomAmount: '/stripe/custom-payment',
+  CreateDriverProfile: '/user/driver/profile',
 };
