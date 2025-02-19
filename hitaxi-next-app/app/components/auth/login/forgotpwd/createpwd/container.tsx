@@ -18,7 +18,7 @@ export default function Container() {
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { mutate } = useResetPassword();
+  const { SetNewPassword: mutate } = useResetPassword();
 
   const [selectedButton, setSelectedButton] = useState(null);
 
