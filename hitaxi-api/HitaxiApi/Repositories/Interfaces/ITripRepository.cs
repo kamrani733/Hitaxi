@@ -5,7 +5,7 @@ public interface ITripRepository
 {
     Task DeleteTripAsync(string tripId);
     Task<Trip?> AcceptTripQuest(string tripId, string userId);
-    Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId);
+    Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId);
     Task<CancelTrip> CancelTripAsync(CancelTrip cancelTrip);
     Task<Trip?> GetByIdAsync(string tripId);
     Task<TripResponse?> GetFullTripByIdAsync(string tripId);

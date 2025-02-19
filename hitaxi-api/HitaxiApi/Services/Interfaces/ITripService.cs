@@ -5,14 +5,12 @@ using HitaxiApi.Models;
 public interface ITripService
 {
     Task<Trip?> AcceptTripQuest(string tripId, string userId);
-    Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId);
+    Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId);
     Task<CancelTrip> CancelTrip(CancelTripRequest request, string tripId);
     Task<TripResponse?> GetTripByIdAsync(string tripId);
     Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId);
     Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId);
-    Task<Trip?> UpdateTripAsync(EditTripRequest request,  string tripId);
+    Task<Trip?> UpdateTripAsync(EditTripRequest request, string tripId);
     Task DeleteTripAsync(string tripId);
     Task<TripPromo> AddPromoToTripAsync(AddPromoToTripRequest request);
-
 }
-

@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import { getItem, setItem } from '@/app/core/utils/storage.service';
-import { TripType, TripTypeRes } from '@/app/core/types/trip.type';
+import { TripType } from '@/app/core/types/trip.type';
 import { useDispatch } from 'react-redux';
 import { SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetAddressById } from '@/app/core/services/hooks/address/useGetAddessById';
-import { Address, TripAddress } from '@/app/core/types/Address.type';
+import { TripAddress } from '@/app/core/types/Address.type';
 
 export default function CheckStepScript() {
   const CurrentStep = getItem('TaxiBookingStep');
@@ -58,7 +58,7 @@ export default function CheckStepScript() {
               const { lat, lng, addressName, addressDetail, id } = fromAddress.data;
 
               dispatch(
-                SetDropoffAddress({
+                SetPickupAddress({
                   lat: parseFloat(lat),
                   lng: parseFloat(lng),
                   name: addressName || '',
@@ -108,14 +108,8 @@ export default function CheckStepScript() {
   useEffect(() => {
     if (pickupAddress && dropoffAddress) {
       console.log('Both addresses loaded, navigating to trip page.');
-      // Update TaxiBookingStep so that the trip page (TripMap) recognizes it.
-      const fullTripInfo = {
-        ...activeTrip,
-        id: activeTrip?.id,
-        // You can add other details (like carType, tripCost, promos, etc.) here if needed.
-      };
-      console.log('fullTripInfo', fullTripInfo);
-      setItem('TaxiBookingStep', { step: 'trip', information: fullTripInfo });
+
+      setItem('TaxiBookingStep', { step: 'trip', information: activeTrip });
       router.push('/trip');
     }
     /* eslint-disable react-hooks/exhaustive-deps */

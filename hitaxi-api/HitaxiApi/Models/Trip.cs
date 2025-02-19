@@ -11,8 +11,9 @@ namespace HitaxiApi.Models
         InProgress,
         Started,
         Completed,
-        Canceled
+        Canceled,
     }
+
     public class Trip
     {
         [Key]
@@ -23,20 +24,20 @@ namespace HitaxiApi.Models
         public DateTime? DeletedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
 
-        public required decimal  Distance { get; set; }
+        public required decimal Distance { get; set; }
         public decimal? TotalCost { get; set; }
         public decimal? FinalCost { get; set; }
         public decimal? Tip { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public virtual Car? Car { get; set; } = null!;
 
-       // Addresses
+        // Addresses
         [Required(ErrorMessage = "DropOffId is required.")]
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
 
         [ForeignKey(nameof(DropOffId))]
         public virtual Address DropOffAddress { get; set; } = null!;
-        
+
         [Required(ErrorMessage = "PickupId is required.")]
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
 
@@ -53,13 +54,12 @@ namespace HitaxiApi.Models
 
         public virtual CancelTrip? CancelTrip { get; set; }
 
-        public string? DriverId { get; set; } 
+        public string? DriverId { get; set; }
 
         [ForeignKey(nameof(DriverId))]
         public virtual User Driver { get; set; } = null!; // Navigation property for the other participant
-    
+
         public virtual UserReview? UserReview { get; set; }
         public virtual DriverReview? DriverReview { get; set; }
-
     }
 }
