@@ -50,11 +50,12 @@ export default function TripMap() {
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
 
+  let intervalId: ReturnType<typeof setInterval>;
+
   // Update the initial data loading useEffect
   useEffect(() => {
     // Only run if we don't have trip info in Redux'
     if (!TripInformations.PendingTripResponseObj || Object.keys(TripInformations.PendingTripResponseObj).length === 0) {
-      if (!pickupAddress) return;
       const currentStep = getItem('TaxiBookingStep');
       if (currentStep?.step === 'trip' && currentStep.information?.id) {
         dispatch(SetAllInformations(currentStep.information));

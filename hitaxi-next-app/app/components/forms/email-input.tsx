@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import LockIcon from '@/public/svg/lock-icon.svg';
-import EyeIcon from '@/public/svg/eye-icon.svg';
+import EmailIcon from '@/public/svg/email-icon.svg';
 
 type Props = {
   className?: string;
@@ -9,6 +7,8 @@ type Props = {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
   errors?: string;
+  readOnly?: boolean;
+  iconRight?: boolean;
 };
 
 export default function EmailInput({
@@ -26,24 +26,18 @@ export default function EmailInput({
       <div
         className={`flex flex-row items-center justify-start space-x-3 py-3 px-5 bg-light2 dark:bg-dark2 rounded-xl w-full text-gray-900 dark:text-white ${errors ? 'border-red-500 border-[1px]' : ''}`}
       >
-        <LockIcon />
+        {!iconRight && <EmailIcon />}
         <input
-          className="bg-transparent font-semibold text-sm font-urbanist flex-grow focus:outline-none"
-          type={showPassword ? 'text' : 'password'}
-          value={password}
-          onChange={handlePasswordChange}
+          className="bg-transparent border-0 font-semibold text-sm font-urbanist flex-grow focus:outline-none"
+          type="text"
+          placeholder="Email"
+          onChange={onChange}
           onBlur={onBlur}
           name={name}
-          placeholder="Password"
+          value={value}
+          readOnly={readOnly ?? false}
         />
-
-        {!showPassword ? (
-          <button onClick={toggleShowPassword}>
-            <EyeIcon />
-          </button>
-        ) : (
-          ''
-        )}
+        {iconRight && <EmailIcon />}
       </div>
     </div>
   );
