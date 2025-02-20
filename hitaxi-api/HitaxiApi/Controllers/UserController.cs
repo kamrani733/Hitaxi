@@ -152,6 +152,19 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
+        [HttpGet("user-profile/{userId}")]
+        public async Task<IActionResult> GetUserProfile(string userId)
+        {
+            var result = await _userService.GetUserById(userId);
+            if (result == null)
+            {
+                return NotFound("User profile not found.");
+            }
+            // Check if the result isnull before proceeding with mapping to DTO
+            var response = UserProfileResponse.MapToDto(result);
+            return Ok(response);
+        }
+
         [HttpPost("request-password-reset")]
         public async Task<IActionResult> RequestPasswordReset()
         {

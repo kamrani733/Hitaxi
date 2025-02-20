@@ -5,7 +5,7 @@ import { useAssignCar } from '@/app/core/services/hooks/trip/useAssignCar';
 import { useAssignPromo } from '@/app/core/services/hooks/trip/useAssignPromo';
 import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import useGetTripById from '@/app/core/services/hooks/trip/useGetTripById';
-import { SetAllInformations, SetTripObj } from '@/app/lib/features/TripSlice';
+import { SetAllInformations } from '@/app/lib/features/TripSlice';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';

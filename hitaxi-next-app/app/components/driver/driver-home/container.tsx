@@ -10,20 +10,38 @@ import SendStatus from '@/app/components/driver/driver-home/send-status';
 import CheckDriverTripScript from '../../common/check-driver-trip-script';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import { SetAllInformations } from '@/app/lib/features/TripSlice';
+import { useQueryClient } from '@tanstack/react-query';
+import DriverSideIsArrivingModal from '../../modals/driver-side-is-arriving-modal';
+import { useGetUserProfile } from '@/app/core/services/hooks/profile/useGetUserProfile';
+import { useDispatch, useSelector } from 'react-redux';
+import { User } from '@nextui-org/react';
+import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
+import TripFab from '../../overlays/start-trip-fab';
+import ConfirmStartTripModal from '../../modals/confirm-start-trip-modal';
+import { RootState } from '@/app/lib/store';
+import { TripType } from '@/app/core/types/trip.type';
+import { set } from 'date-fns';
 
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
-  const CurrentStep = getItem('TaxiBookingStep');
+
   const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
+  const [userId, setUserId] = useState<string>();
+  const queryClient = useQueryClient();
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
+  const { UserProfile: userProfile } = useGetUserProfile(userId ? userId : '');
   const [isModalClosed, setModalClosed] = useState<boolean>(false);
-  let storedTrip: any;
+  const { mutate: EditTrip, isSuccess: isEditSuccess } = useEditTrip();
+  const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+  const activeTrip = useRef<TripType | null>(null);
+  const [tripState, setTripState] = useState<'NotActive' | 'Arriving' | 'Started' | 'Finished' | null>(null);
+
   const handleNotNow = () => {
     if (!navigator.geolocation) {
       console.error('Geolocation is not supported by this browser.');
@@ -32,6 +50,30 @@ export default function Container() {
     } else {
       setEnableLocationModalOpen(false);
     }
+  };
+
+  const handleStartTripClick = () => {
+    if (!activeTrip.current) return;
+    if (activeTrip.current.status === 3) {
+      EditTrip({
+        variables: {
+          status: 4,
+        },
+        tripId: activeTrip.current.id,
+      });
+      setTripState('Started');
+    } else if (activeTrip.current.status === 4) {
+      EditTrip({
+        variables: {
+          status: 5,
+        },
+        tripId: activeTrip.current.id,
+      });
+      setTripState('Finished');
+      removeItem('TaxiBookingStep');
+      setModalClosed(true);
+    }
+    setIsWarningModalOpen(false);
   };
 
   const handleLocationClick = () => {
@@ -54,25 +96,28 @@ export default function Container() {
     );
   };
 
-  const checkForActvieTrip = () => {
+  const checkForActvieTrip = async () => {
     // Get the stored trip info from local storage
-    storedTrip = getItem('TaxiBookingStep');
-    if (storedTrip && storedTrip.information) {
+    const storedTrip = getItem('TaxiBookingStep');
+
+    if (storedTrip && storedTrip.information && !userId) {
       if (storedTrip.information.status === 3) {
-        dispatch(SetAllInformations(storedTrip.information));
         // Optionally, clear the item from storage if the trip is finished
-        setModalClosed(false);
-        setRestartIntervalFlag((prev) => !prev);
+        setTripState('Arriving');
+      } else if (storedTrip.information.status === 4) {
+        setTripState('Started');
       }
-      // Check if the trip is finished (status === 5)
-      if (storedTrip.information.status === 5) {
-        // Optionally, clear the item from storage if the trip is finished
-        removeItem('TaxiBookingStep');
-        setModalClosed(true);
-        // Redirect or handle finished trip scenario
-      }
+      setModalClosed(false);
+      activeTrip.current = storedTrip.information;
+      setRestartIntervalFlag(true);
+      setUserId(storedTrip.information.userId);
+      await queryClient.invalidateQueries({
+        queryKey: ['UserProfile', storedTrip.information.userId],
+      });
     }
+    // Check if the trip is finished (status === 5)
   };
+
   return (
     <>
       <CheckDriverTripScript onFinished={checkForActvieTrip} />
@@ -97,24 +142,29 @@ export default function Container() {
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
+            {tripState === 'Arriving' && (
+              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+                <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              </div>
+            )}
+            {tripState === 'Started' && (
+              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+                <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              </div>
+            )}
           </div>
         </div>
       </Suspense>
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
+      {userProfile && !isModalClosed && <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />}
+      {isWarningModalOpen && (
+        <ConfirmStartTripModal
+          isConfirmCaseStartingTrip={tripState == 'Arriving'}
+          handleConfirm={handleStartTripClick}
+          handleCancel={() => setIsWarningModalOpen(false)}
+        />
+      )}
       <SideNav />
     </>
   );
-}
-function dispatch(arg0: {
-  payload: {
-    PendingTripResponseObj: any;
-    promos: import('../../../core/types/promos.type').PromoType[];
-    carType: Number;
-    tripCost: Number;
-    pickupAddress: import('../../../core/types/Address.type').TripAddress;
-    dropoffAddress: import('../../../core/types/Address.type').TripAddress;
-  };
-  type: 'TripSlice/SetAllInformations';
-}) {
-  throw new Error('Function not implemented.');
 }

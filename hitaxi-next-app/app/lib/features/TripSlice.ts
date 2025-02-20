@@ -61,6 +61,7 @@ export const TripSlice = createSlice({
     ResetTripStates: () => initialState,
 
     SetAllInformations: (state, action: PayloadAction<InitialStateType>) => {
+      console.log('SetAllInformations called with:', action.payload);
       state.carType = action.payload.carType;
       state.pickupAddress = action.payload.pickupAddress;
       state.dropoffAddress = action.payload.dropoffAddress;
