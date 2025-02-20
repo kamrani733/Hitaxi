@@ -9,7 +9,7 @@ export function useLogin() {
   const router = useRouter();
 
   const isProfileComplete = (user: any): boolean => {
-    return user.fullName?.trim() && user.phoneNumber?.trim();
+    return user.fullName?.trim() || user.phoneNumber?.trim();
   };
 
   const { mutate, isPending } = useMutation({
