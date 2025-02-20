@@ -5,17 +5,6 @@ import { Tab, Tabs } from '@nextui-org/tabs';
 import CompletedContainer from './completed/completed-container';
 import CanceledContainer from './canceled/canceled-container';
 
-const ItemObj = {
-  id: '1',
-  image: null,
-  ClientName: 'Daniel Austin',
-  distance: 4.5,
-  time: '4 mins',
-  cost: '7.00',
-  date: 'Dec 20, 2024 | 10:00 AM',
-  ClientId: 'dddd',
-};
-
 export default function Container() {
   return (
     <Tabs

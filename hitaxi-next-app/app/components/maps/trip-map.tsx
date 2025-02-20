@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
+import { TripAddress } from '@/app/core/types/Address.type';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -34,8 +35,6 @@ export default function TripMap() {
   );
 
   const [hasShownArrivedModal, setHasShownArrivedModal] = useState(false);
-  const [pickupLocation, setPickupLocation] = useState<any>(null);
-  const [dropoffLocation, setDropoffLocation] = useState<any>(null);
   const tripId = TripInformations?.PendingTripResponseObj?.id;
   const { Trip: CurrentTrip } = useGetTripById(tripId);
 
@@ -48,24 +47,25 @@ export default function TripMap() {
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
+  const pickupAddressRef = useRef<TripAddress>(pickupAddress);
+  const dropoffAddressRef = useRef<TripAddress>(dropoffAddress);
 
   // Update the initial data loading useEffect
   useEffect(() => {
     // Only run if we don't have trip info in Redux'
-    if (!TripInformations.PendingTripResponseObj || Object.keys(TripInformations.PendingTripResponseObj).length === 0) {
+    if (
+      !TripInformations.PendingTripResponseObj ||
+      !pickupAddressRef.current ||
+      Object.keys(TripInformations.PendingTripResponseObj).length === 0
+    ) {
       const currentStep = getItem('TaxiBookingStep');
       if (currentStep?.step === 'trip' && currentStep.information?.id) {
         dispatch(SetAllInformations(currentStep.information));
-
+        console.log('is available', currentStep.information);
         // Set locations directly from localStorage
-        setPickupLocation({
-          lat: pickupAddress.lat,
-          lng: pickupAddress.lng,
-        });
-        setDropoffLocation({
-          lat: dropoffAddress.lat,
-          lng: dropoffAddress.lng,
-        });
+        pickupAddressRef.current = currentStep.information.pickupAddress;
+        dropoffAddressRef.current = currentStep.information.dropoffAddress;
+
         setCurrentModal('arriving');
         if (TripInformations.PendingTripResponseObj?.id) {
           console.log('is available', TripInformations.PendingTripResponseObj);
@@ -115,29 +115,31 @@ export default function TripMap() {
 
   // Handle status changes
   useEffect(() => {
-    if (!CurrentTrip?.data || !DriverLocation?.data || !TripInformations.PendingTripResponseObj) return;
+    if (
+      !CurrentTrip?.data ||
+      !DriverLocation?.data ||
+      !pickupAddressRef.current ||
+      !TripInformations.PendingTripResponseObj
+    )
+      return;
     switch (CurrentTrip?.data?.status) {
       case 3: // Arriving
-        setPickupLocation({
-          lat: Number(DriverLocation?.data.lat),
-          lng: Number(DriverLocation?.data.lng),
-        });
-        setDropoffLocation({
-          lat: Number(pickupAddress.lat),
-          lng: Number(pickupAddress.lng),
-        });
+        setRouteMarker(
+          { lat: Number(DriverLocation?.data.lat), lng: Number(DriverLocation?.data.lng) },
+          { lat: Number(pickupAddressRef.current.lat), lng: Number(pickupAddressRef.current.lat) },
+          true
+        );
+
         setCurrentModal('arriving');
         break;
 
       case 4: // In progress
-        setPickupLocation({
-          lat: Number(DriverLocation?.data.lat),
-          lng: Number(DriverLocation?.data.lng),
-        });
-        setDropoffLocation({
-          lat: Number(dropoffAddress.lat),
-          lng: Number(dropoffAddress.lng),
-        });
+        setRouteMarker(
+          { lat: Number(DriverLocation?.data.lat), lng: Number(DriverLocation?.data.lng) },
+          { lat: Number(dropoffAddressRef.current.lat), lng: Number(dropoffAddressRef.current.lng) },
+          true
+        );
+
         setCurrentModal('trip');
         break;
 
@@ -174,7 +176,7 @@ export default function TripMap() {
 
   // Map initialization
   useEffect(() => {
-    if (!googleMapsService || !mapContainerRef.current || isMapInitialized || !pickupLocation) return;
+    if (!googleMapsService || !mapContainerRef.current || isMapInitialized || !pickupAddressRef.current) return;
 
     const initializeMap = async () => {
       try {
@@ -184,7 +186,7 @@ export default function TripMap() {
         const map = new google.maps.Map(mapContainerRef.current!, {
           zoom: 16,
           disableDefaultUI: true,
-          center: pickupLocation,
+          center: pickupAddressRef.current,
           mapId: process.env.NEXT_PUBLIC_MAPS_API_ID || '',
         });
 
@@ -197,22 +199,22 @@ export default function TripMap() {
     };
 
     initializeMap();
-  }, [googleMapsService, isMapInitialized, pickupLocation]);
+  }, [googleMapsService, isMapInitialized, pickupAddressRef.current]);
 
   // Route updates
   useEffect(() => {
-    if (!isMapInitialized || !pickupLocation || !dropoffLocation) return;
+    if (!isMapInitialized || !pickupAddressRef.current || !dropoffAddressRef.current) return;
 
     setRouteMarker(
-      { lat: pickupLocation.lat, lng: pickupLocation.lng },
-      { lat: dropoffLocation.lat, lng: dropoffLocation.lng },
+      { lat: pickupAddressRef.current.lat, lng: pickupAddressRef.current.lng },
+      { lat: dropoffAddressRef.current.lat, lng: dropoffAddressRef.current.lng },
       true
     );
-  }, [googleMapsService, pickupLocation, dropoffLocation, isMapInitialized, setRouteMarker]);
+  }, [googleMapsService, isMapInitialized]);
 
   return (
     <div className="h-screen max-w-screen-sm w-full">
-      {dropoffLocation && pickupLocation ? (
+      {pickupAddressRef.current && dropoffAddressRef.current ? (
         <div ref={mapContainerRef} className="w-full h-full">
           {currentModal === 'arriving' && driverProfile && (
             <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />

@@ -21,12 +21,19 @@ import ConfirmStartTripModal from '../../modals/confirm-start-trip-modal';
 import { RootState } from '@/app/lib/store';
 import { TripType } from '@/app/core/types/trip.type';
 import { set } from 'date-fns';
+import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
+import { useMap } from '../../providers/MapProvider.client';
+import useSetRoute from '@/app/hooks/useSetRoute';
+import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
+import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
 
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
+  const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
+  const { mutate: SendLocation, data, isPending } = useSendLocation();
 
   const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
   const [userId, setUserId] = useState<string>();
@@ -41,6 +48,8 @@ export default function Container() {
   const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
   const activeTrip = useRef<TripType | null>(null);
   const [tripState, setTripState] = useState<'NotActive' | 'Arriving' | 'Started' | 'Finished' | null>(null);
+  const { googleMapsService, mapInstance } = useMap();
+  const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
 
   const handleNotNow = () => {
     if (!navigator.geolocation) {
@@ -95,7 +104,36 @@ export default function Container() {
       }
     );
   };
+  const updateRoute = () => {
+    if (!activeTrip.current && !pickupAddress && !dropoffAddress) return;
 
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const driverLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+        setLocation(driverLocation);
+        SendLocation({
+          Lat: driverLocation.lat?.toString(),
+          Lng: driverLocation.lng?.toString(),
+          TripId: activeTrip.current ? activeTrip.current.id : '',
+        });
+        if (tripState === 'Arriving' && activeTrip.current) {
+          setRouteMarker(driverLocation, pickupAddress, true);
+        } else if (tripState === 'Started') {
+          setRouteMarker(driverLocation, dropoffAddress, true);
+        }
+      },
+      (error) => console.error('Error retrieving location:', error.message)
+    );
+  };
+
+  useEffect(() => {
+    if (tripState === 'Arriving' || tripState === 'Started') {
+      const interval = setInterval(() => {
+        updateRoute();
+      }, 10000); // Update route every 10 seconds
+      return () => clearInterval(interval);
+    }
+  }, [tripState, location]);
   const checkForActvieTrip = async () => {
     // Get the stored trip info from local storage
     const storedTrip = getItem('TaxiBookingStep');
@@ -113,6 +151,9 @@ export default function Container() {
       setUserId(storedTrip.information.userId);
       await queryClient.invalidateQueries({
         queryKey: ['UserProfile', storedTrip.information.userId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ['DriverLocation', storedTrip.information.id],
       });
     }
     // Check if the trip is finished (status === 5)
@@ -156,7 +197,13 @@ export default function Container() {
         </div>
       </Suspense>
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
-      {userProfile && !isModalClosed && <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />}
+      {userProfile && !isModalClosed && tripState == 'Arriving' && (
+        <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />
+      )}
+      {userProfile && !isModalClosed && tripState == 'Started' && (
+        <DriverSideIsToDestinationModal remainingTime={5} userProfile={userProfile} />
+      )}
+
       {isWarningModalOpen && (
         <ConfirmStartTripModal
           isConfirmCaseStartingTrip={tripState == 'Arriving'}

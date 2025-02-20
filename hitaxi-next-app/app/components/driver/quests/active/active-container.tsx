@@ -22,7 +22,7 @@ export default function ActiveContainer() {
             ItemObj={{
               id: item.id,
               image: item.userImgUrl,
-              userName: item.userName,
+              fullName: item.fullName,
               ClientId: item.userId,
               distance: item.distance,
               time: '....',

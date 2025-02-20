@@ -31,7 +31,9 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const { mutate: AcceptQuest, isPending, isSuccess, data } = useAcceptQuest();
   const router = useRouter();
   const dispatch = useDispatch();
-
+  const isValidImageUrl = (url: string): boolean => {
+    return url.startsWith('/') || url.startsWith('http');
+  };
   useEffect(() => {
     if (contentRef.current) {
       setMaxHeight(contentRef.current.scrollHeight);
@@ -59,20 +61,15 @@ export default function QuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {ItemObj.image ? (
-            <Image
-              src={ItemObj.image == null ? '/img/friends/06.png' : ItemObj.image}
-              className="rounded-full"
-              width={60}
-              height={60}
-              alt="Client Image"
-            />
+          {isValidImageUrl(ItemObj.image) ? (
+            <Image alt="driver image" src={ItemObj.imagel} className="rounded-full" height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600">No Image</span>
             </div>
           )}
-          <p className="text-[18px] font-bold">{ItemObj.ClientName}</p>
+
+          <p className="text-[18px] font-bold">{ItemObj.fullName}</p>
         </div>
         <div
           className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}

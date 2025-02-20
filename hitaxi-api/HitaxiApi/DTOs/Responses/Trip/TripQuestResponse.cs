@@ -17,7 +17,7 @@ namespace HitaxiApi.DTOs.Responses
         public string? CarId { get; set; }
         public decimal? FinalCost { get; set; }
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
-        public required string userName { get; set; } // Foreign key for one participant (e.g., initiator)
+        public required string fullName { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string userImgUrl { get; set; } // Foreign key for one participant (e.g., initiator)
 
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
@@ -40,7 +40,10 @@ namespace HitaxiApi.DTOs.Responses
                 Distance = trip.Distance,
                 StartedAt = trip.StartedAt,
                 FinshedAt = trip.FinshedAt,
-                userName = trip.User?.UserName ?? string.Empty,
+                fullName =
+                    trip.User?.FirstName
+                    ?? string.Empty + " " + trip.User?.LastName
+                    ?? string.Empty,
                 userImgUrl = trip.User?.ProfileImageUrl ?? string.Empty,
             };
         }

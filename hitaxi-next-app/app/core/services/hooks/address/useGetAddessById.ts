@@ -6,7 +6,7 @@ export function useGetAddressById() {
   const { mutate, isPending } = useMutation({
     mutationFn: ({ AddressId }: { AddressId: string }) => GetAddress({ AddressId }), // Pass an object instead of separate arguments
     onMutate: () => {
-      toast.loading('Get address...', { id: 'LoadingToast' }); // show loading toast when mutation starts
+      toast.loading('Loding the Active Trip Info...', { id: 'LoadingToast' }); // show loading toast when mutation starts
     },
     onSuccess: () => {
       console.log('Address Recieved successfully');
