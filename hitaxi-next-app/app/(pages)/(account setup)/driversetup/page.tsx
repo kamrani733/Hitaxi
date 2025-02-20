@@ -5,7 +5,7 @@ import Container from '@/app/components/driver-setup/container';
 export default function DriverSetup(): JSX.Element {
   return (
     <>
-      <Navbar title={'Upload Documents'} hasChildNode={false} />
+      <Navbar title={'Upload Documents'} hasChildNode={true} />
       <Container />
     </>
   );
