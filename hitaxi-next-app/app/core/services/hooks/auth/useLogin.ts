@@ -8,21 +8,25 @@ import { setItem } from '../../../utils/storage.service';
 export function useLogin() {
   const router = useRouter();
 
+  const isProfileComplete = (user: any): boolean => {
+    return user.fullName?.trim() && user.phoneNumber?.trim();
+  };
+
   const { mutate, isPending } = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) => Login({ email, password }),
     onSuccess: (data) => {
       toast.success('Login successfully');
-     
-      const { isDriver, hasCompletedSetup } = data.user;
 
-       setItem('isDriver', isDriver);
+      const { isDriver, ...userData } = data.user;
+      const profileComplete = isProfileComplete(userData);
 
-       if (!hasCompletedSetup) {
-        router.push('/setupProfile');
-      } else if (isDriver) {
-        router.push('/driverSetup');
+      setItem('isDriver', isDriver);
+      setItem('profileCompletion', profileComplete ? 100 : 0);
+
+      if (!profileComplete) {
+        router.push('/profilesetup');
       } else {
-        router.push('/home');
+        router.push(isDriver ? '/driversetup' : '/home');
       }
     },
     onError: (err) => {
@@ -30,7 +34,7 @@ export function useLogin() {
     },
   });
 
-  isPending ? toast.loading('loading ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+  isPending ? toast.loading('Loading...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate };
 }

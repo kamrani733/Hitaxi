@@ -10,8 +10,8 @@ export function useCreateDriverProfile() {
   const { mutate, isPending, data, error } = useMutation({
     mutationFn: (driverProfile: Driver) => CreateDriverProfile(driverProfile),
     onSuccess: () => {
-      //   toast.success('Profile successfully created.');
-      router.push('/success');
+        toast.success('Profile successfully created.');
+      // router.push('/success');
     },
     onError: (error) => {
       //   router.push('/cancel');
