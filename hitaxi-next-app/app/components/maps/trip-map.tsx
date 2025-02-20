@@ -19,7 +19,6 @@ import { useRouter } from 'next/navigation';
 import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlice';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
-import { clearInterval } from 'timers';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -49,8 +48,6 @@ export default function TripMap() {
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
-
-  let intervalId: ReturnType<typeof setInterval>;
 
   // Update the initial data loading useEffect
   useEffect(() => {
