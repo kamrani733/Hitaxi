@@ -50,6 +50,7 @@ export default function Container() {
   const handleRememberMeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setRememberMe(event.target.checked);
   };
+
   const [contactMethods, setContactMethods] = useState<any[]>([]);
 
   const [selectedButton, setSelectedButton] = useState(null);
