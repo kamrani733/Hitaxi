@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { CallIcon, CancelIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-
+import { Driver } from '@/app/core/types/Driver.type';
 type DriverIsArrivingModalProp = {
   remainingTime: number;
   Driver: Driver;

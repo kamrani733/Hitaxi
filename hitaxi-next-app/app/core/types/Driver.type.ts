@@ -1,4 +1,4 @@
-type Driver = {
+export type Driver = {
   userName: string;
   carModel: string;
   rating: string;

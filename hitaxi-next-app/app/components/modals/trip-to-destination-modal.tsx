@@ -3,24 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
+import { Driver } from '@/app/core/types/Driver.type';
 
 type Address = {
   name: string;
   description: string;
   lat: number;
   lng: number;
-};
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-  memberSince: string;
-  licenseNumber: string;
-  licenseImgUrl: string;
 };
 
 type TripToDestinationModalProp = {

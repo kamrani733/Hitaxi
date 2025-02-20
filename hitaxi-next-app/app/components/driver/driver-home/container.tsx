@@ -9,19 +9,15 @@ import LocationErrorBanner from '@/app/components/permission-handlers/location-e
 import SendStatus from '@/app/components/driver/driver-home/send-status';
 import CheckDriverTripScript from '../../common/check-driver-trip-script';
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
-import { SetAllInformations } from '@/app/lib/features/TripSlice';
 import { useQueryClient } from '@tanstack/react-query';
 import DriverSideIsArrivingModal from '../../modals/driver-side-is-arriving-modal';
 import { useGetUserProfile } from '@/app/core/services/hooks/profile/useGetUserProfile';
-import { useDispatch, useSelector } from 'react-redux';
-import { User } from '@nextui-org/react';
+import { useSelector } from 'react-redux';
 import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import TripFab from '../../overlays/start-trip-fab';
 import ConfirmStartTripModal from '../../modals/confirm-start-trip-modal';
 import { RootState } from '@/app/lib/store';
 import { TripType } from '@/app/core/types/trip.type';
-import { set } from 'date-fns';
-import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
 import { useMap } from '../../providers/MapProvider.client';
 import useSetRoute from '@/app/hooks/useSetRoute';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
@@ -133,6 +129,7 @@ export default function Container() {
       }, 10000); // Update route every 10 seconds
       return () => clearInterval(interval);
     }
+    /* eslint-disable-next-line */
   }, [tripState, location]);
   const checkForActvieTrip = async () => {
     // Get the stored trip info from local storage
