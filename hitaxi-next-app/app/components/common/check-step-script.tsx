@@ -108,7 +108,6 @@ export default function CheckStepScript() {
   useEffect(() => {
     if (pickupAddress && dropoffAddress) {
       console.log('Both addresses loaded, navigating to trip page.');
-
       setItem('TaxiBookingStep', { step: 'trip', information: activeTrip });
       router.push('/trip');
     }

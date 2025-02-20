@@ -21,8 +21,8 @@ export default function ActiveContainer() {
             key={item.id}
             ItemObj={{
               id: item.id,
-              image: null,
-              ClientName: '....',
+              image: item.userImgUrl,
+              userName: item.userName,
               ClientId: item.userId,
               distance: item.distance,
               time: '....',

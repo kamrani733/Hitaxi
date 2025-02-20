@@ -30,7 +30,6 @@ export default function TripMap() {
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
   const router = useRouter();
   const dispatch = useDispatch();
-  const [isModalShown, setIsModalShown] = useState(false);
   const [currentModal, setCurrentModal] = useState<'arriving' | 'trip' | 'arrived' | 'mood' | 'rate' | 'tip' | null>(
     null
   );
@@ -97,8 +96,6 @@ export default function TripMap() {
 
     if (TripInformations.PendingTripResponseObj?.id) {
       intervalId = window.setInterval(async () => {
-        console.log('Polling updates for trip:', TripInformations.PendingTripResponseObj?.id);
-
         // Refresh trip data
         await queryClient.invalidateQueries({
           queryKey: ['Trip', TripInformations.PendingTripResponseObj?.id],

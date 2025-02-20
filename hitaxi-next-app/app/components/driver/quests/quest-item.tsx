@@ -59,13 +59,19 @@ export default function QuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          <Image
-            src={ItemObj.image == null ? '/img/friends/06.png' : ItemObj.image}
-            className="rounded-full"
-            width={60}
-            height={60}
-            alt="Client Image"
-          />
+          {ItemObj.image ? (
+            <Image
+              src={ItemObj.image == null ? '/img/friends/06.png' : ItemObj.image}
+              className="rounded-full"
+              width={60}
+              height={60}
+              alt="Client Image"
+            />
+          ) : (
+            <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+              <span className="text-sm text-gray-600">No Image</span>
+            </div>
+          )}
           <p className="text-[18px] font-bold">{ItemObj.ClientName}</p>
         </div>
         <div

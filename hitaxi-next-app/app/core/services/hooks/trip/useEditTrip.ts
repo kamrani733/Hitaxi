@@ -6,25 +6,25 @@ import { TripType } from '@/app/core/types/trip.type';
 export function useEditTrip() {
   const { mutate, isPending, data, isSuccess } = useMutation({
     mutationFn: ({
-      variables: { Status, TotalCost, Tip, FinalCost, Promos },
+      variables: { status, totalCost, tip, finalCost, promos },
       tripId,
     }: {
       variables: {
-        Status: number;
-        TotalCost?: number;
-        Tip?: number;
-        FinalCost?: number;
-        Promos?: any;
+        status: number;
+        totalCost?: number;
+        tip?: number;
+        finalCost?: number;
+        promos?: any;
       };
       tripId: string;
     }) =>
       EditTrip(
         {
-          Status,
-          TotalCost,
-          Tip,
-          FinalCost,
-          Promos,
+          status,
+          totalCost,
+          tip,
+          finalCost,
+          promos,
         } as TripType,
         tripId
       ),

@@ -6,20 +6,24 @@ import GoogleMap from '@/app/components/maps/google-map';
 import EnableLocationModal from '@/app/components/modals/enable-location';
 import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
-import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import SendStatus from '@/app/components/driver/driver-home/send-status';
+import CheckDriverTripScript from '../../common/check-driver-trip-script';
+import { getItem, removeItem } from '@/app/core/utils/storage.service';
+import { SetAllInformations } from '@/app/lib/features/TripSlice';
+
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
-
+  const CurrentStep = getItem('TaxiBookingStep');
+  const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
-  const { googleMapsService, setRouteMarker, updateAddresses, fromAddress, toAddress } = useMap(); // Access the GoogleMapsService from context
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
-
+  const [isModalClosed, setModalClosed] = useState<boolean>(false);
+  let storedTrip: any;
   const handleNotNow = () => {
     if (!navigator.geolocation) {
       console.error('Geolocation is not supported by this browser.');
@@ -50,8 +54,28 @@ export default function Container() {
     );
   };
 
+  const checkForActvieTrip = () => {
+    // Get the stored trip info from local storage
+    storedTrip = getItem('TaxiBookingStep');
+    if (storedTrip && storedTrip.information) {
+      if (storedTrip.information.status === 3) {
+        dispatch(SetAllInformations(storedTrip.information));
+        // Optionally, clear the item from storage if the trip is finished
+        setModalClosed(false);
+        setRestartIntervalFlag((prev) => !prev);
+      }
+      // Check if the trip is finished (status === 5)
+      if (storedTrip.information.status === 5) {
+        // Optionally, clear the item from storage if the trip is finished
+        removeItem('TaxiBookingStep');
+        setModalClosed(true);
+        // Redirect or handle finished trip scenario
+      }
+    }
+  };
   return (
     <>
+      <CheckDriverTripScript onFinished={checkForActvieTrip} />
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
@@ -76,8 +100,21 @@ export default function Container() {
           </div>
         </div>
       </Suspense>
-      <SendStatus />
+      <SendStatus restartIntervalFlag={restartIntervalFlag} />
       <SideNav />
     </>
   );
+}
+function dispatch(arg0: {
+  payload: {
+    PendingTripResponseObj: any;
+    promos: import('../../../core/types/promos.type').PromoType[];
+    carType: Number;
+    tripCost: Number;
+    pickupAddress: import('../../../core/types/Address.type').TripAddress;
+    dropoffAddress: import('../../../core/types/Address.type').TripAddress;
+  };
+  type: 'TripSlice/SetAllInformations';
+}) {
+  throw new Error('Function not implemented.');
 }

@@ -78,10 +78,10 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
       console.log('Step final, change trip status');
       EditTrip({
         variables: {
-          Status: 1,
-          TotalCost: Number(TripInformations.tripCost),
-          Tip: TripInformations.PendingTripResponseObj.tip,
-          FinalCost: lastCost,
+          status: 1,
+          totalCost: Number(TripInformations.tripCost),
+          tip: TripInformations.PendingTripResponseObj.tip,
+          finalCost: lastCost,
         },
         tripId: TripInformations.PendingTripResponseObj.id,
       });

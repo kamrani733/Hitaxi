@@ -6,16 +6,6 @@ async function EditTrip(TripObj: TripType, TripId: string) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10000); // 10-second timeout
 
-  // Log the request details
-  console.log('Sending PUT request to:', ApiRoutes.CreateTrip + '/' + TripId);
-  console.log('Request Payload:', {
-    Status: TripObj.status,
-    TotalCost: TripObj.totalCost,
-    Tip: TripObj.tip,
-    FinalCost: TripObj.finalCost,
-    Promos: TripObj.promos,
-  });
-
   try {
     const response = await http.put(
       ApiRoutes.CreateTrip + '/' + TripId,

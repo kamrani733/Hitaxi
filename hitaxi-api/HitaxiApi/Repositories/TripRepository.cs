@@ -373,8 +373,9 @@ namespace HitaxiApi.Repositories
                 from trip in _context.Trips
                 where
                     trip.UserId == userId
-                    && !trip.IsDeleted
-                    && trip.Status != TripStatus.NotFoundDriver
+                    || trip.DriverId == userId
+                        && !trip.IsDeleted
+                        && trip.Status != TripStatus.NotFoundDriver
                 join tripPromo in _context.TripPromos
                     on trip.Id equals tripPromo.TripId
                     into tripPromoGroup
