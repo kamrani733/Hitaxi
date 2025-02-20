@@ -1,4 +1,4 @@
-import Container from '@/app/components/auth/login/forgotpwd/createpwd/container.tsx';
+import Container from '@/app/components/auth/login/forgotpwd/createpwd/container';
 import Navbar from '@/app/components/layout/navbar';
 
 export default function CreatePassword(): JSX.Element {
