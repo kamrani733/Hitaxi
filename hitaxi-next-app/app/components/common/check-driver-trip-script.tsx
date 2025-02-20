@@ -38,7 +38,7 @@ export default function CheckDriverTripScript({ onFinished }: CheckDriverTripScr
         setActiveTrip(tripWithStatus);
       }
     }
-  }, [AllTrips, CurrentStep, dispatch, router]);
+  }, [AllTrips, CurrentStep, dispatch, router, activeTrip]);
 
   // 2. Once an active trip is set, fetch the addresses.
   useEffect(() => {
