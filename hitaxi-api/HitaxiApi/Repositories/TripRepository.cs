@@ -282,6 +282,9 @@ namespace HitaxiApi.Repositories
         public async Task DeleteTripAsync(string tripId)
         {
             // First, delete the related TripPromos for this trip.
+            if (_context.TripPromos == null)
+                throw new InvalidOperationException("TripPromos set cannot be null.");
+
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
 
             if (tripPromos.Any())
@@ -370,8 +373,9 @@ namespace HitaxiApi.Repositories
                 from trip in _context.Trips
                 where
                     trip.UserId == userId
-                    && !trip.IsDeleted
-                    && trip.Status != TripStatus.NotFoundDriver
+                    || trip.DriverId == userId
+                        && !trip.IsDeleted
+                        && trip.Status != TripStatus.NotFoundDriver
                 join tripPromo in _context.TripPromos
                     on trip.Id equals tripPromo.TripId
                     into tripPromoGroup
@@ -636,7 +640,7 @@ namespace HitaxiApi.Repositories
             _logger.LogInformation("Invalidated quests for tripId: {TripId}", tripId);
         }
 
-        public async Task<List<TripResponse>> GetDriverTripQuestsAsync(string userId)
+        public async Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId)
         {
             if (_context.TripQuests == null)
                 throw new InvalidOperationException(
@@ -648,14 +652,15 @@ namespace HitaxiApi.Repositories
                 .TripQuests.Where(tq =>
                     tq.DriverId == userId && tq.QuestStatus == QuestStatus.Valid
                 )
-                .Include(tq => tq.Trip) // Include the associated trip
+                .Include(tq => tq.Trip)
+                .ThenInclude(t => t.User) // This loads the User related to the Trip
                 .ToListAsync();
 
             if (validTripQuests == null || !validTripQuests.Any())
-                return new List<TripResponse>(); // Return an empty list if no trips found for the user
+                return new List<TripQuestResponse>(); // Return an empty list if no trips found for the user
 
             // Initialize a list to store trip responses with promos
-            var tripResponses = new List<TripResponse>();
+            var tripResponses = new List<TripQuestResponse>();
 
             // For each trip quest, check the trip status
             foreach (var tripQuest in validTripQuests)
@@ -669,7 +674,7 @@ namespace HitaxiApi.Repositories
                 else
                 {
                     // Map the Trip to the TripResponse, including the Promos list
-                    var tripResponse = TripResponse.MapToDto(tripQuest.Trip);
+                    var tripResponse = TripQuestResponse.MapToDto(tripQuest.Trip);
                     // Add the trip response to the list
                     tripResponses.Add(tripResponse);
                 }

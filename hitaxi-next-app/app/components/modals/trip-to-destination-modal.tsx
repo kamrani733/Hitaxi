@@ -3,24 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
+import { Driver } from '@/app/core/types/Driver.type';
 
 type Address = {
   name: string;
   description: string;
   lat: number;
   lng: number;
-};
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-  memberSince: string;
-  licenseNumber: string;
-  licenseImgUrl: string;
 };
 
 type TripToDestinationModalProp = {
@@ -37,11 +26,9 @@ export default function TripToDestinationModal({
   Driver,
 }: TripToDestinationModalProp) {
   const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
-
   const toggleExpand = () => {
     setExpandTripInfo((prev) => !prev); // Fix toggle logic
   };
-  console.log('FromAddress', FromAddress);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">

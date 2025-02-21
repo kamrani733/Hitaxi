@@ -39,7 +39,7 @@ export default function Container() {
     });
     EditTrip({
       variables: {
-        Status: 6,
+        status: 6,
       },
       tripId: TripInformations.PendingTripResponseObj.id,
     });

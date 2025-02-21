@@ -6,19 +6,48 @@ import GoogleMap from '@/app/components/maps/google-map';
 import EnableLocationModal from '@/app/components/modals/enable-location';
 import LocationPermissionHandler from '@/app/components/permission-handlers/location-permission-handler';
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
-import { useMap } from '@/app/components/providers/MapProvider.client'; // Adjust the path as needed
 import SendStatus from '@/app/components/driver/driver-home/send-status';
+import CheckDriverTripScript from '../../common/check-driver-trip-script';
+import { getItem, removeItem, setItem } from '@/app/core/utils/storage.service';
+import { useQueryClient } from '@tanstack/react-query';
+import DriverSideIsArrivingModal from '../../modals/driver-side-is-arriving-modal';
+import { useGetUserProfile } from '@/app/core/services/hooks/profile/useGetUserProfile';
+import { useSelector } from 'react-redux';
+import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
+import TripFab from '../../overlays/start-trip-fab';
+import ConfirmStartTripModal from '../../modals/confirm-start-trip-modal';
+import { RootState } from '@/app/lib/store';
+import { TripType } from '@/app/core/types/trip.type';
+import { useMap } from '../../providers/MapProvider.client';
+import useSetRoute from '@/app/hooks/useSetRoute';
+import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
+import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
+import { useRouter } from 'next/navigation';
+
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
   }, []);
+  const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
+  const { mutate: SendLocation, data, isPending } = useSendLocation();
 
+  const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
+  const [userId, setUserId] = useState<string>();
+  const queryClient = useQueryClient();
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
-  const { googleMapsService, setRouteMarker, updateAddresses, fromAddress, toAddress } = useMap(); // Access the GoogleMapsService from context
   const [recenterView, setRecenterView] = useState<boolean>(false);
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isBannerVisible, setBannerVisible] = useState<boolean>(false);
+  const { UserProfile: userProfile } = useGetUserProfile(userId ? userId : '');
+  const [isModalClosed, setModalClosed] = useState<boolean>(false);
+  const { mutate: EditTrip, isSuccess: isEditSuccess } = useEditTrip();
+  const [isWarningModalOpen, setIsWarningModalOpen] = useState(false);
+  const activeTrip = useRef<TripType | null>(null);
+  const [tripState, setTripState] = useState<'NotActive' | 'Arriving' | 'Started' | 'Finished' | null>(null);
+  const { googleMapsService, mapInstance } = useMap();
+  const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
+  const router = useRouter();
 
   const handleNotNow = () => {
     if (!navigator.geolocation) {
@@ -28,6 +57,39 @@ export default function Container() {
     } else {
       setEnableLocationModalOpen(false);
     }
+  };
+
+  const handleStartTripClick = () => {
+    checkForActvieTrip();
+    if (!activeTrip.current) return;
+    if (activeTrip.current.status === 3) {
+      EditTrip({
+        variables: {
+          status: 4,
+        },
+        tripId: activeTrip.current.id,
+      });
+      setTripState('Started');
+
+      let storedTrip = getItem('TaxiBookingStep');
+      storedTrip.information.status = 4;
+      setItem('TaxiBookingStep', storedTrip);
+      activeTrip.current = storedTrip.information;
+    } else if (activeTrip.current.status === 4) {
+      EditTrip({
+        variables: {
+          status: 5,
+        },
+        tripId: activeTrip.current.id,
+      });
+      setTripState('Finished');
+      removeItem('TaxiBookingStep');
+      setModalClosed(true);
+      if (isEditSuccess) {
+        getItem('isDriver') && router.push('/quests');
+      }
+    }
+    setIsWarningModalOpen(false);
   };
 
   const handleLocationClick = () => {
@@ -49,9 +111,66 @@ export default function Container() {
       }
     );
   };
+  const updateRoute = () => {
+    if (!activeTrip.current && !pickupAddress && !dropoffAddress) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const driverLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+        setLocation(driverLocation);
+        SendLocation({
+          Lat: driverLocation.lat?.toString(),
+          Lng: driverLocation.lng?.toString(),
+          TripId: activeTrip.current ? activeTrip.current.id : '',
+        });
+        if (tripState === 'Arriving' && activeTrip.current) {
+          setRouteMarker(driverLocation, pickupAddress, true);
+        } else if (tripState === 'Started') {
+          setRouteMarker(driverLocation, dropoffAddress, true);
+        }
+      },
+      (error) => console.error('Error retrieving location:', error.message)
+    );
+  };
+
+  useEffect(() => {
+    if (tripState === 'Arriving' || tripState === 'Started') {
+      const interval = setInterval(() => {
+        updateRoute();
+      }, 10000);
+      return () => clearInterval(interval);
+    }
+    /* eslint-disable-next-line */
+  }, [tripState, location]);
+
+  const checkForActvieTrip = async () => {
+    // Get the stored trip info from local storage
+    const storedTrip = getItem('TaxiBookingStep');
+
+    if (storedTrip && storedTrip.information && !userId) {
+      if (storedTrip.information.status === 3) {
+        // Optionally, clear the item from storage if the trip is finished
+        setTripState('Arriving');
+      } else if (storedTrip.information.status === 4) {
+        setTripState('Started');
+      }
+      setModalClosed(false);
+      activeTrip.current = storedTrip.information;
+      setRestartIntervalFlag(true);
+      setUserId(storedTrip.information.userId);
+      await queryClient.invalidateQueries({
+        queryKey: ['UserProfile', storedTrip.information.userId],
+      });
+      await queryClient.invalidateQueries({
+        queryKey: ['DriverLocation', storedTrip.information.id],
+      });
+    }
+    // Check if the trip is finished (status === 5)
+  };
 
   return (
     <>
+      <CheckDriverTripScript onFinished={checkForActvieTrip} />
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
@@ -73,10 +192,34 @@ export default function Container() {
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
+            {tripState === 'Arriving' && (
+              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+                <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              </div>
+            )}
+            {tripState === 'Started' && (
+              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+                <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              </div>
+            )}
           </div>
         </div>
       </Suspense>
-      <SendStatus />
+      <SendStatus restartIntervalFlag={restartIntervalFlag} />
+      {userProfile && !isModalClosed && tripState == 'Arriving' && (
+        <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />
+      )}
+      {userProfile && !isModalClosed && tripState == 'Started' && (
+        <DriverSideIsToDestinationModal remainingTime={5} userProfile={userProfile} />
+      )}
+
+      {isWarningModalOpen && (
+        <ConfirmStartTripModal
+          isConfirmCaseStartingTrip={tripState == 'Arriving'}
+          handleConfirm={handleStartTripClick}
+          handleCancel={() => setIsWarningModalOpen(false)}
+        />
+      )}
       <SideNav />
     </>
   );

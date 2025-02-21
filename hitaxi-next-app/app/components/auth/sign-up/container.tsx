@@ -5,8 +5,8 @@ import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import Link from 'next/link';
-import PasswordInput from '../../forms/password-input';
-import EmailInput from '../../forms/email-input';
+import EmailInput from '@/app/components/forms/email-input';
+import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
 
-export default function Container() {
+export default function Container(): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);

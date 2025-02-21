@@ -2,16 +2,19 @@
 
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import { RootState } from '@/app/lib/store';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
-
-export default function SendStatus() {
+type SendStatusProps = {
+  restartIntervalFlag: boolean;
+};
+export default function SendStatus({ restartIntervalFlag }: SendStatusProps) {
   const [lat, setLat] = useState<number | undefined>();
   const [lng, setLng] = useState<number | undefined>();
   const { mutate: SendLocation, data, isPending } = useSendLocation();
   const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const TripInformations = useSelector((state: RootState) => state.TripInformations.PendingTripResponseObj);
+  const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
     navigator.geolocation.getCurrentPosition((position) => {
@@ -29,16 +32,25 @@ export default function SendStatus() {
   }, [lat, setIsRefetchEnabled]);
 
   useEffect(() => {
-    let intervalId: number | undefined;
-
-    if (isRefetchEnabled) {
-      intervalId = window.setInterval(async () => {
-        SendLocation({ Lat: lat?.toString(), Lng: lng?.toString(), TripId: TripInformations.id });
-      }, 5000);
+    // Whenever the restart flag changes, if conditions are met, start the interval.
+    if (isRefetchEnabled && TripInformations && TripInformations.status === 3 && intervalRef.current === null) {
+      intervalRef.current = window.setInterval(() => {
+        SendLocation({
+          Lat: lat?.toString(),
+          Lng: lng?.toString(),
+          TripId: TripInformations.id,
+        });
+      }, 10000);
     }
 
-    return () => clearInterval(intervalId);
-  }, [isRefetchEnabled, lat, lng, SendLocation, TripInformations]);
+    // Clean up if the flag changes or if dependencies update.
+    return () => {
+      if (intervalRef.current !== null) {
+        window.clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [isRefetchEnabled, lat, lng, SendLocation, TripInformations, restartIntervalFlag]);
 
   return <h2>Lat : {lat}</h2>;
 }

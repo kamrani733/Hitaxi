@@ -59,7 +59,7 @@ export default function SlidingFab() {
                     id: item.id,
                   })
                 }
-                className="border overflow-scroll flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
+                className="border  flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
               >
                 <FontAwesomeIcon icon={faLocationDot} className="text-yellow-500" />
                 <span className="text-xs px-1">{item.addressName}</span>

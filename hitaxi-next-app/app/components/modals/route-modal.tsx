@@ -80,6 +80,7 @@ export default function RouteModal({
       dispatch(SetTripObj(TripData?.data));
       dispatch(
         SetPickupAddress({
+          id: fromAddress.id,
           lat: parseFloat(fromAddress.lat),
           lng: parseFloat(fromAddress.lng),
           name: fromAddress.name,
@@ -88,6 +89,7 @@ export default function RouteModal({
       );
       dispatch(
         SetDropoffAddress({
+          id: toAddress.id,
           lat: parseFloat(toAddress.lat),
           lng: parseFloat(toAddress.lng),
           name: toAddress.name,

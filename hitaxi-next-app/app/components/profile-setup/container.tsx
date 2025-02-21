@@ -115,7 +115,7 @@ export default function Container() {
             errors={formik.errors.dateOfBirth}
           />
 
-          <EmailInput className="w-full" name="email" value={userEmail} readOnly={true} iconRight={true} />
+          <EmailInput className="w-full" name="email" value={userEmail} />
 
           <PhoneInput
             className="w-full"

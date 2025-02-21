@@ -3,22 +3,7 @@
 import React, { useState } from 'react';
 import { CallIcon, CancelIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-import { removeItem } from '@/app/core/utils/storage.service';
-import { useDispatch } from 'react-redux';
-import { ResetTripStates } from '@/app/lib/features/TripSlice';
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-  memberSince: string;
-  licenseNumber: string;
-  licenseImgUrl: string;
-};
-
+import { Driver } from '@/app/core/types/Driver.type';
 type DriverIsArrivingModalProp = {
   remainingTime: number;
   Driver: Driver;

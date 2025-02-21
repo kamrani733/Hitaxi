@@ -7,15 +7,7 @@ import { useSetUserReview } from '@/app/core/services/hooks/trip/useSetUserRevie
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-};
+import { Driver } from '@/app/core/types/Driver.type';
 
 type RateDriverModalProp = {
   Driver: Driver;

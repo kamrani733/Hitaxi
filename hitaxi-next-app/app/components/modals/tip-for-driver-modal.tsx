@@ -7,18 +7,7 @@ import { useRouter } from 'next/navigation';
 import { removeItem } from '@/app/core/utils/storage.service';
 import { useDispatch } from 'react-redux';
 import { ResetTripStates } from '@/app/lib/features/TripSlice';
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-  memberSince: string;
-  licenseNumber: string;
-  licenseImgUrl: string;
-};
+import { Driver } from '@/app/core/types/Driver.type';
 
 type TipForDriverModalProp = {
   Driver: Driver;

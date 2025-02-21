@@ -5,8 +5,14 @@ export const ApiRoutes = {
   getUser: '/auth/user',
   editProfile: '/user/edit-profile',
   resetPassword: '/user/reset-password',
+  requestResetPassword: '/user/request-password-reset',
+  verifyResetPassword: '/user/verify-password-reset-code',
+  forgotPassword: '/auth/reset-password',
+  requestForgotPassword: '/auth/forget-password',
+  verifyForgotPassword: '/auth/verify-password-reset-code',
   setupProfile: '/user/setup-profile',
   GetAddresses: '/saved-address',
+  GetAddressById: '/address',
   CreateTripAddress: '/address',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
@@ -44,4 +50,5 @@ export const ApiRoutes = {
   CreateCustomer: '/stripe/create-customer',
   BuyCustomAmount: '/stripe/custom-payment',
   CreateDriverProfile: '/user/driver/profile',
+  GetUserProfile: '/user/user-profile'
 };

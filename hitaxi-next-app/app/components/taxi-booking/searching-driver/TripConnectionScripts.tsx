@@ -5,7 +5,7 @@ import { useAssignCar } from '@/app/core/services/hooks/trip/useAssignCar';
 import { useAssignPromo } from '@/app/core/services/hooks/trip/useAssignPromo';
 import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import useGetTripById from '@/app/core/services/hooks/trip/useGetTripById';
-import { SetAllInformations, SetTripObj } from '@/app/lib/features/TripSlice';
+import { SetAllInformations } from '@/app/lib/features/TripSlice';
 import { RootState } from '@/app/lib/store';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -78,10 +78,10 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
       console.log('Step final, change trip status');
       EditTrip({
         variables: {
-          Status: 1,
-          TotalCost: Number(TripInformations.tripCost),
-          Tip: TripInformations.PendingTripResponseObj.tip,
-          FinalCost: lastCost,
+          status: 1,
+          totalCost: Number(TripInformations.tripCost),
+          tip: TripInformations.PendingTripResponseObj.tip,
+          finalCost: lastCost,
         },
         tripId: TripInformations.PendingTripResponseObj.id,
       });

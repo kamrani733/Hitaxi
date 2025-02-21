@@ -9,18 +9,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useRouter } from 'next/navigation';
 import { StarIcon } from '../../svgs';
-
-type Driver = {
-  userName: string;
-  carModel: string;
-  rating: string;
-  plateNum: string;
-  id: string;
-  profileImageUrl: string;
-  memberSince: string;
-  licenseNumber: string;
-  licenseImgUrl: string;
-};
+import { Driver } from '@/app/core/types/Driver.type';
 
 type MoodModalProp = {
   Driver: Driver;

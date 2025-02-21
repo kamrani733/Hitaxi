@@ -14,7 +14,6 @@ export const TelegramContext = createContext<ITelegramContext>({});
 
 export const TelegramProvider = ({ children }: { children: React.ReactNode }) => {
   const [webApp, setWebApp] = useState<IWebApp | null>(null);
-  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const app = (window as any).Telegram?.WebApp;
@@ -22,9 +21,6 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
       app.ready();
       setWebApp(app);
     }
-
-    document.documentElement.removeAttribute('style');
-    setHydrated(true);
   }, []);
 
   const value = useMemo(() => {
@@ -37,12 +33,9 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
       : {};
   }, [webApp]);
 
-  if (!hydrated) return null;
-
   return (
     <TelegramContext.Provider value={value}>
-      <Script src="https://telegram.org/js/telegram-web-app.js" strategy="afterInteractive" />
-
+      <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       {children}
     </TelegramContext.Provider>
   );
