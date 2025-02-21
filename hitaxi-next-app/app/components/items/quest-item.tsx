@@ -42,7 +42,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
       GetFromAddress(ItemObj.pickupId);
       GetToAddress(ItemObj.dropOffId);
     }
-  }, [isClose]);
+  }, [isClose, GetFromAddress, ItemObj.dropOffId, ItemObj.pickupId, GetToAddress]);
 
   const CloseHandler = () => {
     setIsClose(!isClose);
