@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 // icons:
@@ -11,7 +10,7 @@ import LocationIcon from '@/public/svg/quest/location.svg';
 import PriceIcon from '@/public/svg/quest/price.svg';
 import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
-import CustomBT from '../../common/Button/Custom-BT';
+import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
 import { Spinner } from '@nextui-org/react';
@@ -31,9 +30,6 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const { mutate: AcceptQuest, isPending, isSuccess, data } = useAcceptQuest();
   const router = useRouter();
   const dispatch = useDispatch();
-  // const isValidImageUrl = (url: string): boolean => {
-  //   return url != null || url.startsWith('/') || url.startsWith('http');
-  // };
 
   useEffect(() => {
     if (contentRef.current) {

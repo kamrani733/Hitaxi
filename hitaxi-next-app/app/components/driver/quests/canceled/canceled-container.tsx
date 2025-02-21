@@ -2,9 +2,9 @@
 
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import React from 'react';
-import QuestItem from '../quest-item';
+import QuestItem from '@/app/components/items/quest-item';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
-import LoadingHistory from '../loading-history';
+import LoadingHistory from '../../../common/loading/loading-history';
 
 export default function CanceledContainer() {
   const { AllTrips, isLoading } = useGetAllTrips();

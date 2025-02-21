@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import SearchButton from './search-button';
 import { useGetQuests } from '@/app/core/services/hooks/trip/useGetQuests';
-import QuestItem from '../quest-item';
+import QuestItem from '@/app/components/items/quest-item';
 import { QuestResponseType } from '@/app/core/types/quest.type';
 
 export default function ActiveContainer() {
