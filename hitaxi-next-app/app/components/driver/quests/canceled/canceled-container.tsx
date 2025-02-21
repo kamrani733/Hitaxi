@@ -1,15 +1,20 @@
 'use client';
+
 import { QuestResponseType } from '@/app/core/types/quest.type';
-import { useGetQuests } from '@/app/core/services/hooks/trip/useGetQuests';
 import React from 'react';
 import QuestItem from '../quest-item';
+import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
+import LoadingHistory from '../loading-history';
 
 export default function CanceledContainer() {
-  const { Quests } = useGetQuests();
-  const FilteredQuests = Quests && Quests.filter((item: QuestResponseType) => item.status === 6);
+  const { AllTrips, isLoading } = useGetAllTrips();
+  const FilteredQuests = AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 6);
+
   return (
     <>
-      {FilteredQuests.length > 0 ? (
+      {isLoading ? (
+        <LoadingHistory />
+      ) : FilteredQuests.length > 0 ? (
         FilteredQuests.map((item: QuestResponseType) => (
           <QuestItem
             type="cancelled"

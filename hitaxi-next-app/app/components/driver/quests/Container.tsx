@@ -4,8 +4,23 @@ import ActiveContainer from './active/active-container';
 import { Tab, Tabs } from '@nextui-org/tabs';
 import CompletedContainer from './completed/completed-container';
 import CanceledContainer from './canceled/canceled-container';
+import { useQueryClient } from '@tanstack/react-query';
+import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
+import { useEffect } from 'react';
 
 export default function Container() {
+  const queryClient = useQueryClient();
+  const prefetchHistory = async () => {
+    await queryClient.prefetchQuery({
+      queryKey: ['AllTrips'],
+      queryFn: GetAllTrips,
+    });
+  };
+
+  useEffect(() => {
+    prefetchHistory();
+  }, []);
+
   return (
     <Tabs
       aria-label="Options"
