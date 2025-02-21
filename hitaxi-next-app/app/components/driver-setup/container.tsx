@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import TextInput from '@/app/components/forms/text-input';
