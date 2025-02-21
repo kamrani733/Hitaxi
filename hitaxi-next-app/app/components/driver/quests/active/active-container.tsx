@@ -28,6 +28,8 @@ export default function ActiveContainer() {
               time: '....',
               cost: item.finalCost,
               date: '....',
+              pickupId: item.pickupId,
+              dropOffId: item.dropOffId,
             }}
           />
         ))}

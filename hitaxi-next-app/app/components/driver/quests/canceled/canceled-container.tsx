@@ -28,6 +28,8 @@ export default function CanceledContainer() {
               time: '....',
               cost: item.finalCost,
               date: '....',
+              pickupId: item.pickupId,
+              dropOffId: item.dropOffId,
             }}
           />
         ))

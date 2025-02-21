@@ -17,6 +17,7 @@ import { Spinner } from '@nextui-org/react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
+import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddress';
 
 type Props = {
   ItemObj: any;
@@ -28,12 +29,18 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
   const { mutate: AcceptQuest, isPending, isSuccess, data } = useAcceptQuest();
+  const { mutate: GetFromAddress, isPending: isLoadingFromAddress, data: fromAddress } = useGetTripAddress();
+  const { mutate: GetToAddress, isPending: isLoadingToAddress, data: toAddress } = useGetTripAddress();
   const router = useRouter();
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (contentRef.current) {
       setMaxHeight(contentRef.current.scrollHeight);
+    }
+    if (!isClose) {
+      GetFromAddress(ItemObj.pickupId);
+      GetToAddress(ItemObj.dropOffId);
     }
   }, [isClose]);
 
@@ -66,7 +73,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
           {/* )} */}
 
-          <p className="text-[18px] font-bold">{ItemObj.fullName}</p>
+          <p className="text-[18px] font-bold">{ItemObj.ClientName}</p>
         </div>
         <div
           className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
@@ -104,21 +111,40 @@ export default function QuestItem({ ItemObj, type }: Props) {
           <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.date}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
-        <div className="mt-4 flex gap-5">
-          <FromIcon />
-          <div className="felx flex-col gap-[6px]">
-            <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
-            <h3 className="dark:text-gray-300 text-gray-800 font-medium text-[14px]">Address Information Details</h3>
+
+        <>
+          <div className="mt-4 flex gap-5">
+            <FromIcon />
+            <div className="felx flex-col gap-[6px]">
+              {isLoadingFromAddress || isLoadingToAddress ? (
+                <Spinner className="mt-3" />
+              ) : (
+                <>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
+                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                    {fromAddress ? fromAddress.addressDetail : 'Not Found'}
+                  </h3>
+                </>
+              )}
+            </div>
           </div>
-        </div>
-        <DashedIcon className="ml-6" />
-        <div className="flex gap-5">
-          <ToIcon />
-          <div className="felx flex-col gap-[6px]">
-            <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
-            <h3 className="dark:text-gray-300 text-gray-800 font-medium text-[14px]">Address Information Details</h3>
+          <DashedIcon className="ml-6" />
+          <div className="flex gap-5">
+            <ToIcon />
+            <div className="felx flex-col gap-[6px]">
+              {isLoadingFromAddress || isLoadingToAddress ? (
+                <Spinner className="mt-3" />
+              ) : (
+                <>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
+                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                    {toAddress ? toAddress.addressDetail : 'Not Found'}
+                  </h3>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </>
 
         {type !== 'active' ? null : isPending ? (
           <div className="w-full h-[50px] flex justify-center items-center">
