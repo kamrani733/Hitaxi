@@ -71,7 +71,7 @@ namespace HitaxiApi.Controllers
 
             // If no trips are found, return an empty list
             if (trips == null || !trips.Any())
-                return Ok(new List<TripResponse>());
+                return Ok(new List<TripQuestResponse>());
 
             return Ok(response);
         }

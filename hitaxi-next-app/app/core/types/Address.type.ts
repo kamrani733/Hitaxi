@@ -11,4 +11,5 @@ export type TripAddress = {
   description: string;
   lat: number;
   lng: number;
+  id: string;
 };

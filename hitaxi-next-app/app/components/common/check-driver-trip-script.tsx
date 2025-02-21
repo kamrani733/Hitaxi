@@ -1,0 +1,113 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
+import { getItem, setItem } from '@/app/core/utils/storage.service';
+import { TripType } from '@/app/core/types/trip.type';
+import { useDispatch } from 'react-redux';
+import { SetAllInformations, SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
+import { useGetAddressById } from '@/app/core/services/hooks/address/useGetAddessById';
+import { TripAddress } from '@/app/core/types/Address.type';
+
+interface CheckDriverTripScriptProps {
+  onFinished: () => void;
+}
+export default function CheckDriverTripScript({ onFinished }: CheckDriverTripScriptProps) {
+  const CurrentStep = getItem('TaxiBookingStep');
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const { AllTrips } = useGetAllTrips();
+  const { mutate: getFromAddress } = useGetAddressById();
+  const { mutate: getToAddress } = useGetAddressById();
+
+  // We'll hold the active trip (with status 3,4,5) in state.
+  const [activeTrip, setActiveTrip] = useState<TripType | null>(null);
+  // State variables to track if the addresses have been loaded.
+  const [pickupAddress, setPickupAddress] = useState<TripAddress | null>(null);
+  const [dropoffAddress, setDropoffAddress] = useState<TripAddress | null>(null);
+
+  // 1. Check for a trip with status 3, 4, or 5.
+  useEffect(() => {
+    if (AllTrips && AllTrips.data.length > 0 && !activeTrip) {
+      console.log('Checking for active trip...', AllTrips.data);
+      const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4].includes(trip.status));
+      if (tripWithStatus) {
+        // Store the trip object and set it as active.
+        dispatch(SetTripObj(tripWithStatus));
+        setActiveTrip(tripWithStatus);
+      }
+    }
+  }, [AllTrips, CurrentStep, dispatch, router, activeTrip]);
+
+  // 2. Once an active trip is set, fetch the addresses.
+  useEffect(() => {
+    if (activeTrip) {
+      // Get pickup address.
+      getFromAddress(
+        { AddressId: activeTrip.pickupId },
+        {
+          onSuccess: (fromAddress) => {
+            // Always validate API response
+            if (fromAddress?.data) {
+              const { lat, lng, addressName, addressDetail, id } = fromAddress.data;
+
+              dispatch(
+                SetPickupAddress({
+                  lat: parseFloat(lat),
+                  lng: parseFloat(lng),
+                  name: addressName || '',
+                  description: addressDetail || '',
+                  id: id || 'pickup',
+                })
+              );
+              setPickupAddress(fromAddress.data);
+            }
+          },
+          onError: (error) => {
+            console.error('Failed to fetch pickup address:', error);
+            // Consider adding error state handling here
+          },
+        }
+      );
+      getToAddress(
+        { AddressId: activeTrip.dropOffId },
+        {
+          onSuccess: (toAddress) => {
+            // Always validate API response
+            if (toAddress?.data) {
+              const { lat, lng, addressName, addressDetail, id } = toAddress.data;
+
+              dispatch(
+                SetDropoffAddress({
+                  lat: parseFloat(lat),
+                  lng: parseFloat(lng),
+                  name: addressName || '',
+                  description: addressDetail || '',
+                  id: id || 'dropoff',
+                })
+              );
+              setDropoffAddress(toAddress.data);
+            }
+          },
+          onError: (error) => {
+            console.error('Failed to fetch pickup address:', error);
+            // Consider adding error state handling here
+          },
+        }
+      );
+    }
+  }, [activeTrip, dispatch, getFromAddress, getToAddress]);
+
+  // 3. When both addresses are loaded, update the step and navigate.
+  useEffect(() => {
+    if (pickupAddress && dropoffAddress && activeTrip) {
+      console.log('Both addresses loaded, navigating to trip page.');
+      setItem('TaxiBookingStep', { step: 'trip', information: activeTrip });
+      onFinished();
+    }
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [pickupAddress, dropoffAddress, router]);
+
+  return null;
+}

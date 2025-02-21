@@ -1,5 +1,10 @@
+import HomeRedirect from '@/app/components/common/home-redirect';
 import Container from '@/app/components/home/container';
 
-export default function page() {
-  return <Container />;
+export default function Page() {
+  return (
+    <HomeRedirect>
+      <Container />
+    </HomeRedirect>
+  );
 }

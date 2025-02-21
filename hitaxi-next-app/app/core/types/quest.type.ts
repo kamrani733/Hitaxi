@@ -18,6 +18,8 @@ export type QuestResponseType = {
   totalCost: number;
   tip: number | null;
   userId: string;
+  fullName: string;
+  userImgUrl: string;
   driverId: string;
   carId: string;
   finalCost: number;

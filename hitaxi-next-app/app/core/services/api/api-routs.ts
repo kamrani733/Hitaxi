@@ -12,6 +12,7 @@ export const ApiRoutes = {
   verifyForgotPassword: '/auth/verify-password-reset-code',
   setupProfile: '/user/setup-profile',
   GetAddresses: '/saved-address',
+  GetAddressById: '/address',
   CreateTripAddress: '/address',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
@@ -48,4 +49,5 @@ export const ApiRoutes = {
   BuySubscription: '/stripe/buy-subscription',
   CreateCustomer: '/stripe/create-customer',
   BuyCustomAmount: '/stripe/custom-payment',
+  GetUserProfile: '/user/user-profile',
 };
