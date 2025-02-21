@@ -16,9 +16,9 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
     setIsCollapsed(!isCollapsed);
   };
   // A simple validity check for image URLs.
-  const isValidImageUrl = (url: string): boolean => {
+  /* const isValidImageUrl = (url: string): boolean => {
     return url.startsWith('/') || url.startsWith('http');
-  };
+  }; */
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div
@@ -42,7 +42,7 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
             {/* Driver Info */}
             <section className="flex items-center p-2 justify-between">
               <div className="flex items-center justify-start gap-4">
-                {isValidImageUrl(userProfile.profileImageUrl) ? (
+                {/* {isValidImageUrl(userProfile.profileImageUrl) ? (
                   <Image
                     alt="driver image"
                     src={userProfile.profileImageUrl}
@@ -50,11 +50,11 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
                     height={40}
                     width={40}
                   />
-                ) : (
-                  <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
-                    <span className="text-sm text-gray-600">No Image</span>
-                  </div>
-                )}
+                ) : ( */}
+                <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+                  <span className="text-sm text-gray-600"></span>
+                </div>
+                {/* )} */}
                 <div className="flex flex-col justify-start">
                   <p className="font-bold">{userProfile.fullName}</p>
                 </div>

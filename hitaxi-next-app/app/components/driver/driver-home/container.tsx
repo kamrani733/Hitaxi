@@ -8,7 +8,7 @@ import LocationPermissionHandler from '@/app/components/permission-handlers/loca
 import LocationErrorBanner from '@/app/components/permission-handlers/location-error-banner';
 import SendStatus from '@/app/components/driver/driver-home/send-status';
 import CheckDriverTripScript from '../../common/check-driver-trip-script';
-import { getItem, removeItem } from '@/app/core/utils/storage.service';
+import { getItem, removeItem, setItem } from '@/app/core/utils/storage.service';
 import { useQueryClient } from '@tanstack/react-query';
 import DriverSideIsArrivingModal from '../../modals/driver-side-is-arriving-modal';
 import { useGetUserProfile } from '@/app/core/services/hooks/profile/useGetUserProfile';
@@ -22,6 +22,7 @@ import { useMap } from '../../providers/MapProvider.client';
 import useSetRoute from '@/app/hooks/useSetRoute';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
+import { useRouter } from 'next/navigation';
 
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
@@ -46,6 +47,7 @@ export default function Container() {
   const [tripState, setTripState] = useState<'NotActive' | 'Arriving' | 'Started' | 'Finished' | null>(null);
   const { googleMapsService, mapInstance } = useMap();
   const { setRouteMarker, durationInMinutes } = useSetRoute(googleMapsService, mapInstance);
+  const router = useRouter();
 
   const handleNotNow = () => {
     if (!navigator.geolocation) {
@@ -58,6 +60,7 @@ export default function Container() {
   };
 
   const handleStartTripClick = () => {
+    checkForActvieTrip();
     if (!activeTrip.current) return;
     if (activeTrip.current.status === 3) {
       EditTrip({
@@ -67,6 +70,11 @@ export default function Container() {
         tripId: activeTrip.current.id,
       });
       setTripState('Started');
+
+      let storedTrip = getItem('TaxiBookingStep');
+      storedTrip.information.status = 4;
+      setItem('TaxiBookingStep', storedTrip);
+      activeTrip.current = storedTrip.information;
     } else if (activeTrip.current.status === 4) {
       EditTrip({
         variables: {
@@ -77,6 +85,9 @@ export default function Container() {
       setTripState('Finished');
       removeItem('TaxiBookingStep');
       setModalClosed(true);
+      if (isEditSuccess) {
+        getItem('isDriver') && router.push('/quests');
+      }
     }
     setIsWarningModalOpen(false);
   };
@@ -126,11 +137,12 @@ export default function Container() {
     if (tripState === 'Arriving' || tripState === 'Started') {
       const interval = setInterval(() => {
         updateRoute();
-      }, 10000); // Update route every 10 seconds
+      }, 10000);
       return () => clearInterval(interval);
     }
     /* eslint-disable-next-line */
   }, [tripState, location]);
+
   const checkForActvieTrip = async () => {
     // Get the stored trip info from local storage
     const storedTrip = getItem('TaxiBookingStep');
