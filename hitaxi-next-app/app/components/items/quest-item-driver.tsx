@@ -20,6 +20,7 @@ import { SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddress';
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
+import { isValidUrl } from '@/app/config/validation';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -35,10 +36,6 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
   const { mutate: GetToAddress, isPending: isLoadingToAddress, data: toAddress } = useGetTripAddress();
   const router = useRouter();
   const dispatch = useDispatch();
-
-  const isValidUrl = (url: string | undefined | null): boolean => {
-    return typeof url === 'string' && /^(http|https):\/\//.test(url);
-  };
 
   useEffect(() => {
     if (contentRef.current) {
