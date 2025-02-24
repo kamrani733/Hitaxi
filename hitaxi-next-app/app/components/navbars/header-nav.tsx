@@ -7,8 +7,7 @@ import { TaxiIcon } from '../svgs';
 
 export default function HeaderNav() {
   const pathname = usePathname();
-  const headerName = HEADERS.filter((header) => header.path === pathname)[0]
-    .name;
+  const headerName = HEADERS.filter((header) => header.path === pathname)[0].name;
   return (
     <div className="fixed top-0  max-w-screen-sm  w-full flex items-center justify-between z-20 p-2 ">
       {/* Adjusted z-index */}

@@ -10,20 +10,24 @@ export type QuestType = {
 };
 
 export type QuestResponseType = {
+  plateNumber?: null;
+  carModel?: null;
+  driverName: string;
+  driverProfileImgUrl?: null | string;
+  userProfileImgUrl?: null | string;
   id: string;
   status: number;
-  startedAt: string | null;
-  finishedAt: string | null;
+  startedAt?: null;
+  finshedAt?: null;
   distance: number;
   totalCost: number;
-  tip: number | null;
+  tip?: null;
   userId: string;
-  fullName: string;
-  userImgUrl: string;
   driverId: string;
   carId: string;
+  userName: string;
   finalCost: number;
   pickupId: string;
   dropOffId: string;
-  promos: any[];
+  promos?: null[] | null;
 };

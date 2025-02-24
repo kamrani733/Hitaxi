@@ -1,4 +1,4 @@
-import HeaderNav from '@/app/components/navbars/header-nav';
+import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
 export default function AuthLayout({
   children,
@@ -6,9 +6,9 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>): JSX.Element {
   return (
-    <div className="w-full max-w-screen-sm flex flex-col items-center">
-      <HeaderNav />
-      <div className=" flex-grow flex flex-col w-full">{children}</div>
+    <div className="w-full p-5 pb-[100px]">
+      <Navbar title="My Booking" hasChildNode={false} />
+      <div>{children}</div>
       <SideNav />
     </div>
   );

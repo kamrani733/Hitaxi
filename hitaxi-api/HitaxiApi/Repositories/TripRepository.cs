@@ -363,45 +363,101 @@ namespace HitaxiApi.Repositories
 
         public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId)
         {
-            if (_context.Trips == null || _context.TripPromos == null || _context.Promos == null)
+            if (
+                _context.Trips == null
+                || _context.TripPromos == null
+                || _context.Promos == null
+                || _context.DriverProfiles == null
+                || _context.Vehicles == null
+                || _context.Users == null // Ensure Users is not null
+            )
                 throw new InvalidOperationException(
-                    "Trips set, TripPromos set, or Promos set cannot be null."
+                    "Trips, TripPromos, Promos, DriverProfiles, Vehicles, or Users set cannot be null."
                 );
 
-            // Fetch trips with associated promos in a single query
-            var tripsWithPromos = await (
+            var tripsWithDetails = await (
                 from trip in _context.Trips
                 where
-                    trip.UserId == userId
-                    || trip.DriverId == userId
-                        && !trip.IsDeleted
-                        && trip.Status != TripStatus.NotFoundDriver
+                    (trip.UserId == userId || trip.DriverId == userId)
+                    && !trip.IsDeleted
+                    && trip.Status != TripStatus.NotFoundDriver
                 join tripPromo in _context.TripPromos
                     on trip.Id equals tripPromo.TripId
                     into tripPromoGroup
                 from tripPromo in tripPromoGroup.DefaultIfEmpty()
                 join promo in _context.Promos on tripPromo.PromoId equals promo.Id into promoGroup
                 from promo in promoGroup.DefaultIfEmpty()
-                select new { trip, PromoCode = promo != null ? promo.Code : null }
+                // Join to get the DriverProfile using the trip's DriverId matching DriverProfile.UserId.
+                join driverProfile in _context.DriverProfiles
+                    on trip.DriverId equals driverProfile.UserId
+                    into dpGroup
+                from driverProfile in dpGroup.DefaultIfEmpty()
+
+                // Join Vehicles using the DriverProfile's Id.
+                join vehicle in _context.Vehicles
+                    on driverProfile.Id equals vehicle.DriverId
+                    into vehicleGroup
+                from vehicle in vehicleGroup.DefaultIfEmpty()
+                // Join Users table to fetch the passenger's information
+                join user in _context.Users on trip.UserId equals user.Id into userGroup
+                from user in userGroup.DefaultIfEmpty()
+                // NEW: Join Users table to fetch the driver's information
+                join driverUser in _context.Users
+                    on trip.DriverId equals driverUser.Id
+                    into driverUserGroup
+                from driverUser in driverUserGroup.DefaultIfEmpty()
+                select new
+                {
+                    trip,
+                    PromoCode = promo != null ? promo.Code : null,
+                    Vehicle = vehicle,
+                    UserProfileImgUrl = user != null ? user.ProfileImageUrl : null,
+                    UserFirstName = user != null ? user.FirstName : null,
+                    UserLastName = user != null ? user.LastName : null,
+                    DriverImgProfile = driverUser != null ? driverUser.ProfileImageUrl : null,
+                    // New fields for driver's name
+                    DriverFirstName = driverProfile != null ? driverProfile.User.FirstName : null,
+                    DriverLastName = driverProfile != null ? driverProfile.User.LastName : null,
+                }
             ).ToListAsync();
 
-            if (tripsWithPromos == null || !tripsWithPromos.Any())
-                return Enumerable.Empty<TripResponse>(); // Return empty list if no trips found
+            if (!tripsWithDetails.Any())
+                return Enumerable.Empty<TripResponse>();
 
-            // Map trips and promo codes to TripResponse DTO
-            var tripResponses = tripsWithPromos
-                .Select(t => new { t.trip, t.PromoCode })
-                .GroupBy(t => t.trip.Id) // Group by trip ID
+            var tripResponses = tripsWithDetails
+                .GroupBy(x => x.trip.Id)
                 .Select(group =>
                 {
-                    var trip = group.First().trip; // Get the first trip from the group
+                    var firstRecord = group.First();
+                    var trip = firstRecord.trip;
                     var promoCodes = group
-                        .Where(g => g.PromoCode != null)
-                        .Select(g => g.PromoCode)
+                        .Where(x => x.PromoCode != null)
+                        .Select(x => x.PromoCode)
+                        .Distinct()
                         .ToList();
 
-                    var tripResponse = TripResponse.MapToDto(trip); // Map trip to DTO
-                    tripResponse.Promos = promoCodes; // Add promos to the DTO
+                    var tripResponse = TripResponse.MapToDto(trip);
+                    tripResponse.Promos = promoCodes;
+                    tripResponse.UserName =
+                        firstRecord.UserFirstName + " " + firstRecord.UserLastName; // Passenger's name
+                    tripResponse.UserProfileImgUrl = firstRecord.UserProfileImgUrl;
+                    tripResponse.DriverName =
+                        firstRecord.DriverFirstName + " " + firstRecord.DriverLastName;
+                    tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
+                    // Map vehicle information if available.
+                    if (firstRecord.Vehicle != null)
+                    {
+                        tripResponse.CarModel = firstRecord.Vehicle.Model;
+                        tripResponse.PlateNumber = firstRecord.Vehicle.PlateNum;
+                    }
+
+                    // NEW: Map driver's name (ensure TripResponse has a property for it).
+                    tripResponse.DriverName = string.Join(
+                        " ",
+                        new[] { firstRecord.DriverFirstName, firstRecord.DriverLastName }.Where(s =>
+                            !string.IsNullOrEmpty(s)
+                        )
+                    );
 
                     return tripResponse;
                 })
@@ -483,7 +539,7 @@ namespace HitaxiApi.Repositories
             if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
             {
                 await UpdatePromoUsageAsync(trip.Id);
-
+                trip.FinshedAt = DateTime.UtcNow;
                 // Retrieve the driver profile using the DriverId from the trip
                 var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
                     dp.UserId == trip.DriverId
@@ -743,6 +799,7 @@ namespace HitaxiApi.Repositories
             tripQuest.QuestStatus = QuestStatus.NotValid;
             trip.DriverId = userId;
             trip.Status = TripStatus.InProgress;
+            trip.StartedAt = DateTime.UtcNow;
             _context.Trips.Update(trip);
             _context.TripQuests.Update(tripQuest);
             await _context.SaveChangesAsync();

@@ -3,34 +3,20 @@
 import React, { useEffect, useState } from 'react';
 import SearchButton from './search-button';
 import { useGetQuests } from '@/app/core/services/hooks/trip/useGetQuests';
-import QuestItem from '../quest-item';
+import QuestItem from '@/app/components/items/quest-item';
 import { QuestResponseType } from '@/app/core/types/quest.type';
+import DriverQuestItem from '@/app/components/items/quest-item-driver';
 
 export default function ActiveContainer() {
   const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const { Quests } = useGetQuests();
-  const FilteredQuests = Quests && Quests.filter((item: QuestResponseType) => item.status === 1);
+
   return (
     <div>
       <SearchButton isRefetchEnabled={isRefetchEnabled} setIsRefetchEnabled={setIsRefetchEnabled} />
       {Quests &&
         isRefetchEnabled &&
-        FilteredQuests.map((item: QuestResponseType) => (
-          <QuestItem
-            type="active"
-            key={item.id}
-            ItemObj={{
-              id: item.id,
-              image: item.userImgUrl,
-              fullName: item.fullName,
-              ClientId: item.userId,
-              distance: item.distance,
-              time: '....',
-              cost: item.finalCost,
-              date: '....',
-            }}
-          />
-        ))}
+        Quests.map((item: QuestResponseType) => <DriverQuestItem type="active" key={item.id} ItemObj={Quests} />)}
     </div>
   );
 }
