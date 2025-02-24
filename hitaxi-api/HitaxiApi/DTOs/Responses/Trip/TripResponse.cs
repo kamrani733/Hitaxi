@@ -19,6 +19,7 @@ namespace HitaxiApi.DTOs.Responses
         public required string DriverId { get; set; } // Foreign key for the other participant (e.g., responder)
 
         public string? CarId { get; set; }
+        public string? UserName { get; set; }
         public decimal? FinalCost { get; set; }
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)

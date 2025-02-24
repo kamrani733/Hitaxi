@@ -369,12 +369,12 @@ namespace HitaxiApi.Repositories
                 || _context.Promos == null
                 || _context.DriverProfiles == null
                 || _context.Vehicles == null
+                || _context.Users == null // Ensure Users is not null
             )
                 throw new InvalidOperationException(
-                    "Trips, TripPromos, Promos, DriverProfiles, or Vehicles set cannot be null."
+                    "Trips, TripPromos, Promos, DriverProfiles, Vehicles, or Users set cannot be null."
                 );
 
-            // Fetch trips along with promos, driver profile, and vehicle details in one query.
             var tripsWithDetails = await (
                 from trip in _context.Trips
                 where
@@ -397,18 +397,22 @@ namespace HitaxiApi.Repositories
                     on driverProfile.Id equals vehicle.DriverId
                     into vehicleGroup
                 from vehicle in vehicleGroup.DefaultIfEmpty()
+                // Join Users table to fetch the User's FirstName
+                join user in _context.Users on trip.UserId equals user.Id into userGroup
+                from user in userGroup.DefaultIfEmpty()
                 select new
                 {
                     trip,
                     PromoCode = promo != null ? promo.Code : null,
                     Vehicle = vehicle,
+                    UserFirstName = user != null ? user.FirstName : null, // Fetch user's first name
+                    userLastName = user != null ? user.LastName : null, // Fetch user's last name
                 }
             ).ToListAsync();
 
             if (!tripsWithDetails.Any())
                 return Enumerable.Empty<TripResponse>();
 
-            // Group by trip.Id in case the join produces duplicates.
             var tripResponses = tripsWithDetails
                 .GroupBy(x => x.trip.Id)
                 .Select(group =>
@@ -421,11 +425,11 @@ namespace HitaxiApi.Repositories
                         .Distinct()
                         .ToList();
 
-                    // Map the trip to the DTO.
                     var tripResponse = TripResponse.MapToDto(trip);
                     tripResponse.Promos = promoCodes;
+                    tripResponse.UserName =
+                        firstRecord.UserFirstName + " " + firstRecord.userLastName; // Assign user's first name
 
-                    // If a vehicle is found, assign its Model and PlateNum.
                     if (firstRecord.Vehicle != null)
                     {
                         tripResponse.CarModel = firstRecord.Vehicle.Model;
