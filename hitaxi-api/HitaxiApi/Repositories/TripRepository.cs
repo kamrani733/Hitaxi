@@ -405,6 +405,7 @@ namespace HitaxiApi.Repositories
                     trip,
                     PromoCode = promo != null ? promo.Code : null,
                     Vehicle = vehicle,
+                    UserProfileImgUrl = user != null ? user.ProfileImageUrl : null,
                     UserFirstName = user != null ? user.FirstName : null, // Fetch user's first name
                     userLastName = user != null ? user.LastName : null, // Fetch user's last name
                 }
@@ -428,8 +429,8 @@ namespace HitaxiApi.Repositories
                     var tripResponse = TripResponse.MapToDto(trip);
                     tripResponse.Promos = promoCodes;
                     tripResponse.UserName =
-                        firstRecord.UserFirstName + " " + firstRecord.userLastName; // Assign user's first name
-
+                        firstRecord.UserFirstName + "" + firstRecord.userLastName; // Assign user's first name
+                    tripResponse.UserProfileImgUrl = firstRecord.UserProfileImgUrl; // Assign user's profile image URL
                     if (firstRecord.Vehicle != null)
                     {
                         tripResponse.CarModel = firstRecord.Vehicle.Model;
@@ -516,7 +517,7 @@ namespace HitaxiApi.Repositories
             if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
             {
                 await UpdatePromoUsageAsync(trip.Id);
-
+                trip.FinshedAt = DateTime.UtcNow;
                 // Retrieve the driver profile using the DriverId from the trip
                 var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
                     dp.UserId == trip.DriverId
@@ -776,6 +777,7 @@ namespace HitaxiApi.Repositories
             tripQuest.QuestStatus = QuestStatus.NotValid;
             trip.DriverId = userId;
             trip.Status = TripStatus.InProgress;
+            trip.StartedAt = DateTime.UtcNow;
             _context.Trips.Update(trip);
             _context.TripQuests.Update(tripQuest);
             await _context.SaveChangesAsync();

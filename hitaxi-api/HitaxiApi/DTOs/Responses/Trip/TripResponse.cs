@@ -17,7 +17,7 @@ namespace HitaxiApi.DTOs.Responses
         public decimal? Tip { get; set; }
         public required string UserId { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string DriverId { get; set; } // Foreign key for the other participant (e.g., responder)
-
+        public string? UserProfileImgUrl { get; set; }
         public string? CarId { get; set; }
         public string? UserName { get; set; }
         public decimal? FinalCost { get; set; }
