@@ -42,12 +42,6 @@ namespace HitaxiApi.DTOs.Responses
                 Distance = trip.Distance,
                 StartedAt = trip.StartedAt,
                 FinshedAt = trip.FinshedAt,
-                DriverName =
-                    trip.Driver != null
-                        ? $"{trip.Driver.FirstName} {trip.Driver.LastName}"
-                        : string.Empty,
-                // CarModel and PlateNumber will be set after joining the vehicle.
-                DriverProfileImgUrl = trip.Driver?.ProfileImageUrl,
             };
         }
     }
