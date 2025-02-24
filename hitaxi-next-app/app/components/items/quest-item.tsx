@@ -18,10 +18,11 @@ import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddress';
+import { QuestResponseType } from '@/app/core/types/quest.type';
 
 type Props = {
-  ItemObj: any;
-  type: 'active' | 'completed' | 'cancelled';
+  ItemObj: QuestResponseType;
+  type: 'completed' | 'cancelled';
 };
 
 export default function QuestItem({ ItemObj, type }: Props) {
@@ -48,11 +49,6 @@ export default function QuestItem({ ItemObj, type }: Props) {
     setIsClose(!isClose);
   };
 
-  const AcceptHandler = () => {
-    AcceptQuest(ItemObj.id);
-    isPending ? toast.loading('Accepting the Quest', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
-  };
-
   useEffect(() => {
     if (isSuccess) {
       toast.success('You Accepted The Quest Successfully');
@@ -65,20 +61,19 @@ export default function QuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {/* {isValidImageUrl(ItemObj.image) ? (
+          {/* {ItemObj. ? (
             <Image alt="driver image" src={ItemObj.imagel} className="rounded-full" height={40} width={40} />
           ) : ( */}
           <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
             <span className="text-sm text-gray-600"></span>
           </div>
-          {/* )} */}
+          {/* )}  */}
 
-          <p className="text-[18px] font-bold">{ItemObj.ClientName}</p>
+          <p className="text-[18px] font-bold">{ItemObj.driverName}</p>
         </div>
         <div
-          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
+          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
         >
-          {type == 'active' && 'Available'}
           {type == 'cancelled' && 'Cancelled'}
           {type == 'completed' && 'Completed'}
         </div>
@@ -99,16 +94,16 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.time}</h3>
+            <h3>{ItemObj.startedAt}</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>${ItemObj.cost}</h3>
+            <h3>${ItemObj.totalCost}</h3>
           </div>
         </div>
         <div className="flex justify-between mt-4">
           <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.date}</h3>
+          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.startedAt}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
@@ -146,12 +141,10 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
         </>
 
-        {type !== 'active' ? null : isPending ? (
+        {isPending && (
           <div className="w-full h-[50px] flex justify-center items-center">
             <Spinner />
           </div>
-        ) : (
-          <CustomBT title="Accept Quest" style={{ height: '32px' }} onclick={AcceptHandler} />
         )}
       </div>
 
