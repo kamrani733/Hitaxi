@@ -392,21 +392,32 @@ namespace HitaxiApi.Repositories
                     on trip.DriverId equals driverProfile.UserId
                     into dpGroup
                 from driverProfile in dpGroup.DefaultIfEmpty()
+
                 // Join Vehicles using the DriverProfile's Id.
                 join vehicle in _context.Vehicles
                     on driverProfile.Id equals vehicle.DriverId
                     into vehicleGroup
                 from vehicle in vehicleGroup.DefaultIfEmpty()
-                // Join Users table to fetch the User's FirstName
+                // Join Users table to fetch the passenger's information
                 join user in _context.Users on trip.UserId equals user.Id into userGroup
                 from user in userGroup.DefaultIfEmpty()
+                // NEW: Join Users table to fetch the driver's information
+                join driverUser in _context.Users
+                    on trip.DriverId equals driverUser.Id
+                    into driverUserGroup
+                from driverUser in driverUserGroup.DefaultIfEmpty()
                 select new
                 {
                     trip,
                     PromoCode = promo != null ? promo.Code : null,
                     Vehicle = vehicle,
-                    UserFirstName = user != null ? user.FirstName : null, // Fetch user's first name
-                    userLastName = user != null ? user.LastName : null, // Fetch user's last name
+                    UserProfileImgUrl = user != null ? user.ProfileImageUrl : null,
+                    UserFirstName = user != null ? user.FirstName : null,
+                    UserLastName = user != null ? user.LastName : null,
+                    DriverImgProfile = driverUser != null ? driverUser.ProfileImageUrl : null,
+                    // New fields for driver's name
+                    DriverFirstName = driverProfile != null ? driverProfile.User.FirstName : null,
+                    DriverLastName = driverProfile != null ? driverProfile.User.LastName : null,
                 }
             ).ToListAsync();
 
@@ -428,13 +439,25 @@ namespace HitaxiApi.Repositories
                     var tripResponse = TripResponse.MapToDto(trip);
                     tripResponse.Promos = promoCodes;
                     tripResponse.UserName =
-                        firstRecord.UserFirstName + " " + firstRecord.userLastName; // Assign user's first name
-
+                        firstRecord.UserFirstName + " " + firstRecord.UserLastName; // Passenger's name
+                    tripResponse.UserProfileImgUrl = firstRecord.UserProfileImgUrl;
+                    tripResponse.DriverName =
+                        firstRecord.DriverFirstName + " " + firstRecord.DriverLastName;
+                    tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
+                    // Map vehicle information if available.
                     if (firstRecord.Vehicle != null)
                     {
                         tripResponse.CarModel = firstRecord.Vehicle.Model;
                         tripResponse.PlateNumber = firstRecord.Vehicle.PlateNum;
                     }
+
+                    // NEW: Map driver's name (ensure TripResponse has a property for it).
+                    tripResponse.DriverName = string.Join(
+                        " ",
+                        new[] { firstRecord.DriverFirstName, firstRecord.DriverLastName }.Where(s =>
+                            !string.IsNullOrEmpty(s)
+                        )
+                    );
 
                     return tripResponse;
                 })
@@ -516,7 +539,7 @@ namespace HitaxiApi.Repositories
             if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
             {
                 await UpdatePromoUsageAsync(trip.Id);
-
+                trip.FinshedAt = DateTime.UtcNow;
                 // Retrieve the driver profile using the DriverId from the trip
                 var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
                     dp.UserId == trip.DriverId
@@ -776,6 +799,7 @@ namespace HitaxiApi.Repositories
             tripQuest.QuestStatus = QuestStatus.NotValid;
             trip.DriverId = userId;
             trip.Status = TripStatus.InProgress;
+            trip.StartedAt = DateTime.UtcNow;
             _context.Trips.Update(trip);
             _context.TripQuests.Update(tripQuest);
             await _context.SaveChangesAsync();
