@@ -19,6 +19,7 @@ import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddress';
 import { QuestResponseType } from '@/app/core/types/quest.type';
+import Image from 'next/image';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -34,6 +35,10 @@ export default function QuestItem({ ItemObj, type }: Props) {
   const { mutate: GetToAddress, isPending: isLoadingToAddress, data: toAddress } = useGetTripAddress();
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const isValidUrl = (url: string | undefined | null): boolean => {
+    return typeof url === 'string' && /^(http|https):\/\//.test(url);
+  };
 
   useEffect(() => {
     if (contentRef.current) {
@@ -61,21 +66,33 @@ export default function QuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {/* {ItemObj. ? (
-            <Image alt="driver image" src={ItemObj.imagel} className="rounded-full" height={40} width={40} />
-          ) : ( */}
-          <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
-            <span className="text-sm text-gray-600"></span>
-          </div>
-          {/* )}  */}
+          {ItemObj.driverProfileImgUrl && isValidUrl(ItemObj.driverProfileImgUrl) ? (
+            <Image
+              alt="driver image"
+              src={ItemObj.driverProfileImgUrl}
+              className="rounded-full"
+              height={48}
+              width={48}
+            />
+          ) : (
+            <div className="rounded-full bg-gray-300 h-12 w-12 flex items-center justify-center">
+              <span className="text-sm text-gray-600"></span>
+            </div>
+          )}
 
-          <p className="text-[18px] font-bold">{ItemObj.driverName}</p>
+          <div className="items-center flex justify-center flex-col">
+            <p className="text-[18px] font-bold">{ItemObj.driverName ? ItemObj.driverName : '..........'}</p>
+            <p className="text-[16px] ">{ItemObj.plateNumber}</p>
+          </div>
         </div>
-        <div
-          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
-        >
-          {type == 'cancelled' && 'Cancelled'}
-          {type == 'completed' && 'Completed'}
+        <div className="items-end flex flex-col gap-3">
+          <div
+            className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
+          >
+            {type == 'cancelled' && 'Cancelled'}
+            {type == 'completed' && 'Completed'}
+          </div>
+          {ItemObj.carModel && <p className="text-[16px] font-semibold">{ItemObj.carModel}</p>}
         </div>
       </div>
       <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200  rounded-full mt-4"></div>

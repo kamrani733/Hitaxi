@@ -19,6 +19,7 @@ import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddress';
 import { QuestResponseType } from '@/app/core/types/quest.type';
+import Image from 'next/image';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -34,6 +35,10 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
   const { mutate: GetToAddress, isPending: isLoadingToAddress, data: toAddress } = useGetTripAddress();
   const router = useRouter();
   const dispatch = useDispatch();
+
+  const isValidUrl = (url: string | undefined | null): boolean => {
+    return typeof url === 'string' && /^(http|https):\/\//.test(url);
+  };
 
   useEffect(() => {
     if (contentRef.current) {
@@ -66,13 +71,13 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {/* {ItemObj. ? (
-            <Image alt="driver image" src={ItemObj.imagel} className="rounded-full" height={40} width={40} />
-          ) : ( */}
-          <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
-            <span className="text-sm text-gray-600"></span>
-          </div>
-          {/* )} */}
+          {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
+            <Image alt="driver image" src={ItemObj.userProfileImgUrl} className="rounded-full" height={40} width={40} />
+          ) : (
+            <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+              <span className="text-sm text-gray-600"></span>
+            </div>
+          )}
 
           <p className="text-[18px] font-bold">{ItemObj.userName}</p>
         </div>

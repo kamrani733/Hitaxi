@@ -1,7 +1,7 @@
 'use client';
 
 import { QuestResponseType } from '@/app/core/types/quest.type';
-import React, { useEffect } from 'react';
+import React from 'react';
 import QuestItem from '../items/quest-item';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import LoadingHistory from '../common/loading/loading-history';

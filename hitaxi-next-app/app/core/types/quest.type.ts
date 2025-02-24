@@ -13,7 +13,8 @@ export type QuestResponseType = {
   plateNumber?: null;
   carModel?: null;
   driverName: string;
-  driverProfileImgUrl?: null;
+  driverProfileImgUrl?: null | string;
+  userProfileImgUrl?: null | string;
   id: string;
   status: number;
   startedAt?: null;
