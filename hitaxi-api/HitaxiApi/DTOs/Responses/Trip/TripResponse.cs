@@ -4,11 +4,15 @@ namespace HitaxiApi.DTOs.Responses
 {
     public class TripResponse
     {
+        public string? PlateNumber { get; set; }
+        public string? CarModel { get; set; }
+        public string? DriverName { get; set; }
+        public string? DriverProfileImgUrl { get; set; }
         public string Id { get; set; } = string.Empty; // New field for UserSavedAddress ID
         public TripStatus Status { get; set; } = TripStatus.Pending;
         public DateTime? StartedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
-        public required decimal  Distance { get; set; }
+        public required decimal Distance { get; set; }
         public decimal? TotalCost { get; set; }
         public decimal? Tip { get; set; }
         public required string UserId { get; set; } // Foreign key for one participant (e.g., initiator)
@@ -24,7 +28,7 @@ namespace HitaxiApi.DTOs.Responses
         {
             return new TripResponse
             {
-                Id = trip.Id, // Map UserSavedAddress ID
+                Id = trip.Id,
                 DropOffId = trip.DropOffId,
                 PickupId = trip.PickupId,
                 CarId = trip.Car != null ? trip.Car.Id : "",
@@ -37,7 +41,12 @@ namespace HitaxiApi.DTOs.Responses
                 Distance = trip.Distance,
                 StartedAt = trip.StartedAt,
                 FinshedAt = trip.FinshedAt,
-
+                DriverName =
+                    trip.Driver != null
+                        ? $"{trip.Driver.FirstName} {trip.Driver.LastName}"
+                        : string.Empty,
+                // CarModel and PlateNumber will be set after joining the vehicle.
+                DriverProfileImgUrl = trip.Driver?.ProfileImageUrl,
             };
         }
     }
