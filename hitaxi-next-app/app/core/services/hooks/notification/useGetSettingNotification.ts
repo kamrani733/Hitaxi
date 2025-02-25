@@ -10,7 +10,6 @@ export default function useGetSettingNotification() {
   } = useQuery({
     queryKey: ['SettingOptions'],
     queryFn: GetSettingNotifications,
-    staleTime: Infinity,
   });
 
   return { Options, isLoading, isError, error };
