@@ -211,6 +211,15 @@ namespace HitaxiApi.Repositories
                 .OrderByDescending(l => l.LastUpdatedAt)
                 .FirstOrDefaultAsync();
 
+            // Only get active vehicles
+            var activeVehicles = await _context
+                .DriverProfiles.Where(dp => dp.UserId == driver.Id)
+                .Select(dp => dp.Vehicles.Where(v => v.Status == VehicleStatus.Active).ToList())
+                .FirstOrDefaultAsync();
+
+            if (activeVehicles == null || !activeVehicles.Any())
+                return;
+
             if (driverLocation == null)
                 return;
 
@@ -495,13 +504,6 @@ namespace HitaxiApi.Repositories
                 var completedTripsCount = await _context.Trips.CountAsync(t =>
                     t.DriverId == trip.DriverId && t.Status == TripStatus.Completed
                 );
-
-                // Check if NumTrips in DriverProfile is less than the number of completed trips
-                if (driverProfile.NumTrips < completedTripsCount)
-                {
-                    driverProfile.NumTrips += 1; // Increment NumTrips
-                    _context.DriverProfiles.Update(driverProfile); // Update the driver profile
-                }
             }
 
             // Update the trip
@@ -718,7 +720,12 @@ namespace HitaxiApi.Repositories
 
         public async Task<Trip?> AcceptTripQuest(string tripId, string userId)
         {
-            if (_context.Trips == null || _context.TripQuests == null || _context.Promos == null)
+            if (
+                _context.Trips == null
+                || _context.TripQuests == null
+                || _context.DriverProfiles == null
+                || _context.Promos == null
+            )
                 throw new InvalidOperationException(
                     "Trips set, TripPromos set, or Promos set cannot be null."
                 );
@@ -739,12 +746,21 @@ namespace HitaxiApi.Repositories
 
             if (tripQuest == null)
                 return null;
-
+            var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
+                dp.UserId == userId
+            );
+            if (driverProfile == null)
+            {
+                return null;
+            }
+            driverProfile.NumTrips = driverProfile.NumTrips + 1;
             tripQuest.QuestStatus = QuestStatus.NotValid;
             trip.DriverId = userId;
             trip.Status = TripStatus.InProgress;
             _context.Trips.Update(trip);
             _context.TripQuests.Update(tripQuest);
+            _context.DriverProfiles.Update(driverProfile);
+
             await _context.SaveChangesAsync();
 
             return trip; // Return the Trip object
