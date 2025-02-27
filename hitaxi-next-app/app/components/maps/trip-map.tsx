@@ -228,33 +228,32 @@ export default function TripMap() {
             />
           )}
           {currentModal === 'arrived' && (
-            <ArrivedTripModal
-              isOpen={true}
-              onCloseModal={() => setCurrentModal('mood')} // Transition to mood modal when "OK" is clicked
-            />
+            <ArrivedTripModal isOpen={true} onCloseModal={() => setCurrentModal('mood')} />
           )}
-          {currentModal === 'mood' && (
+          {currentModal === 'mood' && driverProfile && (
             <YourMoodModal
               Driver={driverProfile}
               openModal={true}
               setOpenModal={(isOpen) => {
                 if (!isOpen) closeModal();
               }}
-              onSubmit={handleMoodSubmit} // Pass the selected mood to the parent
+              onSubmit={handleMoodSubmit}
             />
           )}
-          {currentModal === 'rate' && (
+          {currentModal === 'rate' && driverProfile && (
             <RateDriverModal
               Driver={driverProfile}
-              mood={selectedMood!} // Pass the selected mood
-              onSubmit={() => setCurrentModal('tip')} // Transition to tip modal
+              mood={selectedMood!}
+              onSubmit={() => setCurrentModal('tip')}
               openModal={true}
               setOpenModal={(isOpen) => {
                 if (!isOpen) closeModal();
               }}
             />
           )}
-          {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
+          {currentModal === 'tip' && driverProfile && (
+            <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />
+          )}
         </div>
       ) : (
         <div className="w-fit m-auto mt-10">Loading...</div>

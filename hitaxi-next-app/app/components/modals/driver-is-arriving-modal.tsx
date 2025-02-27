@@ -3,11 +3,11 @@
 import React, { useState } from 'react';
 import { CallIcon, CancelIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-import { Driver } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 import Link from 'next/link';
 type DriverIsArrivingModalProp = {
   remainingTime: number;
-  Driver: Driver;
+  Driver: DriverProfile;
 };
 
 export default function DriverIsArrivingModal({ remainingTime, Driver }: DriverIsArrivingModalProp) {

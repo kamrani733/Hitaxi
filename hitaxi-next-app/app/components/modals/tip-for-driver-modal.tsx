@@ -7,10 +7,10 @@ import { useRouter } from 'next/navigation';
 import { removeItem } from '@/app/core/utils/storage.service';
 import { useDispatch } from 'react-redux';
 import { ResetTripStates } from '@/app/lib/features/TripSlice';
-import { Driver } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 
 type TipForDriverModalProp = {
-  Driver: Driver;
+  Driver: DriverProfile;
   startNumber: number;
   onSubmit: () => void;
 };
