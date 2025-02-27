@@ -70,7 +70,7 @@ const VehicleForm = () => {
         />
       </div>
       <div className="flex gap-[24px] flex-grow">
-        <div className="w-1/4">
+        <div className="w-1/2">
           <label className="font-bold mx-2 text-dark11" htmlFor="plateNum">
             Plate Number
           </label>
@@ -84,7 +84,7 @@ const VehicleForm = () => {
             required
           />
         </div>
-        <div className="w-3/4">
+        <div className="w-1/2">
           <label className="font-bold mx-2 text-dark11" htmlFor="vehicleType">
             Vehicle Type
           </label>
