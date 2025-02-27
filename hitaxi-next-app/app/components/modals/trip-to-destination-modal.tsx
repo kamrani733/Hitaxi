@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-import { Driver } from '@/app/core/types/Driver.type';
+import { Driver, DriverProfile } from '@/app/core/types/Driver.type';
 
 type Address = {
   name: string;
@@ -16,7 +16,7 @@ type TripToDestinationModalProp = {
   FromAddress: Address;
   ToAddress: Address;
   DistanceInKm: number;
-  Driver: Driver;
+  Driver: DriverProfile;
 };
 
 export default function TripToDestinationModal({

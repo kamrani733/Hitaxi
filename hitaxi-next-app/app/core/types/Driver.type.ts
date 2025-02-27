@@ -9,3 +9,19 @@ export type Driver = {
   licenseNumber: string;
   licenseImgUrl: string;
 };
+
+export type DriverProfile = {
+  id: string;
+  profileImageUrl: string | null;
+  subscription: number;
+  memberSince: string;
+  numTrips: number;
+  rating: number;
+  licenseNumber: string;
+  licenseImgUrl: string;
+  userName: string;
+  phoneNumber: string;
+  carModel: string | null;
+  plateNum: string | null;
+  yearsOfMembership: number;
+};
