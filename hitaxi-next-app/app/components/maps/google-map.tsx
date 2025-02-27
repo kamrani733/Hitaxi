@@ -2,6 +2,7 @@ import React, { useEffect, useCallback, useState } from 'react';
 import RouteModal from '../modals/route-modal';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { INTERVALS } from '@/app/config/config';
 
 interface GoogleMapProps {
   location: {
@@ -155,7 +156,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
           const { lat, lng } = selectedLocation;
           fetchPlaceDetailsByCoords(lat, lng);
         }
-      }, 500); // Polling interval in milliseconds
+      }, INTERVALS.PLACE_DETAILS); // Polling interval in milliseconds
       return;
     }
 

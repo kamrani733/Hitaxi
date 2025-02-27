@@ -20,6 +20,7 @@ import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlic
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
 import { TripAddress } from '@/app/core/types/Address.type';
+import { INTERVALS } from '@/app/config/config';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -103,7 +104,7 @@ export default function TripMap() {
         await queryClient.invalidateQueries({
           queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj?.id],
         });
-      }, 15000);
+      }, INTERVALS.TRIP_MAP);
     }
 
     return () => {

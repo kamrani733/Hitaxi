@@ -1,5 +1,6 @@
 'use client';
 
+import { INTERVALS } from '@/app/config/config';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import { RootState } from '@/app/lib/store';
 import { useEffect, useRef, useState } from 'react';
@@ -40,7 +41,7 @@ export default function SendStatus({ restartIntervalFlag }: SendStatusProps) {
           Lng: lng?.toString(),
           TripId: TripInformations.id,
         });
-      }, 10000);
+      }, INTERVALS.DRIVER_LOCATION_UPDATE);
     }
 
     // Clean up if the flag changes or if dependencies update.

@@ -4,6 +4,7 @@ import CustomBT from '@/app/components/common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import { useQueryClient } from '@tanstack/react-query';
+import { INTERVALS } from '@/app/config/config';
 
 export default function SearchButton({
   isRefetchEnabled,
@@ -54,7 +55,7 @@ export default function SearchButton({
       intervalId = window.setInterval(async () => {
         SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
         queryClient.invalidateQueries({ queryKey: ['Quests'] });
-      }, 5000);
+      }, INTERVALS.QUEST_UPDATE_DRIVER_LOCATION);
     }
 
     return () => clearInterval(intervalId);
