@@ -8,7 +8,7 @@ public interface IVehicleRepository
     Task DeleteVehicleAsync(string tripId);
     Task<Vehicle?> ConfirmVehicle(string vehicleId);
     Task<Vehicle> CreateAsync(VehicleRequest request, string driverId);
-    Task<Vehicle> UpdateAsync(Vehicle vehicle);
+    Task<Vehicle?> UpdateAsync(Vehicle vehicle);
     Task<Vehicle?> GetByIdAsync(string vehicleId);
     Task<List<Vehicle>> GetUserVehicles(string userId);
 }

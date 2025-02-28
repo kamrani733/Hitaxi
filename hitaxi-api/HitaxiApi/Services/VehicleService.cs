@@ -45,8 +45,7 @@ namespace HitaxiApi.Services
             if (request.Model != null)
                 existingVehicle.Model = request.Model;
 
-            if (request.Status != VehicleStatus.Active)
-                existingVehicle.Status = request.Status;
+            existingVehicle.Status = request.Status;
 
             if (!string.IsNullOrEmpty(request.VehicleType.ToString()))
                 existingVehicle.VehicleType = request.VehicleType;
