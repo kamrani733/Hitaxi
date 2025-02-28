@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 // icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
@@ -10,7 +10,6 @@ import LocationIcon from '@/public/svg/quest/location.svg';
 import PriceIcon from '@/public/svg/quest/price.svg';
 import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
-import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
 import { Spinner } from '@nextui-org/react';
@@ -58,6 +57,21 @@ export default function QuestItem({ ItemObj, type }: Props) {
       router.push('/driver-home');
     }
   }, [isSuccess, data, router, dispatch]);
+
+  const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
+    return (
+      <p
+        className="dark:text-gray-300 text-gray-800 font-medium text-[14px] w-full max-w-[150px] overflow-hidden text-ellipsis break-words"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+        }}
+      >
+        {children}
+      </p>
+    );
+  };
 
   return (
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
@@ -130,9 +144,9 @@ export default function QuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                  <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
@@ -146,9 +160,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
-                    {toAddress ? toAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'}</AddressDetailParagraph>
                 </>
               )}
             </div>
