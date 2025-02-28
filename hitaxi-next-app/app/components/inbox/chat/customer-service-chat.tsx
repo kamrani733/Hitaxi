@@ -6,15 +6,15 @@ import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import ChatInput from './chat-input';
-import ChatMessages from './chat-messages';
 import { useGetPendingConversation } from '@/app/core/services/hooks/coversation/useGetPendingConversation';
 import { useAcceptConversation } from '@/app/core/services/hooks/coversation/useAcceptConversation';
 import { useCloseConversation } from '@/app/core/services/hooks/coversation/useCloseConversation';
 import { PendingConversationModal } from './pending-conversations';
-import useGetConversations from '@/app/core/services/hooks/notification/useGetAllTheConversations';
+import useGetAllConversations from '@/app/core/services/hooks/coversation/useGetAllTheConversations';
 import { Conversation } from '@/app/core/types/conversation.type';
 import { Message } from 'postcss';
+import ChatInput from './chat-input';
+import ChatMessages from './chat-messages';
 import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
 
 export default function CustomerServiceChat() {
@@ -38,7 +38,7 @@ export default function CustomerServiceChat() {
   const { mutate: getPendingConversations } = useGetPendingConversation();
   const { mutate: acceptConversation } = useAcceptConversation();
   const { mutate: closeConversation } = useCloseConversation();
-  const { conversations } = useGetConversations();
+  const { conversations } = useGetAllConversations();
 
   // --- Local User & Receiver IDs ---
   const [userId, setUserId] = useState<string | null>(null);

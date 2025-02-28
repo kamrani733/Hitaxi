@@ -1,18 +1,19 @@
 'use client';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import useStartConversation from '@/app/core/services/hooks/coversation/useStartConversation';
 import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
+import useGetAllConversations from '@/app/core/services/hooks/coversation/useGetAllTheConversations';
+import { Message } from 'postcss';
 import ChatInput from './chat-input';
 import ChatMessages from './chat-messages';
-import useGetConversations from '@/app/core/services/hooks/notification/useGetAllTheConversations';
-import { Message } from '@/app/core/types/message.type';
-import { useQueryClient } from '@tanstack/react-query';
+import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
 import toast from 'react-hot-toast';
+import useStartConversation from '@/app/core/services/hooks/coversation/useStartConversation';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function UserChat() {
   // --- UI State ---
@@ -38,7 +39,7 @@ export default function UserChat() {
   const { User, isLoading: isUserLoading } = useGetUser();
   const { mutate: startConversation } = useStartConversation();
   const { mutate: getConversation } = useGetConversation();
-  const { conversations, invalidateConversations } = useGetConversations();
+  const { conversations, invalidateConversations } = useGetAllConversations();
 
   // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);

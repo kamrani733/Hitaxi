@@ -94,8 +94,7 @@ namespace HitaxiApi.Services
 
         public async Task<string> StartCustomerServiceConversation(SendMessageRequest request)
         {
-            await _repository.CloseConversationAsync(request.SenderId);
-
+            await _repository.CloseOldConversationsAsync(request.SenderId);
             var conversation = new Conversation
             {
                 Participant1Id = request.SenderId,
