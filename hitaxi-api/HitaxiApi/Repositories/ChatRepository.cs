@@ -44,20 +44,10 @@ namespace HitaxiApi.Repositories
             return conversation;
         }
 
-        public async Task<Conversation> CreateConversationAsync(string senderId, string receiverId)
+        public async Task<Conversation> CreateConversationAsync(Conversation conversation)
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
-
-            var conversation = new Conversation
-            {
-                Participant1Id = senderId,
-                Participant2Id = receiverId,
-                Status = ConversationStatus.Pending, // <-- Set to Pending initially
-                Category = ConversationCategory.GeneralInquiry,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow,
-            };
 
             _context.Conversations.Add(conversation);
             await _context.SaveChangesAsync();
@@ -163,22 +153,19 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
         }
 
-        public async Task CloseOldConversationsAsync(string senderId, string receiverId)
+        public async Task CloseOldConversationsAsync(string userId)
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
 
             var conversations = await _context
-                .Conversations.Where(c =>
-                    (c.Participant1Id == senderId && c.Participant2Id == receiverId)
-                    || (c.Participant1Id == receiverId && c.Participant2Id == senderId)
-                )
+                .Conversations.Where(c => c.Participant1Id == userId || c.Participant2Id == userId)
                 .Where(c => c.Status == ConversationStatus.Open)
                 .ToListAsync();
 
             foreach (var conversation in conversations)
             {
-                if (conversation.CreatedAt.AddHours(1) < DateTime.UtcNow)
+                if (conversation.CreatedAt.AddMinutes(30) < DateTime.UtcNow)
                 {
                     conversation.Status = ConversationStatus.Closed;
                     _context.Conversations.Update(conversation);

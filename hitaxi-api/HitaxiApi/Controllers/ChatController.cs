@@ -77,6 +77,18 @@ namespace HitaxiApi.Controllers
         {
             try
             {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+
+                var conversations = await _chatService.GetConversationsByUserIdAsync(userId);
+                var openConversation = conversations.FirstOrDefault(c =>
+                    c.Status == ConversationStatus.Open
+                );
+
+                if (openConversation != null)
+                {
+                    // Reject if the user already has an open conversation
+                    return BadRequest(new { error = "You already have an open conversation." });
+                }
                 var conversation = await _chatService.GetConversationByIdAsync(conversationId);
                 if (conversation == null)
                     return NotFound(new { error = "Conversation not found." });
@@ -178,6 +190,37 @@ namespace HitaxiApi.Controllers
             }
         }
 
+        [HttpPost("start-trip-conversation")]
+        public async Task<IActionResult> StartTripConversation(
+            [FromBody] SendMessageRequest request
+        )
+        {
+            // Get the current user id from the token
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            var conversations = await _chatService.GetConversationsByUserIdAsync(userId);
+            var openConversation = conversations.FirstOrDefault(c =>
+                c.Status == ConversationStatus.Open
+            );
+
+            if (openConversation != null)
+            {
+                // Reject if the user already has an open conversation
+                return BadRequest(new { error = "You already have an open conversation." });
+            }
+
+            try
+            {
+                // Create the conversation in pending state only.
+                var conversationId = await _chatService.StartConversation(request);
+                // Do NOT start the WebSocket here; we simply return the conversationId.
+                return Ok(new { conversationId });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("start-conversation")]
         public async Task<IActionResult> StartConversation([FromBody] SendMessageRequest request)
         {
@@ -197,7 +240,7 @@ namespace HitaxiApi.Controllers
             try
             {
                 // Create the conversation in pending state only.
-                var conversationId = await _chatService.StartConversation(request);
+                var conversationId = await _chatService.StartCustomerServiceConversation(request);
                 // Do NOT start the WebSocket here; we simply return the conversationId.
                 return Ok(new { conversationId });
             }

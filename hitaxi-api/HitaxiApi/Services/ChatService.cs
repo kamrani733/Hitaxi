@@ -92,14 +92,37 @@ namespace HitaxiApi.Services
             return await _repository.GetConversationByIdAsync(id);
         }
 
+        public async Task<string> StartCustomerServiceConversation(SendMessageRequest request)
+        {
+            await _repository.CloseConversationAsync(request.SenderId);
+
+            var conversation = new Conversation
+            {
+                Participant1Id = request.SenderId,
+                Participant2Id = request.ReceiverId,
+                Status = ConversationStatus.Pending, // <-- Set to Pending initially
+                Category = ConversationCategory.GeneralInquiry,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+            await _repository.CreateConversationAsync(conversation);
+            return conversation.Id;
+        }
+
         public async Task<string> StartConversation(SendMessageRequest request)
         {
-            await _repository.CloseOldConversationsAsync(request.SenderId, request.ReceiverId);
+            await _repository.CloseConversationAsync(request.SenderId);
 
-            var conversation = await _repository.CreateConversationAsync(
-                request.SenderId,
-                request.ReceiverId
-            );
+            var conversation = new Conversation
+            {
+                Participant1Id = request.SenderId,
+                Participant2Id = request.ReceiverId,
+                Status = ConversationStatus.Open, // <-- Set to Pending initially
+                Category = ConversationCategory.Trip,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+            await _repository.CreateConversationAsync(conversation);
             return conversation.Id;
         }
 

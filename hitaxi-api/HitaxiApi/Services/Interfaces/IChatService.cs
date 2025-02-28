@@ -15,7 +15,10 @@ namespace HitaxiApi.Services
         Task<List<Conversation>> GetConversationsByUserIdAsync(string userId);
         Task<Conversation?> GetConversationByIdAsync(string id);
         Task<Conversation?> GetConversationByUsersAsync(string conversationId);
+        Task<string> StartCustomerServiceConversation(SendMessageRequest request);
+
         Task<string> StartConversation(SendMessageRequest request);
+
         Task CloseConversationAsync(string conversationId);
         Task DeleteConversationAsync(string conversationId);
         Task NotifyUsersChatStarted(SendMessageRequest request);
