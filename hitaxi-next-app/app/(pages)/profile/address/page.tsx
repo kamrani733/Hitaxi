@@ -7,15 +7,8 @@ import Container from '@/app/components/profile/address/container';
 export default function page() {
   return (
     <>
-      <Navbar
-        title="Address"
-        titleClassName="mt-1"
-        hasChildNode
-        moreOptionEnable
-      />
-
+      <Navbar title="Address" titleClassName="mt-1" hasChildNode moreOptionEnable rootRouter="/profile" />
       <Container />
-
       <CustomBT title="Add New Address" link="/profile/address/new-address" />
     </>
   );
