@@ -33,28 +33,40 @@ namespace HitaxiApi.Services
         public async Task<Vehicle?> EditVehicle(VehicleRequest request, string vehicleId)
         {
             var existingVehicle = await _vehicleRepository.GetByIdAsync(vehicleId);
-            Console.WriteLine(vehicleId);
-
             if (existingVehicle == null)
             {
                 Console.WriteLine("Vehicle is null");
                 return null;
             }
-            // Update the Promo properties
+
+            // Update the UpdatedAt timestamp
             existingVehicle.UpdatedAt = DateTime.UtcNow;
-            if (request.Model != null)
+
+            // Only update the Model if a non-empty value is provided.
+            if (!string.IsNullOrWhiteSpace(request.Model))
+            {
                 existingVehicle.Model = request.Model;
+            }
 
-            if (request.Status != VehicleStatus.Active)
-                existingVehicle.Status = request.Status;
+            // Always update the Status as this is explicitly being sent.
+            existingVehicle.Status = request.Status;
 
-            if (!string.IsNullOrEmpty(request.VehicleType.ToString()))
+            // Update VehicleType only if provided (assuming it's a string or can be checked similarly)
+            if (!string.IsNullOrWhiteSpace(request.VehicleType.ToString()))
+            {
                 existingVehicle.VehicleType = request.VehicleType;
+            }
 
-            if (request.PlateNum != null)
+            // Only update the PlateNum if a non-empty value is provided.
+            if (!string.IsNullOrWhiteSpace(request.PlateNum))
+            {
                 existingVehicle.PlateNum = request.PlateNum;
+            }
 
+            // Mark the vehicle as pending confirmation
             existingVehicle.ConfirmedStatus = ConfirmedStatus.Pending;
+
+            // Save the changes via your repository.
             var updatedVehicle = await _vehicleRepository.UpdateAsync(existingVehicle);
             return updatedVehicle;
         }

@@ -126,7 +126,12 @@ namespace HitaxiApi.Controllers
         {
             var updatedVehicle = await _vehicleService.EditVehicle(request, vehicleId);
             if (updatedVehicle == null)
-                return BadRequest(new { Message = "Failed to Update Vehicle." });
+                return BadRequest(
+                    new
+                    {
+                        Message = "Failed to Update Vehicle. Perhaps the Id is not correct or user has already an Active vehicle.",
+                    }
+                );
 
             var response = VehicleResponse.MapToDto(updatedVehicle);
             return Ok(response);

@@ -38,23 +38,21 @@ namespace HitaxiApi.Controllers
         }
 
         // Get all trips for a user
-        [HttpGet]
-        public async Task<IActionResult> GetUserTrips()
+        [HttpGet("trips/{userId}")]
+        public async Task<IActionResult> GetUserTrips(
+            string userId,
+            int pageNumber = 1,
+            int pageSize = 10
+        )
         {
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
-
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
 
-            // Get all trip responses (including promos) for the user
-            var trips = await _tripService.GetUserTripsAsync(userId);
-            var response = trips.ToList();
-
-            // If no trips are found, return an empty list
+            var trips = await _tripService.GetUserTrips(userId, pageNumber, pageSize);
             if (trips == null || !trips.Any())
                 return Ok(new { Message = "User has not any trip." });
 
-            return Ok(response);
+            return Ok(trips);
         }
 
         [HttpGet("trip-quests")]

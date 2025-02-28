@@ -370,47 +370,61 @@ namespace HitaxiApi.Repositories
             return tripResponse;
         }
 
-        public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(string userId)
+        public async Task<IEnumerable<TripResponse>> GetAllTripsByUserIdAsync(
+            string userId,
+            int pageNumber,
+            int pageSize
+        )
         {
+            // Ensure that the necessary DbSet properties are not null.
             if (
                 _context.Trips == null
                 || _context.TripPromos == null
                 || _context.Promos == null
                 || _context.DriverProfiles == null
                 || _context.Vehicles == null
-                || _context.Users == null // Ensure Users is not null
+                || _context.Users == null
             )
-                throw new InvalidOperationException(
-                    "Trips, TripPromos, Promos, DriverProfiles, Vehicles, or Users set cannot be null."
-                );
+            {
+                throw new InvalidOperationException("Required database sets cannot be null.");
+            }
 
+            // Step 1: Retrieve only the paged Trip IDs.
+            var pagedTripIds = await _context
+                .Trips.Where(t =>
+                    (t.UserId == userId || t.DriverId == userId)
+                    && !t.IsDeleted
+                    && t.Status != TripStatus.NotFoundDriver
+                )
+                .OrderByDescending(t => t.CreatedAt) // Ensure CreatedAt exists and is properly indexed.
+                .Select(t => t.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            if (!pagedTripIds.Any())
+                return Enumerable.Empty<TripResponse>();
+
+            // Step 2: Retrieve detailed data for only the paged trips.
             var tripsWithDetails = await (
                 from trip in _context.Trips
-                where
-                    (trip.UserId == userId || trip.DriverId == userId)
-                    && !trip.IsDeleted
-                    && trip.Status != TripStatus.NotFoundDriver
+                where pagedTripIds.Contains(trip.Id)
                 join tripPromo in _context.TripPromos
                     on trip.Id equals tripPromo.TripId
                     into tripPromoGroup
                 from tripPromo in tripPromoGroup.DefaultIfEmpty()
                 join promo in _context.Promos on tripPromo.PromoId equals promo.Id into promoGroup
                 from promo in promoGroup.DefaultIfEmpty()
-                // Join to get the DriverProfile using the trip's DriverId matching DriverProfile.UserId.
                 join driverProfile in _context.DriverProfiles
                     on trip.DriverId equals driverProfile.UserId
                     into dpGroup
                 from driverProfile in dpGroup.DefaultIfEmpty()
-
-                // Join Vehicles using the DriverProfile's Id.
                 join vehicle in _context.Vehicles
                     on driverProfile.Id equals vehicle.DriverId
                     into vehicleGroup
                 from vehicle in vehicleGroup.DefaultIfEmpty()
-                // Join Users table to fetch the passenger's information
                 join user in _context.Users on trip.UserId equals user.Id into userGroup
                 from user in userGroup.DefaultIfEmpty()
-                // NEW: Join Users table to fetch the driver's information
                 join driverUser in _context.Users
                     on trip.DriverId equals driverUser.Id
                     into driverUserGroup
@@ -424,7 +438,6 @@ namespace HitaxiApi.Repositories
                     UserFirstName = user != null ? user.FirstName : null,
                     UserLastName = user != null ? user.LastName : null,
                     DriverImgProfile = driverUser != null ? driverUser.ProfileImageUrl : null,
-                    // New fields for driver's name
                     DriverFirstName = driverProfile != null ? driverProfile.User.FirstName : null,
                     DriverLastName = driverProfile != null ? driverProfile.User.LastName : null,
                 }
@@ -433,6 +446,7 @@ namespace HitaxiApi.Repositories
             if (!tripsWithDetails.Any())
                 return Enumerable.Empty<TripResponse>();
 
+            // Step 3: Group the results by trip and map to your TripResponse DTO.
             var tripResponses = tripsWithDetails
                 .GroupBy(x => x.trip.Id)
                 .Select(group =>
@@ -448,26 +462,20 @@ namespace HitaxiApi.Repositories
                     var tripResponse = TripResponse.MapToDto(trip);
                     tripResponse.Promos = promoCodes;
                     tripResponse.UserName =
-                        firstRecord.UserFirstName + " " + firstRecord.UserLastName; // Passenger's name
+                        $"{firstRecord.UserFirstName} {firstRecord.UserLastName}";
                     tripResponse.UserProfileImgUrl = firstRecord.UserProfileImgUrl;
-                    tripResponse.DriverName =
-                        firstRecord.DriverFirstName + " " + firstRecord.DriverLastName;
-                    tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
-                    // Map vehicle information if available.
-                    if (firstRecord.Vehicle != null)
-                    {
-                        tripResponse.CarModel = firstRecord.Vehicle.Model;
-                        tripResponse.PlateNumber = firstRecord.Vehicle.PlateNum;
-                    }
-
-                    // NEW: Map driver's name (ensure TripResponse has a property for it).
                     tripResponse.DriverName = string.Join(
                         " ",
                         new[] { firstRecord.DriverFirstName, firstRecord.DriverLastName }.Where(s =>
                             !string.IsNullOrEmpty(s)
                         )
                     );
-
+                    tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
+                    if (firstRecord.Vehicle != null)
+                    {
+                        tripResponse.CarModel = firstRecord.Vehicle.Model;
+                        tripResponse.PlateNumber = firstRecord.Vehicle.PlateNum;
+                    }
                     return tripResponse;
                 })
                 .ToList();
@@ -673,6 +681,11 @@ namespace HitaxiApi.Repositories
             foreach (var item in tripPromosWithDetails)
             {
                 item.Promo.UsageCount += 1; // Increment usage count in-memory.
+                // Deactivate promo if reached max usage
+                if (item.Promo.UsageCount >= item.Promo.MaxUsage)
+                {
+                    item.Promo.Status = PromoStatus.Inactive;
+                }
             }
 
             // Save changes in batch to reduce database hits.

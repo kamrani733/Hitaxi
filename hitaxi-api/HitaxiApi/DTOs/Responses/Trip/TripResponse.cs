@@ -4,6 +4,8 @@ namespace HitaxiApi.DTOs.Responses
 {
     public class TripResponse
     {
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
         public string? PlateNumber { get; set; }
         public string? CarModel { get; set; }
         public string? DriverName { get; set; }
@@ -39,6 +41,7 @@ namespace HitaxiApi.DTOs.Responses
                 TotalCost = trip.TotalCost,
                 Status = trip.Status,
                 Tip = trip.Tip,
+                CreatedAt = trip.CreatedAt,
                 Distance = trip.Distance,
                 StartedAt = trip.StartedAt,
                 FinshedAt = trip.FinshedAt,

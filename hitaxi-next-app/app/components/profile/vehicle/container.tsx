@@ -32,7 +32,13 @@ export default function VehiclePage() {
           <>
             {vehicleData.length > 0 ? (
               vehicleData.map((item) => (
-                <ItemCard key={item?.id || Math.random()} ItemObj={item} isBottom setVehicleData={setVehicleData} />
+                <ItemCard
+                  key={item?.id || Math.random()}
+                  ItemObj={item}
+                  isBottom
+                  setVehicleData={setVehicleData}
+                  vehicleData={[]}
+                />
               ))
             ) : (
               <div className="m-auto mt-10">No Vehicle Found </div>
