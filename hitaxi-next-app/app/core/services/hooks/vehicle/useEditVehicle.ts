@@ -17,7 +17,7 @@ export function useEditVehicle() {
     },
     onError: (error) => {
       console.error('Error updating vehicle:', error);
-      toast.error('Failed to update vehicle');
+      toast.error('Failed to update vehicle. User can only have 1 active vehicle');
     },
   });
   isPending ? toast.loading('Editing Vahicle ...', { id: 'LoadingToastEdit' }) : toast.dismiss('LoadingToastEdit');
