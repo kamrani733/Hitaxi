@@ -14,6 +14,8 @@ const VehicleForm = () => {
   const [plateNum, setPlateNum] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
+  const [vehicleStatus, setVehicleStatus] = useState<number>(2);
+
   const [vehicleId, setVehicleId] = useState('');
   const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
 
@@ -26,6 +28,7 @@ const VehicleForm = () => {
     const modelFromQuery = searchParams.get('model');
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
+    const vehicleStatusFromQuery = searchParams.get('status');
 
     if (plateNumFromQuery) {
       setPlateNum(plateNumFromQuery);
@@ -34,6 +37,7 @@ const VehicleForm = () => {
     if (modelFromQuery) setModel(modelFromQuery);
     if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
     if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
+    if (vehicleStatusFromQuery) setVehicleStatus(Number(vehicleStatusFromQuery));
   }, [searchParams]);
 
   const handleSubmit = () => {
@@ -42,9 +46,10 @@ const VehicleForm = () => {
       return;
     }
 
-    const vehicleData = { plateNum, model, vehicleType };
+    const vehicleData = { plateNum, model, vehicleType, status: vehicleStatus };
 
     if (vehicleId) {
+      vehicleData.status = vehicleStatus;
       editVehicle({ vehicleObj: vehicleData, vehicleId });
     } else {
       createVehicle(vehicleData);

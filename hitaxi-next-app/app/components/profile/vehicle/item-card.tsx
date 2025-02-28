@@ -63,7 +63,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
 
   const handleEdit = () => {
     router.push(
-      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
+      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&status=${ItemObj.status}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
     );
   };
 
