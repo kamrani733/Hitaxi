@@ -15,6 +15,7 @@ type Props = {
   callEnable?: boolean;
   titleClassName?: string;
   rootRouter?: string;
+  optionalFuctionality?: () => void; // use this option in Client Side Components
 };
 
 export default function Navbar({
@@ -25,10 +26,13 @@ export default function Navbar({
   callEnable,
   titleClassName,
   rootRouter,
+  optionalFuctionality,
 }: Props): JSX.Element {
   const router = useRouter();
 
   const backHandler = () => {
+    optionalFuctionality && optionalFuctionality();
+
     if (rootRouter) {
       router.push(rootRouter);
     } else {
