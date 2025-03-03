@@ -4,8 +4,11 @@ import ActiveContainer from './active/active-container';
 import { Tab, Tabs } from '@nextui-org/tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import ItemContainer from './item-container';
+import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
+import toast from 'react-hot-toast';
+import { INTERVALS } from '@/app/config/config';
 
 export default function Container() {
   const queryClient = useQueryClient();
@@ -20,6 +23,57 @@ export default function Container() {
   useEffect(() => {
     prefetchHistory();
   }, [prefetchHistory]);
+
+  //
+  // search quest ==>
+  //
+  const [lat, setLat] = useState<number | undefined>();
+  const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
+  const [lng, setLng] = useState<number | undefined>();
+  const [loading, setLoading] = useState(false);
+  const { mutate: SendLocation } = useSendLocation();
+
+  const handleSearchQuest = () => {
+    setLoading(true);
+
+    navigator.geolocation.getCurrentPosition((position) => {
+      setLat(position.coords.latitude);
+      setLng(position.coords.longitude);
+    });
+
+    // timeout :
+    setTimeout(() => {
+      setLoading(false);
+    }, 10000);
+  };
+
+  const handleCancelSearch = () => {
+    setLat(undefined);
+    setLng(undefined);
+    setIsRefetchEnabled(false);
+    toast("Now you're Offline", { duration: 1500 });
+  };
+
+  useEffect(() => {
+    if (lat) {
+      toast.success("Now you're Online", { duration: 1500 });
+      setLoading(false);
+      setIsRefetchEnabled(true);
+    }
+  }, [lat, setIsRefetchEnabled]);
+
+  useEffect(() => {
+    let intervalId: number | undefined;
+
+    if (isRefetchEnabled) {
+      intervalId = window.setInterval(async () => {
+        SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
+        queryClient.invalidateQueries({ queryKey: ['Quests'] });
+      }, INTERVALS.QUEST_UPDATE_DRIVER_LOCATION);
+    }
+
+    return () => clearInterval(intervalId);
+  }, [isRefetchEnabled, lat, lng, SendLocation, queryClient]);
 
   return (
     <Tabs
@@ -42,7 +96,13 @@ export default function Container() {
           </div>
         }
       >
-        <ActiveContainer />
+        <ActiveContainer
+          handleCancelSearch={handleCancelSearch}
+          handleSearchQuest={handleSearchQuest}
+          lat={lat}
+          loading={loading}
+          isRefetchEnabled={isRefetchEnabled}
+        />
       </Tab>
       <Tab
         key="Completed"

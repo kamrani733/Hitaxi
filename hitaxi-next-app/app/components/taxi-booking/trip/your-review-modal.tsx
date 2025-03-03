@@ -9,10 +9,10 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useRouter } from 'next/navigation';
 import { StarIcon } from '../../svgs';
-import { Driver } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 
 type MoodModalProp = {
-  Driver: Driver;
+  Driver: DriverProfile;
   onSubmit: (mood: number) => void; // Pass the selected mood to the parent
   openModal: boolean;
   setOpenModal: (isOpen: boolean) => void;

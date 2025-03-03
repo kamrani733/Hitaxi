@@ -16,8 +16,11 @@ namespace HitaxiApi.Services
         public async Task<TripResponse?> GetTripByIdAsync(string tripId) =>
             await _tripRepository.GetFullTripByIdAsync(tripId);
 
-        public async Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId) =>
-            await _tripRepository.GetAllTripsByUserIdAsync(userId);
+        public async Task<IEnumerable<TripResponse>> GetUserTrips(
+            string userId,
+            int pageNumber,
+            int pageSize
+        ) => await _tripRepository.GetAllTripsByUserIdAsync(userId, pageNumber, pageSize);
 
         public async Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId) =>
             await _tripRepository.GetDriverTripQuestsAsync(userId);

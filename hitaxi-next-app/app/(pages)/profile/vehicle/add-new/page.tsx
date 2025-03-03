@@ -12,7 +12,7 @@ export default function AddNewVehiclePage() {
 
   return (
     <div>
-      <Navbar title={model ? 'Edit Vehicle' : 'Add Vehicle'} hasChildNode />
+      <Navbar title={model ? 'Edit Vehicle' : 'Add Vehicle'} hasChildNode rootRouter="/profile/vehicle" />
       <Container />
     </div>
   );

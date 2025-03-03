@@ -11,11 +11,18 @@ import { useRouter } from 'next/navigation';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { useDispatch } from 'react-redux';
-import { DeletePromo, SetAllInformations, SetCarType, SetTripCost } from '@/app/lib/features/TripSlice';
+import {
+  DeletePromo,
+  ResetTripStates,
+  SetAllInformations,
+  SetCarType,
+  SetTripCost,
+} from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useGetTripPrices } from '@/app/core/services/hooks/trip/useGetTripPrices';
-import { getItemGeneric, setItem } from '@/app/core/utils/storage.service';
+import { getItemGeneric, removeItem, setItem } from '@/app/core/utils/storage.service';
+import Navbar from '../../layout/navbar';
 
 export default function SelectCarCards() {
   const router = useRouter();
@@ -68,52 +75,65 @@ export default function SelectCarCards() {
   }, [PricesData]);
 
   return (
-    <div className="flex flex-col gap-5">
+    <>
+      <Navbar
+        title="Select Car"
+        titleClassName="mt-1"
+        hasChildNode
+        optionalFuctionality={() => {
+          removeItem('TaxiBookingStep');
+          dispatch(ResetTripStates());
+        }}
+        rootRouter="/home"
+      />
+      <p>Select the vehicle category you want to ride.</p>
       <div className="flex flex-col gap-5">
-        {SelectCarOptions.map((car, index) => (
-          <SelectCarCard
-            key={index}
-            id={index}
-            set={setselectedCarType}
-            selectedCarType={selectedCarType}
-            setSelectedCost={setSelectedCost}
-            prices={PricesData}
-            {...car}
-            title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
-          />
-        ))}
-      </div>
-
-      <hr className="my-2" />
-      <p>Promo Code</p>
-      <div className="flex justify-between items-start">
-        <div className="flex flex-wrap gap-2">
-          {SavedPromos.map((promo, index) => (
-            <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
-              <h3 className="text-dark4">Discount {promo.offPercentage}% Off</h3>
-              <button
-                className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
-                onClick={() => {
-                  handleDeletePromo(promo.id, promo.offPercentage);
-                }}
-              >
-                X
-              </button>
-            </div>
+        <div className="flex flex-col gap-5">
+          {SelectCarOptions.map((car, index) => (
+            <SelectCarCard
+              key={index}
+              id={index}
+              set={setselectedCarType}
+              selectedCarType={selectedCarType}
+              setSelectedCost={setSelectedCost}
+              prices={PricesData}
+              {...car}
+              title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
+            />
           ))}
         </div>
 
-        <button
-          onClick={() => {
-            router.push('add-promo');
-          }}
-          aria-label="Add promo"
-        >
-          <AddIcon className="mr-2" />
-        </button>
-      </div>
+        <hr className="my-2" />
+        <p>Promo Code</p>
+        <div className="flex justify-between items-start">
+          <div className="flex flex-wrap gap-2">
+            {SavedPromos.map((promo, index) => (
+              <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
+                <h3 className="text-dark4">Discount {promo.offPercentage}% Off</h3>
+                <button
+                  className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
+                  onClick={() => {
+                    handleDeletePromo(promo.id, promo.offPercentage);
+                  }}
+                >
+                  X
+                </button>
+              </div>
+            ))}
+          </div>
 
-      <CustomBT title="Continue" onclick={handleContinue} />
-    </div>
+          <button
+            onClick={() => {
+              router.push('add-promo');
+            }}
+            aria-label="Add promo"
+          >
+            <AddIcon className="mr-2" />
+          </button>
+        </div>
+
+        <CustomBT title="Continue" onclick={handleContinue} />
+      </div>
+    </>
   );
 }

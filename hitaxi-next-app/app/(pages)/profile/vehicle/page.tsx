@@ -3,9 +3,9 @@ import Container from '@/app/components/profile/vehicle/container';
 
 export default function page() {
   return (
-    <div>
-      <Navbar title="Vehicles" hasChildNode />
+    <>
+      <Navbar title="Vehicles" hasChildNode rootRouter="/profile" />
       <Container />
-    </div>
+    </>
   );
 }

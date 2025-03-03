@@ -1,5 +1,4 @@
 'use client';
-import Navbar from '@/app/components/layout/navbar';
 import NewAddressModal from '@/app/components/modals/new-address-modal';
 import { useEffect, useState } from 'react';
 import { useMap } from '@/app/components/providers/MapProvider.client';
@@ -22,7 +21,6 @@ export default function Container() {
 
   return (
     <>
-      <Navbar title="Add New Address" titleClassName="mt-1" hasChildNode moreOptionEnable />
       {selectedLocation && <CustomLocation address={selectedLocation} onComplete={handleAddAddressComplete} />}
       <NewAddressModal
         AddressObj={AddressObj}

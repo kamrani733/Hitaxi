@@ -1,309 +1,125 @@
 'use client';
-
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
-import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+import { useState, useEffect, useRef, useCallback, useMemo, act } from 'react';
+import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
+import { useQueryClient } from '@tanstack/react-query';
+import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
 import Navbar from '@/app/components/layout/navbar';
-import TopStatusBar from '@/app/components/layout/top-status-bar';
-import useGetAllConversations from '@/app/core/services/hooks/coversation/useGetAllTheConversations';
-import { Message } from 'postcss';
 import ChatInput from './chat-input';
 import ChatMessages from './chat-messages';
+import useGetActiveTripConversations from '@/app/core/services/hooks/coversation/useGetActiveTripConversations';
+import { messageToShow, tripMessage } from '@/app/core/types/message.type';
+import useStartTripConversation from '@/app/core/services/hooks/coversation/useStartTripConversation';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
-import toast from 'react-hot-toast';
-import useStartConversation from '@/app/core/services/hooks/coversation/useStartConversation';
-import { useQueryClient } from '@tanstack/react-query';
+import { ConnectionStatus, Conversation } from '@/app/core/types/conversation.type';
+import { ConnectionStatusBanner } from './connection-status-banner';
+import Container from './chat-header';
 
-export default function UserChat() {
-  // --- UI State ---
-  const [messages, setMessages] = useState<any[]>([]);
-  const [newMessage, setNewMessage] = useState('');
-  const debouncedMessage = useDebounce(newMessage, 300);
-  const [isSending, setIsSending] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+interface UserChatProps {
+  userId: string;
+  receiverId: string;
+  onClose: () => void;
+}
+
+const createMessage = (
+  messageContent: string,
+  type: tripMessage['type'],
+  status: tripMessage['status'] = 'sent',
+  id?: string,
+  sentAt?: string,
+  senderId?: string
+): messageToShow => {
+  const timestamp = sentAt ? new Date(sentAt) : new Date();
+  return {
+    id: id || crypto.randomUUID(),
+    type,
+    messageContent,
+    time: timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    rawTime: timestamp.getTime(), // For proper sorting
+    status,
+    senderId: senderId || '',
+    isRead: false,
+    sentAt: sentAt || timestamp.toISOString(),
+  };
+};
+
+export default function UserChat({ userId, receiverId, onClose }: UserChatProps) {
+  const [inputMessage, setInputMessage] = useState('');
+  const [isConnected, setIsConnected] = useState(false);
+
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const connectionRef = useRef<HubConnection | null>(null);
   const queryClient = useQueryClient();
 
-  // --- Conversation State ---
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [conversationStatus, setConversationStatus] = useState<number | null>(null);
-  const [isConversationLoading, setIsConversationLoading] = useState(false);
-  const CUSTOMER_SERVICE_ID = process.env.NEXT_PUBLIC_CUSTOMER_SERIVE_ID || 'c3927749-1e41-4bcf-adba-6259f34d9286';
+  const conversationPollInterval = useRef<NodeJS.Timeout | null>(null);
+  // conversationStatus: 0 = open, 2 = pending, 1 = closed/other
+  const [messages, setMessages] = useState<any[]>([]);
+  const debouncedMessage = useDebounce(inputMessage, 300);
+  const [isSending, setIsSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { mutate: GetConversation } = useGetConversation();
+  const { mutateAsync: startConversation } = useStartTripConversation();
+  const { tripConversations } = useGetActiveTripConversations(userId);
+  const [currentConversation, setCurrentConversation] = useState<any>(null);
+  const [lastMessageId, setLastMessageId] = useState<string | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('searching');
+  const [isSearching, setIsSearching] = useState(true);
 
-  // --- User and Receiver IDs ---
-  const [userId, setUserId] = useState<string | null>(null);
-  const [receiverId, setReceiverId] = useState<string | null>(null);
-  const [isToastShown, setIsToastShown] = useState<boolean>(false);
-
-  // --- API Hooks ---
-  const { User, isLoading: isUserLoading } = useGetUser();
-  const { mutate: startConversation } = useStartConversation();
-  const { mutate: getConversation } = useGetConversation();
-  const { conversations, invalidateConversations } = useGetAllConversations();
-
-  // --- SignalR Connection State ---
-  const [isConnected, setIsConnected] = useState(false);
-  const connectionRef = useRef<HubConnection | null>(null);
-
-  // --- Ref to avoid reloading messages repeatedly ---
-  const messagesLoadedRef = useRef(false);
-
-  // --- SignalR: Handle Incoming Messages ---
-  const handleReceivedMessage = useCallback(
-    (senderId: string, text: string) => {
-      if (senderId === User?.id) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          type: 'incoming',
-          content: text,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        },
-      ]);
-    },
-    [User]
-  );
+  // --- Handle Incoming Messages ---
+  const handleReceivedMessage = (senderId: string, text: string) => {
+    if (!senderId) return;
+    setMessages((prev) => {
+      const lastMessage = prev[prev.length - 1];
+      // Only add the new message if it's not a duplicate of the last one.
+      if (lastMessage && lastMessage.senderId === senderId && lastMessage.messageContent === text) {
+        return prev;
+      }
+      const newMsg = createMessage(text, 'incoming', 'sent', undefined, new Date().toISOString(), senderId);
+      return [...prev, newMsg];
+    });
+  };
 
   // --- Use SignalR for Outgoing Messaging ---
   const { sendMessage } = useSignalR({
     connectionRef,
-    userId: User?.id!,
+    userId: userId,
     receiverId: receiverId!,
     conversationId: conversationId!,
     onMessageReceived: handleReceivedMessage,
     setIsConnected,
   });
 
-  // --- Initialize User and Receiver IDs ---
-  useEffect(() => {
-    if (!isUserLoading && User) {
-      setUserId(User.id);
-      if (CUSTOMER_SERVICE_ID !== User.id) {
-        setReceiverId(CUSTOMER_SERVICE_ID);
-      }
-    }
-  }, [CUSTOMER_SERVICE_ID, User, isUserLoading]);
-
-  // --- Function to Reset Connection and Conversation State ---
-  const handleConnectionClose = useCallback(() => {
-    setIsConnected(false);
-    if (connectionRef.current) {
-      connectionRef.current.off('ReceiveMessage');
-      connectionRef.current = null;
-    }
-
-    // Reset all chat-related state
-    setMessages([]);
-    setConversationId(null);
-    setConversationStatus(null);
-    messagesLoadedRef.current = false;
-    // Refetch all conversations after closing
-    invalidateConversations();
-    console.log('WebSocket connection closed and state reset');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // --- Set Active or Pending Conversation Based on the Conversations List ---
-  useEffect(() => {
-    if (conversations?.data && conversations.data.length > 0) {
-      const activeConv = conversations.data.find((conv: any) => conv.status === 0);
-      const pendingConv = conversations.data.find((conv: any) => conv.status === 2);
-
-      if (activeConv) {
-        setConversationId(activeConv.id);
-        setConversationStatus(activeConv.status);
-      } else if (pendingConv) {
-        setConversationId(pendingConv.id);
-        setConversationStatus(pendingConv.status);
-      } else {
-        setConversationId(null);
-        setConversationStatus(null);
-      }
-    }
-  }, [conversations, connectionRef.current?.state]);
-
-  // Pull Conversation each 5sec to check status
-  // Poll Conversation for Status Updates and Load Messages Once
-  useEffect(() => {
-    if (conversationId) {
-      const pollConversation = () => {
-        getConversation(conversationId, {
-          onSuccess: (response) => {
-            const status = response.data?.status;
-
-            if (status === 1 && conversationStatus !== 1) {
-              // Conversation closed
-              if (!isToastShown) {
-                if (conversationStatus === 2 && conversationId) {
-                  toast.error('Customer service is not available. Please try again later.');
-                } else {
-                  toast.error('Conversation closed. Please start a new conversation.');
-                }
-                setIsToastShown(true); // Prevent multiple toasts
-              }
-              setConversationStatus(1); // Immediately set status to closed
-              return;
-            }
-
-            if (status === 0 && conversationStatus !== 0) {
-              // Customer service joined
-              if (!isToastShown) {
-                toast.success('Customer service has joined the conversation!');
-                setIsToastShown(true); // Prevent multiple toasts
-                setConversationStatus(0); // Immediately set status to active
-              }
-            }
-
-            if (!messagesLoadedRef.current && response.data?.messages) {
-              const formattedMessages = response.data.messages.map((msg: Message) => ({
-                type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
-                content: msg.messageContent,
-                time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              }));
-              setMessages(formattedMessages);
-              messagesLoadedRef.current = true;
-            }
-          },
-          onError: (error: any) => {
-            console.error('Error polling conversation:', error);
-          },
-        });
+  // --- Send Outgoing Message ---
+  const sendMessageToReceiver = async () => {
+    // No conversation ID found, starting new conversation...
+    if (connectionStatus !== 'connected' && !conversationId) {
+      console.log('No conversation ID found, starting new conversation...');
+      const pendingConversation = {
+        senderId: userId,
+        receiverId,
+        text: debouncedMessage,
       };
 
-      pollConversation();
-      const intervalId = setInterval(pollConversation, 5000);
-      return () => clearInterval(intervalId);
+      // Start the conversation and await its response.
+      const response = await startConversation(pendingConversation);
+      const newConversationId = response.data.conversationId;
+      await initializeConnection(newConversationId);
+      setConversationId(newConversationId);
     }
-  }, [conversationId, getConversation, User, conversationStatus, isToastShown]);
-
-  // --- Establish WebSocket Connection When Conversation Is Active ---
-  useEffect(() => {
-    if (!isUserLoading && User && conversationId && (conversationStatus === 0 || conversationStatus === 1)) {
-      if (!connectionRef.current) {
-        const hubConnection = new HubConnectionBuilder()
-          .withUrl(process.env.NEXT_PUBLIC_HUB_URL || 'https://localhost:7217/api/chatHub', {
-            accessTokenFactory: () => localStorage.getItem('token') || '',
-          })
-          .withAutomaticReconnect([0, 2000, 10000, 30000])
-          .build();
-
-        hubConnection.on('ReceiveMessage', (senderId, text) => {
-          if (senderId !== userId) {
-            handleReceivedMessage(senderId, text);
-          }
-        });
-
-        hubConnection.onclose((error) => {
-          console.error('Connection closed:', error);
-          setIsConnected(false);
-          handleConnectionClose();
-        });
-
-        const startConnection = async () => {
-          try {
-            await hubConnection.start();
-            console.log('WebSocket connection established');
-            await hubConnection.invoke('JoinConversation', conversationId);
-            setIsConnected(true);
-          } catch (error) {
-            console.error('Failed to establish connection:', error);
-          }
-        };
-
-        startConnection();
-        connectionRef.current = hubConnection;
-      }
-    }
-
-    return () => {
-      if (connectionRef.current) {
-        connectionRef.current.off('ReceiveMessage');
-        connectionRef.current = null;
-        handleConnectionClose();
-      }
-    };
-  }, [conversationStatus, handleReceivedMessage, User, isUserLoading, conversationId, userId, handleConnectionClose]);
-
-  // --- Start a New Conversation with the Initial Message ---
-  const startNewConversationWithMessage = (initialMessage: string) => {
-    if (!User) return;
-
-    setIsConversationLoading(true);
-    setConversationStatus(2); // Immediately set status to pending
-
-    startConversation(
-      {
-        senderId: User.id,
-        receiverId: CUSTOMER_SERVICE_ID,
-        text: initialMessage,
-      },
-      {
-        onSuccess: (data: any) => {
-          const newConvId = data?.conversationId;
-          if (newConvId) {
-            setConversationId(newConvId);
-            setMessages([
-              {
-                type: 'outgoing',
-                content: initialMessage,
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              },
-            ]);
-            setNewMessage('');
-            messagesLoadedRef.current = true;
-          }
-          setIsConversationLoading(false);
-          invalidateConversations();
-        },
-        onError: (error: any) => {
-          console.error('Failed to start conversation:', error);
-          setIsConversationLoading(false);
-        },
-      }
-    );
-  };
-
-  // --- Send a Message via SignalR or Start a Conversation If Necessary ---
-  const sendMessageToReceiver = async () => {
     if (!debouncedMessage.trim() || isSending || !userId) return;
-    if (isConversationLoading) return;
-    if (!conversationId && conversationStatus !== 0) {
-      if (conversationStatus === 2) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            type: 'outgoing',
-            content: debouncedMessage,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          },
-        ]);
-        setNewMessage('');
-        return;
-      } else {
-        startNewConversationWithMessage(debouncedMessage);
-      }
-      return;
-    }
-    if (!isConnected) {
-      console.error('Not connected to the chat server.');
-      return;
-    }
     setIsSending(true);
+
     try {
-      if (connectionRef.current?.state !== 'Connected') {
-        console.error('SignalR connection is not established.');
-        return;
-      }
       await sendMessage(userId, receiverId!, debouncedMessage);
+
       setMessages((prev) => [
         ...prev,
         {
           type: 'outgoing',
-          content: debouncedMessage,
+          messageContent: debouncedMessage,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
-      setNewMessage('');
+      setInputMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
     } finally {
@@ -311,42 +127,242 @@ export default function UserChat() {
     }
   };
 
-  // --- Auto-Scroll Chat View When Messages Update ---
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // -- Poll the conversation for new messages (only update if new messages are available) --
+  const startConversationPolling = useCallback(
+    async (convId: string) => {
+      const poll = async () => {
+        try {
+          await GetConversation(convId, {
+            onSuccess: (data) => {
+              const conversationData = data.data;
+              setCurrentConversation(conversationData);
+              if (!conversationData.messages || conversationData.messages.length === 0) return;
+              const newMessages = conversationData.messages;
+              const lastServerMessageId = newMessages[newMessages.length - 1].id;
+              if (lastMessageId !== lastServerMessageId && messages.length >= 1) {
+                setMessages((prev) => {
+                  const existingIds = new Set(prev.map((m) => m.id));
+                  const filteredNew = newMessages.filter((msg: any) => !existingIds.has(msg.id));
+                  return [
+                    ...prev,
+                    ...filteredNew.map((msg: any) =>
+                      createMessage(
+                        msg.messageContent,
+                        msg.senderId === userId ? 'outgoing' : 'incoming',
+                        'sent',
+                        msg.id,
+                        msg.sentAt,
+                        msg.senderId
+                      )
+                    ),
+                  ].sort((a, b) => new Date(a.sentAt).getTime() - new Date(b.sentAt).getTime());
+                });
+                setLastMessageId(lastServerMessageId);
+              }
+            },
+            onError: (error) => {
+              console.error('Poll error:', error);
+            },
+          });
+        } catch (error) {
+          console.error('Poll error:', error);
+        }
+      };
+
+      await poll();
+      conversationPollInterval.current = setInterval(poll, 5000);
+    },
+    /* eslint-disable react-hooks/exhaustive-deps */
+    [GetConversation, lastMessageId, userId]
+  );
+
+  // Stop conversation polling
+  const stopConversationPolling = useCallback(() => {
+    if (conversationPollInterval.current) {
+      clearInterval(conversationPollInterval.current);
+      conversationPollInterval.current = null;
+    }
+  }, []);
+
+  // Initialize SignalR connection
+  const initializeConnection = useCallback(
+    async (convId: string) => {
+      // If we already have a connected hub, return early.
+      if (connectionRef.current && connectionRef.current.state === HubConnectionState.Connected) {
+        return;
+      }
+      setConnectionStatus('connecting');
+
+      const hubConnection = new HubConnectionBuilder()
+        .withUrl(process.env.NEXT_PUBLIC_HUB_URL || 'https://localhost:7217/api/chatHub')
+        .withAutomaticReconnect([0, 2000, 10000, 30000])
+        .build();
+
+      // Set up event listeners.
+      hubConnection.on('ReceiveMessage', (senderId, text) => {
+        if (senderId !== userId) {
+          handleReceivedMessage(senderId, text);
+        }
+      });
+
+      hubConnection.onclose((error) => {
+        console.error('Connection closed:', error);
+        setIsConnected(false);
+      });
+
+      try {
+        await hubConnection.start();
+        console.log('WebSocket connection established');
+        // Use the convId passed into the function.
+        await hubConnection.invoke('JoinConversation', convId);
+        setConnectionStatus('connected');
+        setIsConnected(true);
+        connectionRef.current = hubConnection;
+      } catch (error) {
+        setConnectionStatus('error');
+        console.error('Failed to establish connection:', error);
+      }
+    },
+    [userId]
+  );
+
+  // Manage conversation lifecycle (start/stop polling based on conversationId)
+  useEffect(() => {
+    if (conversationId) {
+      startConversationPolling(conversationId);
+      queryClient.cancelQueries({ queryKey: ['TripConversations'] });
+    } else {
+      stopConversationPolling();
+    }
+    return () => stopConversationPolling();
+  }, [conversationId, startConversationPolling, stopConversationPolling, queryClient]);
+
+  // Function to close only the SignalR hub connection (without clearing conversation state)
+  const closeHubConnection = useCallback(() => {
+    if (connectionRef.current) {
+      connectionRef.current.off('ReceiveMessage');
+      connectionRef.current.stop().catch((err) => console.error('Error stopping connection:', err));
+      connectionRef.current = null;
+      setIsConnected(false);
+      console.log('SignalR hub connection closed');
+    }
+  }, []);
+
+  // Updated modal close handler: close the hub, then call onClose (conversation state remains intact)
+  const handleCloseModal = useCallback(() => {
+    closeHubConnection();
+    onClose();
+  }, [closeHubConnection, onClose]);
+
+  // Map over server messages, create a raw timestamp for sorting, and then format the time.
+  useEffect(() => {
+    if (!currentConversation) return;
+
+    if (!currentConversation.messages || currentConversation.messages.length === 0) {
+      console.warn('No messages received, retrying...');
+      GetConversation(conversationId!);
+      return;
+    }
+
+    const serverMessages = currentConversation.messages
+      .map((msg: any) => {
+        // Assume msg.sentAt is a string or number.
+        // If it's already a number, use it; otherwise, parse it.
+        const rawTime = typeof msg.sentAt === 'number' ? msg.sentAt : new Date(msg.sentAt).getTime();
+        return createMessage(
+          msg.messageContent,
+          msg.senderId === userId ? 'outgoing' : 'incoming',
+          'sent',
+          msg.id,
+          rawTime,
+          msg.senderId
+        );
+      })
+      // Sort by rawTime in ascending order (older messages first)
+      .sort((a: any, b: any) => a.rawTime - b.rawTime);
+
+    // Update messages only if the server has more messages than currently loaded.
+    // Only update if the new server message count is greater than the currently loaded ones.
+    setMessages((prev) => {
+      if (prev.length < serverMessages.length) {
+        return serverMessages;
+      }
+      return prev;
+    });
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [currentConversation, userId, conversationId]);
+
+  // Handle active conversation: if an active conversation is found, update the conversationId
+  const handleActiveConversation = async (activeConv: Conversation) => {
+    // Only update if conversationId changes
+    if (activeConv.id !== conversationId && activeConv) {
+      console.log('Active conversation found:', activeConv);
+      setConversationId(activeConv.id);
+      // Initialize connection before loading messages
+      await initializeConnection(activeConv.id);
+      // Force update of conversation data
+      queryClient.invalidateQueries({ queryKey: ['TripConversations'] });
+    }
   };
 
+  // Active trip polling: if no conversationId, poll every 5 sec until an active conversation is found.
   useEffect(() => {
-    scrollToBottom();
+    let intervalId: NodeJS.Timeout;
+    let mounted = true;
+    const pollActiveConversations = async () => {
+      try {
+        // Force fresh data fetch
+        queryClient.invalidateQueries({ queryKey: ['TripConversations'] });
+        const activeConv = tripConversations?.data.find((conv: Conversation) => conv.status === 0);
+
+        if (activeConv && mounted) {
+          setIsSearching(false);
+          await handleActiveConversation(activeConv);
+          clearInterval(intervalId);
+        }
+      } catch (error) {
+        console.error('Polling error:', error);
+      }
+    };
+
+    if (!conversationId) {
+      setConnectionStatus('searching');
+      setIsSearching(true);
+      pollActiveConversations(); // Initial check
+      intervalId = setInterval(pollActiveConversations, 5000);
+    }
+
+    return () => {
+      mounted = false;
+      clearInterval(intervalId);
+    };
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [conversationId, queryClient, userId, tripConversations]); // Include tripConversations here
+
+  // Auto-scroll the chat view when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // --- Render the UI ---
   return (
-    <>
-      <Navbar
-        title="Customer Service"
-        hasChildNode={true}
-        searchEnable={false}
-        moreOptionEnable={true}
-        callEnable={true}
-      />
+    <div className="flex z-[100] max-w-screen-sm w-full fixed bg-dark1 flex-col h-screen">
+      <Container onClose={handleCloseModal} />
+      <ConnectionStatusBanner connectionStatus={connectionStatus} />
+      {/* Ensure the messages container is scrollable and doesn't push the input off-screen */}
       <div className="flex flex-col h-screen">
-        <div className="flex w-auto justify-center">
-          <TopStatusBar status="Today" />
+        <div className="flex-1 overflow-hidden">
+          <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         </div>
-        {conversationStatus == 2 && (
-          <div className="bg-yellow-100 text-yellow-800 p-2 text-center">
-            Waiting for customer service to join the conversation. Please wait...
-          </div>
-        )}
-        <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         <ChatInput
-          newMessage={newMessage}
-          setNewMessage={setNewMessage}
+          newMessage={inputMessage}
+          setNewMessage={setInputMessage}
           sendMessage={sendMessageToReceiver}
           handleImageUpload={() => {}}
           isSending={isSending}
+          status={connectionStatus}
         />
       </div>
-    </>
+    </div>
   );
 }

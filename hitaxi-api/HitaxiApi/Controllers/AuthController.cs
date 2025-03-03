@@ -60,7 +60,7 @@ namespace HitaxiApi.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 RememberMe = model.RememberMe,
-                JoinedAt = DateTime.Now,
+                JoinedAt = DateTime.UtcNow,
             };
             var result = await _userManager.CreateAsync(user, model.Password);
 
@@ -419,7 +419,7 @@ namespace HitaxiApi.Controllers
                     LastName = request.LastName,
                     UserName = request.UserName,
                     ProfileImageUrl = request.PhotoUrl,
-
+                    JoinedAt = DateTime.UtcNow,
                     // Should be handled later, wrong email address to avoid invalid email error
                     Email = $"{request.UserName}@example.com",
                 };
@@ -521,6 +521,7 @@ namespace HitaxiApi.Controllers
                         UserName = payload.Email,
                         ProfileImageUrl = payload.Picture,
                         GoogleId = payload.Subject,
+                        JoinedAt = DateTime.UtcNow,
                     };
 
                     var createResult = await _userManager.CreateAsync(user);

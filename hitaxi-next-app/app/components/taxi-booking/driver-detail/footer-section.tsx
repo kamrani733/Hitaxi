@@ -1,6 +1,7 @@
 import React from 'react';
 import MessageIcon from '@/public/svg/driver-detail/message.svg';
 import CallIcon from '@/public/svg/driver-detail/call.svg';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 
 export default function FooterSection() {
   return (

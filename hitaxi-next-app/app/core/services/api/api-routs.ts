@@ -3,6 +3,7 @@ export const ApiRoutes = {
   refreshToken: '/auth/refresh-token',
   register: '/auth/register',
   getUser: '/auth/user',
+  getDriver: '/user/driver',
   editProfile: '/user/edit-profile',
   resetPassword: '/user/reset-password',
   requestResetPassword: '/user/request-password-reset',
