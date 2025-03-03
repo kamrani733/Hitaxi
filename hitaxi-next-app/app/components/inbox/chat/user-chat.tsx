@@ -13,6 +13,7 @@ import useGetConversations from '@/app/core/services/hooks/notification/useGetAl
 import { Message } from '@/app/core/types/message.type';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import { INTERVALS } from '@/app/config/config';
 
 export default function UserChat() {
   // --- UI State ---
@@ -170,7 +171,7 @@ export default function UserChat() {
       };
 
       pollConversation();
-      const intervalId = setInterval(pollConversation, 5000);
+      const intervalId = setInterval(pollConversation, INTERVALS.POLL_PENDING);
       return () => clearInterval(intervalId);
     }
   }, [conversationId, getConversation, User, conversationStatus, isToastShown]);

@@ -16,6 +16,7 @@ import useGetConversations from '@/app/core/services/hooks/notification/useGetAl
 import { Conversation } from '@/app/core/types/conversation.type';
 import { Message } from 'postcss';
 import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
+import { INTERVALS } from '@/app/config/config';
 
 export default function CustomerServiceChat() {
   // --- Active Conversation & Chat State ---
@@ -111,7 +112,7 @@ export default function CustomerServiceChat() {
       };
 
       pollPending();
-      const intervalId = setInterval(pollPending, 5000);
+      const intervalId = setInterval(pollPending, INTERVALS.POLL_PENDING);
       return () => clearInterval(intervalId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

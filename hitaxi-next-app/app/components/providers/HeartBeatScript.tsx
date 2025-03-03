@@ -4,6 +4,7 @@ import { getItem } from '@/app/core/utils/storage.service';
 import { useHeartBeats } from '@/app/core/services/hooks/profile/useHeartBeats';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { INTERVALS } from '@/app/config/config';
 
 export default function HeartBeatScript() {
   const { mutate: postBeat } = useHeartBeats();
@@ -34,7 +35,7 @@ export default function HeartBeatScript() {
         if (isMounted) {
           HeartBeat();
         }
-      }, 45000);
+      }, INTERVALS.HEART_BEAT);
 
       return () => clearInterval(intervalId);
     }
