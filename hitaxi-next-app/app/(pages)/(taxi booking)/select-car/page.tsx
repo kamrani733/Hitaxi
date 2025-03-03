@@ -4,8 +4,6 @@ import Container from '@/app/components/taxi-booking/select-car/select-car-cards
 export default function Page() {
   return (
     <div className="flex flex-col gap-[24px] px-5 mb-5">
-      <Navbar title="Select Car" titleClassName="mt-1" hasChildNode />
-      <p>Select the vehicle category you want to ride.</p>
       <Container />
     </div>
   );

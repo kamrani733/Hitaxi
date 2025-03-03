@@ -64,6 +64,21 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     }
   }, [isSuccess, data, router, dispatch]);
 
+  const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
+    return (
+      <p
+        className="dark:text-gray-300 text-gray-800 font-medium text-[14px] w-full max-w-[150px] overflow-hidden text-ellipsis break-words"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+        }}
+      >
+        {children}
+      </p>
+    );
+  };
+
   return (
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
@@ -124,9 +139,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                  <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
@@ -140,9 +155,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
-                    {toAddress ? toAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'} </AddressDetailParagraph>
                 </>
               )}
             </div>
