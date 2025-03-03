@@ -1,17 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CallIcon, CancelIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
+import { CallIcon, CancelIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-import Link from 'next/link';
-import { Driver } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../inbox/chat/user-chat-trip';
 type DriverIsArrivingModalProp = {
   remainingTime: number;
-  Driver: Driver;
+  Driver: DriverProfile;
   userId: string;
-}
-
+};
 
 export default function DriverIsArrivingModal({ userId, remainingTime, Driver }: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -55,13 +53,13 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
                     width={40}
                   />
                 ) : (
-                  <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center"></div>
+                  <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
+                    <span className="text-sm text-gray-600">No Image</span>
+                  </div>
                 )}
                 <div className="flex flex-col justify-start">
-                  <Link href={`/driver-detail?id=${Driver.id}`}>
-                    <p className="font-bold">{Driver.userName}</p>
-                    <p className="text-sm text-dark7">{Driver.carModel}</p>
-                  </Link>
+                  <p className="font-bold">{Driver.userName}</p>
+                  <p className="text-sm text-dark7">{Driver.carModel}</p>
                 </div>
               </div>
               <div className="flex flex-col items-end font-light text-sm gap-2">
@@ -75,15 +73,13 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
 
             {/* Trip Info */}
             <section className="flex items-center justify-center gap-4 p-6 mb-4">
-              <Link href={'/cancel-trip'}>
-                <button type="button">
-                  <CancelIcon />
-                </button>
-              </Link>
+              <button type="button" onClick={() => console.log('Cancel clicked')}>
+                <CancelIcon />
+              </button>
               <button
                 type="button"
                 onClick={handleChatClick} // Updated click handler
-              >              
+              >
                 <TripChatIcon />
               </button>
               <button type="button" onClick={() => console.log('Call clicked')}>
