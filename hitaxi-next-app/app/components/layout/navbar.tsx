@@ -14,6 +14,7 @@ type Props = {
   moreOptionEnable?: boolean;
   callEnable?: boolean;
   titleClassName?: string;
+  onBack?: () => void; // Add this
 };
 
 export default function Navbar({
@@ -25,6 +26,7 @@ export default function Navbar({
   titleClassName,
 }: Props): JSX.Element {
   const router = useRouter();
+  // Modified back button handler
 
   return (
     <div className="flex justify-between py-4 space-x-3 items-center">

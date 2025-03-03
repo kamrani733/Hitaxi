@@ -36,6 +36,7 @@ export const ApiRoutes = {
   GetDriverLocation: '/location/driver',
   GetTripPrices: '/car/cars',
   CancelTrip: '/trip/cancel',
+  StartTripConversation: '/chat/start-trip-conversation',
   AcceptQuest: '/trip/trip-quests',
   UserReview: '/review',
   GetDriverProfile: '/user/driver',
@@ -50,4 +51,6 @@ export const ApiRoutes = {
   CreateCustomer: '/stripe/create-customer',
   BuyCustomAmount: '/stripe/custom-payment',
   GetUserProfile: '/user/user-profile',
+  GetActiveTripConversation: '/chat/active/trip',
+  GetActiveCustomerConversation: '/chat/active/customer-service',
 };

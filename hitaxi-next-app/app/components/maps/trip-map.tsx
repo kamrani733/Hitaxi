@@ -39,6 +39,7 @@ export default function TripMap() {
   const { Trip: CurrentTrip } = useGetTripById(tripId);
 
   const driverId = CurrentTrip?.data?.driverId;
+  const userId = CurrentTrip?.data?.userId;
   const { DriverProfile: driverProfile } = useGetDriverProfile(driverId);
 
   // For driver location, assuming it uses the trip ID:
@@ -211,13 +212,12 @@ export default function TripMap() {
       true
     );
   }, [googleMapsService, isMapInitialized]);
-
   return (
     <div className="h-screen max-w-screen-sm w-full">
       {pickupAddressRef.current && dropoffAddressRef.current ? (
         <div ref={mapContainerRef} className="w-full h-full">
           {currentModal === 'arriving' && driverProfile && (
-            <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
+            <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} userId={userId} />
           )}
           {currentModal === 'trip' && driverProfile && CurrentTrip && (
             <TripToDestinationModal

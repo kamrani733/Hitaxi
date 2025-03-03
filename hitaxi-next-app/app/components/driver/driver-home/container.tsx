@@ -23,6 +23,7 @@ import useSetRoute from '@/app/hooks/useSetRoute';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
 import { useRouter } from 'next/navigation';
+import { GetUser } from '@/app/core/services/api/profile/get-user';
 
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
@@ -206,8 +207,12 @@ export default function Container() {
         </div>
       </Suspense>
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
-      {userProfile && !isModalClosed && tripState == 'Arriving' && (
-        <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />
+      {userProfile && !isModalClosed && tripState == 'Arriving' && userId && (
+        <DriverSideIsArrivingModal
+          remainingTime={5}
+          userProfile={userProfile}
+          userId={activeTrip.current?.driverId ?? ''}
+        />
       )}
       {userProfile && !isModalClosed && tripState == 'Started' && (
         <DriverSideIsToDestinationModal remainingTime={5} userProfile={userProfile} />

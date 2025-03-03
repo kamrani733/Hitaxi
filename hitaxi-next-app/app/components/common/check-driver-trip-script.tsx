@@ -30,7 +30,6 @@ export default function CheckDriverTripScript({ onFinished }: CheckDriverTripScr
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {
     if (AllTrips && AllTrips.data.length > 0 && !activeTrip) {
-      console.log('Checking for active trip...', AllTrips.data);
       const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4].includes(trip.status));
       if (tripWithStatus) {
         // Store the trip object and set it as active.

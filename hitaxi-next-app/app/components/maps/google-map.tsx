@@ -185,7 +185,7 @@ const GoogleMap = ({ location, recenterView }: GoogleMapProps) => {
   };
   return (
     <>
-      <div id="map" ref={mapInstance} className="h-screen w-full">
+      <div id="map" ref={mapInstance} className="h-screen w-full max-w-screen-sm">
         {showRouteModal && currentLocation.description != '' && toAddress.distance != 0 && (
           <RouteModal
             toggleAddressInput={toggleAddresshandle}

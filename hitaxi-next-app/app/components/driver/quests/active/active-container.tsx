@@ -10,13 +10,13 @@ import DriverQuestItem from '@/app/components/items/quest-item-driver';
 export default function ActiveContainer() {
   const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
   const { Quests } = useGetQuests();
-
+  console.log('Quests', Quests);
   return (
     <div>
       <SearchButton isRefetchEnabled={isRefetchEnabled} setIsRefetchEnabled={setIsRefetchEnabled} />
       {Quests &&
         isRefetchEnabled &&
-        Quests.map((item: QuestResponseType) => <DriverQuestItem type="active" key={item.id} ItemObj={Quests} />)}
+        Quests.map((item: QuestResponseType) => <DriverQuestItem type="active" key={item.id} ItemObj={item} />)}
     </div>
   );
 }

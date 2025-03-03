@@ -10,7 +10,7 @@ import useGetAllConversations from '@/app/core/services/hooks/coversation/useGet
 import { Message } from 'postcss';
 import ChatInput from './chat-input';
 import ChatMessages from './chat-messages';
-import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
+import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
 import toast from 'react-hot-toast';
 import useStartConversation from '@/app/core/services/hooks/coversation/useStartConversation';
 import { useQueryClient } from '@tanstack/react-query';
