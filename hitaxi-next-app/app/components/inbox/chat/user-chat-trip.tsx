@@ -10,8 +10,9 @@ import useGetActiveTripConversations from '@/app/core/services/hooks/coversation
 import { messageToShow, tripMessage } from '@/app/core/types/message.type';
 import useStartTripConversation from '@/app/core/services/hooks/coversation/useStartTripConversation';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
-import { Conversation } from '@/app/core/types/conversation.type';
+import { ConnectionStatus, Conversation } from '@/app/core/types/conversation.type';
 import { ConnectionStatusBanner } from './connection-status-banner';
+import Container from './chat-header';
 
 interface UserChatProps {
   userId: string;
@@ -60,9 +61,7 @@ export default function UserChat({ userId, receiverId, onClose }: UserChatProps)
   const { tripConversations } = useGetActiveTripConversations(userId);
   const [currentConversation, setCurrentConversation] = useState<any>(null);
   const [lastMessageId, setLastMessageId] = useState<string | null>(null);
-  const [connectionStatus, setConnectionStatus] = useState<'searching' | 'connecting' | 'connected' | 'error'>(
-    'searching'
-  );
+  const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('searching');
   const [isSearching, setIsSearching] = useState(true);
 
   // --- Handle Incoming Messages ---
@@ -128,7 +127,7 @@ export default function UserChat({ userId, receiverId, onClose }: UserChatProps)
     }
   };
 
-  // Poll the conversation for new messages (only update if new messages are available)
+  // -- Poll the conversation for new messages (only update if new messages are available) --
   const startConversationPolling = useCallback(
     async (convId: string) => {
       const poll = async () => {
@@ -173,6 +172,7 @@ export default function UserChat({ userId, receiverId, onClose }: UserChatProps)
       await poll();
       conversationPollInterval.current = setInterval(poll, 5000);
     },
+    /* eslint-disable react-hooks/exhaustive-deps */
     [GetConversation, lastMessageId, userId]
   );
 
@@ -347,19 +347,11 @@ export default function UserChat({ userId, receiverId, onClose }: UserChatProps)
   // --- Render the UI ---
   return (
     <div className="flex z-[100] max-w-screen-sm w-full fixed bg-dark1 flex-col h-screen">
-      <div className="flex items-center justify-between bg-dark1 p-4">
-        <Navbar title="Online Chat" hasChildNode={false} searchEnable={false} moreOptionEnable callEnable />
-        <button onClick={handleCloseModal} className="p-2 rounded-xl text-dark1 font-bold bg-primary">
-          Close Chat
-        </button>
-      </div>
+      <Container onClose={handleCloseModal} />
       <ConnectionStatusBanner connectionStatus={connectionStatus} />
-
       {/* Ensure the messages container is scrollable and doesn't push the input off-screen */}
       <div className="flex flex-col h-screen">
         <div className="flex-1 overflow-hidden">
-          {' '}
-          {/* Add this container */}
           <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         </div>
         <ChatInput

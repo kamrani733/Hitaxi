@@ -9,6 +9,8 @@ namespace HitaxiApi.Services
     {
         Task<List<Conversation>> GetPendingConversationsForUser(string userId);
         Task UpdateConversationAsync(string conversationId);
+        Task<List<Conversation>> GetActiveCustomerConversationByUsersAsync(string userId);
+        Task<List<Conversation>?> GetActiveTripConversationsByUserIdAsync(string userId);
 
         Task SendMessage(SendMessageRequest request);
         Task MarkMessagesAsRead(string conversationId, string userId);

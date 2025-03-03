@@ -139,6 +139,54 @@ namespace HitaxiApi.Controllers
             }
         }
 
+        [HttpGet("active/customer-service")]
+        public async Task<IActionResult> GetActiveCSConversations()
+        {
+            try
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                var conversations = await _chatService.GetActiveCustomerConversationByUsersAsync(
+                    userId
+                );
+
+                if (conversations == null || !conversations.Any())
+                {
+                    return Ok(new List<AllConversationsResponse>());
+                }
+
+                var response = conversations.Select(AllConversationsResponse.MapToDto).ToList();
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("active/trip")]
+        public async Task<IActionResult> GetActiveTripConversations()
+        {
+            try
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                var conversations = await _chatService.GetActiveTripConversationsByUserIdAsync(
+                    userId
+                );
+
+                if (conversations == null || !conversations.Any())
+                {
+                    return Ok(new List<AllConversationsResponse>());
+                }
+
+                var response = conversations.Select(AllConversationsResponse.MapToDto).ToList();
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpPost("send-message")]
         public async Task<IActionResult> SendMessage([FromBody] SendMessageRequest request)
         {
@@ -197,22 +245,27 @@ namespace HitaxiApi.Controllers
         {
             // Get the current user id from the token
             var userId = await _userService.GetUserIdFromTokenAsync(User);
-            var conversations = await _chatService.GetConversationsByUserIdAsync(userId);
+            var conversations =
+                await _chatService.GetConversationsByUserIdAsync(userId)
+                ?? new List<Conversation>();
+
             var openConversation = conversations.FirstOrDefault(c =>
                 c.Status == ConversationStatus.Open
             );
 
             if (openConversation != null)
             {
-                // Reject if the user already has an open conversation
-                return BadRequest(new { error = "You already have an open conversation." });
+                // If the open conversation is less than or equal to 1 hour old, reject the request.
+                if (DateTime.UtcNow - openConversation.CreatedAt <= TimeSpan.FromHours(1))
+                {
+                    return BadRequest(new { error = "You already have an open conversation." });
+                }
             }
 
             try
             {
-                // Create the conversation in pending state only.
+                // Start a new conversation (this method already handles closing any previous ones)
                 var conversationId = await _chatService.StartConversation(request);
-                // Do NOT start the WebSocket here; we simply return the conversationId.
                 return Ok(new { conversationId });
             }
             catch (Exception ex)

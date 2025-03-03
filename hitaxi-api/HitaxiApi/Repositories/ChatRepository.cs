@@ -25,7 +25,7 @@ namespace HitaxiApi.Repositories
             return user;
         }
 
-        private async Task<Conversation> GetConversationOrThrowAsync(string conversationId)
+        private async Task<Conversation?> GetConversationOrThrowAsync(string conversationId)
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
@@ -37,9 +37,7 @@ namespace HitaxiApi.Repositories
                 .FirstOrDefaultAsync(c => c.Id == conversationId);
 
             if (conversation == null)
-                throw new EntityNotFoundException(
-                    $"Conversation with ID {conversationId} not found."
-                );
+                return null;
 
             return conversation;
         }
@@ -48,6 +46,10 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
+            Console.WriteLine("Starting conversation 3*************");
+            Console.WriteLine(
+                $"Category: {conversation.Category}, Participant1Id: {conversation.Participant1Id}, Participant2Id: {conversation.Participant2Id}"
+            );
 
             _context.Conversations.Add(conversation);
             await _context.SaveChangesAsync();
@@ -155,6 +157,45 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
         }
 
+        public async Task<List<Conversation>?> GetActiveTripConversationsByUserIdAsync(
+            string userId
+        )
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            return await _context
+                .Conversations.Where(c =>
+                    (c.Participant1Id == userId || c.Participant2Id == userId)
+                    && c.Category == ConversationCategory.Trip
+                    && c.Status == ConversationStatus.Open
+                )
+                .Include(c => c.Participant1)
+                .Include(c => c.Messages)
+                .Include(c => c.Participant2)
+                .ToListAsync();
+        }
+
+        public async Task<List<Conversation>> GetActiveCustomerConversationByUsersAsync(
+            string userId
+        )
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            return await _context
+                .Conversations.Where(c =>
+                    c.Participant1Id == userId
+                    || c.Participant2Id == userId
+                        && c.Category == ConversationCategory.GeneralInquiry
+                        && c.Status == ConversationStatus.Open
+                )
+                .Include(c => c.Participant1)
+                .Include(c => c.Messages)
+                .Include(c => c.Participant2)
+                .ToListAsync();
+        }
+
         public async Task CloseOldConversationsAsync(string userId)
         {
             if (_context.Conversations == null)
@@ -164,7 +205,6 @@ namespace HitaxiApi.Repositories
                 .Conversations.Where(c => c.Participant1Id == userId || c.Participant2Id == userId)
                 .Where(c => c.Status == ConversationStatus.Open)
                 .ToListAsync();
-
             foreach (var conversation in conversations)
             {
                 if (conversation.CreatedAt.AddMinutes(30) < DateTime.UtcNow)

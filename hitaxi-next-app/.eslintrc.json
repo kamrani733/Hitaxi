@@ -12,7 +12,7 @@
     "describe": true,
     "expect": true,
     "google": true,
-    "NodeJs": true,
+    "NodeJS": true,
     "jest": true,
     "GeolocationPositionError": true
   }
