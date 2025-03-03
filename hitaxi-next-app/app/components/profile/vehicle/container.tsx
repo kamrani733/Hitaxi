@@ -41,7 +41,7 @@ export default function VehiclePage() {
                 />
               ))
             ) : (
-              <div className="m-auto mt-10">No Vehicle Found </div>
+              <div className="m-auto mt-10">No Vehicle Found</div>
             )}
             <CustomBT title="Add New Vehicle" link="/profile/vehicle/add-new" />
           </>

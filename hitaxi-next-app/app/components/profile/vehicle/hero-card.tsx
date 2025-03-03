@@ -28,13 +28,13 @@ export default function HeroCard({ Detail }: { Detail: { carName: string; type: 
         <h1 className="text-2xl font-bold text-dark11 text-center truncate">{Detail.carName || 'Car Name'}</h1>
 
         {/* Vehicle Type and Plate Number */}
-        <div className="text-lg text-dark11 flex flex-col sm:flex-row justify-center gap-6 sm:gap-10">
-          <div className="flex w-3/6 gap-2 items-center justify-center">
+        <div className="text-lg text-dark11 flex flex-row justify-center gap-6 sm:gap-10">
+          <div className="flex w-1/2 gap-2 items-center justify-center">
             <CarIcon className="stroke-dark11 w-8 h-8" />
             <span className="font-medium">{getVehicleTypeName(Detail.type)}</span>
           </div>
 
-          <div className="flex w-3/6 gap-2 items-center justify-center">
+          <div className="flex w-1/2 gap-2 items-center justify-center min-w-fit ">
             <PlateIcon className="fill-dark11 w-8 h-8" />
             <span className="font-medium">{Detail.plate || 'Plate Number'}</span>
           </div>
