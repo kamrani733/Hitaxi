@@ -14,6 +14,7 @@ type Props = {
   moreOptionEnable?: boolean;
   callEnable?: boolean;
   titleClassName?: string;
+  onBack?: () => void; // Add this
   rootRouter?: string;
   optionalFuctionality?: () => void; // use this option in Client Side Components
 };
@@ -29,6 +30,7 @@ export default function Navbar({
   optionalFuctionality,
 }: Props): JSX.Element {
   const router = useRouter();
+  // Modified back button handler
 
   const backHandler = () => {
     optionalFuctionality && optionalFuctionality();

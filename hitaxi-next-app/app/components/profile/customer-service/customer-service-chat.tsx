@@ -6,17 +6,16 @@ import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import ChatInput from './chat-input';
-import ChatMessages from './chat-messages';
 import { useGetPendingConversation } from '@/app/core/services/hooks/coversation/useGetPendingConversation';
 import { useAcceptConversation } from '@/app/core/services/hooks/coversation/useAcceptConversation';
 import { useCloseConversation } from '@/app/core/services/hooks/coversation/useCloseConversation';
-import { PendingConversationModal } from './pending-conversations';
-import useGetConversations from '@/app/core/services/hooks/notification/useGetAllTheConversations';
 import { Conversation } from '@/app/core/types/conversation.type';
 import { Message } from 'postcss';
-import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
-import { INTERVALS } from '@/app/config/config';
+import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
+import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
+import ChatInput from '../../inbox/chat/chat-input';
+import ChatMessages from '../../inbox/chat/chat-messages';
+import { PendingConversationModal } from './pending-conversations';
 
 export default function CustomerServiceChat() {
   // --- Active Conversation & Chat State ---
@@ -39,7 +38,7 @@ export default function CustomerServiceChat() {
   const { mutate: getPendingConversations } = useGetPendingConversation();
   const { mutate: acceptConversation } = useAcceptConversation();
   const { mutate: closeConversation } = useCloseConversation();
-  const { conversations } = useGetConversations();
+  const { customerConversations } = useGetActiveCustomerConversations();
 
   // --- Local User & Receiver IDs ---
   const [userId, setUserId] = useState<string | null>(null);
@@ -85,7 +84,7 @@ export default function CustomerServiceChat() {
       // If a conversation has been closed, do not immediately reassign conversationId.
       if (!isChatClosed) {
         // First, check if there is any active conversation in the updated list.
-        const activeConversation = conversations?.data?.find((conv: Conversation) => conv.status === 0);
+        const activeConversation = customerConversations?.data.find((conv: Conversation) => conv.status === 0);
         if (activeConversation) {
           setConversationId(activeConversation.id);
           setConversationStatus(0);
@@ -112,11 +111,11 @@ export default function CustomerServiceChat() {
       };
 
       pollPending();
-      const intervalId = setInterval(pollPending, INTERVALS.POLL_PENDING);
+      const intervalId = setInterval(pollPending, 5000);
       return () => clearInterval(intervalId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, getPendingConversations, conversations, isChatClosed]);
+  }, [conversationId, getPendingConversations, customerConversations, isChatClosed]);
 
   // --- Accept a Pending Conversation ---
   // When accepting, clear the closed flag.

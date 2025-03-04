@@ -2,16 +2,26 @@
 
 import React, { useState } from 'react';
 import { CallIcon, CancelIcon, TripChatIcon } from '../svgs';
-import Image from 'next/image';
+import UserChatTrip from '../trips/chat/user-chat-trip';
 
 type DriverIsArrivingModalProp = {
+  userId: string; // Added userId prop
   remainingTime: number;
-  userProfile: { fullName: string; profileImageUrl: string; phoneNumber: string };
+  userProfile: { fullName: string; profileImageUrl: string; phoneNumber: string; id: string }; // Added ID to the userProfile object
 };
 
-export default function DriverSideIsToDestinationModal({ remainingTime, userProfile }: DriverIsArrivingModalProp) {
+export default function DriverSideIsToDestinationModal({
+  remainingTime,
+  userProfile,
+  userId,
+}: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [showChat, setShowChat] = useState(false); // New state for chat visibility
 
+  const handleChatClick: () => void = () => {
+    setShowChat(true);
+    setIsCollapsed(true); // Collapse the modal when opening chat};
+  };
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
   };
@@ -22,7 +32,7 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div
-        className={`max-w-screen-sm w-full rounded-t-3xl dark:bg-dark2 bg-light2 px-4 transition-all duration-300 pointer-events-auto flex flex-col ${
+        className={`max-w-screen-sm w-full rounded-t-3xl  dark:bg-dark2 bg-light2 px-4 transition-all duration-300 pointer-events-auto flex flex-col ${
           isCollapsed ? 'h-20' : 'h-auto'
         }`}
       >
@@ -67,7 +77,10 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
               <button type="button" onClick={() => console.log('Cancel clicked')}>
                 <CancelIcon />
               </button>
-              <button type="button" onClick={() => console.log('Chat clicked')}>
+              <button
+                type="button"
+                onClick={handleChatClick} // Updated click handler
+              >
                 <TripChatIcon />
               </button>
               <button type="button" onClick={() => console.log('Call clicked')}>
@@ -77,6 +90,15 @@ export default function DriverSideIsToDestinationModal({ remainingTime, userProf
           </>
         )}
       </div>
+      {showChat && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
+          <UserChatTrip
+            userId={userId} // Make sure userProfile contains proper IDs
+            receiverId={userProfile.id} // You need to get driver ID from your state/context
+            onClose={() => setShowChat(false)} // Add close handler
+          />
+        </div>
+      )}
     </div>
   );
 }

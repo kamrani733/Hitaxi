@@ -94,7 +94,6 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
 
   // 5 - Waiting for Driver:
   useEffect(() => {
-    // eslint-disable-next-line no-undef
     let intervalId: NodeJS.Timeout;
 
     if (isWaitingForDriver) {

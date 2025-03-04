@@ -6,14 +6,14 @@ import { useSignalR, useDebounce } from '@/app/hooks/useSignalR';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import Navbar from '@/app/components/layout/navbar';
 import TopStatusBar from '@/app/components/layout/top-status-bar';
-import useGetConversation from '@/app/core/services/hooks/notification/useGetConversation';
-import ChatInput from './chat-input';
-import ChatMessages from './chat-messages';
-import useGetConversations from '@/app/core/services/hooks/notification/useGetAllTheConversations';
+import ChatInput from '../../inbox/chat/chat-input';
+import ChatMessages from '../../inbox/chat/chat-messages';
 import { Message } from '@/app/core/types/message.type';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { INTERVALS } from '@/app/config/config';
+import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
+import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
+import useGetCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 
 export default function UserChat() {
   // --- UI State ---
@@ -39,7 +39,7 @@ export default function UserChat() {
   const { User, isLoading: isUserLoading } = useGetUser();
   const { mutate: startConversation } = useStartConversation();
   const { mutate: getConversation } = useGetConversation();
-  const { conversations, invalidateConversations } = useGetConversations();
+  const { customerConversations, invalidateConversations } = useGetCustomerConversations();
 
   // --- SignalR Connection State ---
   const [isConnected, setIsConnected] = useState(false);
@@ -105,9 +105,9 @@ export default function UserChat() {
 
   // --- Set Active or Pending Conversation Based on the Conversations List ---
   useEffect(() => {
-    if (conversations?.data && conversations.data.length > 0) {
-      const activeConv = conversations.data.find((conv: any) => conv.status === 0);
-      const pendingConv = conversations.data.find((conv: any) => conv.status === 2);
+    if (customerConversations?.data && customerConversations.data.length > 0) {
+      const activeConv = customerConversations.data.find((conv: any) => conv.status === 0);
+      const pendingConv = customerConversations.data.find((conv: any) => conv.status === 2);
 
       if (activeConv) {
         setConversationId(activeConv.id);
@@ -120,7 +120,7 @@ export default function UserChat() {
         setConversationStatus(null);
       }
     }
-  }, [conversations, connectionRef.current?.state]);
+  }, [customerConversations, connectionRef.current?.state]);
 
   // Pull Conversation each 5sec to check status
   // Poll Conversation for Status Updates and Load Messages Once
@@ -171,7 +171,7 @@ export default function UserChat() {
       };
 
       pollConversation();
-      const intervalId = setInterval(pollConversation, INTERVALS.POLL_PENDING);
+      const intervalId = setInterval(pollConversation, 5000);
       return () => clearInterval(intervalId);
     }
   }, [conversationId, getConversation, User, conversationStatus, isToastShown]);

@@ -86,9 +86,7 @@ export const useSignalR = ({
   const sendMessage = async (senderId: string, receiverId: string, text: string) => {
     if (connectionRef.current && connectionRef.current.state === 'Connected') {
       try {
-        console.log('Sending hook:', senderId, receiverId, text, conversationId);
         await connectionRef.current.invoke('SendMessage', senderId, receiverId, text, conversationId);
-        console.log('Message sent:', text);
       } catch (error) {
         console.error('Error sending message:', error);
       }

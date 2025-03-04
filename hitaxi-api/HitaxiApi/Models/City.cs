@@ -1,10 +1,11 @@
 namespace HitaxiApi.Models
 {
-   public class GeoJson
+    public class GeoJson
     {
         public string Type { get; set; } = "Polygon"; // Type of the geometry, e.g., "Polygon"
         public required List<List<List<double>>> Coordinates { get; set; } // Coordinates of the polygon
     }
+
     public class City
     {
         public string Id { get; set; } = Guid.NewGuid().ToString(); // Unique identifier

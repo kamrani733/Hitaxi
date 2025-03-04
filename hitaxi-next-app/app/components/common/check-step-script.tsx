@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import { getItem, setItem } from '@/app/core/utils/storage.service';
@@ -9,12 +9,16 @@ import { useDispatch } from 'react-redux';
 import { SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetAddressById } from '@/app/core/services/hooks/address/useGetAddessById';
 import { TripAddress } from '@/app/core/types/Address.type';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function CheckStepScript() {
+  const { User, isLoading: isUserLoading } = useGetUser();
+
   const CurrentStep = getItem('TaxiBookingStep');
   const dispatch = useDispatch();
   const router = useRouter();
-  const { AllTrips } = useGetAllTrips();
+  const { AllTrips } = useGetAllTrips(User?.id);
   const { mutate: getFromAddress } = useGetAddressById();
   const { mutate: getToAddress } = useGetAddressById();
 
@@ -23,7 +27,19 @@ export default function CheckStepScript() {
   // State variables to track if the addresses have been loaded.
   const [pickupAddress, setPickupAddress] = useState<TripAddress | null>(null);
   const [dropoffAddress, setDropoffAddress] = useState<TripAddress | null>(null);
+  const queryClient = useQueryClient();
 
+  useEffect(() => {
+    const fetchData = async () => {
+      if (isUserLoading) return;
+      if (AllTrips && AllTrips.data.length > 0) return;
+      await queryClient.invalidateQueries({
+        queryKey: ['AllTrips'],
+      });
+    };
+    fetchData();
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [isUserLoading, queryClient]);
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {
     if (AllTrips && AllTrips.data.length > 0) {

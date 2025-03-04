@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
 import { Driver, DriverProfile } from '@/app/core/types/Driver.type';
+import UserChatTrip from '../trips/chat/user-chat-trip';
 
 type Address = {
   name: string;
@@ -17,6 +18,7 @@ type TripToDestinationModalProp = {
   ToAddress: Address;
   DistanceInKm: number;
   Driver: DriverProfile;
+  userId: string;
 };
 
 export default function TripToDestinationModal({
@@ -24,13 +26,20 @@ export default function TripToDestinationModal({
   ToAddress,
   DistanceInKm,
   Driver,
+  userId,
 }: TripToDestinationModalProp) {
   const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
+  const [showChat, setShowChat] = useState(false); // New state for chat visibility
+
   const toggleExpand = () => {
     setExpandTripInfo((prev) => !prev); // Fix toggle logic
   };
+  const handleChatClick: () => void = () => {
+    setShowChat(true);
+    setExpandTripInfo(true); // Collapse the modal when opening chat};
+  };
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
+    <div className="fixed inset-0 z-50 flex items-end justify-center">
       <div className="max-w-screen-sm bottom-0 rounded-t-3xl gap-1 w-full fixed flex flex-col justify-center rounded-md dark:bg-dark2 bg-light2 px-4 z-100">
         {' '}
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleExpand} />
@@ -99,16 +108,27 @@ export default function TripToDestinationModal({
             </div>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
             <section className="flex items-center justify-center gap-4 p-6">
-              <TripChatIcon>
-                <button type="submit" className="w-4 h-4"></button>
-              </TripChatIcon>
-              <CallIcon>
-                <button type="submit" className="w-full h-full"></button>
-              </CallIcon>
+              <button
+                type="button"
+                onClick={handleChatClick} // Updated click handler
+              >
+                <TripChatIcon />
+              </button>
+              <button type="button" onClick={() => console.log('Call clicked')}>
+                <CallIcon />
+              </button>
             </section>
+            {/* Render chat when showChat is true */}
           </>
         )}
       </div>
+      {showChat && (
+        <UserChatTrip
+          userId={userId} // Make sure userProfile contains proper IDs
+          receiverId={Driver.id} // You need to get driver ID from your state/context
+          onClose={() => setShowChat(false)} // Add close handler
+        />
+      )}
     </div>
   );
 }

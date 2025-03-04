@@ -14,6 +14,7 @@ public interface ITripRepository
         int pageNumber,
         int pageSize
     );
+
     Task<Trip?> CreateAsync(Trip trip, string userId);
     Task<Trip?> UpdateAsync(Trip trip);
     Task DeleteAsync(string tripId);

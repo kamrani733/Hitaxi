@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { StatusResponseType } from '../../../types/notification-setting-options.type';
 import { editNotificationSetting } from '../../api/notification/editNotificationSetting';
 
 export function useEditNotificationSetting() {

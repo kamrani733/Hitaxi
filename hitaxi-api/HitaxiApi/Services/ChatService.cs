@@ -33,6 +33,18 @@ namespace HitaxiApi.Services
             return await _repository.GetPendingConversationsForUserAsync(userId);
         }
 
+        public async Task<List<Conversation>?> GetActiveTripConversationsByUserIdAsync(
+            string userId
+        )
+        {
+            return await _repository.GetActiveTripConversationsByUserIdAsync(userId);
+        }
+
+        public async Task<List<Conversation>> GetCustomerConversationByUsersAsync(string userId)
+        {
+            return await _repository.GetCustomerConversationByUsersAsync(userId);
+        }
+
         public async Task UpdateConversationAsync(string conversationId)
         {
             // Update the conversation status to Open.
@@ -92,14 +104,42 @@ namespace HitaxiApi.Services
             return await _repository.GetConversationByIdAsync(id);
         }
 
+        public async Task<string> StartCustomerServiceConversation(SendMessageRequest request)
+        {
+            await _repository.CloseOldConversationsAsync(request.SenderId);
+            var conversation = new Conversation
+            {
+                Participant1Id = request.SenderId,
+                Participant2Id = request.ReceiverId,
+                Status = ConversationStatus.Pending, // <-- Set to Pending initially
+                Category = ConversationCategory.GeneralInquiry,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+            await _repository.CreateConversationAsync(conversation);
+            return conversation.Id;
+        }
+
         public async Task<string> StartConversation(SendMessageRequest request)
         {
-            await _repository.CloseOldConversationsAsync(request.SenderId, request.ReceiverId);
+            Console.WriteLine("Starting conversation 0***************");
 
-            var conversation = await _repository.CreateConversationAsync(
-                request.SenderId,
-                request.ReceiverId
-            );
+            // Close old conversations
+            await _repository.CloseOldConversationsAsync(request.SenderId);
+
+            // Validate both participants exist
+            var conversation = new Conversation
+            {
+                Participant1Id = request.SenderId,
+                Participant2Id = request.ReceiverId,
+                Status = ConversationStatus.Open,
+                Category = ConversationCategory.Trip,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            };
+
+            Console.WriteLine("Starting conversation 2");
+            await _repository.CreateConversationAsync(conversation);
             return conversation.Id;
         }
 

@@ -478,6 +478,7 @@ namespace HitaxiApi.Repositories
                     }
                     return tripResponse;
                 })
+                .OrderByDescending(x => x.CreatedAt) // <-- Sort the final list here.
                 .ToList();
 
             return tripResponses;

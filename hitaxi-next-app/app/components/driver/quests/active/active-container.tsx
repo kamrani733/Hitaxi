@@ -19,7 +19,7 @@ export default function ActiveContainer({
   handleSearchQuest: () => void;
 }) {
   const { Quests } = useGetQuests();
-
+  console.log('Quests', Quests);
   return (
     <div>
       <SearchButton
@@ -30,7 +30,7 @@ export default function ActiveContainer({
       />
       {Quests &&
         isRefetchEnabled &&
-        Quests.map((item: QuestResponseType) => <DriverQuestItem type="active" key={item.id} ItemObj={Quests} />)}
+        Quests.map((item: QuestResponseType) => <DriverQuestItem type="active" key={item.id} ItemObj={item} />)}
     </div>
   );
 }
