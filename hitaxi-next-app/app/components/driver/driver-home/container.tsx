@@ -200,7 +200,7 @@ export default function Container() {
               </div>
             )}
             {tripState === 'Started' && (
-              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
                 <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
               </div>
             )}

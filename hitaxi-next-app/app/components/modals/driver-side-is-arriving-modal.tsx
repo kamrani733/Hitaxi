@@ -25,9 +25,9 @@ export default function DriverSideIsArrivingModal({ remainingTime, userProfile, 
     return url.startsWith('/') || url.startsWith('http');
   }; */
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
       <div
-        className={`max-w-screen-sm w-full rounded-t-3xl dark:bg-dark2 bg-light2 px-4 transition-all duration-300 pointer-events-auto flex flex-col ${
+        className={`max-w-screen-sm  pointer-events-auto w-full rounded-t-3xl dark:bg-dark2 bg-light2 px-4 transition-all duration-300 flex flex-col ${
           isCollapsed ? 'h-20' : 'h-auto'
         }`}
       >
@@ -87,11 +87,13 @@ export default function DriverSideIsArrivingModal({ remainingTime, userProfile, 
       </div>
       {/* Render chat when showChat is true */}
       {showChat && (
-        <UserChatTrip
-          userId={userId} // Make sure userProfile contains proper IDs
-          receiverId={userProfile.id} // You need to get driver ID from your state/context
-          onClose={() => setShowChat(false)} // Add close handler
-        />
+        <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
+          <UserChatTrip
+            userId={userId} // Make sure userProfile contains proper IDs
+            receiverId={userProfile.id} // You need to get driver ID from your state/context
+            onClose={() => setShowChat(false)} // Add close handler
+          />
+        </div>
       )}
     </div>
   );
