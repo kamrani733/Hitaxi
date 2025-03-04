@@ -21,6 +21,7 @@ export default function Container() {
         queryFn: () => GetAllTrips(User.id),
       });
     }
+    /* eslint-disable react-hooks/exhaustive-deps */
   }, [queryClient]);
 
   useEffect(() => {

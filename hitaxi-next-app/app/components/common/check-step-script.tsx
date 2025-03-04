@@ -38,6 +38,7 @@ export default function CheckStepScript() {
       });
     };
     fetchData();
+    /* eslint-disable react-hooks/exhaustive-deps */
   }, [isUserLoading, queryClient]);
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {

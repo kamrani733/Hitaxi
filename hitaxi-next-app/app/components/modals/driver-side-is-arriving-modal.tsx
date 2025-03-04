@@ -25,7 +25,7 @@ export default function DriverSideIsArrivingModal({ remainingTime, userProfile, 
     return url.startsWith('/') || url.startsWith('http');
   }; */
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-none">
+    <div className="fixed inset-0 z-50 flex items-end justify-center">
       <div
         className={`max-w-screen-sm w-full rounded-t-3xl dark:bg-dark2 bg-light2 px-4 transition-all duration-300 pointer-events-auto flex flex-col ${
           isCollapsed ? 'h-20' : 'h-auto'
