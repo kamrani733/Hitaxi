@@ -139,15 +139,13 @@ namespace HitaxiApi.Controllers
             }
         }
 
-        [HttpGet("active/customer-service")]
+        [HttpGet("customer-service")]
         public async Task<IActionResult> GetActiveCSConversations()
         {
             try
             {
                 var userId = await _userService.GetUserIdFromTokenAsync(User);
-                var conversations = await _chatService.GetActiveCustomerConversationByUsersAsync(
-                    userId
-                );
+                var conversations = await _chatService.GetCustomerConversationByUsersAsync(userId);
 
                 if (conversations == null || !conversations.Any())
                 {

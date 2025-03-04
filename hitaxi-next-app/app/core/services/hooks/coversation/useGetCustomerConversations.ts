@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { GetActiveCustomerServiceConversations } from '../../api/convorsation/get-conversations-customer';
+import { GetCustomerServiceConversations } from '../../api/convorsation/get-conversations-customer';
 
-export default function useGetActiveCustomerConversations() {
+export default function useGetCustomerConversations() {
   const queryClient = useQueryClient();
 
   const {
@@ -11,7 +11,7 @@ export default function useGetActiveCustomerConversations() {
     error,
   } = useQuery({
     queryKey: ['CustomerConversations'],
-    queryFn: GetActiveCustomerServiceConversations,
+    queryFn: GetCustomerServiceConversations,
     staleTime: Infinity,
   });
 

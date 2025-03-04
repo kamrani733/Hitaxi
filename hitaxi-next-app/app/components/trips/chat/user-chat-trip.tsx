@@ -1,11 +1,10 @@
 'use client';
-import { useState, useEffect, useRef, useCallback, useMemo, act } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDebounce, useSignalR } from '@/app/hooks/useSignalR';
-import Navbar from '@/app/components/layout/navbar';
-import ChatInput from './chat-input';
-import ChatMessages from './chat-messages';
+import ChatInput from '../../inbox/chat/chat-input';
+import ChatMessages from '../../inbox/chat/chat-messages';
 import useGetActiveTripConversations from '@/app/core/services/hooks/coversation/useGetActiveTripConversations';
 import { messageToShow, tripMessage } from '@/app/core/types/message.type';
 import useStartTripConversation from '@/app/core/services/hooks/coversation/useStartTripConversation';
@@ -42,7 +41,7 @@ const createMessage = (
   };
 };
 
-export default function UserChat({ userId, receiverId, onClose }: UserChatProps) {
+export default function UserChatTrip({ userId, receiverId, onClose }: UserChatProps) {
   const [inputMessage, setInputMessage] = useState('');
   const [isConnected, setIsConnected] = useState(false);
 
@@ -351,17 +350,19 @@ export default function UserChat({ userId, receiverId, onClose }: UserChatProps)
       <ConnectionStatusBanner connectionStatus={connectionStatus} />
       {/* Ensure the messages container is scrollable and doesn't push the input off-screen */}
       <div className="flex flex-col h-screen">
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 min-h-0">
           <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         </div>
-        <ChatInput
-          newMessage={inputMessage}
-          setNewMessage={setInputMessage}
-          sendMessage={sendMessageToReceiver}
-          handleImageUpload={() => {}}
-          isSending={isSending}
-          status={connectionStatus}
-        />
+        <div className="flex-none">
+          <ChatInput
+            newMessage={inputMessage}
+            setNewMessage={setInputMessage}
+            sendMessage={sendMessageToReceiver}
+            handleImageUpload={() => {}}
+            isSending={isSending}
+            status={connectionStatus}
+          />
+        </div>
       </div>
     </div>
   );

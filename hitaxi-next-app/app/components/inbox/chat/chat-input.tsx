@@ -19,7 +19,7 @@ const ChatInput: FC<ChatInputProps> = ({
   isSending,
   status = 'Connected',
 }) => (
-  <div className="relative bottom-5 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
+  <div className="relative bottom-8 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
     <div className="flex items-center w-full gap-4 justify-between">
       <input
         type="text"

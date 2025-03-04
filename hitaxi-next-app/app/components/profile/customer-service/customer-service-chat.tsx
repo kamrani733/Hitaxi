@@ -9,13 +9,13 @@ import TopStatusBar from '@/app/components/layout/top-status-bar';
 import { useGetPendingConversation } from '@/app/core/services/hooks/coversation/useGetPendingConversation';
 import { useAcceptConversation } from '@/app/core/services/hooks/coversation/useAcceptConversation';
 import { useCloseConversation } from '@/app/core/services/hooks/coversation/useCloseConversation';
-import { PendingConversationModal } from './pending-conversations';
 import { Conversation } from '@/app/core/types/conversation.type';
 import { Message } from 'postcss';
-import ChatInput from './chat-input';
-import ChatMessages from './chat-messages';
-import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetActiveCustomerConversations';
+import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
+import ChatInput from '../../inbox/chat/chat-input';
+import ChatMessages from '../../inbox/chat/chat-messages';
+import { PendingConversationModal } from './pending-conversations';
 
 export default function CustomerServiceChat() {
   // --- Active Conversation & Chat State ---

@@ -6,8 +6,14 @@ import QuestItem from '../items/quest-item';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import LoadingHistory from '../common/loading/loading-history';
 
-export default function ItemContainer({ type }: { type: 'completed' | 'cancelled' }) {
-  const { AllTrips, isLoading } = useGetAllTrips();
+export default function ItemContainer({
+  type,
+  userId,
+}: {
+  type: 'completed' | 'cancelled';
+  userId: string;
+}): JSX.Element {
+  const { AllTrips, isLoading } = useGetAllTrips(userId);
   const FilteredQuests: QuestResponseType[] =
     type === 'completed'
       ? AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 5)

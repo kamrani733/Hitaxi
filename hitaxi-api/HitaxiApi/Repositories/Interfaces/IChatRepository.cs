@@ -5,7 +5,7 @@ namespace HitaxiApi.Repositories
 {
     public interface IChatRepository
     {
-        Task<List<Conversation>> GetActiveCustomerConversationByUsersAsync(string userId);
+        Task<List<Conversation>> GetCustomerConversationByUsersAsync(string userId);
         Task<List<Conversation>?> GetActiveTripConversationsByUserIdAsync(string userId);
         Task<Conversation?> GetConversationByIdAsync(string userId);
         Task<Conversation?> GetConversationByUsersAsync(string conversationId);

@@ -7,7 +7,7 @@ interface ChatMessagesProps {
 }
 
 const ChatMessages: FC<ChatMessagesProps> = ({ messages, messagesEndRef }) => (
-  <div className="h-[calc(100vh - 200px)] overflow-y-auto p-4 space-y-4">
+  <div className="flex-1 overflow-y-auto p-4 space-y-4" style={{ maxHeight: 'calc(100vh - 200px)' }}>
     {/* Fixed height */}
     {messages.map((message, index) => (
       <div

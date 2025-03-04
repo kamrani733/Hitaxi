@@ -100,7 +100,11 @@ export default function TripMap() {
         await queryClient.invalidateQueries({
           queryKey: ['Trip', TripInformations.PendingTripResponseObj?.id],
         });
-
+        if (!driverProfile) {
+          await queryClient.invalidateQueries({
+            queryKey: ['DriverProfile', CurrentTrip?.data.driverId],
+          });
+        }
         // Refresh driver location
         await queryClient.invalidateQueries({
           queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj?.id],
@@ -226,6 +230,7 @@ export default function TripMap() {
               FromAddress={pickupAddress}
               ToAddress={dropoffAddress}
               DistanceInKm={CurrentTrip.data.distance}
+              userId={userId}
             />
           )}
           {currentModal === 'arrived' && (

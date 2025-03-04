@@ -40,11 +40,9 @@ namespace HitaxiApi.Services
             return await _repository.GetActiveTripConversationsByUserIdAsync(userId);
         }
 
-        public async Task<List<Conversation>> GetActiveCustomerConversationByUsersAsync(
-            string userId
-        )
+        public async Task<List<Conversation>> GetCustomerConversationByUsersAsync(string userId)
         {
-            return await _repository.GetActiveCustomerConversationByUsersAsync(userId);
+            return await _repository.GetCustomerConversationByUsersAsync(userId);
         }
 
         public async Task UpdateConversationAsync(string conversationId)

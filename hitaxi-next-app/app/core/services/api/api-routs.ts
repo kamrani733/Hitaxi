@@ -15,6 +15,7 @@ export const ApiRoutes = {
   GetAddresses: '/saved-address',
   GetAddressById: '/address',
   CreateTripAddress: '/address',
+  GetAllTrips: 'trip/trips',
   GetPrivacies: '/policy',
   GetFAQs: '/faq',
   Chat: '/chat',
@@ -53,5 +54,5 @@ export const ApiRoutes = {
   BuyCustomAmount: '/stripe/custom-payment',
   GetUserProfile: '/user/user-profile',
   GetActiveTripConversation: '/chat/active/trip',
-  GetActiveCustomerConversation: '/chat/active/customer-service',
+  GetCustomerConversation: '/chat/customer-service',
 };

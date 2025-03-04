@@ -176,9 +176,7 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
         }
 
-        public async Task<List<Conversation>> GetActiveCustomerConversationByUsersAsync(
-            string userId
-        )
+        public async Task<List<Conversation>> GetCustomerConversationByUsersAsync(string userId)
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
@@ -188,7 +186,6 @@ namespace HitaxiApi.Repositories
                     c.Participant1Id == userId
                     || c.Participant2Id == userId
                         && c.Category == ConversationCategory.GeneralInquiry
-                        && c.Status == ConversationStatus.Open
                 )
                 .Include(c => c.Participant1)
                 .Include(c => c.Messages)

@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import { CallIcon, CancelIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
 import { DriverProfile } from '@/app/core/types/Driver.type';
-import UserChatTrip from '../inbox/chat/user-chat-trip';
+import UserChatTrip from '../trips/chat/user-chat-trip';
+import Link from 'next/link';
+
 type DriverIsArrivingModalProp = {
   remainingTime: number;
   Driver: DriverProfile;
@@ -17,12 +19,12 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
   };
-  const handleChatClick = () => {
+  const handleChatClick: () => void = () => {
     setShowChat(true);
     setIsCollapsed(true); // Collapse the modal when opening chat
   };
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
       <div
         className={`max-w-screen-sm w-full rounded-t-3xl dark:bg-dark2 bg-light2 px-4 transition-all duration-300 pointer-events-auto flex flex-col ${
           isCollapsed ? 'h-20' : 'h-auto'
@@ -53,13 +55,13 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
                     width={40}
                   />
                 ) : (
-                  <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
-                    <span className="text-sm text-gray-600">No Image</span>
-                  </div>
+                  <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center"></div>
                 )}
                 <div className="flex flex-col justify-start">
-                  <p className="font-bold">{Driver.userName}</p>
-                  <p className="text-sm text-dark7">{Driver.carModel}</p>
+                  <Link href={`/driver-detail?id=${Driver.id}`}>
+                    <p className="font-bold">{Driver.userName}</p>
+                    <p className="text-sm text-dark7">{Driver.carModel}</p>
+                  </Link>
                 </div>
               </div>
               <div className="flex flex-col items-end font-light text-sm gap-2">
