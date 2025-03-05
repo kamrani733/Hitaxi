@@ -49,11 +49,11 @@ export default function ItemContainer({
           {History.data.trips.map((item: QuestResponseType) => (
             <QuestItem type={type} key={item.id} ItemObj={item} />
           ))}
-          {totalPages > 1 ? (
+          {totalPages > 1 && (
             <div className="mt-5 m-auto w-fit">
               <CustomPagination initialPage={currentPage} onChange={setCurrentPage} total={totalPages} />
             </div>
-          ) : null}
+          )}
         </>
       ) : (
         <h2 className="text-center mt-10">

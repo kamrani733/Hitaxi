@@ -13,7 +13,7 @@ import DashedIcon from '@/public/svg/quest/dashed-border.svg';
 import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
@@ -93,7 +93,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
             </div>
           )}
 
-          <p className="text-[18px] font-bold">{ItemObj.fullName}</p>
+          <p className="text-[18px] font-bold">{ItemObj.userName}</p>
         </div>
         <div
           className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
@@ -119,7 +119,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.startedAt}</h3>
+            <h3></h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
