@@ -7,10 +7,11 @@ export default function useGetHistory(id: string, pageNumber: number, pageSize: 
     isLoading,
     isError,
     error,
+    isRefetching,
   } = useQuery({
-    queryKey: ['History'],
+    queryKey: ['History', pageNumber, status],
     queryFn: () => GetHistory(id, pageNumber, pageSize, status),
   });
 
-  return { History, isLoading, isError, error };
+  return { History, isLoading, isError, error, isRefetching };
 }

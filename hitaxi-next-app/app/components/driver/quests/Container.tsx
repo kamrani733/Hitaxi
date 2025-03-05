@@ -1,7 +1,7 @@
 'use client';
 
 import ActiveContainer from './active/active-container';
-import { Tab, Tabs } from '@nextui-org/tabs';
+import { Tab, Tabs } from "@heroui/tabs";
 import { useQueryClient } from '@tanstack/react-query';
 import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
 import { useCallback, useEffect, useState } from 'react';

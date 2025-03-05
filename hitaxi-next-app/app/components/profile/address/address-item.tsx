@@ -2,7 +2,7 @@
 
 // Icons
 import LocationIcon from '@/public/svg/address/location-icon.svg';
-import { useDisclosure } from '@nextui-org/react';
+import { useDisclosure } from "@heroui/react";
 import DeleteModal from '../../common/modal/delete-modal';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';

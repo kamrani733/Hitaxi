@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckboxGroup, Spinner } from '@nextui-org/react';
+import { CheckboxGroup, Spinner } from "@heroui/react";
 import { useEffect, useState } from 'react';
 import { CustomCheckbox } from './custom-check-box';
 import { useRouter, useSearchParams } from 'next/navigation';

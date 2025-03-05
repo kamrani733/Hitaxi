@@ -12,7 +12,7 @@ import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';

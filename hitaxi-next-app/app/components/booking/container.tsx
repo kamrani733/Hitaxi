@@ -1,6 +1,6 @@
 'use client';
 
-import { Tab, Tabs } from '@nextui-org/tabs';
+import { Tab, Tabs } from '@heroui/tabs';
 import ItemContainer from './item-container';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import LoadingHistory from '../common/loading/loading-history';

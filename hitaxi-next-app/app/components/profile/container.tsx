@@ -14,7 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';

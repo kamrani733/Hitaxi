@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Dispatch, SetStateAction } from 'react';
-import { Calendar, DateValue, CalendarDate } from '@nextui-org/react';
+import { Calendar, DateValue, CalendarDate } from "@heroui/react";
 import { I18nProvider } from '@react-aria/i18n';
 
 interface MyCalendarProps {
