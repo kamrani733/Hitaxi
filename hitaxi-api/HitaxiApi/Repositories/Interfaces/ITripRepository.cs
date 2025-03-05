@@ -15,6 +15,12 @@ public interface ITripRepository
         int pageSize
     );
 
+    Task<TripHistoryPagedResponse> GetUserTripHistoryAsync(
+        string userId,
+        int pageNumber,
+        int pageSize,
+        int status
+    );
     Task<Trip?> CreateAsync(Trip trip, string userId);
     Task<Trip?> UpdateAsync(Trip trip);
     Task DeleteAsync(string tripId);

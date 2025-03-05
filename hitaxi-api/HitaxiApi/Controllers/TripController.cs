@@ -55,6 +55,32 @@ namespace HitaxiApi.Controllers
             return Ok(trips);
         }
 
+        [HttpGet("history/{userId}")]
+        public async Task<IActionResult> GetTripHistory(
+            string userId,
+            int pageNumber = 1,
+            int pageSize = 10,
+            int status = 5
+        )
+        {
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
+
+            // Get all trip responses (including promos) for the user
+            var response = await _tripService.GetUserTripHistory(
+                userId,
+                pageNumber,
+                pageSize,
+                status
+            );
+
+            // If no trips are found, return an empty list
+            if (response == null)
+                return Ok(new List<TripHistoryPagedResponse>());
+
+            return Ok(response);
+        }
+
         [HttpGet("trip-quests")]
         public async Task<IActionResult> GetDriverTripQuests()
         {
