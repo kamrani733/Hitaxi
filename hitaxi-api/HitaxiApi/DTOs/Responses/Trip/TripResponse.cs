@@ -14,6 +14,7 @@ namespace HitaxiApi.DTOs.Responses
         public TripStatus Status { get; set; } = TripStatus.Pending;
         public DateTime? StartedAt { get; set; }
         public DateTime? FinshedAt { get; set; }
+        public int TotalNumberOfTrip { get; set; }
         public required decimal Distance { get; set; }
         public decimal? TotalCost { get; set; }
         public decimal? Tip { get; set; }

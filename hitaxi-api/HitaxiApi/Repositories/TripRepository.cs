@@ -389,6 +389,14 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Required database sets cannot be null.");
             }
 
+            // Step 1: Build the base query with your filtering criteria.
+            var baseQuery = _context.Trips.Where(t =>
+                (t.UserId == userId || t.DriverId == userId)
+                && !t.IsDeleted
+                && (t.Status == TripStatus.Completed || t.Status == TripStatus.Canceled)
+            );
+            // Get the total count of trips that match the criteria.
+            var totalCount = await baseQuery.CountAsync();
             // Step 1: Retrieve only the paged Trip IDs.
             var pagedTripIds = await _context
                 .Trips.Where(t =>
@@ -471,6 +479,7 @@ namespace HitaxiApi.Repositories
                         )
                     );
                     tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
+                    tripResponse.TotalNumberOfTrip = totalCount;
                     if (firstRecord.Vehicle != null)
                     {
                         tripResponse.CarModel = firstRecord.Vehicle.Model;
@@ -558,6 +567,7 @@ namespace HitaxiApi.Repositories
             {
                 await UpdatePromoUsageAsync(trip.Id);
                 trip.FinshedAt = DateTime.UtcNow;
+
                 // Retrieve the driver profile using the DriverId from the trip
                 var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
                     dp.UserId == trip.DriverId
@@ -569,6 +579,8 @@ namespace HitaxiApi.Repositories
                 var completedTripsCount = await _context.Trips.CountAsync(t =>
                     t.DriverId == trip.DriverId && t.Status == TripStatus.Completed
                 );
+                driverProfile.NumTrips += 1;
+                _context.DriverProfiles.Update(driverProfile);
             }
 
             // Update the trip
