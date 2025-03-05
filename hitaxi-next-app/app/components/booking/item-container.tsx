@@ -5,6 +5,8 @@ import React from 'react';
 import QuestItem from '../items/quest-item';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import LoadingHistory from '../common/loading/loading-history';
+import useGetHistory from '@/app/core/services/hooks/trip/useGetHistory';
+import { Pagination } from '@nextui-org/react';
 
 export default function ItemContainer({
   type,
@@ -13,18 +15,23 @@ export default function ItemContainer({
   type: 'completed' | 'cancelled';
   userId: string;
 }): JSX.Element {
-  const { AllTrips, isLoading } = useGetAllTrips(userId);
-  const FilteredQuests: QuestResponseType[] =
-    type === 'completed'
-      ? AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 5)
-      : type === 'cancelled' && AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 6);
+  const pageNubmer = 1;
+  const pageSize = 2;
+  const status = type === 'cancelled' ? 6 : 5;
+
+  const { History, isLoading } = useGetHistory(userId, pageNubmer, pageSize, status);
 
   return (
     <>
       {isLoading ? (
         <LoadingHistory />
-      ) : AllTrips ? (
-        FilteredQuests.map((item: QuestResponseType) => <QuestItem type={type} key={item.id} ItemObj={item} />)
+      ) : History && History.data.trips ? (
+        <>
+          {History.data.trips.map((item: QuestResponseType) => (
+            <QuestItem type={type} key={item.id} ItemObj={item} />
+          ))}
+          <Pagination initialPage={1} total={10} />
+        </>
       ) : (
         <h2 className="text-center mt-10">
           You Dont Have Any
