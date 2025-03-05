@@ -1,6 +1,7 @@
 // IchatService.css
 using System.Threading.Tasks;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 
 namespace HitaxiApi.Services
@@ -15,6 +16,13 @@ namespace HitaxiApi.Services
         Task SendMessage(SendMessageRequest request);
         Task MarkMessagesAsRead(string conversationId, string userId);
         Task<List<Conversation>> GetConversationsByUserIdAsync(string userId);
+        Task<ConversationHistoryPagedResponse> GetAllConversations(
+            string userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory category
+        );
+
         Task<Conversation?> GetConversationByIdAsync(string id);
         Task<Conversation?> GetConversationByUsersAsync(string conversationId);
         Task<string> StartCustomerServiceConversation(SendMessageRequest request);

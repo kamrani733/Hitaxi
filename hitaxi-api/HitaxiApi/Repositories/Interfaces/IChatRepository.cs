@@ -1,4 +1,5 @@
 // IChatRepository.cs
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 
 namespace HitaxiApi.Repositories
@@ -19,7 +20,12 @@ namespace HitaxiApi.Repositories
         Task<List<Conversation>> GetPendingConversationsForUserAsync(string userId);
         Task DeleteConversationAsync(string conversationId);
         Task<List<Message>> GetMessagesByConversationId(string conversationId);
-
+        Task<ConversationHistoryPagedResponse> GetAllConversationsAsync(
+            string userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory category
+        );
         Task CloseOldConversationsAsync(string senderId);
     }
 }

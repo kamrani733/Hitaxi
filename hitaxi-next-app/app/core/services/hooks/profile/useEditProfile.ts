@@ -42,7 +42,6 @@ export function useEditProfile() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['User'] });
-      toast.success('Profile updated successfully');
     },
     onError: (error) => {
       toast.error('Profile not updated successfully');

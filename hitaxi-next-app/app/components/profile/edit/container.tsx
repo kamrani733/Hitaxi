@@ -3,7 +3,6 @@
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
@@ -13,6 +12,7 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
+import { set } from 'lodash';
 
 // Types
 type Country = {
@@ -26,17 +26,19 @@ export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
   const { User, isLoading, error } = useGetUser();
+  // Error messages for each field
 
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [gender, setGender] = useState<any>(null); // Using react-select format
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
   const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
+  const [dateParts, setDateParts] = useState({ year: '', month: '', day: '' });
+  const [errorMessage, setErrorMessage] = useState('');
 
   // Filtered Country Options based on available codes
   const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
@@ -70,7 +72,14 @@ export default function Page() {
       }
       setIsDarkModeOn(User.isDarkModeOn);
       setPhoneNumber(phoneNumberWithoutCode);
-      setSelectedDate(User.dateOfBirth ? new Date(User.dateOfBirth) : null);
+      if (User.dateOfBirth) {
+        const dob = new Date(User.dateOfBirth);
+        setDateParts({
+          year: dob.getFullYear().toString(),
+          month: (dob.getMonth() + 1).toString().padStart(2, '0'),
+          day: dob.getDate().toString().padStart(2, '0'),
+        });
+      }
       const userCountry = countryOptions.find((c) => c.value === User.country); // Fixed here
 
       if (userCountry) setSelectedCountry(userCountry);
@@ -87,12 +96,50 @@ export default function Page() {
     setSelectedCountry(selectedOption);
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, field: 'year' | 'month' | 'day') => {
+    let value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+
+    // Limit input length
+    if (field === 'year') value = value.slice(0, 4);
+    if (field === 'month' || field === 'day') value = value.slice(0, 2);
+
+    setDateParts((prev) => ({ ...prev, [field]: value }));
+
+    // Auto-move cursor to next field
+    if ((field === 'year' && value.length === 4) || (field !== 'year' && value.length === 2)) {
+      const nextField = field === 'year' ? 'month' : field === 'month' ? 'day' : null;
+      if (nextField) {
+        document.getElementById(nextField)?.focus();
+      }
+    }
+  };
+
+  const validateDate = () => {
+    const y = parseInt(dateParts.year, 10);
+    const m = parseInt(dateParts.month, 10);
+    const d = parseInt(dateParts.day, 10);
+
+    if (y < 1900) return 'Year must be 1900 or later';
+    if (m < 1 || m > 12) return 'Invalid month';
+    if (d < 1 || d > new Date(y, m, 0).getDate()) return 'Invalid day';
+
+    return '';
+  };
+
   const handleUpdate = async () => {
     if (!selectedCountry) {
       setMessage('Please select a country.');
       setIsMessageVisible(true);
+
       return;
     }
+
+    const error = validateDate();
+    if (error) {
+      setErrorMessage(error);
+      return;
+    }
+    setErrorMessage('');
     const genderValue = gender?.value === '1' ? 'Female' : 'Male';
 
     mutate({
@@ -105,10 +152,8 @@ export default function Page() {
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
       country: selectedCountry.value,
       language: 'English',
-      dateOfBirth: selectedDate ? selectedDate.toISOString() : '',
+      dateOfBirth: `${dateParts.year}/${dateParts.month}/${dateParts.day}`,
     });
-    setMessage('Profile updated successfully.');
-    setIsMessageVisible(true);
   };
 
   return (
@@ -233,14 +278,42 @@ export default function Page() {
           }}
         />
 
-        {/* Date of Birth */}
-        <DatePicker
-          selected={selectedDate}
-          onChange={(date: Date | null) => setSelectedDate(date)}
-          placeholderText="Select Date of Birth"
-          className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
-          dateFormat="yyyy-MM-dd"
-        />
+        {/* Date of Birth Input */}
+        <div className="flex flex-col gap-1">
+          <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[15px] py-[18px] flex items-center gap-2">
+            <input
+              id="year"
+              type="text"
+              value={dateParts.year}
+              onChange={(e) => handleInputChange(e, 'year')}
+              placeholder="YYYY"
+              maxLength={4}
+              className="w-14 text-center bg-transparent outline-none"
+            />
+            <span>/</span>
+            <input
+              id="month"
+              type="text"
+              value={dateParts.month}
+              onChange={(e) => handleInputChange(e, 'month')}
+              placeholder="MM"
+              maxLength={2}
+              className="w-10 text-center bg-transparent outline-none"
+            />
+            <span>/</span>
+            <input
+              id="day"
+              type="text"
+              value={dateParts.day}
+              onChange={(e) => handleInputChange(e, 'day')}
+              placeholder="DD"
+              maxLength={2}
+              className="w-10 text-center bg-transparent outline-none"
+            />
+          </div>
+          {errorMessage && <span className="text-red-500 text-sm">{errorMessage}</span>}
+        </div>
+
         {/* Email */}
         <div className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] flex items-center">
           <input
