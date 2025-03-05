@@ -31,6 +31,7 @@
       "@heroui/tabs": "2.2.12",
       "@heroui/theme": "2.4.11",
       "@heroui/tooltip": "2.2.12",
+      "@internationalized/date": "^3.7.0",
       "@microsoft/signalr": "^8.0.7",
       "@react-aria/i18n": "^3.12.3",
       "@react-google-maps/api": "^2.20.3",
