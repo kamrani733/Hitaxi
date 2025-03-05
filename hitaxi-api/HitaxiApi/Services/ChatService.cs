@@ -1,4 +1,5 @@
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
 using HitaxiApi.Validators;
@@ -168,5 +169,12 @@ namespace HitaxiApi.Services
                 .Clients.User(request.ReceiverId)
                 .SendAsync("StartChat", request.SenderId, request.ReceiverId, "Chat started");
         }
+
+        public async Task<ConversationHistoryPagedResponse> GetAllConversations(
+            string userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory category
+        ) => await _repository.GetAllConversationsAsync(userId, pageSize, pageNumber, category);
     }
 }

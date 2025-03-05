@@ -1,4 +1,5 @@
 using HitaxiApi.Data;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Exceptions; // Add this line to import the custom exception
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
@@ -204,7 +205,7 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
             foreach (var conversation in conversations)
             {
-                if (conversation.CreatedAt.AddMinutes(30) < DateTime.UtcNow)
+                if (conversation.CreatedAt.AddMinutes(60) < DateTime.UtcNow)
                 {
                     conversation.Status = ConversationStatus.Closed;
                     _context.Conversations.Update(conversation);
@@ -247,6 +248,47 @@ namespace HitaxiApi.Repositories
             if (conversations == null)
                 return new List<Conversation>();
             return conversations;
+        }
+
+        public async Task<ConversationHistoryPagedResponse> GetAllConversationsAsync(
+            string userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory category
+        )
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+
+            // Build the base query with the desired filtering
+            var baseQuery = _context.Conversations.Where(c =>
+                (c.Participant1Id == userId || c.Participant2Id == userId) && c.Category == category
+            );
+
+            // Get the total count of matching conversations
+            var totalCount = await baseQuery.CountAsync();
+
+            // Retrieve the paged conversations
+            var conversations = await baseQuery
+                .Include(c => c.Participant1)
+                .Include(c => c.Messages)
+                .Include(c => c.Participant2)
+                .OrderByDescending(c => c.CreatedAt) // Ensure CreatedAt is properly indexed
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Map the conversation entities to the DTOs
+            var mappedConversations = conversations
+                .Select(AllConversationsResponse.MapToDto)
+                .ToList();
+
+            // Return the paged response with the total count
+            return new ConversationHistoryPagedResponse
+            {
+                Conversations = mappedConversations,
+                TotalCount = totalCount,
+            };
         }
     }
 }
