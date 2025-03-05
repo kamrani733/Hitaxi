@@ -58,6 +58,8 @@ export default function QuestItem({ ItemObj, type }: Props) {
     }
   }, [isSuccess, data, router, dispatch]);
 
+  const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
       <p
@@ -122,7 +124,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.startedAt}</h3>
+            <h3></h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
@@ -131,7 +133,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
         </div>
         <div className="flex justify-between mt-4">
           <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.startedAt}</h3>
+          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
