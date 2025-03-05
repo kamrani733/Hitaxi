@@ -1,6 +1,6 @@
 'use client';
 
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import Image from 'next/image';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -17,6 +17,7 @@ import ServiceWorkerScript from './components/providers/serviceworker-script';
 import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
+import { HeroUIProvider } from '@heroui/system';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -63,7 +64,8 @@ export default async function RootLayout({
                             duration: 4000,
                           }}
                         />
-                        {children}
+                        <HeroUIProvider>{children}</HeroUIProvider>
+
                         {/* </NextIntlClientProvider> */}
                       </TanstackQueryProvider>
                     </ProtectedRoute>

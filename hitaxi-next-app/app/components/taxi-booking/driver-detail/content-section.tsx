@@ -2,7 +2,7 @@ import YearsIcon from '@/public/svg/driver-detail/years.svg';
 import TripsIcon from '@/public/svg/driver-detail/trips.svg';
 import RateIcon from '@/public/svg/driver-detail/rate.svg';
 import { DriverProfile } from '@/app/core/types/Driver.type';
-import { Skeleton } from '@nextui-org/react';
+import { Skeleton } from "@heroui/react";
 
 export default function ContentSection({ data, isLoading }: { data: DriverProfile | undefined; isLoading?: boolean }) {
   const scince = data?.memberSince ? new Date(data?.memberSince) : new Date();

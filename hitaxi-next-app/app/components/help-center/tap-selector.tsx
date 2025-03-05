@@ -1,6 +1,6 @@
 'use client';
 
-import { Tabs, Tab } from '@nextui-org/react';
+import { Tabs, Tab } from "@heroui/react";
 import FAQSection from './FAQ-section';
 import ContactUsSection from './contact-us-section';
 import { Suspense } from 'react';

@@ -55,4 +55,5 @@ export const ApiRoutes = {
   GetUserProfile: '/user/user-profile',
   GetActiveTripConversation: '/chat/active/trip',
   GetCustomerConversation: '/chat/customer-service',
+  GetHistory: '/trip/history',
 };

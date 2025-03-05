@@ -1,4 +1,4 @@
-import { useDisclosure } from '@nextui-org/react';
+import { useDisclosure } from "@heroui/react";
 import DeleteModal from '../../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/core/services/hooks/vehicle/useDeleteVehicle';

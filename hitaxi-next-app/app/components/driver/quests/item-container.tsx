@@ -1,10 +1,14 @@
 'use client';
 
 import { QuestResponseType } from '@/app/core/types/quest.type';
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import LoadingHistory from '../../common/loading/loading-history';
 import DriverQuestItem from '../../items/quest-item-driver';
+import useGetHistory from '@/app/core/services/hooks/trip/useGetHistory';
+import { useQueryClient } from '@tanstack/react-query';
+import { GetHistory } from '@/app/core/services/api/trip/history';
+import CustomPagination from '../../common/pagination';
 
 export default function ItemContainer({
   type,
@@ -13,18 +17,45 @@ export default function ItemContainer({
   type: 'active' | 'completed' | 'cancelled';
   userId: string;
 }): JSX.Element {
-  const { AllTrips, isLoading } = useGetAllTrips(userId);
-  const FilteredQuests: QuestResponseType[] =
-    type === 'completed'
-      ? AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 5)
-      : type === 'cancelled' && AllTrips && AllTrips.data.filter((item: QuestResponseType) => item.status === 6);
+  const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 6;
+  const status = type === 'cancelled' ? 6 : 5;
+  const { History, isLoading } = useGetHistory(userId, currentPage, pageSize, status);
+
+  const totalPages = Math.ceil(History?.data.totalCount / pageSize);
+
+  const prefetchHistory = useCallback(
+    async (statusForRefetch: number) => {
+      await queryClient.prefetchQuery({
+        queryKey: ['History', currentPage + 1, statusForRefetch],
+        queryFn: () => GetHistory(userId, currentPage + 1, pageSize, statusForRefetch),
+      });
+    },
+    [currentPage, queryClient, userId]
+  );
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    queryClient.invalidateQueries({ queryKey: ['History'] });
+    prefetchHistory(status);
+  }, [currentPage, queryClient, prefetchHistory, status]);
 
   return (
     <>
       {isLoading ? (
         <LoadingHistory />
-      ) : FilteredQuests.length > 0 ? (
-        FilteredQuests.map((item: QuestResponseType) => <DriverQuestItem type={type} key={item.id} ItemObj={item} />)
+      ) : History && History.data.trips ? (
+        <>
+          {History.data.trips.map((item: QuestResponseType) => (
+            <DriverQuestItem type={type} key={item.id} ItemObj={item} />
+          ))}
+          {totalPages > 1 && (
+            <div className="mt-5 m-auto w-fit">
+              <CustomPagination initialPage={currentPage} onChange={setCurrentPage} total={totalPages} />
+            </div>
+          )}
+        </>
       ) : (
         <h2 className="text-center mt-10">
           You Dont Have Any
