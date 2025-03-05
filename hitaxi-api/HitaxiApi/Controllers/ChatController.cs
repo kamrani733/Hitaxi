@@ -117,6 +117,36 @@ namespace HitaxiApi.Controllers
             }
         }
 
+        [HttpGet("inbox")]
+        public async Task<IActionResult> GetAllTripConversations(
+            int pageNumber,
+            int pageSize,
+            ConversationCategory category
+        )
+        {
+            try
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                var conversations = await _chatService.GetAllConversations(
+                    userId,
+                    pageSize,
+                    pageNumber,
+                    category
+                );
+
+                if (conversations == null)
+                {
+                    return Ok(new List<ConversationHistoryPagedResponse>());
+                }
+
+                return Ok(conversations);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpGet("conversations")]
         public async Task<IActionResult> GetConversations()
         {
@@ -140,7 +170,7 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpGet("customer-service")]
-        public async Task<IActionResult> GetActiveCSConversations()
+        public async Task<IActionResult> GetCustomerServiceCSConversations()
         {
             try
             {
