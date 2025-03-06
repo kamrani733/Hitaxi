@@ -11,15 +11,15 @@ export function useLogin() {
   const { mutate, isPending } = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) => Login({ email, password }),
     onSuccess: () => {
-      toast.success('Login successfully');
       router.push('/home');
     },
     onError: (err) => {
-      toast.error(err.message);
+      toast.error('Login Failed , try again');
+      console.log(err);
     },
   });
 
-  isPending ? toast.loading('Loading...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+  isPending ? toast.loading('Login ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate };
 }

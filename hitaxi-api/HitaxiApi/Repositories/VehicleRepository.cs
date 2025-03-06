@@ -133,7 +133,7 @@ namespace HitaxiApi.Repositories
             return vehicles;
         }
 
-        public async Task<Vehicle> UpdateAsync(Vehicle vehicle)
+        public async Task<Vehicle?> UpdateAsync(Vehicle vehicle)
         {
             if (_context.Vehicles == null)
                 throw new InvalidOperationException("Vehicles set cannot be null.");
@@ -154,9 +154,7 @@ namespace HitaxiApi.Repositories
                     && vehicleGuid != existingActiveVehicleGuid
                 )
                 {
-                    throw new InvalidOperationException(
-                        "A vehicle with status 'Active' already exists for this driver."
-                    );
+                    return null;
                 }
             }
             _context.Vehicles.Update(vehicle);

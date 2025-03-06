@@ -2,6 +2,13 @@ using HitaxiApi.Models; // Ensure this is imported for Conversation and Message 
 
 namespace HitaxiApi.DTOs.Responses
 {
+    public class ConversationHistoryPagedResponse
+    {
+        public IEnumerable<AllConversationsResponse> Conversations { get; set; } =
+            Enumerable.Empty<AllConversationsResponse>();
+        public int TotalCount { get; set; }
+    }
+
     public class AllConversationsResponse
     {
         public required string Id { get; set; }

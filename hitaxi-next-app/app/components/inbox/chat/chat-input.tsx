@@ -7,6 +7,7 @@ interface ChatInputProps {
   handleImageUpload: (event: ChangeEvent<HTMLInputElement>) => void;
   disabled?: boolean;
   isSending: boolean;
+  status?: string; // new prop: connection status
 }
 
 const ChatInput: FC<ChatInputProps> = ({
@@ -16,8 +17,9 @@ const ChatInput: FC<ChatInputProps> = ({
   handleImageUpload,
   disabled = false,
   isSending,
+  status = 'Connected',
 }) => (
-  <div className="relative bottom-5 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
+  <div className="relative bottom-8 w-full right-1 dark:bg-dark bg-light p-4 flex items-center z-10">
     <div className="flex items-center w-full gap-4 justify-between">
       <input
         type="text"
@@ -27,8 +29,8 @@ const ChatInput: FC<ChatInputProps> = ({
           if (e.key === 'Enter') sendMessage();
         }}
         className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50 text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
-        placeholder="Type a message..."
-        disabled={disabled}
+        placeholder={status == 'connected' ? 'Type a message...' : 'Start a conversation...'}
+        disabled={status !== 'connected'}
       />
       <input
         type="file"
@@ -44,8 +46,10 @@ const ChatInput: FC<ChatInputProps> = ({
       >
         {isSending ? (
           <div className="animate-spin border-4 border-t-4 border-gray-200 w-4 h-4 rounded-full"></div>
-        ) : (
+        ) : status == 'connected' ? (
           'Send'
+        ) : (
+          'Start'
         )}
       </button>
     </div>

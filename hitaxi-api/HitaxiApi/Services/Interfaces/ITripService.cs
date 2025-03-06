@@ -8,7 +8,14 @@ public interface ITripService
     Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId);
     Task<CancelTrip> CancelTrip(CancelTripRequest request, string tripId);
     Task<TripResponse?> GetTripByIdAsync(string tripId);
-    Task<IEnumerable<TripResponse>> GetUserTripsAsync(string userId);
+
+    Task<TripHistoryPagedResponse> GetUserTripHistory(
+        string userId,
+        int pageNumber,
+        int pageSize,
+        int status
+    );
+    Task<IEnumerable<TripResponse>> GetUserTrips(string userId, int pageNumber, int pageSize);
     Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId);
     Task<Trip?> UpdateTripAsync(EditTripRequest request, string tripId);
     Task DeleteTripAsync(string tripId);

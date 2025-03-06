@@ -38,21 +38,45 @@ namespace HitaxiApi.Controllers
         }
 
         // Get all trips for a user
-        [HttpGet]
-        public async Task<IActionResult> GetUserTrips()
+        [HttpGet("trips/{userId}")]
+        public async Task<IActionResult> GetUserTrips(
+            string userId,
+            int pageNumber = 1,
+            int pageSize = 10
+        )
         {
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
 
+            var trips = await _tripService.GetUserTrips(userId, pageNumber, pageSize);
+            if (trips == null || !trips.Any())
+                return Ok(new { Message = "User has not any trip." });
+
+            return Ok(trips);
+        }
+
+        [HttpGet("history/{userId}")]
+        public async Task<IActionResult> GetTripHistory(
+            string userId,
+            int pageNumber = 1,
+            int pageSize = 10,
+            int status = 5
+        )
+        {
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
 
             // Get all trip responses (including promos) for the user
-            var trips = await _tripService.GetUserTripsAsync(userId);
-            var response = trips.ToList();
+            var response = await _tripService.GetUserTripHistory(
+                userId,
+                pageNumber,
+                pageSize,
+                status
+            );
 
             // If no trips are found, return an empty list
-            if (trips == null || !trips.Any())
-                return Ok(new { Message = "User has not any trip." });
+            if (response == null)
+                return Ok(new List<TripHistoryPagedResponse>());
 
             return Ok(response);
         }

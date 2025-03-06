@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { INTERVALS } from '@/app/config/config';
 
 type PropsType = {
   setShowNotFound: (N: boolean) => void;
@@ -93,13 +94,12 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
 
   // 5 - Waiting for Driver:
   useEffect(() => {
-    // eslint-disable-next-line no-undef
     let intervalId: NodeJS.Timeout;
 
     if (isWaitingForDriver) {
       intervalId = setInterval(() => {
         queryClient.invalidateQueries({ queryKey: ['Trip', TripInformations.PendingTripResponseObj.id] });
-      }, 5000);
+      }, INTERVALS.TRIP_CONNECTION_SCRIPT);
     }
 
     return () => {

@@ -3,7 +3,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import useGetAddresses from '@/app/core/services/hooks/address/useGetAddresses';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { useMap } from '../providers/MapProvider.client';
 import { useState } from 'react';
 

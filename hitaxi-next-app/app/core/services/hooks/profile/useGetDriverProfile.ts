@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { GetDriverProfile } from '../../api/profile/get-driver-profile';
+import { GetDriver } from '../../api/profile/get-driver';
 
-export function useGetDriverProfile(id: string) {
+export function useGetDriverProfile(id: string | null) {
   const {
     data: DriverProfile,
     isLoading,
@@ -9,9 +9,8 @@ export function useGetDriverProfile(id: string) {
     error,
     isSuccess,
   } = useQuery({
-    queryKey: ['DriverProfile'],
-    queryFn: () => GetDriverProfile(id),
-    staleTime: Infinity,
+    queryKey: ['DriverProfile', id],
+    queryFn: () => GetDriver(id),
   });
 
   return { DriverProfile, isLoading, isError, error, isSuccess };

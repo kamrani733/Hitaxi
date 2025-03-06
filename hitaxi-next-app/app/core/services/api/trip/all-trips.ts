@@ -1,9 +1,8 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
-import { TripTypeRes } from '@/app/core/types/trip.type';
 
-async function GetAllTrips() {
-  const Response = await http.get(ApiRoutes.GetTripById);
+async function GetAllTrips(id: string) {
+  const Response = await http.get(ApiRoutes.GetAllTrips + '/' + id);
   return Response;
 }
 

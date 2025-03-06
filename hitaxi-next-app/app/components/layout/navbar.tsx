@@ -14,6 +14,9 @@ type Props = {
   moreOptionEnable?: boolean;
   callEnable?: boolean;
   titleClassName?: string;
+  onBack?: () => void; // Add this
+  rootRouter?: string;
+  optionalFuctionality?: () => void; // use this option in Client Side Components
 };
 
 export default function Navbar({
@@ -23,26 +26,40 @@ export default function Navbar({
   moreOptionEnable,
   callEnable,
   titleClassName,
+  rootRouter,
+  optionalFuctionality,
 }: Props): JSX.Element {
   const router = useRouter();
+  // Modified back button handler
+
+  const backHandler = () => {
+    optionalFuctionality && optionalFuctionality();
+
+    if (rootRouter) {
+      router.push(rootRouter);
+    } else {
+      router.back();
+    }
+  };
 
   return (
     <div className="flex justify-between py-4 space-x-3 items-center">
       <div className="flex space-x-5 items-center">
-        <button type="button" onClick={() => router.back()}>
-          {hasChildNode ? (
+        {hasChildNode ? (
+          <button type="button" onClick={backHandler}>
             <ArrowLeftIcon className="h-6 w-6 cursor-pointer" />
-          ) : (
-            <Image
-              src={TaxiIcon}
-              alt="Taxi Icon"
-              className="duration-500 ease-in-out cursor-pointer"
-              width={32} // Adjust size as needed
-              height={32}
-              layout="intrinsic"
-            />
-          )}
-        </button>
+          </button>
+        ) : (
+          <Image
+            src={TaxiIcon}
+            alt="Taxi Icon"
+            className="duration-500 ease-in-out cursor-pointer"
+            width={32}
+            height={32}
+            layout="intrinsic"
+          />
+        )}
+
         <h1 className={`font-bold text-[24px] mt-1 ${titleClassName}`}>{title}</h1>
       </div>
       <div className="flex items-center space-x-4">

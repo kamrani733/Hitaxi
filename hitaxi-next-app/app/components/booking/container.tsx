@@ -1,44 +1,46 @@
 'use client';
-import { useState } from 'react';
-import NoData from '@/app/components/status/no-data';
-import TripCard from '@/app/components/trips/trip-card';
-import bookingData from '@/public/mock_data/booking.json';
-import BookingNav from '@/app/components/navbars/booking-nav';
+
+import { Tab, Tabs } from '@heroui/tabs';
+import ItemContainer from './item-container';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import LoadingHistory from '../common/loading/loading-history';
 
 export default function Container() {
-  const [selectedStatus, setSelectedStatus] = useState<string>('Active Now');
-
-  const handleStatusChange = (status: string) => {
-    setSelectedStatus(status);
-  };
-
-  const filteredTrips =
-    selectedStatus === 'Active Now'
-      ? bookingData.filter((trip) => trip.status.toLowerCase() === 'active')
-      : bookingData.filter(
-          (trip) => trip.status.toLowerCase() === selectedStatus.toLowerCase()
-        );
+  const { User, isLoading: isUserLoading } = useGetUser();
 
   return (
-    <div className="bg-dark1 h-screen flex flex-col">
-      {/* BookingNav to select status */}
-      <BookingNav
-        selectedStatus={selectedStatus}
-        onStatusChange={handleStatusChange}
-      />
-
-      {/* Scrollable list */}
-      <div className="w-full h-[calc(100vh-10rem)] overflow-y-auto mb-20 mt-28">
-        {filteredTrips.length === 0 ? (
-          <NoData />
-        ) : (
-          <ul className="flex flex-col gap-y-4 px-2 py-3 w-full">
-            {filteredTrips.map((trip) => (
-              <TripCard key={trip.trip_id} trip={trip} />
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+    <Tabs
+      aria-label="Options"
+      color="primary"
+      variant="underlined"
+      className="mt-[20px] w-full"
+      classNames={{
+        tabList: 'gap-6 w-full relative rounded-none p-0 border-b border-divider',
+        cursor: 'w-full bg-primary h-1 rounded-full',
+        tab: 'px-0 h-12',
+        tabContent: 'group-data-[selected=true]:text-primary text-[18px]',
+      }}
+    >
+      <Tab
+        key="Completed"
+        title={
+          <div className="flex items-center space-x-2">
+            <span>Completed</span>
+          </div>
+        }
+      >
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="completed" userId={User.id} />}
+      </Tab>
+      <Tab
+        key="Cancelled"
+        title={
+          <div className="flex items-center space-x-2">
+            <span>Cancelled</span>
+          </div>
+        }
+      >
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="cancelled" userId={User.id} />}
+      </Tab>
+    </Tabs>
   );
 }

@@ -60,7 +60,7 @@ namespace HitaxiApi.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 RememberMe = model.RememberMe,
-                JoinedAt = DateTime.Now,
+                JoinedAt = DateTime.UtcNow,
             };
             var result = await _userManager.CreateAsync(user, model.Password);
 
@@ -68,7 +68,11 @@ namespace HitaxiApi.Controllers
             {
                 var userResponse = UserResponse.MapToDto(user);
                 // Assign the appropriate role(s) based on the registration flags
-                if (model.IsDriver)
+                if (model.IsDriver && model.IsCustomerService)
+                {
+                    return BadRequest("User cannot be both Driver and CustomerService.");
+                }
+                else if (model.IsDriver)
                 {
                     await _userManager.AddToRoleAsync(user, "Driver");
                     userResponse.IsDriver = true;
@@ -79,7 +83,6 @@ namespace HitaxiApi.Controllers
                 }
                 else
                 {
-                    // Default role for new users
                     await _userManager.AddToRoleAsync(user, "User");
                 }
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
@@ -416,7 +419,7 @@ namespace HitaxiApi.Controllers
                     LastName = request.LastName,
                     UserName = request.UserName,
                     ProfileImageUrl = request.PhotoUrl,
-
+                    JoinedAt = DateTime.UtcNow,
                     // Should be handled later, wrong email address to avoid invalid email error
                     Email = $"{request.UserName}@example.com",
                 };
@@ -443,6 +446,15 @@ namespace HitaxiApi.Controllers
                         return BadRequest(roleResult.Errors);
                     }
 
+                    var currentRoles = await _userManager.GetRolesAsync(newUser);
+                    var rolesToRemove = currentRoles
+                        .Where(role => role == "Driver" || role == "Customer Service")
+                        .ToList();
+
+                    foreach (var role in rolesToRemove)
+                    {
+                        await _userManager.RemoveFromRoleAsync(newUser, role);
+                    }
                     await _signInManager.SignInAsync(newUser, false);
                 }
                 catch (Exception ex)
@@ -509,6 +521,7 @@ namespace HitaxiApi.Controllers
                         UserName = payload.Email,
                         ProfileImageUrl = payload.Picture,
                         GoogleId = payload.Subject,
+                        JoinedAt = DateTime.UtcNow,
                     };
 
                     var createResult = await _userManager.CreateAsync(user);

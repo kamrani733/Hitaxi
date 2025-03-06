@@ -8,25 +8,14 @@ import { Register } from '../../api/auth/register';
 export function useRegister() {
   const router = useRouter();
 
-  const isProfileComplete = (user: any): boolean => {
-    return user.fullName?.trim() || user.phoneNumber?.trim();
-  };
-
   const { mutate, isPending } = useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) => Register({ email, password }),
-    onSuccess: (data) => {
-      toast.success('Register successfully');
-
-      const { isDriver, ...userData } = data.user;
-      const profileComplete = isProfileComplete(userData);
-      if (!profileComplete) {
-        router.push('/profilesetup');
-      } else {
-        router.push('/home');
-      }
+    onSuccess: () => {
+      router.push('/profilesetup');
     },
     onError: (err) => {
-      toast.error(err.message);
+      toast.error('Reginster Failed , try agian');
+      console.log(err);
     },
   });
 

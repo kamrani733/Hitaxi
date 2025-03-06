@@ -7,12 +7,7 @@ export default function HelpCenterLayout({
 }>): JSX.Element {
   return (
     <div className="px-5">
-      <Navbar
-        title="Help Center"
-        titleClassName="mt-1"
-        hasChildNode
-        moreOptionEnable
-      />
+      <Navbar title="Help Center" titleClassName="mt-1" hasChildNode moreOptionEnable rootRouter="/profile" />
 
       {children}
     </div>

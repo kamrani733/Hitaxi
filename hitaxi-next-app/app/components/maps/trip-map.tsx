@@ -20,6 +20,7 @@ import { ResetTripStates, SetAllInformations } from '@/app/lib/features/TripSlic
 import { getItem, removeItem } from '@/app/core/utils/storage.service';
 import useGetDriverLocation from '@/app/core/services/hooks/trip/useGetDriverLocation';
 import { TripAddress } from '@/app/core/types/Address.type';
+import { INTERVALS } from '@/app/config/config';
 
 export default function TripMap() {
   const queryClient = useQueryClient();
@@ -39,6 +40,7 @@ export default function TripMap() {
   const { Trip: CurrentTrip } = useGetTripById(tripId);
 
   const driverId = CurrentTrip?.data?.driverId;
+  const userId = CurrentTrip?.data?.userId;
   const { DriverProfile: driverProfile } = useGetDriverProfile(driverId);
 
   // For driver location, assuming it uses the trip ID:
@@ -98,12 +100,16 @@ export default function TripMap() {
         await queryClient.invalidateQueries({
           queryKey: ['Trip', TripInformations.PendingTripResponseObj?.id],
         });
-
+        if (!driverProfile) {
+          await queryClient.invalidateQueries({
+            queryKey: ['DriverProfile', CurrentTrip?.data.driverId],
+          });
+        }
         // Refresh driver location
         await queryClient.invalidateQueries({
           queryKey: ['DriverLocation', TripInformations.PendingTripResponseObj?.id],
         });
-      }, 15000);
+      }, INTERVALS.TRIP_MAP);
     }
 
     return () => {
@@ -211,13 +217,12 @@ export default function TripMap() {
       true
     );
   }, [googleMapsService, isMapInitialized]);
-
   return (
     <div className="h-screen max-w-screen-sm w-full">
       {pickupAddressRef.current && dropoffAddressRef.current ? (
         <div ref={mapContainerRef} className="w-full h-full">
           {currentModal === 'arriving' && driverProfile && (
-            <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} />
+            <DriverIsArrivingModal remainingTime={durationInMinutes ?? 0} Driver={driverProfile} userId={userId} />
           )}
           {currentModal === 'trip' && driverProfile && CurrentTrip && (
             <TripToDestinationModal
@@ -225,36 +230,36 @@ export default function TripMap() {
               FromAddress={pickupAddress}
               ToAddress={dropoffAddress}
               DistanceInKm={CurrentTrip.data.distance}
+              userId={userId}
             />
           )}
           {currentModal === 'arrived' && (
-            <ArrivedTripModal
-              isOpen={true}
-              onCloseModal={() => setCurrentModal('mood')} // Transition to mood modal when "OK" is clicked
-            />
+            <ArrivedTripModal isOpen={true} onCloseModal={() => setCurrentModal('mood')} />
           )}
-          {currentModal === 'mood' && (
+          {currentModal === 'mood' && driverProfile && (
             <YourMoodModal
               Driver={driverProfile}
               openModal={true}
               setOpenModal={(isOpen) => {
                 if (!isOpen) closeModal();
               }}
-              onSubmit={handleMoodSubmit} // Pass the selected mood to the parent
+              onSubmit={handleMoodSubmit}
             />
           )}
-          {currentModal === 'rate' && (
+          {currentModal === 'rate' && driverProfile && (
             <RateDriverModal
               Driver={driverProfile}
-              mood={selectedMood!} // Pass the selected mood
-              onSubmit={() => setCurrentModal('tip')} // Transition to tip modal
+              mood={selectedMood!}
+              onSubmit={() => setCurrentModal('tip')}
               openModal={true}
               setOpenModal={(isOpen) => {
                 if (!isOpen) closeModal();
               }}
             />
           )}
-          {currentModal === 'tip' && <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />}
+          {currentModal === 'tip' && driverProfile && (
+            <TipForDriverModal Driver={driverProfile} startNumber={3} onSubmit={closeModal} />
+          )}
         </div>
       ) : (
         <div className="w-fit m-auto mt-10">Loading...</div>

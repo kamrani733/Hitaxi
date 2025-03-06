@@ -1,11 +1,84 @@
 'use client';
 
 import ActiveContainer from './active/active-container';
-import { Tab, Tabs } from '@nextui-org/tabs';
-import CompletedContainer from './completed/completed-container';
-import CanceledContainer from './canceled/canceled-container';
+import { Tab, Tabs } from "@heroui/tabs";
+import { useQueryClient } from '@tanstack/react-query';
+import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
+import { useCallback, useEffect, useState } from 'react';
+import ItemContainer from './item-container';
+import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
+import toast from 'react-hot-toast';
+import { INTERVALS } from '@/app/config/config';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import LoadingHistory from '../../common/loading/loading-history';
 
 export default function Container() {
+  const queryClient = useQueryClient();
+  const { User, isLoading: isUserLoading } = useGetUser();
+  const prefetchHistory = useCallback(async () => {
+    if (!isUserLoading && User) {
+      await queryClient.prefetchQuery({
+        queryKey: ['AllTrips'],
+        queryFn: () => GetAllTrips(User.id),
+      });
+    }
+  }, [queryClient, User, isUserLoading]);
+
+  useEffect(() => {
+    prefetchHistory();
+  }, [prefetchHistory]);
+
+  //
+  // search quest ==>
+  //
+
+  const [lat, setLat] = useState<number | undefined>();
+  const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
+  const [lng, setLng] = useState<number | undefined>();
+  const [loading, setLoading] = useState(false);
+  const { mutate: SendLocation } = useSendLocation();
+
+  const handleSearchQuest = () => {
+    setLoading(true);
+
+    navigator.geolocation.getCurrentPosition((position) => {
+      setLat(position.coords.latitude);
+      setLng(position.coords.longitude);
+    });
+
+    setTimeout(() => {
+      setLoading(false);
+    }, 10000);
+  };
+
+  const handleCancelSearch = () => {
+    setLat(undefined);
+    setLng(undefined);
+    setIsRefetchEnabled(false);
+    toast("Now you're Offline", { duration: 1500 });
+  };
+
+  useEffect(() => {
+    if (lat) {
+      toast.success("Now you're Online", { duration: 1500 });
+      setLoading(false);
+      setIsRefetchEnabled(true);
+    }
+  }, [lat, setIsRefetchEnabled]);
+
+  useEffect(() => {
+    let intervalId: number | undefined;
+
+    if (isRefetchEnabled) {
+      intervalId = window.setInterval(async () => {
+        SendLocation({ Lat: lat?.toString(), Lng: lng?.toString() });
+        queryClient.invalidateQueries({ queryKey: ['Quests'] });
+      }, INTERVALS.QUEST_UPDATE_DRIVER_LOCATION);
+    }
+
+    return () => clearInterval(intervalId);
+  }, [isRefetchEnabled, lat, lng, SendLocation, queryClient]);
+
   return (
     <Tabs
       aria-label="Options"
@@ -27,7 +100,13 @@ export default function Container() {
           </div>
         }
       >
-        <ActiveContainer />
+        <ActiveContainer
+          handleCancelSearch={handleCancelSearch}
+          handleSearchQuest={handleSearchQuest}
+          lat={lat}
+          loading={loading}
+          isRefetchEnabled={isRefetchEnabled}
+        />
       </Tab>
       <Tab
         key="Completed"
@@ -37,7 +116,7 @@ export default function Container() {
           </div>
         }
       >
-        <CompletedContainer />
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="completed" userId={User.id} />}
       </Tab>
       <Tab
         key="Cancelled"
@@ -47,7 +126,7 @@ export default function Container() {
           </div>
         }
       >
-        <CanceledContainer />
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="cancelled" userId={User.id} />}
       </Tab>
     </Tabs>
   );

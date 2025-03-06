@@ -1,0 +1,71 @@
+'use client';
+
+import { QuestResponseType } from '@/app/core/types/quest.type';
+import React, { useCallback, useEffect, useState } from 'react';
+import QuestItem from '../items/quest-item';
+import LoadingHistory from '../common/loading/loading-history';
+import useGetHistory from '@/app/core/services/hooks/trip/useGetHistory';
+import CustomPagination from '../common/pagination';
+import { useQueryClient } from '@tanstack/react-query';
+import { GetHistory } from '@/app/core/services/api/trip/history';
+
+export default function ItemContainer({
+  type,
+  userId,
+}: {
+  type: 'completed' | 'cancelled';
+  userId: string;
+}): JSX.Element {
+  const queryClient = useQueryClient();
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 6;
+  const status = type === 'cancelled' ? 6 : 5;
+  const { History, isLoading } = useGetHistory(userId, currentPage, pageSize, status);
+
+  const totalPages = Math.ceil(History?.data.totalCount / pageSize);
+
+  const prefetchHistory = useCallback(
+    async (statusForRefetch: number) => {
+      await queryClient.prefetchQuery({
+        queryKey: ['History', currentPage + 1, statusForRefetch],
+        queryFn: () => GetHistory(userId, currentPage + 1, pageSize, statusForRefetch),
+      });
+    },
+    [currentPage, queryClient, userId]
+  );
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    queryClient.invalidateQueries({ queryKey: ['History'] });
+    prefetchHistory(status);
+  }, [currentPage, queryClient, prefetchHistory, status]);
+
+  return (
+    <>
+      {isLoading ? (
+        <LoadingHistory />
+      ) : History && History.data.trips.length > 0 ? (
+        <>
+          {History.data.trips.map((item: QuestResponseType) => (
+            <QuestItem type={type} key={item.id} ItemObj={item} />
+          ))}
+          {totalPages > 1 && (
+            <div className="mt-5 m-auto w-fit">
+              <CustomPagination initialPage={currentPage} onChange={setCurrentPage} total={totalPages} />
+            </div>
+          )}
+        </>
+      ) : (
+        <h2 className="text-center mt-10">
+          You Dont Have Any
+          {type === 'cancelled' ? (
+            <span className="text-red-500"> Canceled </span>
+          ) : (
+            <span className="text-orange-500"> Completed </span>
+          )}
+          Trip Yet
+        </h2>
+      )}
+    </>
+  );
+}

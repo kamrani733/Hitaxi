@@ -6,7 +6,7 @@ import { useBuySubscriptions } from '@/app/core/services/hooks/stripe/useBuySubs
 import { useCreateCustomer } from '@/app/core/services/hooks/stripe/useCreateCustomer';
 import toast from 'react-hot-toast';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { StripeProduct } from '@/app/core/types/Stripe.type';
 import PaymentItem from './payment-item';
 
