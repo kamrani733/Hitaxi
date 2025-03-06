@@ -12,7 +12,7 @@ import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
@@ -20,6 +20,8 @@ import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddr
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
+import Item from '../profile/notification-setting/item';
+import { calculateDuration } from '@/app/core/utils/calculateDuration';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -59,6 +61,8 @@ export default function QuestItem({ ItemObj, type }: Props) {
   }, [isSuccess, data, router, dispatch]);
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+  const Duration =
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
 
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -117,14 +121,14 @@ export default function QuestItem({ ItemObj, type }: Props) {
           maxHeight: isClose ? '0px' : `${maxHeight}px`,
         }}
       >
-        <div className="flex gap-5 justify-between text-[16px]  font-[600]">
+        <div className="flex gap-5 justify-between max-sm:justify-center flex-wrap text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
             <h3>{ItemObj.distance} km</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3></h3>
+            <h3>{Duration}</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
