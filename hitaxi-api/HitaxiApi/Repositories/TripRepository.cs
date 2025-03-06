@@ -553,7 +553,7 @@ namespace HitaxiApi.Repositories
                 return null; // Return null if the trip is not found
 
             // Check if the trip status is being updated to Completed
-            if (existingTrip.Status != TripStatus.Completed && trip.Status == TripStatus.Completed)
+            if (trip.Status == TripStatus.Completed)
             {
                 await UpdatePromoUsageAsync(trip.Id);
                 trip.FinshedAt = DateTime.UtcNow;
