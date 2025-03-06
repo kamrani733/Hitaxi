@@ -96,7 +96,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           <p className="text-[18px] font-bold">{ItemObj.userName}</p>
         </div>
         <div
-          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
+          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
         >
           {type == 'active' && 'Available'}
           {type == 'cancelled' && 'Cancelled'}
