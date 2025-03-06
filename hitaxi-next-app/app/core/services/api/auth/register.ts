@@ -10,9 +10,7 @@ async function Register({ email, password }: { email: string; password: string }
   });
 
   if (response.data && response.data.token) {
-    // clear localstorage first :
-    clearStorage();
-
+    clearStorage(); // clear localstorage first
     setItem('token', response.data.token); // Save token
   }
 

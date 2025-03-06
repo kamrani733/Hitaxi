@@ -1,23 +1,28 @@
 import { CreateDriverProfile } from '../../api/driver/create-driver';
 import { useMutation } from '@tanstack/react-query';
-import { Driver } from '@/app/core/types/Driver.type';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+
+interface props {
+  LicenseNumber: string;
+  LicenseImgUrl: string;
+}
 
 export function useCreateDriverProfile() {
   const router = useRouter();
 
   const { mutate, isPending, data, error } = useMutation({
-    mutationFn: (driverProfile: Driver) => CreateDriverProfile(driverProfile),
+    mutationFn: (driverProfile: props) => CreateDriverProfile(driverProfile),
     onSuccess: () => {
-        toast.success('Profile successfully created.');
-      // router.push('/success');
+      toast.success('Your Account successfully Updated.');
+      router.push('/home');
     },
     onError: (error) => {
-      //   router.push('/cancel');
       console.error('Error creating Profile:', error);
     },
   });
-  isPending ? toast.loading('Creating Profile ...', { id: 'LoadingToastCreate' }) : toast.dismiss('LoadingToastCreate');
+  isPending
+    ? toast.loading('Updating Your Account ...', { id: 'LoadingToastCreate' })
+    : toast.dismiss('LoadingToastCreate');
   return { mutate, isPending, data, error };
 }
