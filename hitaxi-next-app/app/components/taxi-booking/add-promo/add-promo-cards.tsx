@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useGetPromo } from '@/app/core/services/hooks/trip/useGetPromo';
 import { PromoType } from '@/app/core/types/promos.type';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';

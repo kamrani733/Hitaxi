@@ -1,5 +1,5 @@
 import { useMap } from '@/app/components/providers/MapProvider.client';
-import { select } from '@nextui-org/theme';
+import { select } from "@heroui/theme";
 import { useAmp } from 'next/amp';
 import React, { useEffect } from 'react';
 

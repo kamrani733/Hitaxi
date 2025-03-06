@@ -2,7 +2,6 @@ using HitaxiApi.Data;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging; // Add this to the top of your file
 
 namespace HitaxiApi.Repositories
 {
@@ -558,6 +557,7 @@ namespace HitaxiApi.Repositories
             {
                 await UpdatePromoUsageAsync(trip.Id);
                 trip.FinshedAt = DateTime.UtcNow;
+
                 // Retrieve the driver profile using the DriverId from the trip
                 var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
                     dp.UserId == trip.DriverId
@@ -569,6 +569,8 @@ namespace HitaxiApi.Repositories
                 var completedTripsCount = await _context.Trips.CountAsync(t =>
                     t.DriverId == trip.DriverId && t.Status == TripStatus.Completed
                 );
+                driverProfile.NumTrips += 1;
+                _context.DriverProfiles.Update(driverProfile);
             }
 
             // Update the trip
@@ -835,6 +837,138 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
 
             return trip; // Return the Trip object
+        }
+
+        public async Task<TripHistoryPagedResponse> GetUserTripHistoryAsync(
+            string userId,
+            int pageNumber,
+            int pageSize,
+            int status
+        )
+        {
+            {
+                // Ensure that the necessary DbSet properties are not null.
+                if (
+                    _context.Trips == null
+                    || _context.TripPromos == null
+                    || _context.Promos == null
+                    || _context.DriverProfiles == null
+                    || _context.Vehicles == null
+                    || _context.Users == null
+                )
+                {
+                    throw new InvalidOperationException("Required database sets cannot be null.");
+                }
+
+                // Step 1: Build the base query with your filtering criteria.
+                var baseQuery = _context.Trips.Where(t =>
+                    (t.UserId == userId || t.DriverId == userId)
+                    && !t.IsDeleted
+                    && (t.Status == (TripStatus)status)
+                );
+                // Get the total count of trips that match the criteria.
+                var totalCount = await baseQuery.CountAsync();
+                // Step 1: Retrieve only the paged Trip IDs.
+                var pagedTripIds = await _context
+                    .Trips.Where(t =>
+                        (t.UserId == userId || t.DriverId == userId)
+                        && !t.IsDeleted
+                        && t.Status == (TripStatus)status
+                    )
+                    .OrderByDescending(t => t.CreatedAt) // Ensure CreatedAt exists and is properly indexed.
+                    .Select(t => t.Id)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                if (!pagedTripIds.Any())
+                    return new TripHistoryPagedResponse();
+
+                // Step 2: Retrieve detailed data for only the paged trips.
+                var tripsWithDetails = await (
+                    from trip in _context.Trips
+                    where pagedTripIds.Contains(trip.Id)
+                    join tripPromo in _context.TripPromos
+                        on trip.Id equals tripPromo.TripId
+                        into tripPromoGroup
+                    from tripPromo in tripPromoGroup.DefaultIfEmpty()
+                    join promo in _context.Promos
+                        on tripPromo.PromoId equals promo.Id
+                        into promoGroup
+                    from promo in promoGroup.DefaultIfEmpty()
+                    join driverProfile in _context.DriverProfiles
+                        on trip.DriverId equals driverProfile.UserId
+                        into dpGroup
+                    from driverProfile in dpGroup.DefaultIfEmpty()
+                    join vehicle in _context.Vehicles
+                        on driverProfile.Id equals vehicle.DriverId
+                        into vehicleGroup
+                    from vehicle in vehicleGroup.DefaultIfEmpty()
+                    join user in _context.Users on trip.UserId equals user.Id into userGroup
+                    from user in userGroup.DefaultIfEmpty()
+                    join driverUser in _context.Users
+                        on trip.DriverId equals driverUser.Id
+                        into driverUserGroup
+                    from driverUser in driverUserGroup.DefaultIfEmpty()
+                    select new
+                    {
+                        trip,
+                        PromoCode = promo != null ? promo.Code : null,
+                        Vehicle = vehicle,
+                        UserProfileImgUrl = user != null ? user.ProfileImageUrl : null,
+                        UserFirstName = user != null ? user.FirstName : null,
+                        UserLastName = user != null ? user.LastName : null,
+                        DriverImgProfile = driverUser != null ? driverUser.ProfileImageUrl : null,
+                        DriverFirstName = driverProfile != null
+                            ? driverProfile.User.FirstName
+                            : null,
+                        DriverLastName = driverProfile != null ? driverProfile.User.LastName : null,
+                    }
+                ).ToListAsync();
+
+                if (!tripsWithDetails.Any())
+                    return new TripHistoryPagedResponse();
+
+                // Step 3: Group the results by trip and map to your TripResponse DTO.
+                var tripResponses = tripsWithDetails
+                    .GroupBy(x => x.trip.Id)
+                    .Select(group =>
+                    {
+                        var firstRecord = group.First();
+                        var trip = firstRecord.trip;
+                        var promoCodes = group
+                            .Where(x => x.PromoCode != null)
+                            .Select(x => x.PromoCode)
+                            .Distinct()
+                            .ToList();
+
+                        var tripResponse = TripHistoryResponse.MapToDto(trip);
+                        tripResponse.Promos = promoCodes;
+                        tripResponse.UserName =
+                            $"{firstRecord.UserFirstName} {firstRecord.UserLastName}";
+                        tripResponse.UserProfileImgUrl = firstRecord.UserProfileImgUrl;
+                        tripResponse.DriverName = string.Join(
+                            " ",
+                            new[] { firstRecord.DriverFirstName, firstRecord.DriverLastName }.Where(
+                                s => !string.IsNullOrEmpty(s)
+                            )
+                        );
+                        tripResponse.DriverProfileImgUrl = firstRecord.DriverImgProfile;
+                        if (firstRecord.Vehicle != null)
+                        {
+                            tripResponse.CarModel = firstRecord.Vehicle.Model;
+                            tripResponse.PlateNumber = firstRecord.Vehicle.PlateNum;
+                        }
+                        return tripResponse;
+                    })
+                    .OrderByDescending(x => x.CreatedAt) // <-- Sort the final list here.
+                    .ToList();
+                return new TripHistoryPagedResponse
+                {
+                    Trips = tripResponses,
+                    TotalCount = totalCount,
+                };
+            }
         }
     }
 }

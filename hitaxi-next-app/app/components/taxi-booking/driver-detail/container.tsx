@@ -6,7 +6,7 @@ import FooterSection from './footer-section';
 import TopSection from './top-section';
 import { useSearchParams } from 'next/navigation';
 import { useGetDriverProfile } from '@/app/core/services/hooks/profile/useGetDriverProfile';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 
 export default function Container() {
   const searchParams = useSearchParams();

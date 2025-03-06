@@ -2,7 +2,7 @@
 
 import Item from './item';
 import useGetSettingNotification from '@/app/core/services/hooks/notification/useGetSettingNotification';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';

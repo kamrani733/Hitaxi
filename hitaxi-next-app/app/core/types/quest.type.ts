@@ -15,6 +15,7 @@ export type QuestResponseType = {
   driverName: string;
   driverProfileImgUrl?: null | string;
   userImgUrl?: null | string;
+  userName: null | string;
   id: string;
   status: number;
   startedAt?: null;
