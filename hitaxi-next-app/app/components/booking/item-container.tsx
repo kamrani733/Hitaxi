@@ -44,7 +44,7 @@ export default function ItemContainer({
     <>
       {isLoading ? (
         <LoadingHistory />
-      ) : History && History.data.trips ? (
+      ) : History && History.data.trips.length > 0 ? (
         <>
           {History.data.trips.map((item: QuestResponseType) => (
             <QuestItem type={type} key={item.id} ItemObj={item} />
@@ -58,9 +58,12 @@ export default function ItemContainer({
       ) : (
         <h2 className="text-center mt-10">
           You Dont Have Any
-          {type === 'cancelled'
-            ? <span className="text-red-500">Canceled</span> + ' Trip Yet'
-            : <span className="text-orange-500">Completed</span> + 'Trip Yet'}
+          {type === 'cancelled' ? (
+            <span className="text-red-500"> Canceled </span>
+          ) : (
+            <span className="text-orange-500"> Completed </span>
+          )}
+          Trip Yet
         </h2>
       )}
     </>

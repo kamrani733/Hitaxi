@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
 import FromIcon from '@/public/svg/quest/from.svg';
 import ToIcon from '@/public/svg/quest/to.svg';
@@ -21,6 +20,7 @@ import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddr
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
+import { calculateDuration } from '@/app/core/utils/calculateDuration';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -65,6 +65,8 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
   }, [isSuccess, data, router, dispatch]);
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+  const Duration =
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
 
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -93,10 +95,10 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
             </div>
           )}
 
-          <p className="text-[18px] font-bold">{ItemObj.userName}</p>
+          <p className="text-[18px] font-bold">{type === 'active' ? ItemObj.fullName : ItemObj.userName}</p>
         </div>
         <div
-          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
+          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
         >
           {type == 'active' && 'Available'}
           {type == 'cancelled' && 'Cancelled'}
@@ -119,7 +121,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3></h3>
+            <h3>{Duration}</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
