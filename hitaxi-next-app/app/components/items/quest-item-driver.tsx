@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
 import FromIcon from '@/public/svg/quest/from.svg';
 import ToIcon from '@/public/svg/quest/to.svg';
