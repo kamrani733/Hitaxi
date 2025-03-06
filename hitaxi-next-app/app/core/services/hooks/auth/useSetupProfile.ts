@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SetupProfile } from '../../api/profile/setup-profile';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
+import { getItem } from '@/app/core/utils/storage.service';
 
 export function useSetupProfile() {
   const queryClient = useQueryClient();
@@ -34,7 +35,9 @@ export function useSetupProfile() {
     onSuccess: () => {
       toast.success('Your setup profile has been successfully');
       queryClient.invalidateQueries({ queryKey: ['User'] });
-      router.push('/profile');
+
+      const isDriver = getItem('isDriver');
+      isDriver ? router.push('/driversetup') : router.push('/home');
     },
     onError: (error) => {
       console.error('Error during profile setup:', error);
