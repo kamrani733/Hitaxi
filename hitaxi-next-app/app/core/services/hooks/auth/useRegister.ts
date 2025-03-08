@@ -9,9 +9,11 @@ export function useRegister() {
   const router = useRouter();
 
   const { mutate, isPending } = useMutation({
-    mutationFn: ({ email, password }: { email: string; password: string }) => Register({ email, password }),
-    onSuccess: () => {
+    mutationFn: ({ email, password, isDriver }: { email: string; password: string; isDriver?: boolean }) =>
+      Register({ email, password, isDriver }),
+    onSuccess: (data) => {
       router.push('/profilesetup');
+      console.log(data);
     },
     onError: (err) => {
       toast.error('Reginster Failed , try agian');

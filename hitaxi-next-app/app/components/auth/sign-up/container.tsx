@@ -17,7 +17,7 @@ import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
 
-export default function Container(): JSX.Element {
+export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function Container(): JSX.Element {
         .required('Password is required'),
     }),
     onSubmit: (values) => {
-      registerMutate(values);
+      isDriver ? registerMutate({ ...values, isDriver: true }) : registerMutate(values);
     },
   });
 
