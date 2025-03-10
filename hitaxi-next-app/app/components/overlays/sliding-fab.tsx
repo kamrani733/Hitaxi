@@ -31,11 +31,8 @@ interface savedLocation {
   lng: string;
 }
 
-interface LocationFabProps {
-  onLocationClick: () => { savedLocation: savedLocation };
-}
 export default function SlidingFab() {
-  const { setCurrentLocation } = useMap();
+  const { changeCurrentLocation } = useMap();
   const { Addresses, isLoading } = useGetAddresses();
   const [isClicked, setIsClicked] = useState(false);
 
@@ -46,7 +43,7 @@ export default function SlidingFab() {
   }
 
   const setLocation = ({ lat, lng, id }: LocationParams) => {
-    setCurrentLocation({ lat, lng, id });
+    changeCurrentLocation({ lat, lng, id });
     setIsClicked(true);
   };
 

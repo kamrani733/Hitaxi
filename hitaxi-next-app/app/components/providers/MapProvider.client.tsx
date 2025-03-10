@@ -41,7 +41,6 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrentLocation = (location: { lat: number; lng: number; id: string }) => {
     setSelectedLocation(location);
-    changeCurrentLocation();
   };
 
   const clearMarkers = () => {
@@ -63,21 +62,23 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const changeCurrentLocation = async () => {
+  const changeCurrentLocation = async (location: { lat: number; lng: number; id: string }) => {
     if (!mapInstance.current || !googleMapsService || !selectedLocation) return;
     clearMap();
+    setSelectedLocation(location);
+
     // Set the map center to the current location
     if (mapInstance.current && typeof mapInstance.current.setCenter === 'function') {
       mapInstance.current.setCenter({
-        lat: selectedLocation.lat,
-        lng: selectedLocation.lng,
+        lat: location.lat,
+        lng: location.lng,
       });
       mapInstance.current?.setZoom(15); // Example zoom level (15)
     } else {
       mapInstance.current.setCenter(
         new google.maps.LatLng({
-          lat: selectedLocation.lat,
-          lng: selectedLocation.lng,
+          lat: location.lat,
+          lng: location.lng,
         })
       );
       mapInstance.current?.setZoom(15); // Example zoom level (15)
@@ -93,7 +94,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const userMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
-      position: selectedLocation,
+      position: location,
       title: 'You are here!',
       content: UserLocationIcon,
     });
@@ -188,9 +189,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         travelMode: google.maps.TravelMode.DRIVING,
       },
       (result, status) => {
-        console.log('Directions Status:', status);
         if (status === google.maps.DirectionsStatus.OK) {
-          console.log('Directions Result:', result);
           directionsRendererRef.current?.setDirections(result);
           const route = result?.routes[0];
           if (route && route.legs[0]) {

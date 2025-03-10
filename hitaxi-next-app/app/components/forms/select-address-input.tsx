@@ -71,11 +71,12 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
   // Set by default teh address coms from home
   useEffect(() => {
     if (selectedLocation) {
+      console.log('init', selectedLocation);
       setFinalValueFrom({
         address: {
           name: 'Current Location',
           description: 'Current Location',
-          id: 'Current Location',
+          id: selectedLocation.id,
           lat: selectedLocation.lat.toString(),
           lng: selectedLocation.lng.toString(),
           distance: 0,
@@ -184,8 +185,8 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           name: address.name,
           description: address.description,
           id: address.id,
-          lat: lat.toString(),
-          lng: lng.toString(),
+          lat: selectedLocation?.lat.toString() ?? lat.toString(),
+          lng: selectedLocation?.lng.toString() ?? lng.toString(),
           distance: address.distance, // Include the distance
         },
       });
