@@ -3,11 +3,12 @@
 import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
-import { ReactElement, useEffect, useState } from 'react';
+import { ReactElement, useContext, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
-import { useInviteFreindsHandler } from '@/app/hooks/useInviteFriendsHandler';
+import { shareURL, init } from '@telegram-apps/sdk-react';
+import { TelegramContext } from '../providers/TelegramProvider';
 
 // import { useTranslations } from 'next-intl';
 
@@ -33,7 +34,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
-  const { InviteHandler } = useInviteFreindsHandler();
+  const { webApp } = useContext(TelegramContext);
 
   // const t = useTranslations('profilePage');
 
@@ -75,14 +76,19 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     setCurrLocale(response);
   };
 
+  const HandleInvite = () => {
+    shareURL('check this out! @HiTaxiTestBot');
+  };
+
   useEffect(() => {
+    init();
     GetLocale();
   }, []);
 
   return (
     <div
       className={`w-full h-[25px] flex justify-between items-center pl-2 ${OptionObj.type === 'toggle' ? ' ' : ' hover:scale-[1.01] transition-all '} cursor-pointer relative`}
-      onClick={OptionObj.type === 'invite' ? InviteHandler : onClick == null ? () => {} : onClick}
+      onClick={OptionObj.type === 'invite' ? HandleInvite : onClick == null ? () => {} : onClick}
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
