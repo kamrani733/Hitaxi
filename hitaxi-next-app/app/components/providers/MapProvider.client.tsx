@@ -41,6 +41,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrentLocation = (location: { lat: number; lng: number; id: string }) => {
     setSelectedLocation(location);
+    changeCurrentLocation();
   };
 
   const clearMarkers = () => {

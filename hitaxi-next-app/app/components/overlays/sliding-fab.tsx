@@ -3,7 +3,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import useGetAddresses from '@/app/core/services/hooks/address/useGetAddresses';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import { useMap } from '../providers/MapProvider.client';
 import { useState } from 'react';
 
@@ -22,13 +22,31 @@ type AddressObjType = {
   lng: string;
 };
 
+interface savedLocation {
+  id: string;
+  addressName: string;
+  addressDetail: string;
+  placeId: string;
+  lat: string;
+  lng: string;
+}
+
+interface LocationFabProps {
+  onLocationClick: () => { savedLocation: savedLocation };
+}
 export default function SlidingFab() {
   const { setCurrentLocation } = useMap();
   const { Addresses, isLoading } = useGetAddresses();
   const [isClicked, setIsClicked] = useState(false);
 
-  const setLocation = (location: { lat: number; lng: number; id: string }) => {
-    setCurrentLocation(location);
+  interface LocationParams {
+    lat: number;
+    lng: number;
+    id: string;
+  }
+
+  const setLocation = ({ lat, lng, id }: LocationParams) => {
+    setCurrentLocation({ lat, lng, id });
     setIsClicked(true);
   };
 
