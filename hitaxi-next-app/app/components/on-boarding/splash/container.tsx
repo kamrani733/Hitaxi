@@ -48,7 +48,7 @@ export default function Splash() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center flex-grow p-10 bg-background">
+    <div className="flex flex-col items-center justify-center h-screen p-10 dark:bg-dark1"> 
       <div className="flex mb-20">
         <LogoSvg />
       </div>
