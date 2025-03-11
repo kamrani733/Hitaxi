@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ITelegramUser } from '../../core/types/telegram-user.type';
 import { IWebApp } from '../../core/types/wep-app.type';
+import { init } from '@telegram-apps/sdk-react';
 export interface ITelegramContext {
   webApp?: IWebApp;
   user?: ITelegramUser;
@@ -31,6 +32,13 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
         }
       : {};
   }, [webApp]);
+
+  if (!value.user || !value.webApp) {
+    console.log('telegram is not actived');
+  } else {
+    // initialize Telegram SDK
+    init();
+  }
 
   return (
     <TelegramContext.Provider value={value}>

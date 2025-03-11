@@ -34,7 +34,6 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
-  const { webApp } = useContext(TelegramContext);
 
   // const t = useTranslations('profilePage');
 
@@ -81,7 +80,6 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   };
 
   useEffect(() => {
-    init();
     GetLocale();
   }, []);
 
