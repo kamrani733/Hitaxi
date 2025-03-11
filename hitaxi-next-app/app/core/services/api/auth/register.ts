@@ -12,6 +12,7 @@ async function Register({ email, password, isDriver }: { email: string; password
   if (response.data && response.data.token) {
     clearStorage(); // clear localstorage first
     setItem('token', response.data.token); // Save token
+    setItem('isDriver', isDriver ? isDriver : false);
   }
 
   return response.data;

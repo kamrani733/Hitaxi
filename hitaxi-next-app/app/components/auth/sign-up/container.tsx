@@ -1,23 +1,27 @@
 'use client';
 
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
+import CustomerIcon from '@/public/svg/setting/profile-edit.svg';
+import VehicleIcon from '@/public/svg/vehicle/car.svg';
+
 import Link from 'next/link';
 import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useAuth } from '@/app/components/providers/AuthProvider';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useRegister } from '@/app/core/services/hooks/auth/useRegister';
 import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
+import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
 
-export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Element {
+export default function Container(): JSX.Element {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +30,11 @@ export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Ele
   const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
 
   const { webApp, user } = useContext(TelegramContext); // Directly access context
+
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+
+  const searchParams = useSearchParams();
+  const type = searchParams.get('type');
 
   const formik = useFormik({
     initialValues: {
@@ -41,7 +50,13 @@ export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Ele
         .required('Password is required'),
     }),
     onSubmit: (values) => {
-      isDriver ? registerMutate({ ...values, isDriver: true }) : registerMutate(values);
+      if (type) {
+        type === 'Driver' && registerMutate({ ...values, isDriver: true });
+        type === 'Customer' && registerMutate(values);
+      } else {
+        onOpen();
+        toast.error('please select Your Role');
+      }
     },
   });
 
@@ -90,6 +105,26 @@ export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Ele
     }
   };
 
+  useEffect(() => {
+    !type && onOpen();
+  }, [type, onOpen]);
+
+  const SelectButton = ({ type }: { type: 'Driver' | 'Customer' }) => {
+    const className =
+      'cursor-pointer w-1/2 h-[70px] transition-all bg-gray-700 text-white rounded-lg border-primary border-b-[4px] hover:brightness-110 hover:-translate-y-[1px] hover:border-b-[6px]active:border-b-[2px] active:brightness-90 active:translate-y-[2px] hover:shadow-xl hover:shadow-primary shadow-primary active:shadow-none flex items-center justify-center gap-2 ';
+
+    const clickHandler = () => {
+      router.push(`?type=${type}`);
+      onOpenChange();
+    };
+
+    return (
+      <button className={className} onClick={clickHandler}>
+        {type} {type === 'Customer' ? <CustomerIcon /> : <VehicleIcon className="dark:stroke-white stroke-black" />}
+      </button>
+    );
+  };
+
   return (
     <div className="w-full flex flex-col flex-grow">
       <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
@@ -130,6 +165,13 @@ export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Ele
               >
                 Sign up
               </button>
+            </div>
+
+            <div>
+              As {type ? type : '.....'} -{' '}
+              <span className="text-red-500 cursor-pointer" onClick={onOpenChange}>
+                change
+              </span>
             </div>
 
             {error && <div className="text-red-500">{error}</div>}
@@ -187,12 +229,25 @@ export default function Container({ isDriver }: { isDriver?: boolean }): JSX.Ele
           <div className="flex flex-row items-center justify-center font-light text-sm">
             Already have an account?
             <Link className="ml-2 text-primary" href="/login">
-              {' '}
-              Sign in{' '}
+              Sign in
             </Link>
           </div>
         </div>
       </div>
+
+      <Modal defaultOpen isOpen={isOpen} placement="bottom" onOpenChange={onOpenChange}>
+        <ModalContent>
+          <>
+            <ModalHeader className="flex flex-col gap-1">Are You Driver Or Customer ?</ModalHeader>
+            <ModalBody>
+              <div className="w-full h-fit mb-6 gap-[15px] flex justify-between ">
+                <SelectButton type="Driver" />
+                <SelectButton type="Customer" />
+              </div>
+            </ModalBody>
+          </>
+        </ModalContent>
+      </Modal>
     </div>
   );
 }

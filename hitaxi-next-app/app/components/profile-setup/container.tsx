@@ -53,7 +53,7 @@ export default function Container() {
           phoneNumber: values.phoneNumber,
         });
 
-        const isDriver = getItem('isDriver') === 'true';
+        const isDriver = getItem('isDriver');
         router.push(isDriver ? '/driversetup' : '/home');
       } catch (error) {
         console.error('Profile setup failed:', error);
