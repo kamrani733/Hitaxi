@@ -1,33 +1,22 @@
 'use client';
 
-import Link from 'next/link';
-import ChatItem from '@/app/components/items/chat-item';
-import chatData from '@/app/config/mock/chats.json';
-import AddButton from '@/public/svg/add-button.svg';
 import HorizontalBar from '@/app/components/layout/horizontal-bar';
-import Navbar from '@/app/components/layout/navbar';
 import SideNav from '@/app/components/navbars/side-nav';
+import ItemsContainer from './item-container';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import LoadingHistory from '../../common/loading/loading-history';
 
-export default function Container(): JSX.Element {
+export default function Container({ type }: { type: 'general' | 'support' }): JSX.Element {
+  const { User, isLoading: isUserLoading } = useGetUser();
+
   return (
     <div className="max-h-full max-w-screen-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
-      <Navbar title="Inbox" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
+      <HorizontalBar initialRoute={type} />
 
-      <HorizontalBar initialRoute={'chat'} />
-      {chatData.map((chat, index) => {
-        return (
-          <Link key={index} href="/chat/chatdetail">
-            <ChatItem
-              name={chat.name}
-              message={chat.messages.length > 0 ? chat.messages[chat.messages.length - 1].content : 'No messages yet'}
-              avatarUrl={chat.avatarUrl}
-              unreadCount={chat.unreadCount}
-              lastMessageTime={chat.lastMessageTime}
-            />
-          </Link>
-        );
-      })}
-      <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" />
+      {isUserLoading ? <LoadingHistory title="Loading Chat History" /> : <ItemsContainer type={type} id={User.id} />}
+
+      {/* <AddButton className="duration-500 ease-in-out cursor-pointer absolute bottom-20 right-10" /> */}
+
       <div className="fixed bottom-0">
         <SideNav />
       </div>

@@ -48,6 +48,7 @@ export const ApiRoutes = {
   MarkasRead: '/chat/mark-as-read',
   GetPendingConversations: '/chat/pending-conversations',
   GetAlltheConversations: '/chat/conversations',
+  GetAllInbox: '/chat/inbox',
   GetAllSubscriptions: '/stripe/get-subscriptions',
   BuySubscription: '/stripe/buy-subscription',
   CreateCustomer: '/stripe/create-customer',

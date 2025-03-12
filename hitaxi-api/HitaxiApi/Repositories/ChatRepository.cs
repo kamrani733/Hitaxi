@@ -122,7 +122,7 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
-
+            conversation.UpdatedAt = DateTime.UtcNow;
             _context.Conversations.Update(conversation);
             await _context.SaveChangesAsync();
         }
