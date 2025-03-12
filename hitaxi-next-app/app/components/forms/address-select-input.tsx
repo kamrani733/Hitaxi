@@ -1,4 +1,3 @@
-import DateIcon from '@/public/svg/date-icon.svg';
 import { FromIcon, LocationGray, LocationPointerGray, LocationYellow } from '../svgs';
 import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 
@@ -79,7 +78,7 @@ export default function AddreessSelectInput({
           />
           <div className="flex items-center gap-2 px-4">
             {/* Separate button for location selection */}
-            <button onClick={() => onLocationIconClick('from')}>
+            <button onClick={() => onLocationIconClick('to')}>
               <LocationGray />
             </button>
           </div>
