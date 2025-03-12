@@ -122,7 +122,7 @@ export default function Container() {
             className="w-full"
             name="phoneNumber"
             value={formik.values.phoneNumber}
-            onChange={formik.handleChange}
+            onChange={(value) => formik.setFieldValue('phoneNumber', value)}
             onBlur={formik.handleBlur}
             errors={formik.errors.phoneNumber}
           />

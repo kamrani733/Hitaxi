@@ -67,7 +67,7 @@ export default function Container() {
       setPhoneNumber(isValidPhoneNumber(User.phoneNumber) ? User.phoneNumber : 'Invalid Number');
 
       const isValidProfileImageUrl = isValidUrl(User.profileImageUrl || '');
-      setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '/img/profile-image.png');
+      setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '');
     }
   }, [isLoading, User]);
 
@@ -94,9 +94,9 @@ export default function Container() {
           <ImageSection
             fullName={fullName ? fullName : 'not found'}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
-            imageAddress={profileImageUrl ? profileImageUrl : '/img/profile-image.png'}
+            imageAddress={profileImageUrl && profileImageUrl}
           />
-        )}{' '}
+        )}
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
