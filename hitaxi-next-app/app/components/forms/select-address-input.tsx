@@ -6,15 +6,28 @@ import { addAddress } from '@/app/lib/features/AddressSlice';
 import { ArrowRight, SaveIcon } from '../svgs';
 import AddreessSelectInput from './address-select-input';
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import { Address } from '@/app/core/types/Address.type';
+import CustomLocation from '../maps/custom-location';
+import { last } from 'lodash';
 
 type SelectAddressInputProps = {
   onSubmit?: () => void;
   toggleAddressInput: () => void;
 };
-
+type AddressTrip = {
+  name: string;
+  description: string;
+  lat: number;
+  lng: number;
+  id: string;
+  distance: number;
+};
 const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInputProps) => {
   const [inputValueFrom, setInputValueFrom] = useState('');
   const { updateAddresses, selectedLocation } = useMap();
+  const [showCustomMap, setShowCustomMap] = useState(false);
+  const [activeAddressType, setActiveAddressType] = useState<'from' | 'to'>('from');
+
   const [inputValueTo, setInputValueTo] = useState('');
   const [finalValueFrom, setFinalValueFrom] = useState<{
     address: {
@@ -36,6 +49,63 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
     },
   });
 
+  // Handler to open the custom map
+  const handleOpenCustomMap = (type: 'from' | 'to') => {
+    setActiveAddressType(type);
+    setShowCustomMap(true);
+  };
+
+  // Handler when location selection is complete
+  const handleCustomLocationComplete = async (newAddress: {
+    name: string;
+    lat: string;
+    lng: string;
+    description: string;
+    id: string;
+  }) => {
+    if (!selectedLocation) return;
+
+    try {
+      const distance = await GoogleMapsService.getInstance().calculateDistance(selectedLocation, {
+        lat: Number(newAddress.lat),
+        lng: Number(newAddress.lng),
+      });
+      const distanceInKm = (parseFloat(distance.distance) / 1000).toFixed(2);
+      const updatedAddress = {
+        ...newAddress,
+        distance: parseFloat(distanceInKm),
+      };
+
+      if (activeAddressType === 'from') {
+        setInputValueFrom(updatedAddress.name);
+        setFinalValueFrom({
+          address: { ...updatedAddress, lat: updatedAddress.lat.toString(), lng: updatedAddress.lng.toString() },
+        });
+      } else {
+        setInputValueTo(updatedAddress.name);
+        setFinalValueTo({
+          address: { ...updatedAddress, lat: updatedAddress.lat.toString(), lng: updatedAddress.lng.toString() },
+        });
+      }
+      const updatedConvertedAddress = {
+        ...newAddress,
+        lat: parseFloat(newAddress.lat),
+        lng: parseFloat(newAddress.lng),
+        distance: parseFloat(distanceInKm),
+      };
+      dispatch(addAddress(updatedConvertedAddress));
+      setShowCustomMap(false);
+    } catch (error) {
+      console.error('Error calculating distance:', error);
+    }
+  };
+  // Define the handler for when the location icon is clicked
+  const handleLocationIconClick = () => {
+    // Here, you could open a custom map modal or component
+    console.log('Opening custom map to edit location');
+    // For example, toggle a state to show the custom map
+    // setShowCustomMap(true);
+  };
   const [finalValueTo, setFinalValueTo] = useState<{
     address: {
       name: string;
@@ -71,7 +141,6 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
   // Set by default teh address coms from home
   useEffect(() => {
     if (selectedLocation) {
-      console.log('init', selectedLocation);
       setFinalValueFrom({
         address: {
           name: 'Current Location',
@@ -102,6 +171,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
     setInput: React.Dispatch<React.SetStateAction<string>>,
     type: 'from' | 'to'
   ) => {
+    console.log('handle');
     const query = event.target.value;
     setInput(query);
     setActiveInputType(type);
@@ -178,15 +248,15 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
     const placeDetails = await GoogleMapsService.getInstance().getPlaceDetails(address.id);
     const lat = placeDetails?.geometry?.location?.lat() ?? 0;
     const lng = placeDetails?.geometry?.location?.lng() ?? 0;
-
+    console.log('handleSelectAddress', lat, lng);
     if (activeInputType === 'from') {
       setFinalValueFrom({
         address: {
           name: address.name,
           description: address.description,
           id: address.id,
-          lat: selectedLocation?.lat.toString() ?? lat.toString(),
-          lng: selectedLocation?.lng.toString() ?? lng.toString(),
+          lat: lat.toString(),
+          lng: lng.toString(),
           distance: address.distance, // Include the distance
         },
       });
@@ -217,7 +287,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
+    if (!isFormValid) return;
     if (finalValueFrom && finalValueTo && onSubmit) {
       updateAddresses(finalValueFrom.address, finalValueTo.address);
       console.log(finalValueFrom.address, finalValueTo.address);
@@ -227,15 +297,19 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
 
   const isFormValid =
     finalValueFrom.address.name &&
+    finalValueFrom.address.name.trim() !== '' &&
     finalValueFrom.address.lat &&
     finalValueFrom.address.lng &&
     finalValueFrom.address.description &&
     finalValueFrom.address.id &&
+    finalValueFrom.address.id.trim() !== '' &&
     finalValueTo.address.name &&
+    finalValueTo.address.name.trim() !== '' &&
     finalValueTo.address.lat &&
     finalValueTo.address.lng &&
     finalValueTo.address.description &&
-    finalValueTo.address.id;
+    finalValueTo.address.id &&
+    finalValueTo.address.id.trim() !== '';
 
   return (
     <div className="dark:bg-dark1 bg-light fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
@@ -254,6 +328,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           setInputValueFrom={setInputValueFrom}
           setInputValueTo={setInputValueTo}
           handleInputChange={handleInputChange}
+          onLocationIconClick={handleLocationIconClick} // Pass the callback here
         />
         <hr className="w-full my-1 h-[0.5px] bg-gray-900 text-gray-600" />
 
@@ -279,6 +354,32 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           Continue
         </button>
       </form>
+      {showCustomMap && (
+        <CustomLocation
+          address={
+            activeAddressType === 'from'
+              ? finalValueFrom.address.lat && finalValueFrom.address.lng
+                ? finalValueFrom.address
+                : {
+                    name: 'Current Location',
+                    description: 'Current Location',
+                    id: selectedLocation.id,
+                    lat: selectedLocation.lat.toString(),
+                    lng: selectedLocation.lng.toString(),
+                  }
+              : finalValueTo.address.lat && finalValueTo.address.lng
+                ? finalValueTo.address
+                : {
+                    name: 'Current Location',
+                    description: 'Current Location',
+                    id: selectedLocation.id,
+                    lat: selectedLocation.lat.toString(),
+                    lng: selectedLocation.lng.toString(),
+                  }
+          }
+          onComplete={handleCustomLocationComplete}
+        />
+      )}
     </div>
   );
 };
