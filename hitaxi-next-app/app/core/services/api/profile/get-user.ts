@@ -6,7 +6,6 @@ async function GetUser() {
   if (getItem('token')) {
     try {
       const response = await http.get(ApiRoutes.getUser);
-      console.log(response);
       return response.data;
     } catch (error) {
       console.log(error);

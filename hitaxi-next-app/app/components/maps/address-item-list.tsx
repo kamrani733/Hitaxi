@@ -24,7 +24,9 @@ const AddressItemList = ({ addresses, onSelect }: AddressItemListProps) => {
           description={address.description}
           distance={address.distance}
           finishedSearch={false}
-          onClick={() => onSelect(address)}
+          onClick={() => {
+            onSelect(address);
+          }}
         />
       ))}
     </ul>

@@ -3,9 +3,9 @@ import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressItemList from '../maps/address-item-list';
 import { useDispatch } from 'react-redux';
 import { addAddress } from '@/app/lib/features/AddressSlice';
-import { ArrowRight, SaveIcon } from '../svgs';
 import AddreessSelectInput from './address-select-input';
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import LastTripModal from '../modals/last-trips-modal';
 
 type SelectAddressInputProps = {
   onSubmit?: () => void;
@@ -203,6 +203,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
       });
       setInputValueTo(address.name);
     }
+
     dispatch(
       addAddress({
         name: address.name,
@@ -256,14 +257,8 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
         />
         <hr className="w-full my-1 h-[0.5px] bg-gray-900 text-gray-600" />
 
-        {/* Saved places */}
-        <div className="flex items-center justify-between">
-          <div className="flex ml-1 justify-start items-center gap-x-5">
-            <SaveIcon />
-            <h4>Saved places</h4>
-          </div>
-          <ArrowRight />
-        </div>
+        {/* Last Trips */}
+        <LastTripModal setFinalValueTo={setFinalValueTo} setInputValueTo={setInputValueTo} />
         <hr className="wfull my-3 h-[1px] dark:bg-dark3" />
 
         {/* Address suggestions */}

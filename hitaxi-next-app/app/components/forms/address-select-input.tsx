@@ -67,7 +67,9 @@ export default function AddreessSelectInput({
             placeholder="To"
             ref={inputRef}
             value={inputValueTo}
-            onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
+            onChange={(e) => {
+              handleInputChange(e, setInputValueTo, 'to') /* console.log(setInputValueTo) */;
+            }}
           />
           <LocationGray />
         </div>
