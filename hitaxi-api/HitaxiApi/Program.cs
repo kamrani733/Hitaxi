@@ -339,6 +339,7 @@ public class Program
         ConfigureServices(builder.Services, builder.Configuration);
         builder.Services.AddHostedService<HeartbeatMonitor>();
         builder.Services.AddTransient<IEmailService, EmailService>();
+        builder.Services.AddScoped<IAzureStorageService, AzureStorageService>();
 
         builder.Services.AddSignalR(options =>
         {
