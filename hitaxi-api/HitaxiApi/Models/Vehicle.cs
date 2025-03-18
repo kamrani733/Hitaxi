@@ -32,6 +32,7 @@ namespace HitaxiApi.Models
 
         [Required]
         public string PlateNum { get; set; } = string.Empty;
+        public string? VehicleImgUrl { get; set; }
 
         [Required]
         public string Model { get; set; } = string.Empty;

@@ -22,8 +22,7 @@ namespace HitaxiApi.Controllers
         public UserController(
             ILogger<UserController> logger,
             UserManager<User> userManager,
-            IUserService userService,
-            IAzureStorageService azureStorageService
+            IUserService userService
         )
         {
             _logger = logger;

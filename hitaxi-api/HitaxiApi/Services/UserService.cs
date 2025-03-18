@@ -38,8 +38,8 @@ public class UserService : IUserService
         if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
             throw new ArgumentException("Invalid file type. Allowed types: JPG, JPEG, PNG, GIF.");
 
-        if (file.Length > 5 * 1024 * 1024) // 5MB limit
-            throw new ArgumentException("File size exceeds 5MB limit.");
+        if (file.Length > 1 * 1024 * 1024) // 5MB limit
+            throw new ArgumentException("File size exceeds 1MB limit.");
 
         // Get user ID from token/claims
         var userId = await GetUserIdFromTokenAsync(userPrincipal);
