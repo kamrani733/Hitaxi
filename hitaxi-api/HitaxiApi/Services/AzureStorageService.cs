@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Azure.Storage;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Sas;
@@ -22,14 +23,30 @@ public class AzureStorageService : IAzureStorageService
         _blobServiceClient = new BlobServiceClient(connectionString);
     }
 
+    public async Task DeleteFileAsync(string fileName)
+    {
+        var blobContainer = _blobServiceClient.GetBlobContainerClient(_containerName);
+        var blobClient = blobContainer.GetBlobClient(fileName);
+
+        await blobClient.DeleteIfExistsAsync(DeleteSnapshotsOption.IncludeSnapshots);
+    }
+
     public async Task<string> UploadFileAsync(Stream fileStream, string fileName)
     {
         var containerClient = _blobServiceClient.GetBlobContainerClient(_containerName);
         await containerClient.CreateIfNotExistsAsync(PublicAccessType.None); // No public access
 
         var blobClient = containerClient.GetBlobClient(fileName);
-        await blobClient.UploadAsync(fileStream, overwrite: true);
-
+        var transferOptions = new StorageTransferOptions
+        {
+            MaximumConcurrency = 4, // Parallel threads
+            InitialTransferSize = 1 * 1024 * 1024, // 1MB initial chunk
+            MaximumTransferSize = 4 * 1024 * 1024, // 4MB subsequent chunks
+        };
+        await blobClient.UploadAsync(
+            fileStream,
+            new BlobUploadOptions { TransferOptions = transferOptions }
+        );
         // Generate SAS token with read permission
         var sasBuilder = new BlobSasBuilder
         {

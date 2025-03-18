@@ -18,7 +18,6 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _userService;
-        private readonly IAzureStorageService _azureStorageService;
 
         public UserController(
             ILogger<UserController> logger,
@@ -28,7 +27,6 @@ namespace HitaxiApi.Controllers
         )
         {
             _logger = logger;
-            _azureStorageService = azureStorageService;
             _userManager = userManager;
             _userService = userService;
         }
@@ -39,41 +37,14 @@ namespace HitaxiApi.Controllers
             if (file == null || file.Length == 0)
                 return BadRequest("No file uploaded.");
 
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-            if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
-                return BadRequest("Invalid file type. Allowed types: JPG, JPEG, PNG, GIF.");
-
-            if (file.Length > 5 * 1024 * 1024) // 5MB
-                return BadRequest("File size exceeds 5MB limit.");
-
             try
             {
-                var userId = await _userService.GetUserIdFromTokenAsync(User);
-                var user = await _userManager.FindByIdAsync(userId);
-                if (user == null)
-                    return NotFound("User not found.");
-
-                // Generate unique filename
-                var fileName = $"{userId}-{Guid.NewGuid()}{extension}";
-
-                using var stream = file.OpenReadStream();
-                var imageUrl = await _azureStorageService.UploadFileAsync(stream, fileName);
-
-                // Update user's profile image URL
-                var updateRequest = new UpdateUserRequest
-                {
-                    Email = user.Email,
-                    ProfileImageUrl = imageUrl,
-                };
-
-                var result = await _userService.UpdateUserProfile(updateRequest);
-                if (!result.Succeeded)
-                    return BadRequest(
-                        new { Message = "Failed to update profile image.", Errors = result.Errors }
-                    );
-
+                var imageUrl = await _userService.UploadProfileImageAsync(file, User);
                 return Ok(new { ImageUrl = imageUrl });
+            }
+            catch (ArgumentException argEx)
+            {
+                return BadRequest(argEx.Message);
             }
             catch (Exception ex)
             {

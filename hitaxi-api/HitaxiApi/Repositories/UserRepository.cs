@@ -55,6 +55,16 @@ namespace HitaxiApi.Repositories
             );
         }
 
+        public async Task<User?> EditUserProfile(User userProfile)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+            _context.Users.Update(userProfile);
+            await _context.SaveChangesAsync();
+            return userProfile;
+        }
+
         public async Task<DriverProfile?> CreateDriverProfile(DriverProfile profile)
         {
             if (_context.DriverProfiles == null)

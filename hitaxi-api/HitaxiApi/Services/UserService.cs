@@ -1,5 +1,5 @@
-using System.Runtime.CompilerServices;
 using System.Security.Claims;
+using Hangfire;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Helper;
@@ -14,10 +14,12 @@ public class UserService : IUserService
     private readonly IEmailService _emailService;
 
     private readonly IUserRepository _userRepository;
+    private readonly IAzureStorageService _azureStorageService;
 
     public UserService(
         UserManager<User> userManager,
         ILogger<UserService> logger,
+        IAzureStorageService azureStorageService,
         IUserRepository userRepository,
         IEmailService emailService
     )
@@ -25,7 +27,104 @@ public class UserService : IUserService
         _userRepository = userRepository;
         _userManager = userManager;
         _logger = logger;
+        _azureStorageService = azureStorageService;
         _emailService = emailService;
+    }
+
+    public async Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal userPrincipal)
+    {
+        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
+            throw new ArgumentException("Invalid file type. Allowed types: JPG, JPEG, PNG, GIF.");
+
+        if (file.Length > 5 * 1024 * 1024) // 5MB limit
+            throw new ArgumentException("File size exceeds 5MB limit.");
+
+        // Get user ID from token/claims
+        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        var existingUser = await _userManager.FindByIdAsync(userId);
+        if (existingUser == null)
+            throw new Exception("User not found.");
+
+        // If there is already a profile image, schedule its deletion.
+        if (
+            !string.IsNullOrEmpty(existingUser.ProfileImageUrl)
+            && existingUser.ProfileImageUrl.Contains("profile")
+        )
+        {
+            var oldFileName = Path.GetFileName(new Uri(existingUser.ProfileImageUrl).LocalPath);
+            BackgroundJob.Enqueue(() => DeleteOldImageAsync(oldFileName));
+            _logger.LogInformation(
+                "Scheduled deletion for old profile image: {FileName}",
+                oldFileName
+            );
+        }
+
+        // Generate a new unique filename.
+        var newFileName = $"{userId}-profile-{Guid.NewGuid()}{extension}";
+
+        // Read file into memory before passing it to Hangfire
+        using var memoryStream = new MemoryStream();
+        await file.CopyToAsync(memoryStream);
+        var fileBytes = memoryStream.ToArray(); // Convert to byte array (Hangfire-friendly)
+
+        Console.WriteLine("Started uploading.");
+
+        // Enqueue the upload job in Hangfire
+        BackgroundJob.Enqueue(() => UploadFileToAzure(fileBytes, newFileName, userId));
+
+        Console.WriteLine("Scheduled upload in Hangfire.");
+
+        // Temporarily set the new file name (without the URL yet)
+        existingUser.ProfileImageUrl = $"Uploading: {newFileName}";
+
+        // Update user profile with "uploading" status
+        await _userRepository.EditUserProfile(existingUser);
+
+        return newFileName;
+    }
+
+    // Background job method
+    public void UploadFileToAzure(byte[] fileBytes, string fileName, string userId)
+    {
+        using var stream = new MemoryStream(fileBytes);
+        var newImageUrl = _azureStorageService
+            .UploadFileAsync(stream, fileName)
+            .GetAwaiter()
+            .GetResult();
+
+        Console.WriteLine($"Upload completed for {fileName}. Updating user profile...");
+
+        // Update user profile image URL in the database
+        UpdateUserProfileImage(newImageUrl, userId);
+    }
+
+    public void UpdateUserProfileImage(string newImageUrl, string userId)
+    {
+        var user = _userManager.FindByIdAsync(userId).GetAwaiter().GetResult();
+
+        if (user != null)
+        {
+            user.ProfileImageUrl = newImageUrl;
+            _userRepository.EditUserProfile(user).GetAwaiter().GetResult();
+            Console.WriteLine($"User profile updated for {userId}");
+        }
+    }
+
+    // This method will delete the old image as a background job
+    public async Task DeleteOldImageAsync(string fileName)
+    {
+        try
+        {
+            await _azureStorageService.DeleteFileAsync(fileName);
+            _logger.LogInformation("Deleted old profile image: {FileName}", fileName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete old profile image: {FileName}", fileName);
+            // Optionally, rethrow or handle the error according to your policies.
+        }
     }
 
     public async Task<IdentityResult> RequestForgetPassword(string email)
