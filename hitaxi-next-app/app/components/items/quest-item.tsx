@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 // icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
@@ -10,10 +10,9 @@ import LocationIcon from '@/public/svg/quest/location.svg';
 import PriceIcon from '@/public/svg/quest/price.svg';
 import TimeIcon from '@/public/svg/quest/time.svg';
 import DashedIcon from '@/public/svg/quest/dashed-border.svg';
-import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
@@ -21,6 +20,8 @@ import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddr
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
+import Item from '../profile/notification-setting/item';
+import { calculateDuration } from '@/app/core/utils/calculateDuration';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -58,6 +59,25 @@ export default function QuestItem({ ItemObj, type }: Props) {
       router.push('/driver-home');
     }
   }, [isSuccess, data, router, dispatch]);
+
+  const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+  const Duration =
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
+
+  const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
+    return (
+      <p
+        className="dark:text-gray-300 text-gray-800 font-medium text-[14px] w-full max-w-[150px] overflow-hidden text-ellipsis break-words"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+        }}
+      >
+        {children}
+      </p>
+    );
+  };
 
   return (
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
@@ -101,14 +121,14 @@ export default function QuestItem({ ItemObj, type }: Props) {
           maxHeight: isClose ? '0px' : `${maxHeight}px`,
         }}
       >
-        <div className="flex gap-5 justify-between text-[16px]  font-[600]">
+        <div className="flex gap-5 justify-between max-sm:justify-center flex-wrap text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
             <h3>{ItemObj.distance} km</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.startedAt}</h3>
+            <h3>{Duration}</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
@@ -117,7 +137,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
         </div>
         <div className="flex justify-between mt-4">
           <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.startedAt}</h3>
+          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
@@ -130,9 +150,9 @@ export default function QuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                  <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
@@ -146,9 +166,7 @@ export default function QuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
-                    {toAddress ? toAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'}</AddressDetailParagraph>
                 </>
               )}
             </div>

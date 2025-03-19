@@ -10,6 +10,7 @@ namespace HitaxiApi.Models
         BillingInquiry,
         Feedback,
         Complaint,
+        Trip,
     }
 
     public enum ConversationStatus

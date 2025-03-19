@@ -29,7 +29,7 @@ export default function SideNav() {
           <SideNavItem
             key={index}
             item={item}
-            isSelected={pathname.includes(item.path)} // Check if the current path includes the item path
+            isSelected={pathname.includes(item.selected ? item.selected : item.path)} // Check if the current path includes the item path
             onClick={() => handleItemClick(item.name, item.path)} // Pass the item name and path to handle navigation
           />
         ))}

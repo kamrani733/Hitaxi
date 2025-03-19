@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { GetAllTrips } from '../../api/trip/all-trips';
 
-export default function useGetAllTrips() {
+export default function useGetAllTrips(id: string) {
   const {
     data: AllTrips,
     isLoading,
@@ -9,7 +9,7 @@ export default function useGetAllTrips() {
     error,
   } = useQuery({
     queryKey: ['AllTrips'],
-    queryFn: () => GetAllTrips(),
+    queryFn: () => GetAllTrips(id),
   });
 
   return { AllTrips, isLoading, isError, error };

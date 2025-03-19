@@ -22,6 +22,8 @@ export default function Container() {
   } | null>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const markerRef = useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
+  const destinationMarkerRef = useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
 
   useEffect(() => {
     if (!selectedLocation) {
@@ -31,62 +33,82 @@ export default function Container() {
   }, [selectedLocation]);
 
   useEffect(() => {
-    const initializeMap = async () => {
-      if (!googleMapsService || !mapContainerRef.current || !location) return;
+    if (!googleMapsService || !mapContainerRef.current) return;
 
+    const initializeMap = async () => {
       const google = await googleMapsService.loadGoogleMaps();
       if (!google) return;
+      if (location?.lat && location?.lng) {
+        const mapOptions = {
+          zoom: 16,
+          disableDefaultUI: true,
+          center: location,
+          mapTypeId: 'roadmap',
+          streetViewControl: false,
+          mapTypeControl: false,
+          zoomControl: false,
+          fullscreenControl: false,
+          mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
+        };
 
-      const mapOptions = {
-        zoom: 16,
-        disableDefaultUI: true,
-        center: location,
-        mapTypeId: 'roadmap',
-        streetViewControl: false,
-        mapTypeControl: false,
-        zoomControl: false,
-        fullscreenControl: false,
-        mapId: process.env.NEXT_PUBLIC_MAPS_API_ID,
-      };
+        const map = new google.maps.Map(mapContainerRef.current, mapOptions);
+        mapInstance.current = map;
+        const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+        const destinationLocationIcon = document.createElement('img');
+        destinationLocationIcon.src = '/svg/trip/destination-icon.svg';
 
-      const map = new google.maps.Map(mapContainerRef.current, mapOptions);
-      mapInstance.current = map;
+        // Add the destination marker
+        const destinationMarker = new AdvancedMarkerElement({
+          map: mapInstance.current,
+          position: { lat: location.lat, lng: location.lng },
+          title: 'Destination',
+          content: destinationLocationIcon,
+        });
 
-      const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+        const labelMarkerIcon = document.createElement('div');
+        labelMarkerIcon.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
+            <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" strokeWidth="1"/>
+            <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
+          </svg>`;
+        labelMarkerIcon.style.transform = 'translateY(-70%)';
 
-      // Create the destination icon
-      const destinationLocationIcon = document.createElement('img');
-      destinationLocationIcon.src = '/svg/trip/destination-icon.svg';
+        // Add the label marker
+        const labelMarker = new AdvancedMarkerElement({
+          position: { lat: location.lat, lng: location.lng },
+          map: mapInstance.current,
+          title: location.name,
+          content: labelMarkerIcon,
+        });
 
-      // Add the marker
-      new AdvancedMarkerElement({
-        map: mapInstance.current,
-        position: { lat: location.lat, lng: location.lng },
-        title: 'You are here!',
-        content: destinationLocationIcon,
-      });
+        // Store references to both markers
+        markerRef.current = labelMarker;
+        destinationMarkerRef.current = destinationMarker;
 
-      const labelMarkerIcon = document.createElement('div');
-      labelMarkerIcon.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="200" height="50">
-          <rect x="67" y="20" rx="5" ry="5" width="70" height="20" fill="#FEBB1B" stroke="gray" strokeWidth="1"/>
-          <text x="73" y="35" font-size="13" fill="black">${location.name.split(' ')[0]}</text>
-        </svg>
-      `;
-      labelMarkerIcon.style.transform = 'translateY(-70%)';
+        // Listen for map clicks to update marker positions
+        map.addListener('click', (event: google.maps.MapMouseEvent) => {
+          if (event.latLng) {
+            const newLocation = event.latLng.toJSON();
+            setLocation((prev) => ({
+              lat: newLocation.lat,
+              lng: newLocation.lng,
+              name: 'Selected Location',
+              id: prev?.id || '',
+              description: prev?.description || '',
+              distance: prev?.distance || 0,
+            }));
 
-      new AdvancedMarkerElement({
-        position: { lat: location.lat, lng: location.lng },
-        map: mapInstance.current,
-        title: location.name,
-        content: labelMarkerIcon,
-      });
+            // Update both markers' positions
+            labelMarker.position = newLocation;
+            destinationMarker.position = newLocation;
+          }
+        });
+      }
     };
-
-    if (location) {
+    if (!mapInstance.current) {
       initializeMap();
     }
-  }, [googleMapsService, location, mapInstance]);
+  }, [googleMapsService, location, mapInstance, selectedLocation]);
 
   useEffect(() => {
     const fetchPlaceDetails = async () => {

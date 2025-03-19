@@ -7,6 +7,7 @@ async function GetDriver(id: string | null) {
   if (id == null) return;
   try {
     const response: AxiosResponse<DriverProfile> = await http.get(ApiRoutes.getDriver + '/' + id);
+    console.log('driver profile', response.data);
     return response.data;
   } catch (error) {
     console.log(error);

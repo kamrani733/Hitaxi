@@ -14,6 +14,8 @@ import Modal from '@/app/components/modals/modal';
 import LoaderIcon from '@/public/svg/loader.svg';
 import { useSetupProfile } from '@/app/core/services/hooks/auth/useSetupProfile';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { getItem, removeItem } from '@/app/core/utils/storage.service';
+import router from 'next/router';
 
 export default function Container() {
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +52,9 @@ export default function Container() {
           gender: values.gender,
           phoneNumber: values.phoneNumber,
         });
+
+        const isDriver = getItem('isDriver');
+        router.push(isDriver ? '/driversetup' : '/home');
       } catch (error) {
         console.error('Profile setup failed:', error);
       }
@@ -117,7 +122,7 @@ export default function Container() {
             className="w-full"
             name="phoneNumber"
             value={formik.values.phoneNumber}
-            onChange={formik.handleChange}
+            onChange={(value) => formik.setFieldValue('phoneNumber', value)}
             onBlur={formik.handleBlur}
             errors={formik.errors.phoneNumber}
           />

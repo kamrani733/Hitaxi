@@ -24,6 +24,8 @@ import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation'
 import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
 import { useRouter } from 'next/navigation';
 
+import { INTERVALS } from '@/app/config/config';
+
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
@@ -137,7 +139,7 @@ export default function Container() {
     if (tripState === 'Arriving' || tripState === 'Started') {
       const interval = setInterval(() => {
         updateRoute();
-      }, 10000);
+      }, INTERVALS.DRIVER_LOCATION_UPDATE);
       return () => clearInterval(interval);
     }
     /* eslint-disable-next-line */
@@ -187,18 +189,18 @@ export default function Container() {
         )}
 
         <GoogleMap recenterView={recenterView} location={location} />
-        <div className="h-screen flex flex-col items-center w-full max-w-screen-sm">
+        <div className="pointer-events-auto h-screen flex flex-col items-center w-full max-w-screen-sm">
           <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
             {tripState === 'Arriving' && (
-              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
                 <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
               </div>
             )}
             {tripState === 'Started' && (
-              <div className="fixed right-6 bottom-1/4 z-300 transform -translate-y-1/2">
+              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
                 <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
               </div>
             )}
@@ -206,11 +208,19 @@ export default function Container() {
         </div>
       </Suspense>
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
-      {userProfile && !isModalClosed && tripState == 'Arriving' && (
-        <DriverSideIsArrivingModal remainingTime={5} userProfile={userProfile} />
+      {userProfile && !isModalClosed && tripState == 'Arriving' && userId && (
+        <DriverSideIsArrivingModal
+          remainingTime={5}
+          userProfile={userProfile}
+          userId={activeTrip.current?.driverId ?? ''}
+        />
       )}
       {userProfile && !isModalClosed && tripState == 'Started' && (
-        <DriverSideIsToDestinationModal remainingTime={5} userProfile={userProfile} />
+        <DriverSideIsToDestinationModal
+          remainingTime={5}
+          userProfile={userProfile}
+          userId={activeTrip.current?.driverId ?? ''}
+        />
       )}
 
       {isWarningModalOpen && (

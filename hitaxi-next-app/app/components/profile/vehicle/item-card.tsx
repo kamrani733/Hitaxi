@@ -1,4 +1,4 @@
-import { useDisclosure } from '@nextui-org/react';
+import { useDisclosure } from "@heroui/react";
 import DeleteModal from '../../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/core/services/hooks/vehicle/useDeleteVehicle';
@@ -8,16 +8,16 @@ import { getStatusLabel, getCarType } from '@/app/core/constants/status';
 import MoreIcon from '@/public/svg/more-dot.svg';
 import CabIcon from '@/public/svg/vehicle/cab.svg';
 import Down from '@/public/svg/vehicle/down.svg';
-
-export const ItemCard = ({
-  isBottom,
-  ItemObj,
-  setVehicleData,
-}: {
+import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
+import toast from 'react-hot-toast';
+interface ItemCardProps {
   ItemObj: ItemObjType;
   isBottom?: boolean;
-  setVehicleData: React.Dispatch<React.SetStateAction<any[]>>;
-}) => {
+  setVehicleData: React.Dispatch<React.SetStateAction<ItemObjType[]>>;
+  vehicleData: ItemObjType[];
+}
+
+export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: ItemCardProps) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -25,6 +25,7 @@ export const ItemCard = ({
   const contentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { mutate: deleteVehicle } = useDeleteVehicle();
+  const { mutate: updateVehicleStatus } = useEditVehicle();
   const [maxHeight, setMaxHeight] = useState<number>(0);
 
   useEffect(() => {
@@ -62,8 +63,44 @@ export const ItemCard = ({
 
   const handleEdit = () => {
     router.push(
-      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
+      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&status=${ItemObj.status}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
     );
+  };
+
+  // Handler for updating the vehicle status.
+  // newStatus: 0 for Active, 2 for Inactive (adjust these values as per your app's design)
+  const handleStatusChange = (newStatus: number) => {
+    // If attempting to make the vehicle Active
+    if (newStatus === 0) {
+      // Check if another vehicle is already active (status === 0)
+      const activeVehicleExists = vehicleData.some((vehicle) => vehicle.id !== ItemObj.id && vehicle.status === 0);
+      if (activeVehicleExists) {
+        toast.error('You already have an active vehicle!');
+        toggleDropdown();
+        return;
+      }
+    }
+    console.log(newStatus);
+    updateVehicleStatus(
+      {
+        vehicleObj: {
+          plateNum: '', // You may update these fields if needed
+          model: '',
+          vehicleType: ItemObj.vehicleType,
+          status: newStatus,
+        },
+        vehicleId: ItemObj.id,
+      },
+      {
+        onSuccess: () => {
+          // Update local state to reflect the status change immediately.
+          setVehicleData((prev) =>
+            prev.map((vehicle) => (vehicle.id === ItemObj.id ? { ...vehicle, status: newStatus } : vehicle))
+          );
+        },
+      }
+    );
+    toggleDropdown();
   };
 
   return (
@@ -83,19 +120,19 @@ export const ItemCard = ({
           </div>
           <div className="relative inline-block text-left">
             <div className="flex gap-3">
-              {ItemObj.confirmedStatus === 0 && (
-                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-error justify-center hover:scale-105 transition-all">
-                  InActive
+              {ItemObj.status === 0 && (
+                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-success justify-center hover:scale-105 transition-all">
+                  Active
                 </div>
               )}
-              {ItemObj.confirmedStatus === 2 && (
+              {ItemObj.status === 1 && (
                 <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-primary justify-center hover:scale-105 transition-all">
                   Repair
                 </div>
               )}
-              {ItemObj.confirmedStatus === 1 && (
-                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-success justify-center hover:scale-105 transition-all">
-                  Active
+              {ItemObj.status === 2 && (
+                <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-error justify-center hover:scale-105 transition-all">
+                  Inactive
                 </div>
               )}
               <button
@@ -110,15 +147,33 @@ export const ItemCard = ({
                 className="origin-top-right z-50 absolute right-0 mt-2 w-fit text-center rounded-md shadow-lg dark:bg-dark1 bg-light0 ring-1 ring-dark ring-opacity-5 focus:outline-none"
                 ref={dropdownRef}
               >
+                {/* For Inactive vehicles, show option to activate */}
                 {ItemObj.status === 2 && (
+                  <>
+                    <div
+                      onClick={() => {
+                        DeleteHandler(() => {});
+                        toggleDropdown();
+                      }}
+                      className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
+                    >
+                      Delete
+                    </div>
+                    <div
+                      onClick={() => handleStatusChange(0)}
+                      className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
+                    >
+                      Active
+                    </div>
+                  </>
+                )}
+                {/* For Active vehicles, show option to mark as Inactive */}
+                {ItemObj.status === 0 && (
                   <div
-                    onClick={() => {
-                      onOpen();
-                      toggleDropdown();
-                    }}
+                    onClick={() => handleStatusChange(2)}
                     className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
                   >
-                    Delete
+                    Inactive
                   </div>
                 )}
               </div>
@@ -128,7 +183,7 @@ export const ItemCard = ({
         <div
           ref={contentRef}
           style={{ maxHeight: showMore ? `${maxHeight}px` : '0px' }}
-          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4 "
+          className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
         >
           <div className="flex justify-between">
             <div>
@@ -147,7 +202,9 @@ export const ItemCard = ({
         </div>
         <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
           <Down
-            className={`dark:stroke-white stroke-black cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${showMore ? 'rotate-180' : ''}`}
+            className={`dark:stroke-white stroke-black cursor-pointer mt-1 transition-transform duration-300 ease-in-out ${
+              showMore ? 'rotate-180' : ''
+            }`}
           />
         </div>
       </div>

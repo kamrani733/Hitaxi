@@ -5,7 +5,7 @@ import CalendarIcon from '@/public/svg/setting/setting-calendar.svg';
 import CloseIcon from '@/public/svg/setting/setting-close.svg';
 import Navbar from '@/app/components/layout/navbar';
 import CardSVG from '@/app/components/profile/card-SVG';
-import { CalendarDate, DateValue } from '@nextui-org/calendar';
+import { CalendarDate, DateValue } from '@heroui/calendar';
 import CustomCalendar from '@/app/components/profile/custom-calendar';
 import { useState } from 'react';
 import { parseDate } from '@internationalized/date';

@@ -7,16 +7,15 @@ import SettingItem from '@/app/components/profile/setting-item';
 
 // icon
 import LogOutProfileIcon from '@/public/svg/setting/profile-logout.svg';
-import VehicleIcon from '@/public/svg/vehicle/car.svg';
 
-import { settingOptions } from '@/app/core/constants/setting-options';
+import { settingOptions, extraDriverOptions } from '@/app/core/constants/setting-options';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { Spinner } from '@nextui-org/react';
-import { getItem, removeItem } from '@/app/core/utils/storage.service';
-import { isValidDate, isValidEmail, isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
+import { Spinner } from '@heroui/react';
+import { getItem } from '@/app/core/utils/storage.service';
+import { isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification/notification-api';
 import LogOut from '@/app/core/utils/LogOut';
@@ -60,22 +59,15 @@ export default function Container() {
   };
 
   useEffect(() => {
-    handleSendNotification(); // Automatically trigger the notification when the page renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Empty dependency
-
-  useEffect(() => {
     console.log('Here at use effect', User, isLoading);
     if (!isLoading && User) {
       console.log('User:', User, User.fullName);
-      // Validate and set fields
       setFullName(isValidString(User.fullName) ? User.fullName : 'Not Provided');
       setMail(User.email);
       setPhoneNumber(isValidPhoneNumber(User.phoneNumber) ? User.phoneNumber : 'Invalid Number');
 
-      // Profile image URL fallback
       const isValidProfileImageUrl = isValidUrl(User.profileImageUrl || '');
-      setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '/img/profile-image.png');
+      setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '');
     }
   }, [isLoading, User]);
 
@@ -102,9 +94,9 @@ export default function Container() {
           <ImageSection
             fullName={fullName ? fullName : 'not found'}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
-            imageAddress={profileImageUrl ? profileImageUrl : '/img/profile-image.png'}
+            imageAddress={profileImageUrl && profileImageUrl}
           />
-        )}{' '}
+        )}
         <span className="w-full h-0 border border-dark3 block rounded-full"></span>
         <div className="flex flex-col gap-[20px]">
           {settingOptions.map((item, index) =>
@@ -112,15 +104,10 @@ export default function Container() {
               <SettingItem key={index} OptionObj={item} onClick={() => handleLogout()} />
             ) : index == 1 && getItem('isDriver') ? (
               <>
-                <SettingItem
-                  key={index + 100}
-                  OptionObj={{
-                    label: 'My Vehicles',
-                    icon: <VehicleIcon className="dark:stroke-white stroke-black mr-1" />,
-                    hideArrowIcon: true,
-                    href: '/profile/vehicle',
-                  }}
-                />
+                {extraDriverOptions.map((item, index) => (
+                  <SettingItem key={index} OptionObj={item} />
+                ))}
+
                 <SettingItem key={index} OptionObj={item} />
               </>
             ) : (

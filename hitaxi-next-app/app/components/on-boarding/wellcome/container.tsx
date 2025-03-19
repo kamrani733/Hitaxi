@@ -12,7 +12,7 @@ export default function Welcome() {
 
     return (
         <div className="relative flex flex-col w-full items-center flex-grow justify-center" onClick={handleClick}>
-            <div className="w-full">
+            <div className="w-full h-screen"> 
                 <Image 
                     src="/img/bck1.png" 
                     alt="background" 

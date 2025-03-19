@@ -1,64 +1,56 @@
-import { useState, useEffect, useRef } from 'react';
-import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
+// useSignalRConnection.ts
+import { useState, useRef, useCallback } from 'react';
+import { HubConnection, HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr';
 
-export default function useSignalRConnection(userId: string, conversationId: string, receiverId: string) {
-  const [isConnected, setIsConnected] = useState(false);
+export const useSignalRConnection = (hubUrl: string, onReceiveMessage: (senderId: string, text: string) => void) => {
   const connectionRef = useRef<HubConnection | null>(null);
+  const [connectionStatus, setConnectionStatus] = useState<'searching' | 'connecting' | 'connected' | 'error'>(
+    'searching'
+  );
+  const [isConnected, setIsConnected] = useState(false);
 
-  useEffect(() => {
-    if (!userId || !conversationId || !receiverId) return;
+  const initializeConnection = useCallback(
+    async (convId: string) => {
+      if (connectionRef.current && connectionRef.current.state === HubConnectionState.Connected) {
+        return;
+      }
+      setConnectionStatus('connecting');
+      const hubConnection = new HubConnectionBuilder()
+        .withUrl(hubUrl)
+        .withAutomaticReconnect([0, 2000, 10000, 30000])
+        .build();
 
-    const hubConnection = new HubConnectionBuilder()
-      .withUrl('https://localhost:7217/api/chatHub', {
-        accessTokenFactory: () => localStorage.getItem('token') || '',
-      })
-      .withAutomaticReconnect([0, 2000, 10000, 30000])
-      .build();
+      hubConnection.on('ReceiveMessage', (senderId, text) => {
+        onReceiveMessage(senderId, text);
+      });
 
-    hubConnection.on('ReceiveMessage', (senderId, text) => {
-      // Handle incoming message logic here, pass it to your global message state
-    });
+      hubConnection.onclose((error) => {
+        console.error('Connection closed:', error);
+        setIsConnected(false);
+      });
 
-    hubConnection.onclose((error) => {
-      console.error('Connection closed:', error);
-      setIsConnected(false);
-    });
-
-    const startConnection = async () => {
       try {
         await hubConnection.start();
-        console.log('WebSocket connection established');
-        await hubConnection.invoke('JoinConversation', conversationId);
+        await hubConnection.invoke('JoinConversation', convId);
+        setConnectionStatus('connected');
         setIsConnected(true);
+        connectionRef.current = hubConnection;
       } catch (error) {
+        setConnectionStatus('error');
         console.error('Failed to establish connection:', error);
       }
-    };
+    },
+    [hubUrl, onReceiveMessage]
+  );
 
-    startConnection();
-
-    connectionRef.current = hubConnection;
-
-    return () => {
-      if (connectionRef.current) {
-        connectionRef.current.off('ReceiveMessage');
-        connectionRef.current = null;
-      }
-    };
-  }, [userId, conversationId, receiverId]);
-
-  const sendMessage = async (senderId: string, receiverId: string, message: string) => {
-    if (!connectionRef.current || connectionRef.current.state !== 'Connected') {
-      console.error('Not connected to the chat server.');
-      return;
+  const closeConnection = useCallback(() => {
+    if (connectionRef.current) {
+      connectionRef.current.off('ReceiveMessage');
+      connectionRef.current.stop().catch((err) => console.error('Error stopping connection:', err));
+      connectionRef.current = null;
+      setIsConnected(false);
     }
+  }, []);
 
-    try {
-      await connectionRef.current.invoke('SendMessage', senderId, receiverId, message);
-    } catch (error) {
-      console.error('Error sending message:', error);
-    }
-  };
-
-  return { isConnected, sendMessage };
-}
+  return { initializeConnection, closeConnection, connectionStatus, isConnected, connectionRef };
+};

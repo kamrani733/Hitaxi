@@ -7,12 +7,12 @@ import { useSetUserReview } from '@/app/core/services/hooks/trip/useSetUserRevie
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
-import { Driver } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 
 type RateDriverModalProp = {
-  Driver: Driver;
-  mood: number; // Selected mood passed from YourMoodModal
-  onSubmit: () => void; // Callback to transition to the next modal
+  Driver: DriverProfile;
+  mood: number;
+  onSubmit: () => void;
   openModal: boolean;
   setOpenModal: (isOpen: boolean) => void;
 };

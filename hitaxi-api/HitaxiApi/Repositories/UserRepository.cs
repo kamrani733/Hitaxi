@@ -146,7 +146,7 @@ namespace HitaxiApi.Repositories
 
             if (user?.DriverProfile == null)
                 return null;
-
+            user.DriverProfile.Id = userId;
             return user.DriverProfile;
         }
 

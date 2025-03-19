@@ -1,13 +1,13 @@
-import { nextui } from '@nextui-org/theme';
+import { heroui } from "@heroui/theme";
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  plugins: [nextui()],
+  plugins: [heroui()],
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
-    './node_modules/@nextui-org/theme/dist/components/(button|calendar|checkbox|modal|select|skeleton|tabs|popover|ripple|spinner|form|listbox|divider|scroll-shadow).js',
+    "./node_modules/@heroui/theme/dist/components/(button|calendar|checkbox|modal|select|skeleton|tabs|popover|ripple|spinner|form|listbox|divider|scroll-shadow).js",
   ],
   theme: {
     extend: {

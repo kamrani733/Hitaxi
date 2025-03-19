@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import Navbar from '@/app/components/layout/navbar';
 import CustomLocation from '@/app/components/maps/custom-location';
 import { Address } from '@/app/core/types/Address.type';
 import EditAddressModal from '@/app/components/modals/edit-address-modal';
@@ -47,7 +46,6 @@ export default function Container() {
 
   return (
     <>
-      <Navbar title="Edit Address" titleClassName="mt-1" hasChildNode moreOptionEnable />
       {AddressObj && <CustomLocation address={AddressObj} onComplete={handleAddAddressComplete} />}
       <EditAddressModal
         AddressObj={AddressObj}

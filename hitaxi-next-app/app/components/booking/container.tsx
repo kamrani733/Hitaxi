@@ -1,24 +1,12 @@
 'use client';
 
-import { Tab, Tabs } from '@nextui-org/tabs';
-import { useQueryClient } from '@tanstack/react-query';
-import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
-import { useCallback, useEffect } from 'react';
+import { Tab, Tabs } from '@heroui/tabs';
 import ItemContainer from './item-container';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import LoadingHistory from '../common/loading/loading-history';
 
 export default function Container() {
-  const queryClient = useQueryClient();
-
-  const prefetchHistory = useCallback(async () => {
-    await queryClient.prefetchQuery({
-      queryKey: ['AllTrips'],
-      queryFn: GetAllTrips,
-    });
-  }, [queryClient]);
-
-  useEffect(() => {
-    prefetchHistory();
-  }, [prefetchHistory]);
+  const { User, isLoading: isUserLoading } = useGetUser();
 
   return (
     <Tabs
@@ -41,7 +29,7 @@ export default function Container() {
           </div>
         }
       >
-        <ItemContainer type="completed" />
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="completed" userId={User.id} />}
       </Tab>
       <Tab
         key="Cancelled"
@@ -51,7 +39,7 @@ export default function Container() {
           </div>
         }
       >
-        <ItemContainer type="cancelled" />
+        {isUserLoading ? <LoadingHistory /> : <ItemContainer type="cancelled" userId={User.id} />}
       </Tab>
     </Tabs>
   );

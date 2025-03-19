@@ -9,7 +9,7 @@ export function useGetDriverProfile(id: string | null) {
     error,
     isSuccess,
   } = useQuery({
-    queryKey: ['DriverProfile'],
+    queryKey: ['DriverProfile', id],
     queryFn: () => GetDriver(id),
   });
 

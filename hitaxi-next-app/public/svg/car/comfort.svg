@@ -1,0 +1,19 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="52" height="52">
+	<title>premium</title>
+	<defs>
+		<linearGradient id="g1" x2="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-61.875,-17.94,17.94,-61.875,52,52)">
+			<stop offset="0" stop-color="#febb1b"/>
+			<stop offset="1" stop-color="#ffc740"/>
+		</linearGradient>
+		<image  width="52" height="52" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAMAAADypuvZAAAAAXNSR0IB2cksfwAAAQJQTFRFAAAA/r4l/r4k/r0j/r0j/r0i/r0i/r0h/r0h/r4l/r4k/r4k/r0j/r0j/r0i/r0i/r0h/rwh/rwg/r4l/r4k/r0k/r0k/r0j/r0i/r0i/r0h/rwg/rwg/r4m/r4l/r4l/r4k/r0k/r4l/r4j/r0h/rwg/rwg/r0h/r4m/r4l/r4k/r0j/r0h/rwh/r0h/r4l/r4l/r0j/r0j/r0h/rwh/r4l/r4l/r0k/r0j/rwg/r4l/r0i/r0h/rwg/r4k/r4k/r0j/r0i/r0i/r0h/r0i/r0i/rwh/rwg/rwg/r4k/r0k/r0j/r0j/r0i/r0h/r0i/rwg/rwg/r0i/r0h/r0h/rwgDOLIdgAAAFZ0Uk5TACp0eWJ0vagvLuf49vv++PHCBqj++PT///379zMELO3/9fz+//yQAybr/e3+/jkv+/P+/ZcK+f791Pb8/O2+/PT1mCzp++3ABzCQhpp+GtqbEobbwiTeaozUAAAArElEQVR4nGNkIAMwjmoa1TQ4NTFCwQ8SNHHCNDG+I16TMFzTE2I1yULUf+UBufImkZo0GBlfif//+VqOkeGtyCUiNekzPhFjZ7zDIMfwRprxDJGaTBnvKTPe/y73g+GLNNtxIjUxWN2SY7umy/iCg52T8SpS+OHVZMd4zhgcFs+lGBl3EKnJE6xjk/8BXRHG9cQ6DwqCgDpXIwsMmgQ7qmlU06imUU2jmsjWBAC1CiE1cAm6AwAAAABJRU5ErkJggg=="/>
+		<image  width="15" height="15" id="img2" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAMAAAAMCGV4AAAAAXNSR0IB2cksfwAAASNQTFRFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA6KMErwAAAGF0Uk5TcGNAAJOcdgYCkr+vMw8BS6nXmi8bgdPhewVZtf7AaBEDiP/2ogoECAsHE2D8/b1bGCQyPysJRtv1366MkJ2wdCAun+P37ejupTAVScqkFpTZ8erm8t6JIbKYtItMMWQ2J8CsRAAAAACJSURBVHicY2RgZGRkQABGFiCf8TeCzwniM36F8/nBXLgCRhGw+g9wviQjBDyG8pk5RYG890KMDxUYGZ8C+epg6acyYArIZ9GH6risB+Yz2EG4f28ISoP57oyMF9hAZnEpHgPxWdzB8p/5IPoZGLhtuZkY/z6TY2TcCOYzyNoyMm712Sf28R4GHwBArR1rgGKMagAAAABJRU5ErkJggg=="/>
+	</defs>
+	<style>
+		.s0 { fill: url(#g1) } 
+		.s1 { fill: #35383f } 
+	</style>
+	<path fill-rule="evenodd" class="s0" d="m26 0c14.4 0 26 11.6 26 26 0 14.4-11.6 26-26 26-14.4 0-26-11.6-26-26 0-14.4 11.6-26 26-26z"/>
+	<path class="s1" d="m26 16.7v4.6h-6.6l-2.5 5.9h20.8v10.5c0 0.3-0.2 0.6-0.4 0.8-0.2 0.2-0.5 0.3-0.8 0.3h-1.2c-0.3 0-0.6-0.1-0.8-0.3-0.2-0.2-0.3-0.5-0.3-0.8v-1.2h-16.4v1.2c0 0.3-0.1 0.6-0.3 0.8-0.2 0.2-0.5 0.3-0.8 0.3h-1.2c-0.3 0-0.6-0.1-0.8-0.3-0.2-0.2-0.4-0.5-0.4-0.8v-10.5l2.9-6.8q0.3-0.6 0.9-1 0.6-0.4 1.3-0.4h3.1v-2.3zm-6.4 12.8c-0.5 0-0.9 0.2-1.3 0.5-0.3 0.3-0.5 0.8-0.5 1.2 0 0.5 0.2 1 0.5 1.3 0.4 0.3 0.8 0.5 1.3 0.5 0.4 0 0.9-0.2 1.2-0.5 0.3-0.3 0.5-0.8 0.5-1.3 0-0.4-0.2-0.9-0.5-1.2-0.3-0.3-0.8-0.5-1.2-0.5zm12.8 0c-0.4 0-0.9 0.2-1.2 0.5-0.3 0.3-0.5 0.8-0.5 1.2 0 0.5 0.2 1 0.5 1.3 0.3 0.3 0.8 0.5 1.2 0.5 0.5 0 0.9-0.2 1.3-0.5 0.3-0.3 0.5-0.8 0.5-1.3 0-0.4-0.2-0.9-0.5-1.2-0.4-0.3-0.8-0.5-1.3-0.5zm1.2-15.2c1.4 0 2.7 0.6 3.7 1.6 1 1 1.5 2.3 1.5 3.7 0 1.4-0.5 2.7-1.5 3.7-1 1-2.3 1.5-3.7 1.5-1.4 0-2.7-0.5-3.7-1.5-1-1-1.6-2.3-1.6-3.7 0-1.4 0.6-2.7 1.6-3.7 1-1 2.3-1.6 3.7-1.6zm0 6.1c-0.6 0-1.1 0.2-1.5 0.5l-0.2 0.1 1.7 1.7 1.6-1.7q-0.3-0.3-0.7-0.5-0.5-0.1-0.9-0.1zm0-3.2c-1.4 0-2.7 0.5-3.7 1.5l-0.2 0.1 1.1 1.1q0.6-0.5 1.3-0.8 0.7-0.3 1.5-0.3c0.9 0 1.8 0.3 2.6 1l0.1 0.1 1.1-1.1q-0.7-0.7-1.7-1.1-1-0.4-2.1-0.5z"/>
+	<use id="Layer 2" href="#img1" x="0" y="0"/>
+	<use id="Layer 1" href="#img2" x="25" y="12"/>
+</svg>

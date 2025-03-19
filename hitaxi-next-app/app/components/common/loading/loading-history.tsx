@@ -1,11 +1,11 @@
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from '@heroui/react';
 import React from 'react';
 
-export default function LoadingHistory() {
+export default function LoadingHistory({ title }: { title?: string }) {
   return (
     <div className="flex justify-center items-center mt-20">
       <div className="flex gap-5 items-center ">
-        <p>Loading History </p>
+        <p>{title ? title : 'Loading History'}</p>
         <Spinner />
       </div>
     </div>

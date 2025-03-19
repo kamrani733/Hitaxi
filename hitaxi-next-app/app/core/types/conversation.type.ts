@@ -19,3 +19,5 @@ export type Conversation = {
   participant1: participant;
   participant2: participant;
 };
+
+export type ConnectionStatus = 'searching' | 'connecting' | 'connected' | 'error';

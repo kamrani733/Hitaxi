@@ -21,7 +21,8 @@ export const NAV_ITEMS_User = [
     name: 'Inbox',
     Icon: InboxIcon,
     SelectIcon: SelectInboxIcon,
-    path: '/call',
+    path: '/general-chat',
+    selected: 'chat',
   },
   {
     name: 'Wallet',
@@ -49,7 +50,8 @@ export const NAV_ITEMS_Driver = [
     name: 'Inbox',
     Icon: InboxIcon,
     SelectIcon: SelectInboxIcon,
-    path: '/call',
+    path: '/general-chat',
+    selected: 'chat',
   },
   {
     name: 'Wallet',

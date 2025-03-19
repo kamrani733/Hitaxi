@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { useGetVehicle } from '@/app/core/services/hooks/vehicle/useVehicle';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { ItemCard } from '@/app/components/profile/vehicle/item-card';
@@ -32,10 +32,16 @@ export default function VehiclePage() {
           <>
             {vehicleData.length > 0 ? (
               vehicleData.map((item) => (
-                <ItemCard key={item?.id || Math.random()} ItemObj={item} isBottom setVehicleData={setVehicleData} />
+                <ItemCard
+                  key={item?.id || Math.random()}
+                  ItemObj={item}
+                  isBottom
+                  setVehicleData={setVehicleData}
+                  vehicleData={[]}
+                />
               ))
             ) : (
-              <div className="m-auto mt-10">No Vehicle Found </div>
+              <div className="m-auto mt-10">No Vehicle Found</div>
             )}
             <CustomBT title="Add New Vehicle" link="/profile/vehicle/add-new" />
           </>

@@ -6,18 +6,21 @@ import useGetAllTrips from '@/app/core/services/hooks/trip/useGetAllTrips';
 import { getItem, setItem } from '@/app/core/utils/storage.service';
 import { TripType } from '@/app/core/types/trip.type';
 import { useDispatch } from 'react-redux';
-import { SetAllInformations, SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
+import { SetDropoffAddress, SetPickupAddress, SetTripObj } from '@/app/lib/features/TripSlice';
 import { useGetAddressById } from '@/app/core/services/hooks/address/useGetAddessById';
 import { TripAddress } from '@/app/core/types/Address.type';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface CheckDriverTripScriptProps {
   onFinished: () => void;
 }
 export default function CheckDriverTripScript({ onFinished }: CheckDriverTripScriptProps) {
+  const { User, isLoading: isUserLoading } = useGetUser();
   const CurrentStep = getItem('TaxiBookingStep');
   const dispatch = useDispatch();
   const router = useRouter();
-  const { AllTrips } = useGetAllTrips();
+  const { AllTrips } = useGetAllTrips(User?.id);
   const { mutate: getFromAddress } = useGetAddressById();
   const { mutate: getToAddress } = useGetAddressById();
 
@@ -26,11 +29,21 @@ export default function CheckDriverTripScript({ onFinished }: CheckDriverTripScr
   // State variables to track if the addresses have been loaded.
   const [pickupAddress, setPickupAddress] = useState<TripAddress | null>(null);
   const [dropoffAddress, setDropoffAddress] = useState<TripAddress | null>(null);
+  const queryClient = useQueryClient();
 
+  useEffect(() => {
+    const fetchData = async () => {
+      if (isUserLoading && !AllTrips) return;
+      await queryClient.invalidateQueries({
+        queryKey: ['AllTrips'],
+      });
+    };
+    fetchData();
+    /* eslint-disable react-hooks/exhaustive-deps */
+  }, [isUserLoading, queryClient]);
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {
     if (AllTrips && AllTrips.data.length > 0 && !activeTrip) {
-      console.log('Checking for active trip...', AllTrips.data);
       const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4].includes(trip.status));
       if (tripWithStatus) {
         // Store the trip object and set it as active.

@@ -1,7 +1,7 @@
 import http from '@/app/core/services/interceptor/index.interceptor';
 import { ApiRoutes } from '../api-routs';
 
-async function getConversation(conversationId: string) {
+async function GetConversation(conversationId: string) {
   // Remove any leading or trailing quotes if present
   const cleanConversationId = conversationId.replace(/^"|"$/g, '');
   console.log(cleanConversationId);
@@ -13,4 +13,4 @@ async function getConversation(conversationId: string) {
   }
 }
 
-export { getConversation };
+export { GetConversation };

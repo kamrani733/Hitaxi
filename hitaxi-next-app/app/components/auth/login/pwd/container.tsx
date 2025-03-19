@@ -20,12 +20,11 @@ import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogi
 export default function Container() {
   const router = useRouter();
   const { loginByGoogle } = useAuth();
-
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { webApp, user } = useContext(TelegramContext); // Directly access context
-  const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
+  const { webApp, user } = useContext(TelegramContext);
+  const { mutate: telegramMutate } = useTelegramLogin();
 
   const formik = useFormik({
     initialValues: {
@@ -41,6 +40,7 @@ export default function Container() {
 
   // Simple Login
   const { mutate } = useLogin();
+
   const handleLogin = async (values: any) => {
     mutate({ email: values.email, password: values.password });
   };

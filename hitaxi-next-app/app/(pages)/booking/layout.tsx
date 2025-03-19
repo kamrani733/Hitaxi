@@ -6,10 +6,12 @@ export default function AuthLayout({
   children: React.ReactNode;
 }>): JSX.Element {
   return (
-    <div className="w-full p-5 pb-[100px]">
-      <Navbar title="My Booking" hasChildNode={false} />
-      <div>{children}</div>
-      <SideNav />
+    <div className="w-full pb-[100px]">
+      <div className="p-5">
+        <Navbar title="My Booking" hasChildNode={false} />
+        <div>{children}</div>
+      </div>
+        <SideNav />
     </div>
   );
 }

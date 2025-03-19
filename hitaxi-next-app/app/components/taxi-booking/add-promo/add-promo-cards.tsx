@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useGetPromo } from '@/app/core/services/hooks/trip/useGetPromo';
 import { PromoType } from '@/app/core/types/promos.type';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from "@heroui/react";
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
@@ -41,10 +41,6 @@ export default function AddPromoCards() {
     }
   };
 
-  const handleSkip = () => {
-    router.push('/select-car');
-  };
-
   return (
     <div className="flex flex-col gap-5">
       {isLoading ? (
@@ -59,7 +55,6 @@ export default function AddPromoCards() {
       ) : (
         <h1 className="text-[26px] text-center mt-10">You Dont Have Any Available Promotion</h1>
       )}
-      <CustomBT style={{ marginTop: 0 }} title="Next" onclick={handleSkip} />
     </div>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
 import FromIcon from '@/public/svg/quest/from.svg';
 import ToIcon from '@/public/svg/quest/to.svg';
@@ -13,7 +12,7 @@ import DashedIcon from '@/public/svg/quest/dashed-border.svg';
 import CustomBT from '../common/Button/Custom-BT';
 import toast from 'react-hot-toast';
 import { useAcceptQuest } from '@/app/core/services/hooks/trip/useAcceptQuest';
-import { Spinner } from '@nextui-org/react';
+import { Spinner } from '@heroui/react';
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
 import { SetTripObj } from '@/app/lib/features/TripSlice';
@@ -21,6 +20,7 @@ import { useGetTripAddress } from '@/app/core/services/hooks/trip/useGetTripAddr
 import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
+import { calculateDuration } from '@/app/core/utils/calculateDuration';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -36,7 +36,6 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
   const { mutate: GetToAddress, isPending: isLoadingToAddress, data: toAddress } = useGetTripAddress();
   const router = useRouter();
   const dispatch = useDispatch();
-
   useEffect(() => {
     if (contentRef.current) {
       setMaxHeight(contentRef.current.scrollHeight);
@@ -53,6 +52,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
 
   const AcceptHandler = () => {
     AcceptQuest(ItemObj.id);
+    console.log(ItemObj.id);
     isPending ? toast.loading('Accepting the Quest', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
   };
 
@@ -64,22 +64,41 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     }
   }, [isSuccess, data, router, dispatch]);
 
+  const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+  const Duration =
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
+
+  const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
+    return (
+      <p
+        className="dark:text-gray-300 text-gray-800 font-medium text-[14px] w-full max-w-[150px] overflow-hidden text-ellipsis break-words"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 3,
+          WebkitBoxOrient: 'vertical',
+        }}
+      >
+        {children}
+      </p>
+    );
+  };
+
   return (
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
-            <Image alt="driver image" src={ItemObj.userProfileImgUrl} className="rounded-full" height={40} width={40} />
+          {ItemObj.userImgUrl && isValidUrl(ItemObj.userImgUrl) ? (
+            <Image alt="driver image" src={ItemObj.userImgUrl} className="rounded-full" height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>
             </div>
           )}
 
-          <p className="text-[18px] font-bold">{ItemObj.userName}</p>
+          <p className="text-[18px] font-bold">{type === 'active' ? ItemObj.fullName : ItemObj.userName}</p>
         </div>
         <div
-          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-primary'}`}
+          className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
         >
           {type == 'active' && 'Available'}
           {type == 'cancelled' && 'Cancelled'}
@@ -102,7 +121,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           </div>
           <div className="flex items-center gap-[8px]">
             <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.startedAt}</h3>
+            <h3>{Duration}</h3>
           </div>
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
@@ -111,7 +130,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
         </div>
         <div className="flex justify-between mt-4">
           <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{ItemObj.startedAt}</h3>
+          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
@@ -124,9 +143,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
+                  <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
@@ -140,9 +159,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
-                  <h3 className="dark:text-gray-300 text-gray-800 font-medium text- [14px]">
-                    {toAddress ? toAddress.addressDetail : 'Not Found'}
-                  </h3>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'} </AddressDetailParagraph>
                 </>
               )}
             </div>
