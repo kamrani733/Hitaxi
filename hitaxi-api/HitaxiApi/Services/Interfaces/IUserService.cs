@@ -18,6 +18,10 @@ public interface IUserService
     Task<DriverProfile?> ActiveTheDriver(string userId);
     Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user);
 
+    Task<string> UploadDriverLicenseImageAsync(IFormFile file, ClaimsPrincipal user);
+
+    Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user);
+
     Task<DriverProfile?> CreateDriverProfile(
         CreateDirverProfileRequest request,
         ClaimsPrincipal userPrincipal

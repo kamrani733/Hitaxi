@@ -150,6 +150,34 @@ namespace HitaxiApi.Repositories
             return user.DriverProfile;
         }
 
+        public async Task<DriverProfile?> UpdateDriverProfileById(DriverProfile driverProfile)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            var existingProfile = await _context.DriverProfiles.FirstOrDefaultAsync(u =>
+                u.Id == driverProfile.Id
+            );
+            if (existingProfile == null)
+                return null;
+            if (driverProfile.DriveInfoDocUrl != null)
+                existingProfile.DriveInfoDocUrl = driverProfile.DriveInfoDocUrl;
+            if (driverProfile.LicenseImgUrl != null)
+                existingProfile.LicenseImgUrl = driverProfile.LicenseImgUrl;
+            if (
+                driverProfile.Status != DriverStatus.Active
+                && driverProfile.Status != DriverStatus.Inactive
+                && driverProfile.Status != DriverStatus.OffDuty
+            )
+                existingProfile.Status = driverProfile.Status;
+            if (driverProfile.LicenseNumber != null)
+                existingProfile.LicenseNumber = driverProfile.LicenseNumber;
+            _context.DriverProfiles.Update(existingProfile);
+            await _context.SaveChangesAsync();
+
+            return existingProfile;
+        }
+
         public async Task<DriverProfile?> UpdateAsync(
             CreateDirverProfileRequest request,
             string userId

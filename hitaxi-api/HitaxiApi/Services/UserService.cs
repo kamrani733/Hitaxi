@@ -15,6 +15,12 @@ public class UserService : IUserService
 
     private readonly IUserRepository _userRepository;
     private readonly IAzureStorageService _azureStorageService;
+    private const int MaxImageSize = 1 * 1024 * 1024; // 1MB
+    private const int MaxDocSize = 5 * 1024 * 1024; // 5MB
+    private static readonly Dictionary<
+        string,
+        (string? LicenseImgUrl, string? DriveInfoDocUrl)
+    > _pendingUpdates = new();
 
     public UserService(
         UserManager<User> userManager,
@@ -31,62 +37,114 @@ public class UserService : IUserService
         _emailService = emailService;
     }
 
+    public async Task<string> UploadDriverLicenseImageAsync(
+        IFormFile file,
+        ClaimsPrincipal userPrincipal
+    )
+    {
+        ValidateFile(file, new[] { ".jpg", ".jpeg", ".png", ".gif" }, MaxImageSize);
+
+        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        var existingProfile =
+            await _userRepository.GetDriverProfileByUserId(userId)
+            ?? throw new Exception("User not found.");
+
+        HandleExistingFile(existingProfile.LicenseImgUrl, "license");
+
+        var newFileName = GenerateFileName(userId, "license", file);
+        await ScheduleFileUpload(file, newFileName, userId, "License");
+
+        // ✅ Update only the image URL without modifying the PDF status
+        existingProfile.LicenseImgUrl = $"Uploading: {newFileName}";
+
+        await _userRepository.UpdateDriverProfileById(existingProfile);
+        return newFileName;
+    }
+
+    public async Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal userPrincipal)
+    {
+        ValidateFile(file, new[] { ".pdf" }, MaxDocSize);
+
+        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        var existingProfile =
+            await _userRepository.GetDriverProfileByUserId(userId)
+            ?? throw new Exception("User not found.");
+
+        HandleExistingFile(existingProfile.DriveInfoDocUrl, "doc");
+
+        var newFileName = GenerateFileName(userId, "doc", file);
+        await ScheduleFileUpload(file, newFileName, userId, "Doc");
+
+        // ✅ Update only the PDF URL without modifying the image status
+        existingProfile.DriveInfoDocUrl = $"Uploading: {newFileName}";
+
+        await _userRepository.UpdateDriverProfileById(existingProfile);
+        return newFileName;
+    }
+
     public async Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal userPrincipal)
     {
-        var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
-            throw new ArgumentException("Invalid file type. Allowed types: JPG, JPEG, PNG, GIF.");
+        ValidateFile(file, new[] { ".jpg", ".jpeg", ".png", ".gif" }, MaxImageSize);
 
-        if (file.Length > 1 * 1024 * 1024) // 5MB limit
-            throw new ArgumentException("File size exceeds 1MB limit.");
-
-        // Get user ID from token/claims
         var userId = await GetUserIdFromTokenAsync(userPrincipal);
-        var existingUser = await _userManager.FindByIdAsync(userId);
-        if (existingUser == null)
-            throw new Exception("User not found.");
+        var existingUser =
+            await _userManager.FindByIdAsync(userId) ?? throw new Exception("User not found.");
 
-        // If there is already a profile image, schedule its deletion.
-        if (
-            !string.IsNullOrEmpty(existingUser.ProfileImageUrl)
-            && existingUser.ProfileImageUrl.Contains("profile")
-        )
-        {
-            var oldFileName = Path.GetFileName(new Uri(existingUser.ProfileImageUrl).LocalPath);
-            BackgroundJob.Enqueue(() => DeleteOldImageAsync(oldFileName));
-            _logger.LogInformation(
-                "Scheduled deletion for old profile image: {FileName}",
-                oldFileName
-            );
-        }
+        HandleExistingFile(existingUser.ProfileImageUrl, "profile");
 
-        // Generate a new unique filename.
-        var newFileName = $"{userId}-profile-{Guid.NewGuid()}{extension}";
+        var newFileName = GenerateFileName(userId, "profile", file);
+        await ScheduleFileUpload(file, newFileName, userId, "Profile");
 
-        // Read file into memory before passing it to Hangfire
-        using var memoryStream = new MemoryStream();
-        await file.CopyToAsync(memoryStream);
-        var fileBytes = memoryStream.ToArray(); // Convert to byte array (Hangfire-friendly)
-
-        Console.WriteLine("Started uploading.");
-
-        // Enqueue the upload job in Hangfire
-        BackgroundJob.Enqueue(() => UploadFileToAzure(fileBytes, newFileName, userId));
-
-        Console.WriteLine("Scheduled upload in Hangfire.");
-
-        // Temporarily set the new file name (without the URL yet)
         existingUser.ProfileImageUrl = $"Uploading: {newFileName}";
-
-        // Update user profile with "uploading" status
         await _userRepository.EditUserProfile(existingUser);
 
         return newFileName;
     }
 
-    // Background job method
-    public void UploadFileToAzure(byte[] fileBytes, string fileName, string userId)
+    public static void ValidateFile(IFormFile file, string[] allowedExtensions, int maxSize)
+    {
+        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (string.IsNullOrEmpty(extension) || !allowedExtensions.Contains(extension))
+            throw new ArgumentException(
+                $"Invalid file type. Allowed types: {string.Join(", ", allowedExtensions)}"
+            );
+
+        if (file.Length > maxSize)
+            throw new ArgumentException($"File size exceeds {maxSize / (1024 * 1024)}MB limit.");
+    }
+
+    public void HandleExistingFile(string? existingFileUrl, string fileType)
+    {
+        if (!string.IsNullOrEmpty(existingFileUrl) && existingFileUrl.Contains(fileType))
+        {
+            var oldFileName = Path.GetFileName(new Uri(existingFileUrl).LocalPath);
+            BackgroundJob.Enqueue(() => DeleteOldImageAsync(oldFileName));
+            _logger.LogInformation("Scheduled deletion for old file: {FileName}", oldFileName);
+        }
+    }
+
+    private static string GenerateFileName(string userId, string type, IFormFile file)
+    {
+        return $"{userId}-{type}-{Guid.NewGuid()}{Path.GetExtension(file.FileName).ToLowerInvariant()}";
+    }
+
+    public async Task ScheduleFileUpload(
+        IFormFile file,
+        string fileName,
+        string userId,
+        string type
+    )
+    {
+        using var memoryStream = new MemoryStream();
+        await file.CopyToAsync(memoryStream);
+        var fileBytes = memoryStream.ToArray();
+
+        _logger.LogInformation("Started uploading {FileName}", fileName);
+        BackgroundJob.Enqueue(() => UploadFileToAzure(fileBytes, fileName, userId, type));
+        _logger.LogInformation("Scheduled upload in Hangfire for {FileName}", fileName);
+    }
+
+    public void UploadFileToAzure(byte[] fileBytes, string fileName, string userId, string type)
     {
         using var stream = new MemoryStream(fileBytes);
         var newImageUrl = _azureStorageService
@@ -94,22 +152,87 @@ public class UserService : IUserService
             .GetAwaiter()
             .GetResult();
 
-        Console.WriteLine($"Upload completed for {fileName}. Updating user profile...");
+        _logger.LogInformation(
+            "Upload completed for {FileName}. Updating user profile...",
+            fileName
+        );
 
-        // Update user profile image URL in the database
-        UpdateUserProfileImage(newImageUrl, userId);
+        if (type == "Profile")
+            UpdateUserProfileImage(newImageUrl, userId);
+        else if (type == "Doc")
+            UpdateDriverDoc(newImageUrl, userId);
+        else
+            UpdateDriverLicenseImage(newImageUrl, userId);
     }
 
     public void UpdateUserProfileImage(string newImageUrl, string userId)
     {
         var user = _userManager.FindByIdAsync(userId).GetAwaiter().GetResult();
-
         if (user != null)
         {
             user.ProfileImageUrl = newImageUrl;
             _userRepository.EditUserProfile(user).GetAwaiter().GetResult();
-            Console.WriteLine($"User profile updated for {userId}");
+            _logger.LogInformation("User profile updated for {UserId}", userId);
         }
+    }
+
+    public void UpdateDriverDoc(string newImageUrl, string userId)
+    {
+        lock (_pendingUpdates)
+        {
+            if (!_pendingUpdates.ContainsKey(userId))
+                _pendingUpdates[userId] = (null, null);
+
+            _pendingUpdates[userId] = (_pendingUpdates[userId].LicenseImgUrl, newImageUrl);
+        }
+
+        TryUpdateDriverProfile(userId);
+    }
+
+    private void TryUpdateDriverProfile(string userId)
+    {
+        string? licenseUrl,
+            docUrl;
+
+        lock (_pendingUpdates)
+        {
+            if (
+                !_pendingUpdates.TryGetValue(userId, out var urls)
+                || urls.LicenseImgUrl == null
+                || urls.DriveInfoDocUrl == null
+            )
+                return; // Wait until both are available
+
+            licenseUrl = urls.LicenseImgUrl;
+            docUrl = urls.DriveInfoDocUrl;
+            _pendingUpdates.Remove(userId); // Clean up after update
+        }
+
+        var driverProfile = _userRepository
+            .GetDriverProfileByUserId(userId)
+            .GetAwaiter()
+            .GetResult();
+
+        if (driverProfile != null)
+        {
+            driverProfile.LicenseImgUrl = licenseUrl;
+            driverProfile.DriveInfoDocUrl = docUrl;
+            _userRepository.UpdateDriverProfileById(driverProfile).GetAwaiter().GetResult();
+            _logger.LogInformation("Driver profile updated for {UserId}", userId);
+        }
+    }
+
+    public void UpdateDriverLicenseImage(string newImageUrl, string userId)
+    {
+        lock (_pendingUpdates)
+        {
+            if (!_pendingUpdates.ContainsKey(userId))
+                _pendingUpdates[userId] = (null, null);
+
+            _pendingUpdates[userId] = (newImageUrl, _pendingUpdates[userId].DriveInfoDocUrl);
+        }
+
+        TryUpdateDriverProfile(userId);
     }
 
     // This method will delete the old image as a background job

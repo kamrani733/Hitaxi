@@ -111,14 +111,7 @@ namespace HitaxiApi.Services
         // This method will delete the old image as a background job
         public async Task DeleteOldImageAsync(string fileName)
         {
-            try
-            {
-                await _azureStorageService.DeleteFileAsync(fileName);
-            }
-            catch (Exception ex)
-            {
-                // Optionally, rethrow or handle the error according to your policies.
-            }
+            await _azureStorageService.DeleteFileAsync(fileName);
         }
 
         public async Task DeleteVehicleAsync(string vehicleId) =>

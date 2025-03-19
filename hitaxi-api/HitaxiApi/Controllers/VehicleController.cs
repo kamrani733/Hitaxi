@@ -28,7 +28,7 @@ namespace HitaxiApi.Controllers
             return Ok(vehicle);
         }
 
-        [HttpPost("upload-vehicle-image{vehicleId}")]
+        [HttpPost("upload-vehicle-image/{vehicleId}")]
         public async Task<IActionResult> UploadVehicleImageAsync(IFormFile file, string vehicleId)
         {
             if (file == null || file.Length == 0)
