@@ -283,6 +283,9 @@ namespace HitaxiApi.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("DriveInfoDocUrl")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("DriverSubscription")
                         .HasColumnType("int");
 
@@ -1063,6 +1066,9 @@ namespace HitaxiApi.Migrations
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("VehicleImgUrl")
+                        .HasColumnType("longtext");
 
                     b.Property<int>("VehicleType")
                         .HasColumnType("int");

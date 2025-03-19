@@ -55,6 +55,16 @@ namespace HitaxiApi.Repositories
             );
         }
 
+        public async Task<User?> EditUserProfile(User userProfile)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("DriverProfiles set cannot be null.");
+
+            _context.Users.Update(userProfile);
+            await _context.SaveChangesAsync();
+            return userProfile;
+        }
+
         public async Task<DriverProfile?> CreateDriverProfile(DriverProfile profile)
         {
             if (_context.DriverProfiles == null)
@@ -138,6 +148,34 @@ namespace HitaxiApi.Repositories
                 return null;
             user.DriverProfile.Id = userId;
             return user.DriverProfile;
+        }
+
+        public async Task<DriverProfile?> UpdateDriverProfileById(DriverProfile driverProfile)
+        {
+            if (_context.DriverProfiles == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            var existingProfile = await _context.DriverProfiles.FirstOrDefaultAsync(u =>
+                u.Id == driverProfile.Id
+            );
+            if (existingProfile == null)
+                return null;
+            if (driverProfile.DriveInfoDocUrl != null)
+                existingProfile.DriveInfoDocUrl = driverProfile.DriveInfoDocUrl;
+            if (driverProfile.LicenseImgUrl != null)
+                existingProfile.LicenseImgUrl = driverProfile.LicenseImgUrl;
+            if (
+                driverProfile.Status != DriverStatus.Active
+                && driverProfile.Status != DriverStatus.Inactive
+                && driverProfile.Status != DriverStatus.OffDuty
+            )
+                existingProfile.Status = driverProfile.Status;
+            if (driverProfile.LicenseNumber != null)
+                existingProfile.LicenseNumber = driverProfile.LicenseNumber;
+            _context.DriverProfiles.Update(existingProfile);
+            await _context.SaveChangesAsync();
+
+            return existingProfile;
         }
 
         public async Task<DriverProfile?> UpdateAsync(
