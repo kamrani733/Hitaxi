@@ -43,7 +43,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
             userId: id,
           });
           const lastUpdate = new Date(chat.updatedAt);
-          if (participant == null) return null;
+          if (participant == null || !chat.lastMessage) return null;
           return (
             <Link key={chat.id} href={`/general-chat/chatdetail?id=${chat.id}`}>
               <ChatItem
@@ -57,7 +57,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
           );
         })
       ) : (
-        <h2 className="text-[20px]  text-center mt-[100px]">You don&apos;t have any Chat yet !</h2>
+        <h2 className="text-[20px] text-center mt-[100px]">You don&apos;t have any Chat yet !</h2>
       )}
     </>
   );

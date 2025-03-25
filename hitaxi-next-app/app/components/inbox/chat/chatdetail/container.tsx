@@ -123,7 +123,7 @@ export default function Container(): JSX.Element {
   }
 
   return (
-    <div>
+    <div className="flex flex-col h-screen">
       <Navbar 
         title={conversation?.participant1?.fullName || "Chat"} 
         hasChildNode={true} 
@@ -131,15 +131,15 @@ export default function Container(): JSX.Element {
         moreOptionEnable={true} 
         callEnable={true} 
       />
-      <div className="flex flex-col">
-        <div className="flex w-auto justify-center">
-          <TopStatusBar status="Today" />
-        </div>
+      <div className="flex w-auto justify-center">
+        <TopStatusBar status="Today" />
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
         {sortedMessages && sortedMessages.length > 0 ? (
           sortedMessages?.map((chat, index) => {
             const isOutgoing = chat.senderId === conversation?.participant1.userName;
             return isOutgoing ? (
-              <div key={index} className="flex justify-end">
+              <div key={index} className="flex justify-end mb-4">
                 <OutgoingChatItem 
                   message={chat.messageContent} 
                   created_at={new Date(chat.sentAt).toLocaleTimeString([], {
@@ -149,7 +149,7 @@ export default function Container(): JSX.Element {
                 />
               </div>
             ) : (
-              <div key={index} className="flex justify-start">
+              <div key={index} className="flex justify-start mb-4">
                 <IncomingChatItem 
                   message={chat.messageContent} 
                   created_at={new Date(chat.sentAt).toLocaleTimeString([], {
@@ -161,7 +161,7 @@ export default function Container(): JSX.Element {
             );
           })
         ) : (
-          <div className="flex justify-center items-center h-[50vh]">
+          <div className="flex justify-center items-center h-full">
             <span className="text-gray-500">No messages yet. Start a conversation!</span>
           </div>
         )}
@@ -177,8 +177,9 @@ export default function Container(): JSX.Element {
             />
           </div>
         )}
+        <div ref={messagesEndRef} />
       </div>
-      <div className="relative bottom-5 w-full right-1">
+      <div className="p-4">
         <div className="flex justify-between">
           <div className="relative w-full items-center">
             <input
@@ -211,7 +212,6 @@ export default function Container(): JSX.Element {
           </div>
         </div>
       </div>
-      <div ref={messagesEndRef} />
     </div>
   );
 }
