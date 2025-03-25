@@ -45,7 +45,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
           const lastUpdate = new Date(chat.updatedAt);
           if (participant == null) return null;
           return (
-            <Link key={chat.id} href="/general-chat/chatdetail">
+            <Link key={chat.id} href={`/general-chat/chatdetail?id=${chat.id}`}>
               <ChatItem
                 name={participant.fullName}
                 message={chat.lastMessage}
