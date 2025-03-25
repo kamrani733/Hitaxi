@@ -43,8 +43,17 @@ export default function Container(): JSX.Element {
         setIsLoading(true);
         const response = await GetConversation(conversationId);
         if (response?.data) {
-          setConversation(response.data);
-          setMessages(response.data.messages || []);
+          // Map the API response to our expected structure
+          const conversationData = {
+            id: response.data.id,
+            participant1: response.data.participant1,
+            participant2: response.data.participant2,
+            status: response.data.status,
+            category: response.data.category,
+            messages: response.data.messages || []
+          };
+          setConversation(conversationData);
+          setMessages(conversationData.messages);
         }
       } catch (error) {
         console.error('Error fetching conversation:', error);
