@@ -3,6 +3,8 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Hangfire;
+using Hangfire.MemoryStorage;
 using HitaxiApi.Data;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
@@ -339,7 +341,13 @@ public class Program
         ConfigureServices(builder.Services, builder.Configuration);
         builder.Services.AddHostedService<HeartbeatMonitor>();
         builder.Services.AddTransient<IEmailService, EmailService>();
+        builder.Services.AddScoped<IAzureStorageService, AzureStorageService>();
+        // Add Hangfire services using in-memory storage
+        // Add Hangfire services using memory storage
+        builder.Services.AddHangfire(config => config.UseMemoryStorage()); // This will use in-memory storage
 
+        // Add Hangfire server to run background jobs
+        builder.Services.AddHangfireServer();
         builder.Services.AddSignalR(options =>
         {
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds

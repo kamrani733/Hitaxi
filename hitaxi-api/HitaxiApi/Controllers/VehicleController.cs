@@ -28,6 +28,27 @@ namespace HitaxiApi.Controllers
             return Ok(vehicle);
         }
 
+        [HttpPost("upload-vehicle-image/{vehicleId}")]
+        public async Task<IActionResult> UploadVehicleImageAsync(IFormFile file, string vehicleId)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("No file uploaded.");
+
+            try
+            {
+                var imageUrl = await _vehicleService.UploadVehicleImageAsync(file, vehicleId);
+                return Ok(new { ImageUrl = imageUrl });
+            }
+            catch (ArgumentException argEx)
+            {
+                return BadRequest(argEx.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, "An error occurred while uploading the image.");
+            }
+        }
+
         // Get all trips for a user
         [HttpGet]
         public async Task<IActionResult> GetUserVehicle()

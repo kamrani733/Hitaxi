@@ -15,7 +15,7 @@ public class HeartbeatMonitor : BackgroundService
             using (var scope = _serviceProvider.CreateScope())
             {
                 var userRepository = scope.ServiceProvider.GetRequiredService<IUserRepository>();
-                
+
                 // Now you can use userRepository inside this method
                 await userRepository.MarkInactiveUsersAsync(TimeSpan.FromMinutes(1));
             }

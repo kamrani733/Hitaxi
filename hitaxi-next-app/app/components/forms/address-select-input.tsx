@@ -1,4 +1,3 @@
-import DateIcon from '@/public/svg/date-icon.svg';
 import { FromIcon, LocationGray, LocationPointerGray, LocationYellow } from '../svgs';
 import { Dispatch, SetStateAction, useEffect, useRef } from 'react';
 
@@ -10,6 +9,7 @@ type Props = {
     setInputValue: Dispatch<SetStateAction<string>>,
     type: 'from' | 'to'
   ) => void;
+  onLocationIconClick: (type: 'from' | 'to') => void;
   setInputValueFrom: Dispatch<SetStateAction<string>>;
   setInputValueTo: Dispatch<SetStateAction<string>>;
 };
@@ -20,6 +20,7 @@ export default function AddreessSelectInput({
   setInputValueTo,
   inputValueTo,
   setInputValueFrom,
+  onLocationIconClick,
 }: Props): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -57,8 +58,14 @@ export default function AddreessSelectInput({
             value={inputValueFrom}
             onChange={(e) => handleInputChange(e, setInputValueFrom, 'from')}
           />
-          <LocationPointerGray />
+          <div className="flex items-center gap-2 px-4">
+            <button onClick={() => onLocationIconClick('from')}>
+              <LocationPointerGray />
+            </button>
+          </div>
         </div>
+
+        {/* Location input with gray icon and button */}
         <div className="flex dark:bg-dark3 bg-light5 items-center p-3 rounded-md w-full">
           <input
             id="To"
@@ -71,7 +78,12 @@ export default function AddreessSelectInput({
               handleInputChange(e, setInputValueTo, 'to') /* console.log(setInputValueTo) */;
             }}
           />
-          <LocationGray />
+          <div className="flex items-center gap-2 px-4">
+            {/* Separate button for location selection */}
+            <button onClick={() => onLocationIconClick('to')}>
+              <LocationGray />
+            </button>
+          </div>
         </div>
       </div>
     </div>

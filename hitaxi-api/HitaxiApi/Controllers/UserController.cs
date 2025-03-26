@@ -30,6 +30,66 @@ namespace HitaxiApi.Controllers
             _userService = userService;
         }
 
+        [HttpPost("upload-driver-profile")]
+        public async Task<IActionResult> UploadDriverProfileData(List<IFormFile> files)
+        {
+            if (files == null || files.Count == 0)
+                return BadRequest("Please upload at least one file (Image or PDF).");
+
+            string? imageUrl = null;
+            string? pdfUrl = null;
+
+            try
+            {
+                foreach (var file in files)
+                {
+                    var contentType = file.ContentType.ToLower();
+
+                    if (contentType.StartsWith("image/"))
+                    {
+                        imageUrl = await _userService.UploadDriverLicenseImageAsync(file, User);
+                    }
+                    else if (contentType == "application/pdf")
+                    {
+                        pdfUrl = await _userService.UploadDriverDocAsync(file, User);
+                    }
+                    else
+                    {
+                        return BadRequest("Invalid file format. Only images and PDFs are allowed.");
+                    }
+                }
+
+                return Ok(new { ImageUrl = imageUrl, PdfUrl = pdfUrl });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error uploading files.");
+                return StatusCode(500, "An error occurred while uploading the files.");
+            }
+        }
+
+        [HttpPost("upload-profile-image")]
+        public async Task<IActionResult> UploadProfileImage(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("No file uploaded.");
+
+            try
+            {
+                var imageUrl = await _userService.UploadProfileImageAsync(file, User);
+                return Ok(new { ImageUrl = imageUrl });
+            }
+            catch (ArgumentException argEx)
+            {
+                return BadRequest(argEx.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error uploading profile image.");
+                return StatusCode(500, "An error occurred while uploading the image.");
+            }
+        }
+
         // Endpoint to set up the user profile
         [HttpPut("setup-profile")]
         public async Task<IActionResult> UpdateUser([FromBody] UpdateUserRequest request)

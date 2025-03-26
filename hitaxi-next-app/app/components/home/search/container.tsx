@@ -85,22 +85,23 @@ export default function Container() {
   };
 
   return (
-    <div className="flex-grow p-6 h-screen max-w-screen-sm w-full flex flex-col items-center">
-      <SearchInput
-        value={searchValue}
-        onChange={onChange}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        placeholder="Search address"
-        onSubmit={handleFinishSearch}
-      />
-      <SearchResultBar
-        searchedItem={searchValue}
-        finishedSearch={finishSearch}
-        lenghtFounded={filteredAddresses.length}
-        clearSearchHistory={clearSearchHistory}
-      />
-
+    <>
+      <div className="flex-grow p-6 h-screen max-w-screen-sm w-full flex flex-col items-center">
+        <SearchInput
+          value={searchValue}
+          onChange={onChange}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          placeholder="Search address"
+          onSubmit={handleFinishSearch}
+        />
+        <SearchResultBar
+          searchedItem={searchValue}
+          finishedSearch={finishSearch}
+          lenghtFounded={filteredAddresses.length}
+          clearSearchHistory={clearSearchHistory}
+        />
+      </div>
       {noMatch ? (
         <div className="max-w-screen-sm mt-4 text-center">
           <NoSearchMatch />
@@ -110,6 +111,6 @@ export default function Container() {
           <AddressPrediction query={searchValue} clearHistory={clearSearchHistory} finishedSearch={finishSearch} />
         </>
       )}
-    </div>
+    </>
   );
 }

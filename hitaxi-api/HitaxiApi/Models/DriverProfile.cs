@@ -27,6 +27,8 @@ namespace HitaxiApi.Models
         [Required]
         public string LicenseNumber { get; set; } = string.Empty;
 
+        public string? DriveInfoDocUrl { get; set; }
+
         public DriverSubscription DriverSubscription { get; set; } =
             DriverSubscription.NotSubscribed;
 

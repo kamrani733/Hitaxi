@@ -49,6 +49,67 @@ namespace HitaxiApi.Controllers
             _userService = userService;
         }
 
+        [HttpPost("send-verification-link/{email}")]
+        public async Task<IActionResult> EmailVerification(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return NotFound("User not found");
+
+            var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            // Proper URL encoding
+            var encodedToken = Uri.EscapeDataString(emailToken);
+
+            var verificationLink = Url.Action(
+                "VerifyEmail",
+                "Auth",
+                new { token = encodedToken, email = user.Email },
+                protocol: Request.Scheme
+            );
+
+            if (string.IsNullOrEmpty(verificationLink))
+                return BadRequest("Error generating verification link");
+
+            _emailService.SendVerificationEmail(user.Email, verificationLink);
+            return Ok("Verification email sent");
+        }
+
+        [HttpGet("verify-email")]
+        public async Task<IActionResult> VerifyEmail(string token, string email)
+        {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(email))
+                return BadRequest("Invalid verification request");
+
+            // Find user by email (not from JWT claims)
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return BadRequest("User not found");
+
+            if (user.EmailConfirmed)
+                return Ok("Email already verified");
+
+            // URL decode the token
+            var decodedToken = Uri.UnescapeDataString(token);
+
+            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
+            if (!result.Succeeded)
+                return BadRequest("Invalid or expired token");
+
+            return Ok("Email successfully verified");
+        }
+
+        [HttpGet("check-email-verification/{email}")]
+        public async Task<IActionResult> CheckEmailVerification(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return NotFound("User not found");
+
+            return Ok(new { EmailVerified = user.EmailConfirmed, Email = user.Email });
+        }
+
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest model)
         {

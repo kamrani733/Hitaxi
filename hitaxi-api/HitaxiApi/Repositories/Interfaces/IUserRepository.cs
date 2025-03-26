@@ -5,6 +5,9 @@ using HitaxiApi.Models;
 
 public interface IUserRepository
 {
+    Task<User?> EditUserProfile(User userProfile);
+    Task<DriverProfile?> UpdateDriverProfileById(DriverProfile driverProfile);
+
     Task<DriverProfile?> UpdateSubscriptionAsync(DriverProfile existingProfile);
     Task DeletePreviousResetCodes(string userId);
     Task<RefreshToken?> GetRefreshToken(string refreshToken);

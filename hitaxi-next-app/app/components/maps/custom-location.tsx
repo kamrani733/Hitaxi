@@ -15,28 +15,18 @@ type Props = {
 };
 
 export default function CustomLocation({ address, onComplete }: Props) {
-  const {
-    googleMapsService,
-    AddCustomLocationMarker,
-    mapInstance,
-    clearMarkers,
-  } = useMap();
+  const { googleMapsService, AddCustomLocationMarker, mapInstance, clearMarkers } = useMap();
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const isNewAddressInPath = window.location.pathname.includes('profile');
-  const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(
-    null
-  );
+  const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(null);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false); // For disabling the button
 
   const fetchPlaceDetails = async (lat: number, lng: number) => {
     if (!googleMapsService) return null;
 
     try {
-      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(
-        lat,
-        lng
-      );
+      const placeDetails = await googleMapsService.getPlaceDetailsByLatLng(lat, lng);
       if (placeDetails?.length > 0) {
         const { formatted_address, place_id } = placeDetails[0];
         return {
@@ -62,7 +52,6 @@ export default function CustomLocation({ address, onComplete }: Props) {
 
       const latitude = parseFloat(address.lat);
       const longitude = parseFloat(address.lng);
-      console.log(latitude, longitude);
       if (isNaN(latitude) || isNaN(longitude)) {
         console.error('Invalid coordinates: lat or lng is not a number');
         return;
@@ -102,8 +91,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
             });
             currentMarkerRef.current = marker;
           } else {
-            const { AdvancedMarkerElement }: any =
-              await google.maps.importLibrary('marker');
+            const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
             const UserLocationIcon = document.createElement('img');
             UserLocationIcon.src = '/svg/address/add-address-icon.svg';
 
@@ -137,15 +125,18 @@ export default function CustomLocation({ address, onComplete }: Props) {
   };
 
   return (
-    <div className="w-full h-screen z-200 items-center flex flex-col max-w-screen-sm">
+    <div className="fixed top-0 left-0 w-full h-full z-[200] bg-white dark:bg-dark2">
       <div ref={mapContainerRef} className="w-full h-screen" />
+
+      {/* Move the button outside of the mapContainerRef div */}
       {selectedAddress && (
         <button
           onClick={handleNextClick}
-          disabled={isButtonDisabled} // Disable button if clicked
-          className={`absolute bottom-4 w-[50%] rounded-full p-4  max-w-screen-sm ${
+          disabled={isButtonDisabled}
+          className={`absolute bottom-20 left-1/2 transform -translate-x-1/2 w-[50%] rounded-full p-4 max-w-screen-sm ${
             isButtonDisabled ? 'bg-gray-400' : 'bg-primary text-white'
           }`}
+          style={{ zIndex: 5000 }} // Ensure button is above the map
         >
           {isNewAddressInPath ? 'Add' : 'Finish'}
         </button>

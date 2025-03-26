@@ -290,7 +290,7 @@ namespace HitaxiApi.Repositories
         public async Task DeleteTripAsync(string tripId)
         {
             // First, delete the related TripPromos for this trip.
-            if (_context.TripPromos == null)
+            if (_context.TripPromos == null || _context.Trips == null)
                 throw new InvalidOperationException("TripPromos set cannot be null.");
 
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();

@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Services;
 using MailKit.Net.Smtp;
@@ -35,6 +36,29 @@ public class EmailService : IEmailService
             smtpClient.Send(email);
             smtpClient.Disconnect(true);
         }
+    }
+
+    public void SendVerificationEmail(string email, string verificationLink)
+    {
+        var encodedLink = HtmlEncoder.Default.Encode(verificationLink);
+        var subject = "Verify Your Email";
+        var body =
+            $@"
+        <h2>HiTaxi Email Verification</h2>
+        <p>Please click the link below to verify your email address:</p>
+        <p><a href='{encodedLink}' style='color: #007bff; text-decoration: none;'>
+            Verify Email Address
+        </a></p>
+        <p>If you didn't request this, please ignore this email.</p>";
+
+        var emailRequest = new SendEmailRequest
+        {
+            To = email,
+            Subject = subject,
+            Body = body,
+        };
+
+        SendEmail(emailRequest);
     }
 
     public void SendWelcomeEmail(string emailAddress)

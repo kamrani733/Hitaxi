@@ -15,6 +15,7 @@ namespace HitaxiApi.DTOs.Responses
         public required ParticipantResponse Participant1 { get; set; } // First participant
         public required ParticipantResponse Participant2 { get; set; } // Second participant
         public string? LastMessage { get; set; }
+        public DateTime UpdatedAt { get; set; }
 
         public ConversationStatus Status { get; set; }
 

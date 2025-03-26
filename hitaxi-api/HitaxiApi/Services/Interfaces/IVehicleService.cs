@@ -5,6 +5,7 @@ public interface IVehicleService
 {
     Task<Vehicle?> ActivateVehicle(string vehicleId, string driverId);
 
+    Task<string> UploadVehicleImageAsync(IFormFile file, string vehicleId);
     Task DeleteVehicleAsync(string tripId);
     Task<Vehicle?> ConfirmVehicle(string vehicleId);
     Task<Vehicle?> CreateVehicle(VehicleRequest request, string driverId);

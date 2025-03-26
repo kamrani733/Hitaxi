@@ -6,7 +6,7 @@ namespace HitaxiApi.DTOs.Responses
     {
         public string Id { get; set; } = string.Empty;
         public string? ProfileImageUrl { get; set; }
-
+        public string? DriveInfoDocUrl { get; set; }
         public DriverSubscription Subscription { get; set; } = DriverSubscription.NotSubscribed;
         public DateTime MemberSince { get; set; }
         public double NumTrips { get; set; } = 0.0;
@@ -58,6 +58,7 @@ namespace HitaxiApi.DTOs.Responses
                 PlateNum = primaryVehicle?.PlateNum,
                 CarModel = primaryVehicle?.Model,
                 Subscription = driverProfile.DriverSubscription,
+                DriveInfoDocUrl = driverProfile.DriveInfoDocUrl,
             };
         }
     }
