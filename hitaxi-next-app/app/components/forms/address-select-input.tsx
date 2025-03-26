@@ -74,7 +74,9 @@ export default function AddreessSelectInput({
             placeholder="To"
             ref={inputRef}
             value={inputValueTo}
-            onChange={(e) => handleInputChange(e, setInputValueTo, 'to')}
+            onChange={(e) => {
+              handleInputChange(e, setInputValueTo, 'to') /* console.log(setInputValueTo) */;
+            }}
           />
           <div className="flex items-center gap-2 px-4">
             {/* Separate button for location selection */}

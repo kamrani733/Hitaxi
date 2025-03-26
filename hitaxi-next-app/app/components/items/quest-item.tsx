@@ -25,10 +25,11 @@ import { calculateDuration } from '@/app/core/utils/calculateDuration';
 
 type Props = {
   ItemObj: QuestResponseType;
-  type: 'completed' | 'cancelled';
+  type: 'completed' | 'cancelled' | 'lastTrips';
+  handleSelect?: (value: any) => void;
 };
 
-export default function QuestItem({ ItemObj, type }: Props) {
+export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -102,12 +103,18 @@ export default function QuestItem({ ItemObj, type }: Props) {
             <p className="text-[16px] ">{ItemObj.plateNumber}</p>
           </div>
         </div>
-        <div className="items-end flex flex-col gap-3">
+        <div className={`items-end flex ${type == 'lastTrips' ? 'flex-col-reverse' : 'flex-col'} gap-3`}>
           <div
-            className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
+            onClick={
+              type == 'lastTrips' && handleSelect
+                ? () => handleSelect({ dropOffId: ItemObj.dropOffId, pickupId: ItemObj.pickupId })
+                : () => {}
+            }
+            className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'} ${type == 'lastTrips' && 'bg-primary text-[15px] cursor-pointer hover:scale-105 transition-all'}`}
           >
             {type == 'cancelled' && 'Cancelled'}
             {type == 'completed' && 'Completed'}
+            {type == 'lastTrips' && 'Select Again'}
           </div>
           {ItemObj.carModel && <p className="text-[16px] font-semibold">{ItemObj.carModel}</p>}
         </div>
