@@ -104,6 +104,7 @@ namespace HitaxiApi.Repositories
                 throw new InvalidOperationException("Conversations set cannot be null.");
             if (conversation == null)
                 throw new InvalidOperationException("Conversation Not Found.");
+
             conversation.Status = ConversationStatus.Closed;
             conversation.UpdatedAt = DateTime.UtcNow;
             Console.WriteLine($"Closed: {conversation.UpdatedAt}");
@@ -114,7 +115,10 @@ namespace HitaxiApi.Repositories
         public async Task<List<Message>> GetMessagesByConversationId(string conversationId)
         {
             var conversation = await GetConversationOrThrowAsync(conversationId);
-            if (conversation?.Messages == null)
+            if (conversation == null)
+                throw new InvalidOperationException("Couldn't find the conversation.");
+
+            if (conversation.Messages == null)
                 throw new InvalidOperationException("Messages collection cannot be null.");
 
             return conversation.Messages.OrderBy(m => m.SentAt).ToList();

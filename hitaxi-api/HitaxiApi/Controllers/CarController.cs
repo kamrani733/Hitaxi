@@ -13,18 +13,13 @@ namespace HitaxiApi.Controllers
     {
         private readonly ICarService _carService;
 
-        public CarController(
-            ICarService carService
-        )
+        public CarController(ICarService carService)
         {
-            _carService =
-                carService ?? throw new ArgumentNullException(nameof(carService));
+            _carService = carService ?? throw new ArgumentNullException(nameof(carService));
         }
 
         [HttpPost("cars")]
-        public async Task<IActionResult> GetPrice(
-            [FromBody] CarPriceRequest request
-        )
+        public async Task<IActionResult> GetPrice([FromBody] CarPriceRequest request)
         {
             var price = await _carService.CheckCarPrices(request);
             if (price == null)
@@ -33,13 +28,11 @@ namespace HitaxiApi.Controllers
                 return BadRequest(new { Message = "price did not calculated." });
             }
 
-            return Ok( price);
+            return Ok(price);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateCar(
-            [FromBody] AddCarRequest request
-        )
+        public async Task<IActionResult> CreateCar([FromBody] AddCarRequest request)
         {
             var car = await _carService.AddCarToTripAsync(request);
             if (car == null)
@@ -55,7 +48,6 @@ namespace HitaxiApi.Controllers
         [HttpGet("trip/{trip_id}")]
         public async Task<IActionResult> GetCarByTripIdAsync(string tripId)
         {
-  
             // Get the list of notifications for the user
             var car = await _carService.GetCarByTripIdAsync(tripId);
 
@@ -82,7 +74,5 @@ namespace HitaxiApi.Controllers
             var response = CarResponse.MapToDto(car);
             return car != null ? Ok(response) : NotFound();
         }
-
-       
     }
 }
