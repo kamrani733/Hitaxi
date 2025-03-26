@@ -48,6 +48,7 @@ namespace HitaxiApi.DTOs.Responses
                             "Participant2 cannot be null"
                         ),
                 LastMessage = lastMessage ?? "No messages yet", // Provide a default value if no messages
+                UpdatedAt = conversation.UpdatedAt ?? DateTime.MinValue,
             };
         }
     }

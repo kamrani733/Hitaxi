@@ -10,7 +10,7 @@ export default function useGetChats(pageNumber: number, pageSize: number, catego
     error,
     isRefetching,
   } = useQuery({
-    queryKey: ['Chats'],
+    queryKey: ['Chats', category],
     queryFn: () => GetChats(pageNumber, pageSize, category),
   });
 

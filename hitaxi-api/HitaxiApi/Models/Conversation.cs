@@ -25,7 +25,7 @@ namespace HitaxiApi.Models
         public string Id { get; set; } = Guid.NewGuid().ToString(); // Unique identifier for the conversation
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow; // Timestamp for creation
         public DateTime? EndedAt { get; set; } // Timestamp for when the conversation ends
-        public DateTime? UpdatedAt { get; set; } // Timestamp for the last update
+        public DateTime? UpdatedAt { get; set; } = DateTime.UtcNow; // Timestamp for the last update
         public ConversationStatus Status { get; set; } = ConversationStatus.Open; // Status of the conversation
         public required ConversationCategory Category { get; set; } // Category of the conversation
 

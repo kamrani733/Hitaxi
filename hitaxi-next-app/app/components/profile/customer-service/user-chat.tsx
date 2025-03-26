@@ -230,7 +230,6 @@ export default function UserChat() {
 
     setIsConversationLoading(true);
     setConversationStatus(2); // Immediately set status to pending
-
     startConversation(
       {
         senderId: User.id,
@@ -265,9 +264,9 @@ export default function UserChat() {
 
   // --- Send a Message via SignalR or Start a Conversation If Necessary ---
   const sendMessageToReceiver = async () => {
-    if (!debouncedMessage.trim() || isSending || !userId) return;
+    if (!userId) return;
     if (isConversationLoading) return;
-    if (!conversationId && conversationStatus !== 0) {
+    if (!conversationId && conversationStatus !== 0 && conversationStatus) {
       if (conversationStatus === 2) {
         setMessages((prev) => [
           ...prev,
@@ -279,11 +278,12 @@ export default function UserChat() {
         ]);
         setNewMessage('');
         return;
-      } else {
-        startNewConversationWithMessage(debouncedMessage);
       }
       return;
+    } else if (!conversationStatus && conversationStatus !== 0) {
+      startNewConversationWithMessage(debouncedMessage);
     }
+
     if (!isConnected) {
       console.error('Not connected to the chat server.');
       return;
@@ -294,6 +294,7 @@ export default function UserChat() {
         console.error('SignalR connection is not established.');
         return;
       }
+      if (!debouncedMessage.trim() || isSending || !userId) return;
       await sendMessage(userId, receiverId!, debouncedMessage);
       setMessages((prev) => [
         ...prev,
@@ -303,6 +304,7 @@ export default function UserChat() {
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
+
       setNewMessage('');
     } catch (error) {
       console.error('Error sending message:', error);
@@ -315,7 +317,6 @@ export default function UserChat() {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
@@ -345,6 +346,7 @@ export default function UserChat() {
           sendMessage={sendMessageToReceiver}
           handleImageUpload={() => {}}
           isSending={isSending}
+          status={conversationStatus === 0 ? 'connected' : 'pending'} // Pass status here
         />
       </div>
     </>

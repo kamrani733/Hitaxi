@@ -334,6 +334,7 @@ export default function CustomerServiceChat() {
               sendMessage={sendMessageToReceiver}
               handleImageUpload={() => {}}
               isSending={isSending}
+              status={conversationStatus === 0 ? 'connected' : 'pending'} // Pass status here
             />
           </>
         )}

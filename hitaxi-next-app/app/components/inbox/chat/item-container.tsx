@@ -8,10 +8,11 @@ import { Chats, Participant } from '@/app/core/types/inbox.type';
 export default function ItemsContainer({ id, type }: { id: string; type: 'support' | 'general' }) {
   const currentPage = 1;
   const pageSize = 100;
-  const category = type === 'general' ? 0 : 1;
+  const category = type === 'general' ? 5 : 0;
   console.log('category', category);
 
   const { Chats, isLoading, isRefetching } = useGetChats(currentPage, pageSize, category);
+  const filteredChats = Chats?.data.conversations.filter((chat: Chats) => chat.lastMessage !== 'No messages yet');
 
   const CompareId = ({
     participant2,
@@ -31,21 +32,21 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
     return null;
   };
 
-  if (isLoading || isRefetching) return <LoadingHistory title="Loading Chat History" />;
+  if (isLoading) return <LoadingHistory title="Loading Chat History" />;
 
   return (
     <>
       {Chats && Chats.data.conversations.length > 0 ? (
-        Chats.data.conversations.map((chat: Chats) => {
+        filteredChats.map((chat: Chats) => {
           const participant = CompareId({
             participant1: chat.participant1,
             participant2: chat.participant2,
             userId: id,
           });
           const lastUpdate = new Date(chat.updatedAt);
-          if (participant == null) return null;
+          if (participant == null || !chat.lastMessage) return null;
           return (
-            <Link key={chat.id} href="/general-chat/chatdetail">
+            <Link key={chat.id} href={`/general-chat/chatdetail?id=${chat.id}`}>
               <ChatItem
                 name={participant.fullName}
                 message={chat.lastMessage}
@@ -57,7 +58,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
           );
         })
       ) : (
-        <h2 className="text-[20px]  text-center mt-[100px]">You don&apos;t have any Chat yet !</h2>
+        <h2 className="text-[20px] text-center mt-[100px]">You don&apos;t have any Chat yet !</h2>
       )}
     </>
   );

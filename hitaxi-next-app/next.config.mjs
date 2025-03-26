@@ -5,7 +5,7 @@
 const nextConfig = {
   reactStrictMode: false,
   images: {
-    domains: ['localhost:3000'],
+    domains: ['localhost:3000', 'hitaxistorageaccount.blob.core.windows.net'],
   },
   webpack: (config) => {
     config.module.rules.push({
