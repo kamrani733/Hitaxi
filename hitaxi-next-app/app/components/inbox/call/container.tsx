@@ -1,14 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/router';
 import CallItem from '@/app/components/items/call-item';
 import callData from '@/app/config/mock/calls.json';
-import Image from 'next/image';
 import AddButton from '@/public/svg/add-button.svg';
 import HorizontalBar from '@/app/components/layout/horizontal-bar';
 import Navbar from '@/app/components/layout/navbar';
-import BottomBar from '@/app/components/layout/bottom-bar';
 import SideNav from '@/app/components/navbars/side-nav';
 
 export default function Container(): JSX.Element {
@@ -18,6 +14,7 @@ export default function Container(): JSX.Element {
         <Navbar title="Inbox" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
 
         <HorizontalBar initialRoute={'call'} />
+
         {callData.map((call) => (
           <CallItem key={call.id} name={call.name} type={call.type} date={call.date} imageUrl={call.avatarUrl} />
         ))}
