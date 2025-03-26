@@ -102,7 +102,8 @@ namespace HitaxiApi.Repositories
             var conversation = await GetConversationOrThrowAsync(conversationId);
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
-
+            if (conversation == null)
+                throw new InvalidOperationException("Couldn't find the conversation.");
             conversation.Status = ConversationStatus.Closed;
             conversation.UpdatedAt = DateTime.UtcNow;
             _context.Conversations.Update(conversation);
@@ -112,6 +113,9 @@ namespace HitaxiApi.Repositories
         public async Task<List<Message>> GetMessagesByConversationId(string conversationId)
         {
             var conversation = await GetConversationOrThrowAsync(conversationId);
+            if (conversation == null)
+                throw new InvalidOperationException("Couldn't find the conversation.");
+
             if (conversation.Messages == null)
                 throw new InvalidOperationException("Messages collection cannot be null.");
 
@@ -133,6 +137,8 @@ namespace HitaxiApi.Repositories
 
             if (_context.Conversations == null || _context.Messages == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
+            if (conversation == null)
+                throw new InvalidOperationException("Couldn't find the conversation.");
 
             _context.Conversations.Remove(conversation);
             // Find all messages associated with this conversation

@@ -6,5 +6,6 @@ namespace HitaxiApi.Services
     {
         void SendEmail(SendEmailRequest request);
         void SendWelcomeEmail(string emailAddress);
+        public void SendVerificationEmail(string email, string verificationLink);
     }
 }
