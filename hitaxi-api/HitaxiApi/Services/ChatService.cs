@@ -121,6 +121,11 @@ namespace HitaxiApi.Services
             return conversation.Id;
         }
 
+        public async Task CloseOldConversationsAsync(string senderId)
+        {
+            await _repository.CloseOldConversationsAsync(senderId);
+        }
+
         public async Task<string> StartConversation(SendMessageRequest request)
         {
             Console.WriteLine("Starting conversation 0***************");

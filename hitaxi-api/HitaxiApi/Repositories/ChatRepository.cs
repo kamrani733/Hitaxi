@@ -205,7 +205,7 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
             foreach (var conversation in conversations)
             {
-                if (conversation.CreatedAt.AddMinutes(60) < DateTime.UtcNow)
+                if (conversation.CreatedAt.AddMinutes(30) < DateTime.UtcNow)
                 {
                     conversation.Status = ConversationStatus.Closed;
                     _context.Conversations.Update(conversation);

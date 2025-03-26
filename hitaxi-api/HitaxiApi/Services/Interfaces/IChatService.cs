@@ -16,6 +16,8 @@ namespace HitaxiApi.Services
         Task SendMessage(SendMessageRequest request);
         Task MarkMessagesAsRead(string conversationId, string userId);
         Task<List<Conversation>> GetConversationsByUserIdAsync(string userId);
+        Task CloseOldConversationsAsync(string senderId);
+
         Task<ConversationHistoryPagedResponse> GetAllConversations(
             string userId,
             int pageSize,
