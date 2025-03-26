@@ -32,7 +32,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
     return null;
   };
 
-  if (isLoading || isRefetching) return <LoadingHistory title="Loading Chat History" />;
+  if (isLoading) return <LoadingHistory title="Loading Chat History" />;
 
   return (
     <>
