@@ -20,7 +20,7 @@ interface UserChatProps {
 }
 
 const createMessage = (
-  messageContent: string,
+  content: string,
   type: tripMessage['type'],
   status: tripMessage['status'] = 'sent',
   id?: string,
@@ -31,7 +31,7 @@ const createMessage = (
   return {
     id: id || crypto.randomUUID(),
     type,
-    messageContent,
+    content,
     time: timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     rawTime: timestamp.getTime(), // For proper sorting
     status,
@@ -69,7 +69,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
     setMessages((prev) => {
       const lastMessage = prev[prev.length - 1];
       // Only add the new message if it's not a duplicate of the last one.
-      if (lastMessage && lastMessage.senderId === senderId && lastMessage.messageContent === text) {
+      if (lastMessage && lastMessage.senderId === senderId && lastMessage.content === text) {
         return prev;
       }
       const newMsg = createMessage(text, 'incoming', 'sent', undefined, new Date().toISOString(), senderId);
@@ -114,7 +114,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
         ...prev,
         {
           type: 'outgoing',
-          messageContent: debouncedMessage,
+          content: debouncedMessage,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
@@ -146,7 +146,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
                     ...prev,
                     ...filteredNew.map((msg: any) =>
                       createMessage(
-                        msg.messageContent,
+                        msg.content,
                         msg.senderId === userId ? 'outgoing' : 'incoming',
                         'sent',
                         msg.id,
@@ -269,7 +269,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
         // If it's already a number, use it; otherwise, parse it.
         const rawTime = typeof msg.sentAt === 'number' ? msg.sentAt : new Date(msg.sentAt).getTime();
         return createMessage(
-          msg.messageContent,
+          msg.content,
           msg.senderId === userId ? 'outgoing' : 'incoming',
           'sent',
           msg.id,

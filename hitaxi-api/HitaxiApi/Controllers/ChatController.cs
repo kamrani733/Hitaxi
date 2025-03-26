@@ -307,6 +307,8 @@ namespace HitaxiApi.Controllers
         {
             // Get the current user id from the token
             var userId = await _userService.GetUserIdFromTokenAsync(User);
+            await _chatService.CloseOldConversationsAsync(userId);
+
             var conversations = await _chatService.GetConversationsByUserIdAsync(userId);
             var openConversation = conversations.FirstOrDefault(c =>
                 c.Status == ConversationStatus.Open

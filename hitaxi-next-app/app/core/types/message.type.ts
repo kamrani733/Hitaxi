@@ -15,6 +15,16 @@ export type tripMessage = {
   sentAt: string;
   status: 'pending' | 'sent' | 'failed';
 };
+export type customerServiceMessage = {
+  id: string;
+  type: 'incoming' | 'outgoing';
+  senderId: string;
+  isRead: boolean;
+  time: number;
+  content: string;
+  sentAt: string;
+  status: 'pending' | 'sent' | 'failed';
+};
 
 export type messageToShow = {
   id: string;
@@ -23,7 +33,7 @@ export type messageToShow = {
   rawTime: Number;
   isRead: boolean;
   time: string;
-  messageContent: string;
+  content: string;
   sentAt: string;
   status: 'pending' | 'sent' | 'failed';
 };
