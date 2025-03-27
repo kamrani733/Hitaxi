@@ -9,6 +9,7 @@ namespace HitaxiApi.DTOs.Responses
         public VehicleType VehicleType { get; set; } = VehicleType.Other;
         public int NumTrip { get; set; } = 0;
         public VehicleStatus Status { get; set; } = VehicleStatus.Active;
+        public string? VehicleImgUrl { get; set; }
         public string DriverId { get; set; } = string.Empty;
         public ConfirmedStatus ConfirmedStatus { get; set; } = ConfirmedStatus.Pending;
         public string Model { get; set; } = string.Empty;
@@ -24,6 +25,7 @@ namespace HitaxiApi.DTOs.Responses
             {
                 Id = vehicle.Id,
                 NumTrip = vehicle.NumTrip,
+                VehicleImgUrl = vehicle.VehicleImgUrl,
                 Status = vehicle.Status,
                 VehicleType = vehicle.VehicleType,
                 DriverId = vehicle.DriverId,
