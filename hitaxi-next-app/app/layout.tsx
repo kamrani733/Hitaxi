@@ -18,6 +18,7 @@ import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
+import { EmailVerificationBanner } from './components/modals/email-verification-banner';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -64,7 +65,11 @@ export default async function RootLayout({
                             duration: 4000,
                           }}
                         />
-                        <HeroUIProvider>{children}</HeroUIProvider>
+                        <HeroUIProvider>
+                          <EmailVerificationBanner />
+
+                          {children}
+                        </HeroUIProvider>
 
                         {/* </NextIntlClientProvider> */}
                       </TanstackQueryProvider>
