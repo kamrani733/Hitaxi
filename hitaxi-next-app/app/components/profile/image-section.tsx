@@ -3,7 +3,7 @@
 import EditButton from '@/public/svg/profile-edit-button.svg';
 import Image from 'next/image';
 import ImageUploader from './upload-image';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useDisclosure } from '@heroui/modal';
 import { isValidUrl } from '@/app/config/validation';
 
@@ -18,10 +18,6 @@ interface PropType {
 export default function ImageSection({ fullName, phoneNumber, imageAddress, type, vehicleId }: PropType) {
   const [preview, setPreview] = useState<string | null>(null);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
-
-  useEffect(() => {
-    console.log('imageAddress', imageAddress);
-  }, []);
 
   return (
     <div className="h-fit flex flex-col items-center">
