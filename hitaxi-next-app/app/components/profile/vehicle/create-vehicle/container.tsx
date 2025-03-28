@@ -1,44 +1,39 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/core/services/hooks/vehicle/useCreateVehicle';
 import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
 import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/app/core/store/store';
+
 const VehicleForm = () => {
-  const searchParams = useSearchParams();
+  const selectedVehicle = useSelector((state: RootState) => state.vehicle.selectedVehicle);
 
   const [plateNum, setPlateNum] = useState('');
   const [model, setModel] = useState('');
   const [vehicleType, setVehicleType] = useState<VehicleType>(VehicleType.Sedan);
   const [vehicleStatus, setVehicleStatus] = useState<number>(2);
-
   const [vehicleId, setVehicleId] = useState('');
   const [imageAddress, setImageAddress] = useState<string | null>();
   const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
+  
   const { mutate: createVehicle } = useCreateVehicle();
   const { mutate: editVehicle } = useEditVehicle();
 
   useEffect(() => {
-    const plateNumFromQuery = searchParams.get('plateNum');
-    const modelFromQuery = searchParams.get('model');
-    const vehicleTypeFromQuery = searchParams.get('vehicleType');
-    const vehicleIdFromQuery = searchParams.get('vehicleId');
-    const vehicleStatusFromQuery = searchParams.get('status');
-    const imageAddress = searchParams.get('imageAddress');
-
-    if (plateNumFromQuery) {
-      setPlateNum(plateNumFromQuery);
+    if (selectedVehicle) {
+      setPlateNum(selectedVehicle.plateNum);
+      setModel(selectedVehicle.model);
+      setVehicleType(selectedVehicle.vehicleType);
+      setVehicleStatus(selectedVehicle.status);
+      setVehicleId(selectedVehicle.id);
+      setImageAddress(selectedVehicle.vehicleImgUrl);
       setButtonTitle('Edit Vehicle');
     }
-    if (modelFromQuery) setModel(modelFromQuery);
-    if (imageAddress) setImageAddress(imageAddress);
-    if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
-    if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
-    if (vehicleStatusFromQuery) setVehicleStatus(Number(vehicleStatusFromQuery));
-  }, [searchParams]);
+  }, [selectedVehicle]);
 
   const handleSubmit = () => {
     if (!plateNum || !model) {
@@ -83,7 +78,8 @@ const VehicleForm = () => {
           required
         />
       </div>
-      <div className="flex gap-[24px] flex-grow">
+      
+      <div className="flex gap-4">
         <div className="w-1/2">
           <label className="font-bold mx-2 text-dark11" htmlFor="plateNum">
             Plate Number

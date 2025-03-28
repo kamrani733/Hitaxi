@@ -12,6 +12,9 @@ import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle
 import toast from 'react-hot-toast';
 import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
+import { useDispatch } from 'react-redux';
+import { setSelectedVehicle } from '@/app/core/store/slices/vehicleSlice';
+
 interface ItemCardProps {
   ItemObj: ItemObjType;
   isBottom?: boolean;
@@ -29,6 +32,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   const { mutate: deleteVehicle } = useDeleteVehicle();
   const { mutate: updateVehicleStatus } = useEditVehicle();
   const [maxHeight, setMaxHeight] = useState<number>(0);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (contentRef.current) {
@@ -64,9 +68,8 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   };
 
   const handleEdit = () => {
-    router.push(
-      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&status=${ItemObj.status}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}&imageAddress=${ItemObj.vehicleImgUrl}`
-    );
+    dispatch(setSelectedVehicle(ItemObj));
+    router.push('/profile/vehicle/add-new');
   };
 
   const handleStatusChange = (newStatus: number) => {
