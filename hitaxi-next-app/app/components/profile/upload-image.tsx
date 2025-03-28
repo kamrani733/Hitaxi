@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useState, useEffect, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { useUploadProfile } from '@/app/core/services/hooks/profile/useUploadProfile';
-import { useUploadVehicle } from '@/app/core/services/hooks/profile/useUploadVehicle';
+import { useUploadVehicle } from '@/app/core/services/hooks/vehicle/useUploadVehicle';
 
 export default function ImageUploader({
   type,

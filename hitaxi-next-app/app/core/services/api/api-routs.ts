@@ -6,6 +6,7 @@ export const ApiRoutes = {
   getDriver: '/user/driver',
   editProfile: '/user/edit-profile',
   uploadProfileImage: '/user/upload-profile-image',
+  uploadLicence: '/user/upload-driver-profile',
   resetPassword: '/user/reset-password',
   requestResetPassword: '/user/request-password-reset',
   verifyResetPassword: '/user/verify-password-reset-code',
