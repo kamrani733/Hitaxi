@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { useCreateVehicle } from '@/app/core/services/hooks/vehicle/useCreateVehicle';
 import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
@@ -8,7 +8,6 @@ import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';
 const VehicleForm = () => {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [plateNum, setPlateNum] = useState('');
@@ -17,10 +16,9 @@ const VehicleForm = () => {
   const [vehicleStatus, setVehicleStatus] = useState<number>(2);
 
   const [vehicleId, setVehicleId] = useState('');
+  const [imageAddress, setImageAddress] = useState<string | null>();
   const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
-
   const { mutate: createVehicle } = useCreateVehicle();
-
   const { mutate: editVehicle } = useEditVehicle();
 
   useEffect(() => {
@@ -29,12 +27,14 @@ const VehicleForm = () => {
     const vehicleTypeFromQuery = searchParams.get('vehicleType');
     const vehicleIdFromQuery = searchParams.get('vehicleId');
     const vehicleStatusFromQuery = searchParams.get('status');
+    const imageAddress = searchParams.get('imageAddress');
 
     if (plateNumFromQuery) {
       setPlateNum(plateNumFromQuery);
       setButtonTitle('Edit Vehicle');
     }
     if (modelFromQuery) setModel(modelFromQuery);
+    if (imageAddress) setImageAddress(imageAddress);
     if (vehicleTypeFromQuery) setVehicleType(Number(vehicleTypeFromQuery) as VehicleType);
     if (vehicleIdFromQuery) setVehicleId(vehicleIdFromQuery);
     if (vehicleStatusFromQuery) setVehicleStatus(Number(vehicleStatusFromQuery));
@@ -58,7 +58,16 @@ const VehicleForm = () => {
 
   return (
     <div className="mb-[48px] h-full flex justify-between flex-col">
-      <HeroCard Detail={{ carName: model, plate: plateNum, type: vehicleType }} key={model} />
+      <HeroCard
+        Detail={{
+          carName: model,
+          plate: plateNum,
+          type: vehicleType,
+          imageAddress: imageAddress,
+          id: vehicleId,
+        }}
+        key={model}
+      />
 
       <div>
         <label className="font-bold mx-2 text-dark11" htmlFor="model">

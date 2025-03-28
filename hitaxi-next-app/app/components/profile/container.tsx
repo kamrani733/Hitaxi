@@ -88,6 +88,7 @@ export default function Container() {
           <Spinner className="h-[200px]" />
         ) : (
           <ImageSection
+            type="Profile"
             fullName={fullName ? fullName : 'not found'}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
             imageAddress={profileImageUrl && profileImageUrl}

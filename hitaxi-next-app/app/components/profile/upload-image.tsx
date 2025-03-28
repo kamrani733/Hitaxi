@@ -1,19 +1,21 @@
 'use client';
 
-import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
+import { ModalBody, ModalContent, ModalHeader, Modal } from '@heroui/modal';
 import Image from 'next/image';
 import { useState, useEffect, FormEvent } from 'react';
-import { Button } from '@heroui/button';
 import toast from 'react-hot-toast';
 import { useUploadProfile } from '@/app/core/services/hooks/profile/useUploadProfile';
+import { useUploadVehicle } from '@/app/core/services/hooks/profile/useUploadVehicle';
 
 export default function ImageUploader({
-  preview,
+  type,
   setPreview,
   isOpen,
   onOpenChange,
-  onOpen,
+  vehicleId,
 }: {
+  type: 'UploadProfileImage' | 'UploadVehicleImage';
+  vehicleId?: string;
   preview: string | null;
   setPreview: (preview: string) => void;
   isOpen: boolean;
@@ -22,7 +24,8 @@ export default function ImageUploader({
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [FirstPreview, setFirstPreview] = useState<string | null>(null);
-  const { mutate } = useUploadProfile();
+  const { mutate: UploadProfile } = useUploadProfile();
+  const { mutate: UplaodVehicle } = useUploadVehicle();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -42,7 +45,13 @@ export default function ImageUploader({
       const formData = new FormData();
       formData.append('file', file);
 
-      mutate(formData);
+      if (type === 'UploadProfileImage') {
+        UploadProfile(formData);
+      }
+      if (type === 'UploadVehicleImage' && vehicleId) {
+        UplaodVehicle({ formData: formData, id: vehicleId });
+      }
+
       onOpenChange();
     }
   };

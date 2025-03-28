@@ -3,18 +3,25 @@
 import EditButton from '@/public/svg/profile-edit-button.svg';
 import Image from 'next/image';
 import ImageUploader from './upload-image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDisclosure } from '@heroui/modal';
+import { isValidUrl } from '@/app/config/validation';
 
 interface PropType {
-  fullName: string;
-  phoneNumber: string;
-  imageAddress: string;
+  fullName?: string;
+  phoneNumber?: string;
+  imageAddress: string | undefined;
+  type: 'Vehicle' | 'Profile';
+  vehicleId?: string;
 }
 
-export default function ImageSection({ fullName, phoneNumber, imageAddress }: PropType) {
+export default function ImageSection({ fullName, phoneNumber, imageAddress, type, vehicleId }: PropType) {
   const [preview, setPreview] = useState<string | null>(null);
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+
+  useEffect(() => {
+    console.log('imageAddress', imageAddress);
+  }, []);
 
   return (
     <div className="h-fit flex flex-col items-center">
@@ -36,9 +43,7 @@ export default function ImageSection({ fullName, phoneNumber, imageAddress }: Pr
             />
           ) : (
             <>
-              {imageAddress === '' ? (
-                <span className="bg-gray-500 rounded-full w-[120px] h-[120px] block"></span>
-              ) : (
+              {imageAddress && isValidUrl(imageAddress) ? (
                 <Image
                   className="rounded-full min-w-[120px] min-h-[120px] max-w-[120px] max-h-[120px] object-cover"
                   src={imageAddress}
@@ -47,20 +52,24 @@ export default function ImageSection({ fullName, phoneNumber, imageAddress }: Pr
                   width={120}
                   height={120}
                 />
+              ) : (
+                <span className="bg-gray-500 rounded-full w-[120px] h-[120px] block"></span>
               )}
             </>
           )}
         </div>
       </div>
       <ImageUploader
+        type={type === 'Profile' ? 'UploadProfileImage' : 'UploadVehicleImage'}
+        vehicleId={vehicleId}
         preview={preview}
         setPreview={setPreview}
         isOpen={isOpen}
         onOpenChange={onOpenChange}
         onOpen={onOpen}
       />
-      <h1 className="mt-[12px] text-[24px] font-[700]">{fullName}</h1>
-      <h2 className="mt-[8px] text-[14px]">{phoneNumber}</h2>
+      {fullName && <h1 className="mt-[12px] text-[24px] font-[700]">{fullName}</h1>}
+      {phoneNumber && <h2 className="mt-[8px] text-[14px]">{phoneNumber}</h2>}
     </div>
   );
 }

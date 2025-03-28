@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import { useGetVehicle } from '@/app/core/services/hooks/vehicle/useVehicle';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { ItemCard } from '@/app/components/profile/vehicle/item-card';

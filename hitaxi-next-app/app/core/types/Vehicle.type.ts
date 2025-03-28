@@ -14,6 +14,7 @@ export type ItemObjType = {
   numTrip: number;
   status: number;
   confirmedStatus: number;
+  vehicleImgUrl: string;
 };
 export enum VehicleType {
   Sedan = 0,

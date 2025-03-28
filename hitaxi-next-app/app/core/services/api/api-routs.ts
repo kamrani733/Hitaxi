@@ -44,6 +44,7 @@ export const ApiRoutes = {
   UserReview: '/review',
   GetDriverProfile: '/user/driver',
   getVehicle: '/vehicle',
+  uploadVehicleImage: '/vehicle/upload-vehicle-image',
   closeConversation: '/chat/close-conversation',
   AcceptConversation: '/chat/accept-conversation',
   MarkasRead: '/chat/mark-as-read',
