@@ -14,8 +14,6 @@ import { TelegramProvider } from './components/providers/TelegramProvider';
 import { AuthProvider } from './components/providers/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import ServiceWorkerScript from './components/providers/serviceworker-script';
-/* import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
@@ -39,10 +37,6 @@ export default async function RootLayout({
 }>) {
   const className = `${urbanist.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
-
-  /* const locale = await getLocale();
-  const messages = await getMessages(); */
-
   config.autoAddCss = false;
 
   return (
@@ -50,27 +44,26 @@ export default async function RootLayout({
       <StoreProvider>
         <body className={className}>
           <ReduxProvider>
-          <TelegramProvider>
-            <AuthProvider>
-              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                <MapProvider>
-                  {/* Wrap the children with Redux Provider */}
-                  <ThemeScript />
-                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    <ProtectedRoute>
-                      <TanstackQueryProvider>
-                        <ServiceWorkerScript />
-                        <HeartBeatScript />
-                        <Toaster
-                          toastOptions={{
-                            duration: 4000,
-                          }}
-                        />
-                        <HeroUIProvider>
-                          <EmailVerificationBanner />
+            <TelegramProvider>
+              <AuthProvider>
+                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                  <MapProvider>
+                    <ThemeScript />
+                    <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                      <ProtectedRoute>
+                        <TanstackQueryProvider>
+                          <ServiceWorkerScript />
+                          <HeartBeatScript />
+                          <Toaster
+                            toastOptions={{
+                              duration: 4000,
+                            }}
+                          />
+                          <HeroUIProvider>
+                            <EmailVerificationBanner />
 
-                          {children}
-                        </HeroUIProvider>
+                            {children}
+                          </HeroUIProvider>
                         </TanstackQueryProvider>
                       </ProtectedRoute>
                     </div>
