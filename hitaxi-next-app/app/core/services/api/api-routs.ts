@@ -14,6 +14,8 @@ export const ApiRoutes = {
   requestForgotPassword: '/auth/forget-password',
   verifyForgotPassword: '/auth/verify-password-reset-code',
   setupProfile: '/user/setup-profile',
+  isEmailVerified: '/auth/check-email-verification',
+  verifyEmail: '/auth/send-verification-link',
   GetAddresses: '/saved-address',
   GetAddressById: '/address',
   CreateTripAddress: '/address',

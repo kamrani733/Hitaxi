@@ -47,10 +47,10 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
-            Console.WriteLine("Starting conversation 3*************");
             Console.WriteLine(
                 $"Category: {conversation.Category}, Participant1Id: {conversation.Participant1Id}, Participant2Id: {conversation.Participant2Id}"
             );
+            conversation.UpdatedAt = DateTime.UtcNow;
 
             _context.Conversations.Add(conversation);
             await _context.SaveChangesAsync();
@@ -103,9 +103,11 @@ namespace HitaxiApi.Repositories
             if (_context.Conversations == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
             if (conversation == null)
-                throw new InvalidOperationException("Couldn't find the conversation.");
+                throw new InvalidOperationException("Conversation Not Found.");
+
             conversation.Status = ConversationStatus.Closed;
             conversation.UpdatedAt = DateTime.UtcNow;
+            Console.WriteLine($"Closed: {conversation.UpdatedAt}");
             _context.Conversations.Update(conversation);
             await _context.SaveChangesAsync();
         }
@@ -138,8 +140,7 @@ namespace HitaxiApi.Repositories
             if (_context.Conversations == null || _context.Messages == null)
                 throw new InvalidOperationException("Conversations set cannot be null.");
             if (conversation == null)
-                throw new InvalidOperationException("Couldn't find the conversation.");
-
+                throw new InvalidOperationException("Conversation Not Found.");
             _context.Conversations.Remove(conversation);
             // Find all messages associated with this conversation
             var messagesToDelete = _context.Messages.Where(m => m.ConversationId == conversationId);
@@ -211,9 +212,11 @@ namespace HitaxiApi.Repositories
                 .ToListAsync();
             foreach (var conversation in conversations)
             {
-                if (conversation.CreatedAt.AddMinutes(60) < DateTime.UtcNow)
+                if (conversation.CreatedAt.AddMinutes(30) < DateTime.UtcNow)
                 {
                     conversation.Status = ConversationStatus.Closed;
+
+                    conversation.UpdatedAt = DateTime.UtcNow;
                     _context.Conversations.Update(conversation);
                 }
             }

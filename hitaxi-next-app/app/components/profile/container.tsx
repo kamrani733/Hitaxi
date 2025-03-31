@@ -59,7 +59,6 @@ export default function Container() {
 
   useEffect(() => {
     if (!isLoading && User) {
-      console.log('User:', User, User.fullName);
       setFullName(isValidString(User.fullName) ? User.fullName : 'Not Provided');
       setMail(User.email);
       setPhoneNumber(isValidPhoneNumber(User.phoneNumber) ? User.phoneNumber : 'Invalid Number');

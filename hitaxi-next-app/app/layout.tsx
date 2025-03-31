@@ -19,6 +19,7 @@ import { getLocale, getMessages } from 'next-intl/server'; */
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
+import { EmailVerificationBanner } from './components/modals/email-verification-banner';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -49,28 +50,27 @@ export default async function RootLayout({
       <StoreProvider>
         <body className={className}>
           <ReduxProvider>
-            <TelegramProvider>
-              <AuthProvider>
-                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <MapProvider>
-                    {/* Wrap the children with Redux Provider */}
-                    <ThemeScript />
-                    <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                      <ProtectedRoute>
-                        <TanstackQueryProvider>
-                          <ServiceWorkerScript />
-                          <HeartBeatScript />
-                          {/* <NextIntlClientProvider messages={messages}> */}
-                          <Toaster
-                            toastOptions={{
-                              duration: 4000,
-                            }}
-                          />
-                          <HeroUIProvider>
-                            {children}
-                          </HeroUIProvider>
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <MapProvider>
+                  {/* Wrap the children with Redux Provider */}
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    <ProtectedRoute>
+                      <TanstackQueryProvider>
+                        <ServiceWorkerScript />
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailVerificationBanner />
 
-                          {/* </NextIntlClientProvider> */}
+                          {children}
+                        </HeroUIProvider>
                         </TanstackQueryProvider>
                       </ProtectedRoute>
                     </div>

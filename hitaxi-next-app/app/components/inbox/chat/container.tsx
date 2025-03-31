@@ -10,7 +10,7 @@ export default function Container({ type }: { type: 'general' | 'support' }): JS
   const { User, isLoading: isUserLoading } = useGetUser();
 
   return (
-    <div className="max-h-full max-w-screen-sm overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
+    <div className="max-h-full max-w-screen-sm mb-20 overflow-y-scroll scrollbar-thin scrollbar-thumb-gray-400 scrollbar-hide">
       <HorizontalBar initialRoute={type} />
 
       {isUserLoading ? <LoadingHistory title="Loading Chat History" /> : <ItemsContainer type={type} id={User.id} />}

@@ -22,7 +22,7 @@ export default function HorizontalBar({ initialRoute }: Props): JSX.Element {
             router.push('/general-chat');
           }}
         >
-          Chats
+          Trip Chats
         </button>
       </div>
       <div
@@ -35,7 +35,7 @@ export default function HorizontalBar({ initialRoute }: Props): JSX.Element {
             router.push('/support-chat');
           }}
         >
-          Calls
+          Support Chats
         </button>
       </div>
     </nav>

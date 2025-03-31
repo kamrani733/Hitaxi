@@ -7,6 +7,7 @@ function LogOut() {
   // Clear the token and isDriver from localStorage and redirecting to login
   removeItem('token');
   removeItem('isDriver');
+  sessionStorage.setItem('dismissedEmailBanner', 'false');
   toast.success('LogOut successfully');
 }
 
