@@ -155,6 +155,11 @@ export default function TripMap() {
           setHasShownArrivedModal(true);
         }
         break;
+      case 6: // canceled
+        removeItem('TaxiBookingStep');
+        dispatch(ResetTripStates());
+        router.push('home');
+        break;
     }
   }, [CurrentTrip?.data.status, DriverLocation, TripInformations.PendingTripResponseObj, hasShownArrivedModal]);
 

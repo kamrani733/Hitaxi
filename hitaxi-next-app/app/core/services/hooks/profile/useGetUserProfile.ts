@@ -11,7 +11,6 @@ export function useGetUserProfile(id: string) {
   } = useQuery({
     queryKey: ['UserProfile'],
     queryFn: () => GetUserProfile(id),
-    staleTime: Infinity,
   });
 
   return { UserProfile, isLoading, isError, error, isSuccess };
