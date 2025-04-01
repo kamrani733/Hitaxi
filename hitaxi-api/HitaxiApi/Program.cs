@@ -12,16 +12,12 @@ using HitaxiApi.Repositories;
 using HitaxiApi.Services;
 using HitaxiApi.Utils;
 using HitaxiApi.Validators;
-using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Stripe;
-using Stripe.TestHelpers;
 
 public class Program
 {

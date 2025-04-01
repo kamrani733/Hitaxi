@@ -5,6 +5,6 @@ namespace HitaxiApi.DTOs.Requests
     public class GoogleAuthRequest
     {
         [Required]
-        public string AccessToken { get; set; } = string.Empty;
+        public string TokenId { get; set; } = string.Empty;
     }
 }

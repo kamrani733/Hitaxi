@@ -10,21 +10,21 @@ import PasswordInput from '@/app/components/forms/password-input';
 import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useGoogleLogin } from '@react-oauth/google';
 import { useLogin } from '@/app/core/services/hooks/auth/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
+import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 
 export default function Container() {
   const router = useRouter();
-  const { loginByGoogle } = useAuth();
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const { webApp, user } = useContext(TelegramContext);
   const { mutate: telegramMutate } = useTelegramLogin();
+  const { mutate: LoginGoogle } = useLoginGoogle();
 
   const formik = useFormik({
     initialValues: {
@@ -46,22 +46,26 @@ export default function Container() {
   };
 
   const googleLogin = useGoogleLogin({
-    onSuccess: async (response: any) => {
+    onSuccess: async (response) => {
       try {
-        await loginByGoogle(response.access_token);
+        console.log('ID Token:', response);
+        // Get ID token directly from the response
+        if (!response.access_token) {
+          throw new Error('ID token not found in the response');
+        }
 
-        setSuccess('Successfully logged in');
-        setError(null);
-
-        router.push('/home');
-      } catch (error: any) {
-        setError(error.message || 'Login Failed');
-        setSuccess(null);
+        console.log('ID Token:', response.access_token);
+        LoginGoogle({ tokenId: response.access_token });
+      } catch (error) {
+        console.error('Google Login Error:', error);
+        toast.error((error as any)?.message || 'Google login failed');
       }
     },
     onError: () => {
-      console.log('Login Failed');
+      toast.error('Login Failed');
     },
+    flow: 'implicit', // Required for ID token flow
+    scope: 'openid email profile',
   });
 
   const handleTelegramLogin = async () => {

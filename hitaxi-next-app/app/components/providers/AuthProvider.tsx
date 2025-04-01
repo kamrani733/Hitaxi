@@ -7,7 +7,7 @@ import { User } from '../../core/types/user.type';
 export interface AuthContextType {
   user: User | null | undefined;
   loginByTelegram: (user: ITelegramUser, hash: string) => Promise<void>;
-  loginByGoogle: (accessToken: string) => Promise<void>;
+  loginByGoogle: (tokenId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,15 +22,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const loginByTelegram = useCallback(
     (user: ITelegramUser, hash: string) =>
       loginUserByTelegram(user, hash).then((user) => {
-        setUser(user);
+        console.log(user);
       }),
     []
   );
 
   const loginByGoogle = useCallback(
-    (accessToken: string) =>
-      loginUserByGoogle(accessToken).then((user) => {
-        setUser(user);
+    (tokenId: string) =>
+      loginUserByGoogle(tokenId).then((user) => {
+        console.log('accessToken', tokenId);
+        console.log(user);
       }),
     []
   );

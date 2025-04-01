@@ -2,6 +2,7 @@ export const ApiRoutes = {
   login: '/auth/login',
   refreshToken: '/auth/refresh-token',
   register: '/auth/register',
+  googleLogin: '/auth/google',
   getUser: '/auth/user',
   getDriver: '/user/driver',
   editProfile: '/user/edit-profile',

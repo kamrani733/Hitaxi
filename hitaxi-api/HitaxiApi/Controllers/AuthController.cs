@@ -561,15 +561,23 @@ namespace HitaxiApi.Controllers
         {
             try
             {
-                var payload = await GoogleJsonWebSignature.ValidateAsync(request.AccessToken);
+                _logger.LogInformation("******* HIT API");
+                _logger.LogInformation("******* User details: {@request.TokenId}", request.TokenId);
+
+                var payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
+                if (string.IsNullOrEmpty(request?.TokenId))
+                    return BadRequest("Access token is required");
+                _logger.LogInformation("******* Got verified");
 
                 if (payload == null)
                 {
                     return Unauthorized("Invalid Google token.");
                 }
+                _logger.LogInformation("******* Token received");
 
                 var user = await _userManager.FindByEmailAsync(payload.Email);
                 bool isNewUser = false;
+                _logger.LogInformation("******* User details: {@user}", user);
 
                 if (user == null)
                 {
@@ -607,7 +615,7 @@ namespace HitaxiApi.Controllers
                     {
                         HttpOnly = true,
                         Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
+                        SameSite = SameSiteMode.Lax,
                         Expires = DateTime.UtcNow.AddMinutes(
                             _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
                         ),

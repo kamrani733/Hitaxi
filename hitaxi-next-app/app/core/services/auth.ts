@@ -25,16 +25,11 @@ export async function registerUserByEmail(
       throw new Error('Registering failed');
     }
     // Handle other error cases if necessary
-    throw new Error(
-      `Register Failed: ${error.message || 'An unknown error occurred'}`
-    );
+    throw new Error(`Register Failed: ${error.message || 'An unknown error occurred'}`);
   }
 }
 
-export async function loginUserByTelegram(
-  user: ITelegramUser,
-  hash: string
-): Promise<User> {
+export async function loginUserByTelegram(user: ITelegramUser, hash: string): Promise<User> {
   try {
     const response = await api.post('/auth/telegram', {
       id: user.id,
@@ -54,15 +49,16 @@ export async function loginUserByTelegram(
   }
 }
 
-export async function loginUserByGoogle(accessToken: string): Promise<User> {
+export async function loginUserByGoogle(tokenId: string): Promise<User> {
   try {
     const response = await api.post('/auth/google', {
-      accessToken,
+      tokenId,
     });
 
     saveUserToLocalStorage(response.data);
     return response.data;
   } catch (error: any) {
+    console.log('google error', error);
     throw new Error('Login Failed');
   }
 }
@@ -77,10 +73,7 @@ export async function logoutUser(): Promise<void> {
   }
 }
 
-export async function resetPassword(
-  newPassword: string,
-  rememberMe: boolean
-): Promise<void> {
+export async function resetPassword(newPassword: string, rememberMe: boolean): Promise<void> {
   try {
     // Assuming the API endpoint is '/auth/reset-password' and you need to pass the new password in the request body
     const response = await api.post(
@@ -100,11 +93,7 @@ export async function resetPassword(
   }
 }
 
-export async function loginUserByEmail(
-  email: string,
-  password: string,
-  rememberMe: boolean
-): Promise<User> {
+export async function loginUserByEmail(email: string, password: string, rememberMe: boolean): Promise<User> {
   try {
     const response = await api.post(
       '/auth/login',

@@ -15,20 +15,24 @@ import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogi
 
 export default function Container(): JSX.Element {
   const router = useRouter();
-  const { loginByGoogle } = useAuth();
   const googleLogin = useGoogleLogin({
-    onSuccess: async (response: any) => {
+    onSuccess: async (response) => {
       try {
-        await loginByGoogle(response.access_token);
+        console.log('test');
+        // Perform your login logic here using response.access_token or response.id_token
         router.push('/home');
       } catch (error: any) {
-        console.log('Google Login Error: ', error);
+        console.error('Google Login Error:', error);
+        toast.error(error.message || 'Google login failed');
       }
     },
     onError: () => {
-      console.log('Login Failed');
+      toast.error('Login Failed');
     },
+    flow: 'implicit', // Specify the flow type
+    scope: 'openid email profile', // Specify the required scopes
   });
+
   const { webApp, user } = useContext(TelegramContext); // Directly access context
   const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
 

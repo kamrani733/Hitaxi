@@ -61,21 +61,19 @@ export default function Container(): JSX.Element {
   });
 
   const googleLogin = useGoogleLogin({
-    onSuccess: async (response: any) => {
+    onSuccess: async (response) => {
       try {
-        await loginByGoogle(response.access_token);
-
-        setSuccess('Successfully registered');
-        setError(null);
-
+        console.log('test3');
+        // Send ID Token instead of Access Token
+        await loginByGoogle(response.access_token); // Use response.access_token
         router.push('/home');
       } catch (error: any) {
-        setError(error.message || 'Register Failed');
-        setSuccess(null);
+        console.error('Google Login Error:', error);
+        toast.error(error.message || 'Google login failed');
       }
     },
     onError: () => {
-      setError('Login Failed');
+      toast.error('Login Failed');
     },
   });
 
