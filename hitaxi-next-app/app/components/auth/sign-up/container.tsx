@@ -12,18 +12,17 @@ import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useGoogleLogin } from '@react-oauth/google';
 import { useRegister } from '@/app/core/services/hooks/auth/useRegister';
 import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
 import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
+import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 
 export default function Container(): JSX.Element {
   const router = useRouter();
-  const { loginByGoogle } = useAuth();
+  const { googleLogin } = useLoginGoogle();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const { mutate: registerMutate } = useRegister(); // Renamed to avoid conflict
@@ -57,23 +56,6 @@ export default function Container(): JSX.Element {
         onOpen();
         toast.error('please select Your Role');
       }
-    },
-  });
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (response) => {
-      try {
-        console.log('test3');
-        // Send ID Token instead of Access Token
-        await loginByGoogle(response.access_token); // Use response.access_token
-        router.push('/home');
-      } catch (error: any) {
-        console.error('Google Login Error:', error);
-        toast.error(error.message || 'Google login failed');
-      }
-    },
-    onError: () => {
-      toast.error('Login Failed');
     },
   });
 
@@ -166,7 +148,7 @@ export default function Container(): JSX.Element {
             </div>
 
             <div>
-              As {type ? type : '.....'} -{' '}
+              As {type ? type : '?'} -{' '}
               <span className="text-red-500 cursor-pointer" onClick={onOpenChange}>
                 change
               </span>

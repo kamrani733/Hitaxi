@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Google.Apis.Auth;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Oauth2.v2;
@@ -561,23 +562,26 @@ namespace HitaxiApi.Controllers
         {
             try
             {
-                _logger.LogInformation("******* HIT API");
-                _logger.LogInformation("******* User details: {@request.TokenId}", request.TokenId);
+                _logger.LogInformation("******* Received Google auth request");
 
-                var payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
                 if (string.IsNullOrEmpty(request?.TokenId))
-                    return BadRequest("Access token is required");
-                _logger.LogInformation("******* Got verified");
+                    return BadRequest("Authorization code is required");
 
+                // Step 1: Exchange the authorization code for an ID token
+                var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
+                if (string.IsNullOrEmpty(idToken))
+                    return Unauthorized("Failed to retrieve ID token");
+
+                // Step 2: Validate the ID token
+                var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
                 if (payload == null)
-                {
-                    return Unauthorized("Invalid Google token.");
-                }
-                _logger.LogInformation("******* Token received");
+                    return Unauthorized("Invalid Google token");
 
+                _logger.LogInformation("******* Token successfully verified");
+
+                // Step 3: Find or create the user in the database
                 var user = await _userManager.FindByEmailAsync(payload.Email);
                 bool isNewUser = false;
-                _logger.LogInformation("******* User details: {@user}", user);
 
                 if (user == null)
                 {
@@ -595,9 +599,7 @@ namespace HitaxiApi.Controllers
 
                     var createResult = await _userManager.CreateAsync(user);
                     if (!createResult.Succeeded)
-                    {
                         return BadRequest(createResult.Errors);
-                    }
 
                     await _userManager.AddToRoleAsync(user, "User");
                 }
@@ -624,18 +626,44 @@ namespace HitaxiApi.Controllers
 
                 await _signInManager.SignInAsync(user, false);
 
-                // **Send email only if the user is new**
+                // Send welcome email if the user is new
                 if (isNewUser && !string.IsNullOrEmpty(user.Email))
-                {
                     _emailService.SendWelcomeEmail(user.Email);
-                }
 
                 return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Google authentication failed");
                 return Unauthorized(new { message = ex.Message });
             }
+        }
+
+        private async Task<string> ExchangeCodeForIdTokenAsync(string authorizationCode)
+        {
+            using var client = new HttpClient();
+
+            var values = new Dictionary<string, string>
+            {
+                { "code", authorizationCode },
+                { "client_id", _configuration["Authentication:Google:ClientId"] },
+                { "client_secret", _configuration["Authentication:Google:ClientSecret"] },
+                { "redirect_uri", "postmessage" }, // or your actual redirect URI
+                { "grant_type", "authorization_code" },
+            };
+
+            var content = new FormUrlEncodedContent(values);
+            var response = await client.PostAsync("https://oauth2.googleapis.com/token", content);
+            var responseString = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Error exchanging authorization code: {0}", responseString);
+                return null;
+            }
+
+            var tokenResponse = JsonSerializer.Deserialize<GoogleTokenResponse>(responseString);
+            return tokenResponse?.IdToken;
         }
     }
 }

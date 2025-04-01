@@ -5,36 +5,19 @@ import TelegramIcon from '@/public/svg/telegram-icon.svg';
 import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import Link from 'next/link';
-import { useGoogleLogin } from '@react-oauth/google';
-import { useAuth } from '@/app/components/providers/AuthProvider';
 import { useRouter } from 'next/navigation';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import { useContext } from 'react';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
+import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 
 export default function Container(): JSX.Element {
   const router = useRouter();
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (response) => {
-      try {
-        console.log('test');
-        // Perform your login logic here using response.access_token or response.id_token
-        router.push('/home');
-      } catch (error: any) {
-        console.error('Google Login Error:', error);
-        toast.error(error.message || 'Google login failed');
-      }
-    },
-    onError: () => {
-      toast.error('Login Failed');
-    },
-    flow: 'implicit', // Specify the flow type
-    scope: 'openid email profile', // Specify the required scopes
-  });
 
   const { webApp, user } = useContext(TelegramContext); // Directly access context
   const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
+  const { googleLogin } = useLoginGoogle();
 
   const handleTelegramLogin = async () => {
     if (!user || !webApp) {

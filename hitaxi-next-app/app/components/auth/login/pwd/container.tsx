@@ -10,7 +10,6 @@ import PasswordInput from '@/app/components/forms/password-input';
 import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useGoogleLogin } from '@react-oauth/google';
 import { useLogin } from '@/app/core/services/hooks/auth/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
@@ -24,7 +23,7 @@ export default function Container() {
   const [success, setSuccess] = useState<string | null>(null);
   const { webApp, user } = useContext(TelegramContext);
   const { mutate: telegramMutate } = useTelegramLogin();
-  const { mutate: LoginGoogle } = useLoginGoogle();
+  const { googleLogin } = useLoginGoogle();
 
   const formik = useFormik({
     initialValues: {
@@ -44,29 +43,6 @@ export default function Container() {
   const handleLogin = async (values: any) => {
     mutate({ email: values.email, password: values.password });
   };
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (response) => {
-      try {
-        console.log('ID Token:', response);
-        // Get ID token directly from the response
-        if (!response.access_token) {
-          throw new Error('ID token not found in the response');
-        }
-
-        console.log('ID Token:', response.access_token);
-        LoginGoogle({ tokenId: response.access_token });
-      } catch (error) {
-        console.error('Google Login Error:', error);
-        toast.error((error as any)?.message || 'Google login failed');
-      }
-    },
-    onError: () => {
-      toast.error('Login Failed');
-    },
-    flow: 'implicit', // Required for ID token flow
-    scope: 'openid email profile',
-  });
 
   const handleTelegramLogin = async () => {
     console.log('Clicked tg');

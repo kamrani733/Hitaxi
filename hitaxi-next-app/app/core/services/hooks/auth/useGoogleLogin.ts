@@ -1,5 +1,4 @@
-'use client';
-
+import { useGoogleLogin } from '@react-oauth/google';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import toast from 'react-hot-toast';
@@ -9,15 +8,26 @@ import { GoogleLogin } from '../../api/auth/google-login';
 export function useLoginGoogle() {
   const router = useRouter();
 
+  // Use Google login hook
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      if (!tokenResponse.code) {
+        toast.error('Failed to get ID token');
+        return;
+      }
+
+      // Send the ID token to the backend
+      mutate({ tokenId: tokenResponse.code });
+    },
+    flow: 'auth-code', // This ensures we get an ID token
+  });
+
   const { mutate, isPending, data } = useMutation({
     mutationFn: async ({ tokenId }: { tokenId: string }) => {
       const response = await GoogleLogin({ tokenId });
-      console.log('Google Login Response:', response); // Log full response
-      return response; // Return response for use in components
+      return response;
     },
     onSuccess: (data) => {
-      toast.success('Login Successful');
-      console.log('Received Token:', data?.token);
       router.push('/home');
     },
     onError: (err) => {
@@ -26,7 +36,6 @@ export function useLoginGoogle() {
     },
   });
 
-  // Show loading toast only when login is in progress
   useEffect(() => {
     if (isPending) {
       toast.loading('Logging in...', { id: 'LoadingToast' });
@@ -35,5 +44,5 @@ export function useLoginGoogle() {
     }
   }, [isPending]);
 
-  return { mutate, isPending, data }; // Expose data to components
+  return { googleLogin, isPending, data };
 }
