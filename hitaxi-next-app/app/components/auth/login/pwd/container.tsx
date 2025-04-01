@@ -10,21 +10,20 @@ import PasswordInput from '@/app/components/forms/password-input';
 import EmailInput from '@/app/components/forms/email-input';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useAuth } from '@/app/components/providers/AuthProvider';
-import { useGoogleLogin } from '@react-oauth/google';
 import { useLogin } from '@/app/core/services/hooks/auth/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
+import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 
 export default function Container() {
   const router = useRouter();
-  const { loginByGoogle } = useAuth();
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const { webApp, user } = useContext(TelegramContext);
   const { mutate: telegramMutate } = useTelegramLogin();
+  const { googleLogin } = useLoginGoogle();
 
   const formik = useFormik({
     initialValues: {
@@ -44,25 +43,6 @@ export default function Container() {
   const handleLogin = async (values: any) => {
     mutate({ email: values.email, password: values.password });
   };
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (response: any) => {
-      try {
-        await loginByGoogle(response.access_token);
-
-        setSuccess('Successfully logged in');
-        setError(null);
-
-        router.push('/home');
-      } catch (error: any) {
-        setError(error.message || 'Login Failed');
-        setSuccess(null);
-      }
-    },
-    onError: () => {
-      console.log('Login Failed');
-    },
-  });
 
   const handleTelegramLogin = async () => {
     console.log('Clicked tg');

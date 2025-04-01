@@ -4,6 +4,7 @@ using System.Text;
 using HitaxiApi.Models; // Adjust to the namespace where your User class is located
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+
 namespace HitaxiApi.Helper
 {
     public class JwtTokenService
@@ -14,18 +15,24 @@ namespace HitaxiApi.Helper
         private readonly IUserService _userService;
 
         private readonly UserManager<User> _userManager;
-        public JwtTokenService(UserManager<User> userManager, IUserService userService
-)
+
+        public JwtTokenService(UserManager<User> userManager, IUserService userService)
         {
             _userService = userService;
             _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
         }
 
-        public async Task<string> GenerateRefreshTokenAsync(string userId, IConfiguration configuration)
+        public async Task<string> GenerateRefreshTokenAsync(
+            string userId,
+            IConfiguration configuration
+        )
         {
             var jwtSettings = configuration.GetSection("JwtSettings");
 
-            var refreshTokenLifetime = jwtSettings.GetValue<int>("RefreshTokenLifetimeMinutes", 1440);
+            var refreshTokenLifetime = jwtSettings.GetValue<int>(
+                "RefreshTokenLifetimeMinutes",
+                1440
+            );
 
             var refreshToken = new RefreshToken
             {
@@ -37,7 +44,10 @@ namespace HitaxiApi.Helper
             return await _userService.GenerateRefreshToken(refreshToken);
         }
 
-        public async Task<User?> ValidateRefreshTokenAsync(string refreshToken, IConfiguration configuration)
+        public async Task<User?> ValidateRefreshTokenAsync(
+            string refreshToken,
+            IConfiguration configuration
+        )
         {
             var refreshTokenEntity = await _userService.GetRefreshToken(refreshToken);
 
@@ -49,7 +59,10 @@ namespace HitaxiApi.Helper
             return user;
         }
 
-        public async Task<(string AccessToken, string RefreshToken)> GenerateJwtTokenAsync(User user, IConfiguration configuration)
+        public async Task<(string AccessToken, string RefreshToken)> GenerateJwtTokenAsync(
+            User user,
+            IConfiguration configuration
+        )
         {
             if (user == null)
                 throw new ArgumentNullException(nameof(user));
@@ -57,14 +70,16 @@ namespace HitaxiApi.Helper
             var jwtSettings = configuration.GetSection("JwtSettings");
             var secretKey = jwtSettings.GetValue<string>(SecretKey);
             var accessTokenLifetime = jwtSettings.GetValue<int>("AccessTokenLifetimeMinutes", 15);
-            var refreshTokenLifetime = jwtSettings.GetValue<int>("RefreshTokenLifetimeMinutes", 1440);
+            var refreshTokenLifetime = jwtSettings.GetValue<int>(
+                "RefreshTokenLifetimeMinutes",
+                1440
+            );
 
             if (string.IsNullOrEmpty(secretKey))
             {
                 throw new InvalidOperationException($"{SecretKey} is missing in JwtSettings.");
             }
             var userRoles = await _userManager.GetRolesAsync(user);
-
 
             // Add null checks or provide defaults for user properties
             var claims = new List<Claim>
@@ -108,12 +123,10 @@ namespace HitaxiApi.Helper
 
             var refreshToken = await GenerateRefreshTokenAsync(user.Id, configuration);
 
-
             return (
                 AccessToken: new JwtSecurityTokenHandler().WriteToken(accessToken),
                 RefreshToken: refreshToken
             );
         }
     }
-
 }
