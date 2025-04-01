@@ -16,7 +16,7 @@ import { useSelector } from 'react-redux';
 import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import TripFab from '../../overlays/start-trip-fab';
 import ConfirmStartTripModal from '../../modals/confirm-start-trip-modal';
-import { RootState } from '@/app/lib/store';
+import { RootState } from '@/app/core/store/store';
 import { TripType } from '@/app/core/types/trip.type';
 import { useMap } from '../../providers/MapProvider.client';
 import useSetRoute from '@/app/hooks/useSetRoute';
@@ -25,6 +25,17 @@ import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-desti
 import { useRouter } from 'next/navigation';
 
 import { INTERVALS } from '@/app/config/config';
+
+interface GeocoderResult {
+  geometry: {
+    location: {
+      lat: () => number;
+      lng: () => number;
+    };
+  };
+}
+
+type GeocoderStatus = 'OK' | 'ZERO_RESULTS' | 'OVER_QUERY_LIMIT' | 'REQUEST_DENIED' | 'INVALID_REQUEST' | 'UNKNOWN_ERROR';
 
 export default function Container() {
   const [isClient, setIsClient] = useState(false);
@@ -125,10 +136,29 @@ export default function Container() {
           Lng: driverLocation.lng?.toString(),
           TripId: activeTrip.current ? activeTrip.current.id : '',
         });
-        if (tripState === 'Arriving' && activeTrip.current) {
-          setRouteMarker(driverLocation, pickupAddress, true);
-        } else if (tripState === 'Started') {
-          setRouteMarker(driverLocation, dropoffAddress, true);
+
+        if (tripState === 'Arriving' && activeTrip.current && pickupAddress) {
+          // For arriving state, use pickup address
+          googleMapsService?.geocode({ address: pickupAddress }, (results: GeocoderResult[], status: GeocoderStatus) => {
+            if (status === 'OK' && results?.[0]) {
+              const pickupLocation = {
+                lat: results[0].geometry.location.lat(),
+                lng: results[0].geometry.location.lng(),
+              };
+              setRouteMarker(driverLocation, pickupLocation, true);
+            }
+          });
+        } else if (tripState === 'Started' && dropoffAddress) {
+          // For started state, use dropoff address
+          googleMapsService?.geocode({ address: dropoffAddress }, (results: GeocoderResult[], status: GeocoderStatus) => {
+            if (status === 'OK' && results?.[0]) {
+              const dropoffLocation = {
+                lat: results[0].geometry.location.lat(),
+                lng: results[0].geometry.location.lng(),
+              };
+              setRouteMarker(driverLocation, dropoffLocation, true);
+            }
+          });
         }
       },
       (error) => console.error('Error retrieving location:', error.message)

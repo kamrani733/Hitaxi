@@ -33,7 +33,6 @@ export default function Container() {
 
   const handleSendNotification = async () => {
     if (User) {
-      console.log('User form first page', User);
       const requestData: NotificationRequest = {
         endpoint: User.notifKey.url,
         p256dh: User.notifKey.p256dh,
@@ -74,8 +73,6 @@ export default function Container() {
     router.push('login');
   };
 
-  // const t = useTranslations('profilePage');
-
   if (isError) {
     if (error?.message.includes('401')) {
       router.push('/login');
@@ -84,12 +81,13 @@ export default function Container() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar title={/* t('profile') */ 'Profile'} hasChildNode={false} moreOptionEnable />
+      <Navbar title={'Profile'} hasChildNode={false} moreOptionEnable />
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
           <Spinner className="h-[200px]" />
         ) : (
           <ImageSection
+            type="Profile"
             fullName={fullName ? fullName : 'not found'}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
             imageAddress={profileImageUrl && profileImageUrl}

@@ -14,10 +14,12 @@ export default function Container() {
     initialValues: {
       LicenseNumber: '',
       LicenseImg: '',
+      LicensePdf: '',
     },
     validationSchema: Yup.object().shape({
       LicenseNumber: Yup.string().required(),
-      LicenseImg: Yup.string(),
+      LicenseImg: Yup.string().required(),
+      LicensePdf: Yup.string().required(),
     }),
     onSubmit: async (values) => {
       try {
@@ -25,6 +27,7 @@ export default function Container() {
           LicenseNumber: values.LicenseNumber,
           LicenseImgUrl: values.LicenseImg,
         });
+        console.log({ LicenseNumber: values.LicenseImg, LicenseImgUrl: values.LicenseNumber });
       } catch (error) {
         console.error('Create Profile Driver failed:', error);
       }
@@ -45,18 +48,20 @@ export default function Container() {
             errors={formik.errors.LicenseNumber}
           />
           <UploadFile
+            type="img"
             name="LicenseImg"
             value={formik.values.LicenseImg}
-            placeholder="Licence Card Image (jpg)"
-            onChange={(value) => formik.setFieldValue('LicenseImg', value)}
+            placeholder="Licence Card Image ( jpg /... )"
+            onChange={(value: string) => formik.setFieldValue('LicenseImg', value)}
             errors={formik.errors.LicenseImg}
           />
           <UploadFile
-            name="LicenseImg"
-            value={formik.values.LicenseImg}
-            placeholder="Identification Card Image (jpg)"
-            onChange={(value) => formik.setFieldValue('LicenseImg', value)}
-            errors={formik.errors.LicenseImg}
+            type="pdf"
+            name="LicensePdf"
+            value={formik.values.LicensePdf}
+            placeholder="Licence doc pdf (pdf)"
+            onChange={(value: string) => formik.setFieldValue('LicensePdf', value)}
+            errors={formik.errors.LicensePdf}
           />
         </div>
 

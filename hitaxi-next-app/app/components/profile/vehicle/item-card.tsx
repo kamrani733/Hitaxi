@@ -1,4 +1,4 @@
-import { useDisclosure } from "@heroui/react";
+import { useDisclosure } from '@heroui/react';
 import DeleteModal from '../../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/core/services/hooks/vehicle/useDeleteVehicle';
@@ -10,6 +10,11 @@ import CabIcon from '@/public/svg/vehicle/cab.svg';
 import Down from '@/public/svg/vehicle/down.svg';
 import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
 import toast from 'react-hot-toast';
+import { isValidUrl } from '@/app/config/validation';
+import Image from 'next/image';
+import { useDispatch } from 'react-redux';
+import { setSelectedVehicle } from '@/app/core/store/slices/vehicleSlice';
+
 interface ItemCardProps {
   ItemObj: ItemObjType;
   isBottom?: boolean;
@@ -27,6 +32,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   const { mutate: deleteVehicle } = useDeleteVehicle();
   const { mutate: updateVehicleStatus } = useEditVehicle();
   const [maxHeight, setMaxHeight] = useState<number>(0);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (contentRef.current) {
@@ -62,17 +68,12 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   };
 
   const handleEdit = () => {
-    router.push(
-      `/profile/vehicle/add-new?plateNum=${ItemObj.plateNum}&model=${ItemObj.model}&status=${ItemObj.status}&vehicleType=${ItemObj.vehicleType}&vehicleId=${ItemObj.id}`
-    );
+    dispatch(setSelectedVehicle(ItemObj));
+    router.push('/profile/vehicle/add-new');
   };
 
-  // Handler for updating the vehicle status.
-  // newStatus: 0 for Active, 2 for Inactive (adjust these values as per your app's design)
   const handleStatusChange = (newStatus: number) => {
-    // If attempting to make the vehicle Active
     if (newStatus === 0) {
-      // Check if another vehicle is already active (status === 0)
       const activeVehicleExists = vehicleData.some((vehicle) => vehicle.id !== ItemObj.id && vehicle.status === 0);
       if (activeVehicleExists) {
         toast.error('You already have an active vehicle!');
@@ -109,7 +110,18 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
         <div className="flex border-b-1 dark:border-dark3 items-center">
           <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
-              <CabIcon className="min-w-1/5 " />
+              {ItemObj.vehicleImgUrl && isValidUrl(ItemObj.vehicleImgUrl) ? (
+                <Image
+                  className="rounded-full mb-2 min-w-[70px] min-h-[70px] max-w-[70px] max-h-[70px] object-cover"
+                  src={ItemObj.vehicleImgUrl}
+                  alt="your profile image"
+                  quality={80}
+                  width={120}
+                  height={120}
+                />
+              ) : (
+                <CabIcon className="min-w-1/5 " />
+              )}
               <div className="flex justify-between w-4/5">
                 <div>
                   <h3 className="text-[15px] font-[700]">{ItemObj.model}</h3>
