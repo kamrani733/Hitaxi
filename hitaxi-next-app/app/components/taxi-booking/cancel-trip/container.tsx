@@ -11,6 +11,7 @@ import { RootState } from '@/app/lib/store';
 import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import { useDispatch } from 'react-redux';
 import { removeItem } from '@/app/core/utils/storage.service';
+import { ResetTripStates } from '@/app/lib/features/TripSlice';
 
 export default function Container() {
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
@@ -48,9 +49,9 @@ export default function Container() {
 
   useEffect(() => {
     if (isEditSuccess && isCancelSuccess) {
+      removeItem('TaxiBookingStep');
+      dispatch(ResetTripStates());
       router.push('home');
-      // do something Here for clearing home page cash
-      removeItem('TaxiBookinStep');
     }
   }, [isEditSuccess, isCancelSuccess, router, dispatch]);
 

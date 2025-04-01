@@ -43,8 +43,10 @@ export default function CheckStepScript() {
   // 1. Check for a trip with status 3, 4, or 5.
   useEffect(() => {
     if (AllTrips && AllTrips.data.length > 0) {
-      const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4].includes(trip.status));
-      if (tripWithStatus) {
+      const tripWithStatus = AllTrips.data.find((trip: TripType) => [3, 4, 6].includes(trip.status));
+      if (tripWithStatus.status == 6) {
+        return;
+      } else if (tripWithStatus) {
         // Store the trip object and set it as active.
         dispatch(SetTripObj(tripWithStatus));
         setActiveTrip(tripWithStatus);
@@ -124,6 +126,7 @@ export default function CheckStepScript() {
   useEffect(() => {
     if (pickupAddress && dropoffAddress) {
       console.log('Both addresses loaded, navigating to trip page.');
+      if (activeTrip?.status == 6) return;
       setItem('TaxiBookingStep', { step: 'trip', information: activeTrip });
       router.push('/trip');
     }
