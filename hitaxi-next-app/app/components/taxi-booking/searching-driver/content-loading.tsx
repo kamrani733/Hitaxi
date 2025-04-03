@@ -1,3 +1,5 @@
+'use client';
+
 import SVG1 from '@/public/svg/searching/svg01.svg';
 import SVG2 from '@/public/svg/searching/svg02.svg';
 import SVG3 from '@/public/svg/searching/svg03.svg';

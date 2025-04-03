@@ -1,6 +1,8 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { isValidUrl } from '@/app/config/validation';
 
 type Address = {
   name: string;
