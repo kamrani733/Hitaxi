@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+
 type Address = {
   name: string;
   description: string;
@@ -9,6 +10,7 @@ type Address = {
   lng: string;
   distance: number;
 };
+
 const MapContext = createContext<any>(null);
 
 export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

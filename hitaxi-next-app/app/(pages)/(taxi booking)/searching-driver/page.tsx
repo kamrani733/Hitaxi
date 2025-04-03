@@ -5,8 +5,11 @@ import { PulsatingDots } from '@/app/components/taxi-booking/searching-driver/pu
 import DragCancel from '@/app/components/taxi-booking/searching-driver/drag-cancel';
 import ContentLoading from '@/app/components/taxi-booking/searching-driver/content-loading';
 import Container from '@/app/components/taxi-booking/searching-driver/container';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
-export default function page() {
+export default function Page() {
+  const { User } = useGetUser();
+
   return (
     <div className=" h-screen overflow-hidden relative px-3">
       <Container />
@@ -22,7 +25,7 @@ export default function page() {
           <PulsatingDots />
         </span>
         <div className="absolute left-0 right-0 bottom-0 top-[380px] m-auto">
-          <ContentLoading />
+          <ContentLoading profileImageUrl={User?.profileImageUrl} />
         </div>
         <div className="absolute bottom-3">
           <DragCancel />
