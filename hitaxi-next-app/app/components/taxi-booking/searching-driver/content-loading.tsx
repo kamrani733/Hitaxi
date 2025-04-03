@@ -25,7 +25,6 @@ export default function ContentLoading({ profileImageUrl }: ContentLoadingProps)
         height={70}
         alt="profile image"
         onError={() => setImageError(true)}
-        priority
       />
     </div>
   );
