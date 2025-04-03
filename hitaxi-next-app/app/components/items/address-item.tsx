@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { ClockIcon, LocationIcon } from '../svgs';
 import { IconWithBorder } from '../svgs/Icons';
 import React, { useState } from 'react';
-import { useMap } from '@/app/components/providers/MapProvider.client';
 
 type Props = {
   id: string; // Add id as a prop
@@ -28,7 +27,7 @@ export default function AddressItem({
   onClick, // Accept the onClick function as a prop
 }: Props): JSX.Element {
   const router = useRouter();
-
+  console.log('AddressItem rendered with id:', finishedSearch);
   // Function to handle click event and navigate to another page with the id
   const handleNavigate = () => {
     const currentPath = window.location.pathname;
@@ -40,7 +39,7 @@ export default function AddressItem({
       router.push(`/home/address/${id}`);
     }
   };
-
+  console.log('AddressItem rendered with id:', id);
   return (
     <div className="flex w-full items-center justify-between py-2 cursor-pointer" onClick={handleNavigate}>
       <div className="flex items-center space-x-4">

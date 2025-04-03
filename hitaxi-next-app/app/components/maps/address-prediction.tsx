@@ -3,18 +3,10 @@ import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import AddressItem from '../items/address-item';
 import { useMap } from '../providers/MapProvider.client';
 
-type location = {
-  id: string;
-  name: string;
-  description: string;
-  lat: number;
-  lng: number;
-};
-
 type AddressPredictionProps = {
   query: string;
   finishedSearch: boolean;
-  clearHistory: () => void; // Add clearHistory prop
+  clearHistory: () => void;
 };
 
 export default function AddressPrediction({ query, finishedSearch, clearHistory }: AddressPredictionProps) {
@@ -26,7 +18,7 @@ export default function AddressPrediction({ query, finishedSearch, clearHistory 
     lat: number,
     lng: number
   ) => {
-    // You can update state or perform any action on address selection
+    // Handle address selection logic
   };
 
   const { selectedLocation } = useMap();
@@ -54,18 +46,18 @@ export default function AddressPrediction({ query, finishedSearch, clearHistory 
   }, []);
 
   useEffect(() => {
-    // Whenever clearHistory is called, reset founded addresses
     setFoundedAddresses([]);
   }, [clearHistory]);
+
   useEffect(() => {
     if (query && autocompleteService && selectedLocation) {
-      autocompleteService.getPlacePredictions({ input: query }, async (predictions, status) => {
-        if (status === google.maps.places.PlacesServiceStatus.OK && predictions) {
-          // Fetch full place details (including coordinates)
+      console.log('Query:', query);
+      autocompleteService.getPlacePredictions({ input: query }, async (suggestions, status) => {
+        if (status === google.maps.places.PlacesServiceStatus.OK && suggestions) {
           const placesWithDistances = await Promise.all(
-            predictions.map(async (prediction) => {
+            suggestions.map(async (suggestion) => {
               try {
-                const place = await GoogleMapsService.getInstance().getPlaceDetails(prediction.place_id);
+                const place = await GoogleMapsService.getInstance().getPlaceDetails(suggestion.place_id);
                 const lat = place?.geometry?.location?.lat();
                 const lng = place?.geometry?.location?.lng();
 
@@ -74,43 +66,30 @@ export default function AddressPrediction({ query, finishedSearch, clearHistory 
                     lat,
                     lng,
                   });
-                  const distanceString =
-                    (typeof distance.distance === 'string'
-                      ? parseFloat(distance.distance) // Convert string to number if necessary
-                      : distance.distance) / 1000;
-                  const formattedDistanceString = distanceString.toFixed(2);
-
                   return {
-                    id: prediction.place_id,
-                    name: prediction.structured_formatting.main_text,
-                    description: prediction.structured_formatting.secondary_text,
-                    distance: formattedDistanceString, // Store as a string
-                    lat: lat,
-                    lng: lng,
+                    id: suggestion.place_id,
+                    name: suggestion.structured_formatting.main_text,
+                    description: suggestion.structured_formatting.secondary_text,
+                    distance: Number((Number(distance.distance) / 1000).toFixed(2)),
+                    lat,
+                    lng,
                   };
                 }
               } catch (error) {
                 console.error('Error fetching place details:', error);
               }
-              return null; // Return null if there's an issue
-            })
-          );
-
-          // Filter out null values and set the founded addresses
-          const placesWithNumericDistance = placesWithDistances
-            .map((place) => {
-              if (place !== null) {
-                return {
-                  ...place,
-                  distance: parseFloat(place.distance) || 0, // Convert 'distance' to number and provide fallback if NaN
-                };
-              }
               return null;
             })
-            .filter((place) => place !== null); // Remove null values
-
-          // Update the state with the new array where 'distance' is a number
-          setFoundedAddresses(placesWithNumericDistance);
+          );
+          console.log('Places with distances:', placesWithDistances);
+          setFoundedAddresses(
+            placesWithDistances
+              .filter((place) => place !== null)
+              .map((place) => ({
+                ...place,
+                distance: Number(place!.distance), // Ensure distance is a number
+              }))
+          );
         } else {
           setFoundedAddresses([]);
         }

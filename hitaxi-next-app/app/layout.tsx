@@ -5,8 +5,6 @@ import './globals.css';
 import TanstackQueryProvider from './components/providers/tanstack-query-provider';
 import { MapProvider } from '@/app/components/providers/MapProvider.client';
 import { Toaster } from 'react-hot-toast';
-import ReduxProvider from './components/providers/redux-provider';
-
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import ThemeScript from './components/providers/theme-script';
@@ -43,35 +41,33 @@ export default async function RootLayout({
     <html lang={'en'}>
       <StoreProvider>
         <body className={className}>
-          <ReduxProvider>
-            <TelegramProvider>
-              <AuthProvider>
-                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <ThemeScript />
-                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    <ProtectedRoute>
-                      <TanstackQueryProvider>
-                        <MapProvider>
-                          <ServiceWorkerScript />
-                          <HeartBeatScript />
-                          <Toaster
-                            toastOptions={{
-                              duration: 4000,
-                            }}
-                          />
-                          <HeroUIProvider>
-                            <EmailVerificationBanner />
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <ThemeScript />
+                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                  <ProtectedRoute>
+                    <TanstackQueryProvider>
+                      <MapProvider>
+                        <ServiceWorkerScript />
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailVerificationBanner />
 
-                            {children}
-                          </HeroUIProvider>
-                        </MapProvider>
-                      </TanstackQueryProvider>
-                    </ProtectedRoute>
-                  </div>
-                </GoogleOAuthProvider>
-              </AuthProvider>
-            </TelegramProvider>
-          </ReduxProvider>
+                          {children}
+                        </HeroUIProvider>
+                      </MapProvider>
+                    </TanstackQueryProvider>
+                  </ProtectedRoute>
+                </div>
+              </GoogleOAuthProvider>
+            </AuthProvider>
+          </TelegramProvider>
         </body>
       </StoreProvider>
     </html>
