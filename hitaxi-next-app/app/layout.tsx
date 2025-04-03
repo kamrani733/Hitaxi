@@ -18,6 +18,7 @@ import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
 import { EmailVerificationBanner } from './components/modals/email-verification-banner';
+import I18nProvider from '@/app/components/providers/i18n-provider';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -50,22 +51,21 @@ export default async function RootLayout({
                   <MapProvider>
                     <ThemeScript />
                     <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                      <ProtectedRoute>
-                        <TanstackQueryProvider>
-                          <ServiceWorkerScript />
-                          <HeartBeatScript />
-                          <Toaster
-                            toastOptions={{
-                              duration: 4000,
-                            }}
-                          />
-                          <HeroUIProvider>
-                            <EmailVerificationBanner />
-
-                            {children}
-                          </HeroUIProvider>
-                        </TanstackQueryProvider>
-                      </ProtectedRoute>
+                      {/* <ProtectedRoute> */}
+                      <TanstackQueryProvider>
+                        <ServiceWorkerScript />
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailVerificationBanner />
+                          <I18nProvider>{children}</I18nProvider>
+                        </HeroUIProvider>
+                      </TanstackQueryProvider>
+                      {/* </ProtectedRoute> */}
                     </div>
                   </MapProvider>
                 </GoogleOAuthProvider>

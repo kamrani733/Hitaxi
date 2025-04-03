@@ -34,7 +34,7 @@ export default function LanguageItem({
       className="cursor-pointer"
     >
       <div className="flex justify-between">
-        <h2 className="text-[18px] ">{title}</h2>
+        <h2 className="text-[18px]">{title}</h2>
         <input
           id={`input_${id}`}
           type="radio"
