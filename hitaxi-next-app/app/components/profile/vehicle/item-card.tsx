@@ -13,7 +13,7 @@ import toast from 'react-hot-toast';
 import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
 import { useDispatch } from 'react-redux';
-import { setSelectedVehicle } from '@/app/core/store/slices/vehicleSlice';
+import { setSelectedVehicle } from '@/app/lib/features/vehicleSlice';
 
 interface ItemCardProps {
   ItemObj: ItemObjType;

@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 type Address = {
   name: string;
   description: string;
@@ -12,6 +13,8 @@ type Address = {
 const MapContext = createContext<any>(null);
 
 export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { User, isLoading, isError } = useGetUser(); // Get the user data
+
   const [googleMapsService, setGoogleMapsService] = useState<GoogleMapsService | null>(null);
   const mapInstance = useRef<google.maps.Map | null>(null);
   const markersRef = useRef<google.maps.Marker[]>([]);
@@ -63,7 +66,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const changeCurrentLocation = async (location: { lat: number; lng: number; id: string }) => {
-    if (!mapInstance.current || !googleMapsService || !selectedLocation) return;
+    if (!mapInstance.current || !googleMapsService || !selectedLocation || !User) return;
     clearMap();
     setSelectedLocation(location);
 
@@ -90,7 +93,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     // Create the user location marker
     const UserLocationIcon = document.createElement('img');
-    UserLocationIcon.src = '/svg/user-location-icon.svg';
+    UserLocationIcon.src = User.profileImageUrl || '/svg/user-location-icon.svg'; // Use the user's profile image or a default image
 
     const userMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
@@ -234,9 +237,16 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     markersRef.current.push(userMarker);
   };
+  // Trigger the user location marker after the map and user are loaded
+  useEffect(() => {
+    if (googleMapsService && User && !isLoading && !isError) {
+      setUserLocationMarker();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [User]);
 
   const setUserLocationMarker = async () => {
-    if (!mapInstance.current || !googleMapsService) return;
+    if (!mapInstance.current || !googleMapsService || !User) return;
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(async (position) => {
@@ -250,14 +260,37 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
         // clearMarkers();
-        const UserLocationIcon = document.createElement('img');
-        UserLocationIcon.src = '/svg/user-location-icon.svg';
+        // Using template literals to create the HTML structure
+        // Create a container element for the marker content
+        const markerContent = document.createElement('div');
+
+        markerContent.classList.add(
+          'flex',
+          'justify-center',
+          'items-center',
+          'border-opacity-25',
+          'border-[12px]',
+          'border-yellow-200',
+          'rounded-full'
+        );
+
+        const innerContent = document.createElement('span');
+        innerContent.classList.add('flex', 'justify-center', 'items-center', 'p-[5px]', 'bg-primary', 'rounded-full');
+
+        const image = document.createElement('img');
+        image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
+        image.alt = 'User Location';
+        image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
+
+        // Append image to inner content, and inner content to the outer container
+        innerContent.appendChild(image);
+        markerContent.appendChild(innerContent);
 
         const userMarker = new AdvancedMarkerElement({
           map: mapInstance.current,
           position: currentLocation,
           title: 'You are here!',
-          content: UserLocationIcon,
+          content: markerContent,
         });
 
         markersRef.current.push(userMarker);

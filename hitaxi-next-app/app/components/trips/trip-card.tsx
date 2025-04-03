@@ -54,9 +54,7 @@ export default function TripCard({ trip }: Props) {
 
         {/* Trip Status and Plate Number */}
         <div className="flex flex-col items-end w-full">
-          <span
-            className={`${getStatusColor(trip.status)} p-1 w-12 text-center text-sx font-bold rounded-md`}
-          >
+          <span className={`${getStatusColor(trip.status)} p-1 w-12 text-center text-sx font-bold rounded-md`}>
             {trip.status}
           </span>
           <div className="mt-1 text-smx">{trip.plate_number}</div>
@@ -68,11 +66,7 @@ export default function TripCard({ trip }: Props) {
 
       {/* Toggle Content */}
       {!isExpanded && (
-        <FontAwesomeIcon
-          icon={faChevronDown}
-          className="mt-1 text-gray-300 cursor-pointer"
-          onClick={toggleCard}
-        />
+        <FontAwesomeIcon icon={faChevronDown} className="mt-1 text-gray-300 cursor-pointer" onClick={toggleCard} />
       )}
       {/* Expanded Content */}
       {isExpanded && <TripInformation trip={trip} />}

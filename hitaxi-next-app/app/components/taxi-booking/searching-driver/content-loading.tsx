@@ -1,11 +1,18 @@
-import React from 'react';
+'use client';
+
 import SVG1 from '@/public/svg/searching/svg01.svg';
 import SVG2 from '@/public/svg/searching/svg02.svg';
 import SVG3 from '@/public/svg/searching/svg03.svg';
-
 import Image from 'next/image';
 
-export default function ContentLoading() {
+import React, { useState } from 'react';
+interface ContentLoadingProps {
+  profileImageUrl?: string;
+}
+
+export default function ContentLoading({ profileImageUrl }: ContentLoadingProps) {
+  const [imageError, setImageError] = useState(false);
+
   return (
     <div className="relative">
       <SVG1 className="absolute left-0 right-0 bottom-0 top-0 m-auto animate-spin-infinite" />
@@ -13,10 +20,11 @@ export default function ContentLoading() {
       <SVG3 className="absolute left-0 right-0 bottom-0 top-0 m-auto animate-spin-infinite" />
       <Image
         className="rounded-full absolute left-0 right-0 bottom-0 top-0 m-auto"
-        src="/img/profile-image.png"
+        src={profileImageUrl || '/img/profile-image.png'}
         width={70}
         height={70}
         alt="profile image"
+        onError={() => setImageError(true)}
       />
     </div>
   );

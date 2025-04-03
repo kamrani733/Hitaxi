@@ -33,6 +33,7 @@ export default function Container() {
   const [noMatch, setNoMatch] = useState(false);
   const [currentLocation, setCurrentLocation] = useState<location | null>(null);
   const { selectedLocation } = useMap();
+
   useEffect(() => {
     if (selectedLocation) {
       setCurrentLocation({
@@ -85,8 +86,9 @@ export default function Container() {
   };
 
   return (
-    <>
-      <div className="flex-grow p-6 h-screen max-w-screen-sm w-full flex flex-col items-center">
+    <div className="h-screen max-w-screen-sm w-full flex flex-col items-center">
+      {/* Container for the search input and result bar */}
+      <div className="p-6 w-full flex flex-col items-center">
         <SearchInput
           value={searchValue}
           onChange={onChange}
@@ -102,15 +104,17 @@ export default function Container() {
           clearSearchHistory={clearSearchHistory}
         />
       </div>
+
+      {/* Conditionally render the no-match message or predictions */}
       {noMatch ? (
         <div className="max-w-screen-sm mt-4 text-center">
           <NoSearchMatch />
         </div>
       ) : (
-        <>
+        <div className="flex-grow overflow-y-auto p-4 w-full">
           <AddressPrediction query={searchValue} clearHistory={clearSearchHistory} finishedSearch={finishSearch} />
-        </>
+        </div>
       )}
-    </>
+    </div>
   );
 }
