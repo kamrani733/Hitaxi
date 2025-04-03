@@ -384,6 +384,17 @@ public class UserService : IUserService
         var user = await _userManager.FindByEmailAsync(request.Email);
         if (user == null)
             return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+        {
+            if (user.GoogleEmail == user.Email)
+                user.GoogleEmail = request.Email; // Update Google email to match the new email
+            if (user.UserName == user.Email)
+                user.UserName = request.Email; // Update username to match the new email
+
+            user.Email = request.Email;
+            user.NormalizedEmail = request.Email.ToUpper(); // Ensure normalization
+            user.EmailConfirmed = false; // Set to false if email is changed
+        }
 
         // Update user properties based on request
         if (!string.IsNullOrWhiteSpace(request.FirstName))
