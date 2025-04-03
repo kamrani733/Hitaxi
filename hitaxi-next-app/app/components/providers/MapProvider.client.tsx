@@ -242,6 +242,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (googleMapsService && User && !isLoading && !isError) {
       setUserLocationMarker();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [User]);
 
   const setUserLocationMarker = async () => {
