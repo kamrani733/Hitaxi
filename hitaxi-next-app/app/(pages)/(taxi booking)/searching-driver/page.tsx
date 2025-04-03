@@ -1,3 +1,5 @@
+'use client'; // Add this directive to mark as a client component
+
 import React from 'react';
 import Logo from '@/public/svg/searching/logo.svg';
 import MapPath from '@/public/svg/searching/map-path.svg';
@@ -9,23 +11,30 @@ import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Page() {
   const { User, isLoading, isError } = useGetUser();
+
   if (isLoading) {
-    <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-      Loading...
-    </div>;
+    return (
+      <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
+        Loading...
+      </div>
+    );
   }
+
   if (isError) {
-    <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-      Error in Loading User Data.
-    </div>;
+    return (
+      <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
+        Error in Loading User Data.
+      </div>
+    );
   }
+
   return (
-    <div className=" h-screen overflow-hidden relative px-3">
+    <div className="h-screen overflow-hidden relative px-3">
       <Container />
       <div className="flex items-center flex-col w-full gap-[8px]">
         <MapPath className="absolute top-[0px]" />
         <Logo className="relative mt-[20px]" />
-        <span className="mt-[8px] text-[20px] relative flex gap-2  text-white">
+        <span className="mt-[8px] text-[20px] relative flex gap-2 text-white">
           Searching Ride
           <PulsatingDots />
         </span>

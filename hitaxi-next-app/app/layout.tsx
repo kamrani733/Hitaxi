@@ -47,11 +47,11 @@ export default async function RootLayout({
             <TelegramProvider>
               <AuthProvider>
                 <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <MapProvider>
-                    <ThemeScript />
-                    <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                      <ProtectedRoute>
-                        <TanstackQueryProvider>
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    <ProtectedRoute>
+                      <TanstackQueryProvider>
+                        <MapProvider>
                           <ServiceWorkerScript />
                           <HeartBeatScript />
                           <Toaster
@@ -64,10 +64,10 @@ export default async function RootLayout({
 
                             {children}
                           </HeroUIProvider>
-                        </TanstackQueryProvider>
-                      </ProtectedRoute>
-                    </div>
-                  </MapProvider>
+                        </MapProvider>
+                      </TanstackQueryProvider>
+                    </ProtectedRoute>
+                  </div>
                 </GoogleOAuthProvider>
               </AuthProvider>
             </TelegramProvider>

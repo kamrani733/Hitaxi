@@ -9,7 +9,7 @@ const AuthRedirect = () => {
 
   useEffect(() => {
     // If you need to perform a redirect after authentication failure, do it here
-    router.push('/login');
+    router.push('/login/pwd');
   }, [router]);
 
   return null; // This is an invisible component that just redirects the user.
