@@ -38,10 +38,6 @@ public static class UserRequestValidator
                 new IdentityError { Description = "Request cannot be null." }
             );
 
-        var emailError = ValidateEmail(request.Email);
-        if (emailError != null)
-            return IdentityResult.Failed(emailError);
-
         return IdentityResult.Success;
     }
 
