@@ -8,7 +8,6 @@ function LogOut() {
   removeItem('token');
   removeItem('isDriver');
   sessionStorage.setItem('dismissedEmailBanner', 'false');
-  toast.success('LogOut successfully');
 }
 
 export default LogOut;

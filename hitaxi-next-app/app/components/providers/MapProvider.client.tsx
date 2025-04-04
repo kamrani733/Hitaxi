@@ -92,14 +92,35 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
     // Create the user location marker
-    const UserLocationIcon = document.createElement('img');
-    UserLocationIcon.src = User.profileImageUrl || '/svg/user-location-icon.svg'; // Use the user's profile image or a default image
+    const markerContent = document.createElement('div');
+
+    markerContent.classList.add(
+      'flex',
+      'justify-center',
+      'items-center',
+      'border-opacity-25',
+      'border-[12px]',
+      'border-yellow-200',
+      'rounded-full'
+    );
+
+    const innerContent = document.createElement('span');
+    innerContent.classList.add('flex', 'justify-center', 'items-center', 'p-[5px]', 'bg-primary', 'rounded-full');
+
+    const image = document.createElement('img');
+    image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
+    image.alt = 'User Location';
+    image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
+
+    // Append image to inner content, and inner content to the outer container
+    innerContent.appendChild(image);
+    markerContent.appendChild(innerContent);
 
     const userMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
       position: location,
       title: 'You are here!',
-      content: UserLocationIcon,
+      content: markerContent,
     });
 
     markersRef.current.push(userMarker);

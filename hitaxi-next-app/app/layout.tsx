@@ -15,7 +15,7 @@ import ServiceWorkerScript from './components/providers/serviceworker-script';
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
-import { EmailVerificationBanner } from './components/modals/email-verification-banner';
+import EmailBannerWrapper from './components/email/email-wrapper';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -57,7 +57,7 @@ export default async function RootLayout({
                           }}
                         />
                         <HeroUIProvider>
-                          <EmailVerificationBanner />
+                          <EmailBannerWrapper />
 
                           {children}
                         </HeroUIProvider>
