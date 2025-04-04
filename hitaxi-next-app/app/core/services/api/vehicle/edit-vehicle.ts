@@ -4,7 +4,6 @@ import { VehicleInput } from '../../../types/Vehicle.type';
 
 async function EditVehicle(vehicleObj: VehicleInput, vehicleId: string) {
   const url = `${ApiRoutes.getVehicle}/${vehicleId}`;
-  console.log('url', vehicleObj, vehicleId);
   const response = await http.put(url, {
     PlateNum: vehicleObj.plateNum,
     VehicleType: vehicleObj.vehicleType,
