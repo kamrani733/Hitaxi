@@ -4,8 +4,8 @@
 import Navbar from '@/app/components/layout/navbar';
 import Container from '@/app/components/profile/vehicle/create-vehicle/container';
 import { useSelector } from 'react-redux';
-import { RootState } from '@/app/core/store/store';
 import React from 'react';
+import { RootState } from '@/app/lib/store';
 
 export default function AddNewVehiclePage() {
   const selectedVehicle = useSelector((state: RootState) => state.vehicle.selectedVehicle);

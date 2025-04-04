@@ -33,9 +33,7 @@ export const TelegramProvider = ({ children }: { children: React.ReactNode }) =>
       : {};
   }, [webApp]);
 
-  if (!value.user || !value.webApp) {
-    console.log('telegram is not actived');
-  } else {
+  if (value.user && value.webApp) {
     // initialize Telegram SDK
     init();
   }

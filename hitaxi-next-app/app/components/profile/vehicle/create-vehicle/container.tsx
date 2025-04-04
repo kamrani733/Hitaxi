@@ -7,7 +7,7 @@ import { VehicleType } from '@/app/core/types/Vehicle.type';
 import toast from 'react-hot-toast';
 import HeroCard from '../hero-card';
 import { useSelector } from 'react-redux';
-import { RootState } from '@/app/core/store/store';
+import { RootState } from '@/app/lib/store';
 
 const VehicleForm = () => {
   const selectedVehicle = useSelector((state: RootState) => state.vehicle.selectedVehicle);
@@ -19,7 +19,7 @@ const VehicleForm = () => {
   const [vehicleId, setVehicleId] = useState('');
   const [imageAddress, setImageAddress] = useState<string | null>();
   const [buttonTitle, setButtonTitle] = useState('Save Vehicle');
-  
+
   const { mutate: createVehicle } = useCreateVehicle();
   const { mutate: editVehicle } = useEditVehicle();
 
@@ -78,7 +78,7 @@ const VehicleForm = () => {
           required
         />
       </div>
-      
+
       <div className="flex gap-4">
         <div className="w-1/2">
           <label className="font-bold mx-2 text-dark11" htmlFor="plateNum">

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
-import { Driver, DriverProfile } from '@/app/core/types/Driver.type';
+import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../trips/chat/user-chat-trip';
 
 type Address = {

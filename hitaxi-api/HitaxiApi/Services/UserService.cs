@@ -373,35 +373,39 @@ public class UserService : IUserService
 
     public async Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request)
     {
-        var validationResult = UserRequestValidator.ValidateUpdateUserRequest(request);
-        if (!validationResult.Succeeded)
-            return validationResult;
+        {
+            var validationResult = UserRequestValidator.ValidateUpdateUserRequest(request);
+            if (!validationResult.Succeeded)
+                return validationResult;
 
-        // Check if email is null or empty before calling FindByEmailAsync
-        if (string.IsNullOrWhiteSpace(request.Email))
-            return IdentityResult.Failed(new IdentityError { Description = "Email is required." });
+            // Check if email is null or empty before calling FindByEmailAsync
+            if (string.IsNullOrWhiteSpace(request.Email))
+                return IdentityResult.Failed(
+                    new IdentityError { Description = "Email is required." }
+                );
 
-        var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user == null)
-            return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+            var user = await _userManager.FindByEmailAsync(request.Email);
+            if (user == null)
+                return IdentityResult.Failed(new IdentityError { Description = "User not found." });
 
-        // Update user properties based on request
-        if (!string.IsNullOrWhiteSpace(request.FirstName))
-            user.FirstName = request.FirstName;
-        if (!string.IsNullOrWhiteSpace(request.LastName))
-            user.LastName = request.LastName;
-        if (!string.IsNullOrWhiteSpace(request.DateOfBirth))
-            user.DateOfBirth = request.DateOfBirth;
-        if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl))
-            user.ProfileImageUrl = request.ProfileImageUrl;
-        if (!string.IsNullOrWhiteSpace(request.Gender))
-            user.Gender = request.Gender;
-        if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
-            user.PhoneNumber = request.PhoneNumber;
-        return await _userManager.UpdateAsync(user);
+            // Update user properties based on request
+            if (!string.IsNullOrWhiteSpace(request.FirstName))
+                user.FirstName = request.FirstName;
+            if (!string.IsNullOrWhiteSpace(request.LastName))
+                user.LastName = request.LastName;
+            if (!string.IsNullOrWhiteSpace(request.DateOfBirth))
+                user.DateOfBirth = request.DateOfBirth;
+            if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl))
+                user.ProfileImageUrl = request.ProfileImageUrl;
+            if (!string.IsNullOrWhiteSpace(request.Gender))
+                user.Gender = request.Gender;
+            if (!string.IsNullOrWhiteSpace(request.PhoneNumber))
+                user.PhoneNumber = request.PhoneNumber;
+            return await _userManager.UpdateAsync(user);
+        }
     }
 
-    public async Task<IdentityResult> EditUserProfile(EditUserProfile request)
+    public async Task<IdentityResult> EditUserProfile(EditUserProfile request, string userId)
     {
         var validationResult = UserRequestValidator.ValidateEditUserProfileRequest(request);
         if (!validationResult.Succeeded)
@@ -411,10 +415,22 @@ public class UserService : IUserService
         if (string.IsNullOrWhiteSpace(request.Email))
             return IdentityResult.Failed(new IdentityError { Description = "Email is required." });
 
-        var user = await _userManager.FindByEmailAsync(request.Email);
+        var user = await _userManager.FindByIdAsync(userId);
         if (user == null)
             return IdentityResult.Failed(new IdentityError { Description = "User not found." });
+        if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
+        {
+            Console.WriteLine($"Updating email from {user.Email} to {request.Email}");
 
+            if (user.GoogleEmail == user.Email)
+                user.GoogleEmail = request.Email; // Update Google email to match the new email
+            if (user.UserName == user.Email)
+                user.UserName = request.Email; // Update username to match the new email
+
+            user.Email = request.Email;
+            user.NormalizedEmail = request.Email.ToUpper(); // Ensure normalization
+            user.EmailConfirmed = false; // Set to false if email is changed
+        }
         // Update user properties based on request
         if (!string.IsNullOrWhiteSpace(request.FirstName))
             user.FirstName = request.FirstName;

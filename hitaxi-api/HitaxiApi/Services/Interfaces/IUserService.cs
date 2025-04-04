@@ -27,7 +27,7 @@ public interface IUserService
         ClaimsPrincipal userPrincipal
     );
     Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request);
-    Task<IdentityResult> EditUserProfile(EditUserProfile request);
+    Task<IdentityResult> EditUserProfile(EditUserProfile request, string userId);
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
     Task<string> GetUserIdFromTokenAsync(ClaimsPrincipal user);
     Task<bool> UpdateHeartbeat(ClaimsPrincipal user);

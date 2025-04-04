@@ -122,8 +122,9 @@ namespace HitaxiApi.Controllers
                 _logger.LogWarning("Invalid request: {Request}", request);
                 return BadRequest("Invalid request.");
             }
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
 
-            var result = await _userService.EditUserProfile(request);
+            var result = await _userService.EditUserProfile(request, userId);
             if (!result.Succeeded)
             {
                 _logger.LogError("User profile edit failed. Errors: {Errors}", result.Errors);

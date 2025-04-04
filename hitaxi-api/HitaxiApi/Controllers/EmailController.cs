@@ -1,6 +1,4 @@
 using HitaxiApi.DTOs.Requests;
-using HitaxiApi.DTOs.Responses;
-using HitaxiApi.Models;
 using HitaxiApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
