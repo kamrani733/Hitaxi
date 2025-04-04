@@ -5,22 +5,23 @@ import { useRouter, usePathname } from 'next/navigation';
 import { getItem } from '../../core/utils/storage.service';
 import { ApiRoutes } from '@/app/core/services/api/api-routs';
 import http from '@/app/core/services/interceptor/index.interceptor';
+import LoadingPage from '../common/loading/loading-page';
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [UserStatus, setUserStatus] = useState<Number>(0);
-  const [error, setError] = useState<string | null>(null); // Track error
+  const [error, setError] = useState<string | null>(null);
 
   const GetUserStatus = async () => {
     try {
       const response = await http.get(ApiRoutes.getUser);
       setUserStatus(response.status);
-      setError(null); // Clear any previous errors on success
+      setError(null);
     } catch (err: any) {
       setError(err.message || 'Network or server error');
-      setUserStatus(0); // Ensure userStatus is reset
+      setUserStatus(0);
     }
   };
 
@@ -31,11 +32,11 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   useEffect(() => {
     const timeout = setTimeout(() => {
       if (isAuthenticated === null) {
-        router.push('/login'); // Redirect to login if still loading after 5 seconds
+        router.push('/login');
       }
-    }, 5000); // 5 seconds timeout
+    }, 5000);
 
-    return () => clearTimeout(timeout); // Cleanup timeout on component unmount or re-run
+    return () => clearTimeout(timeout);
   }, [isAuthenticated, router]);
 
   useEffect(() => {
@@ -54,11 +55,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   }, [UserStatus, pathname, router]);
 
   if (isAuthenticated === null) {
-    return (
-      <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-        Loading...
-      </div>
-    );
+    return <LoadingPage />;
   }
 
   return <>{children}</>;

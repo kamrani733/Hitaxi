@@ -51,21 +51,21 @@ export default async function RootLayout({
                   <MapProvider>
                     <ThemeScript />
                     <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                      {/* <ProtectedRoute> */}
-                      <TanstackQueryProvider>
-                        <ServiceWorkerScript />
-                        <HeartBeatScript />
-                        <Toaster
-                          toastOptions={{
-                            duration: 4000,
-                          }}
-                        />
-                        <HeroUIProvider>
-                          <EmailVerificationBanner />
-                          <I18nProvider>{children}</I18nProvider>
-                        </HeroUIProvider>
-                      </TanstackQueryProvider>
-                      {/* </ProtectedRoute> */}
+                      <ProtectedRoute>
+                        <TanstackQueryProvider>
+                          <ServiceWorkerScript />
+                          <HeartBeatScript />
+                          <Toaster
+                            toastOptions={{
+                              duration: 4000,
+                            }}
+                          />
+                          <HeroUIProvider>
+                            <EmailVerificationBanner />
+                            <I18nProvider>{children}</I18nProvider>
+                          </HeroUIProvider>
+                        </TanstackQueryProvider>
+                      </ProtectedRoute>
                     </div>
                   </MapProvider>
                 </GoogleOAuthProvider>
