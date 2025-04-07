@@ -4,7 +4,6 @@ import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useContext, useEffect, useState } from 'react';
-import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 import { shareURL } from '@telegram-apps/sdk-react';
@@ -24,7 +23,7 @@ type OptionObjType = {
 };
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
-  const { t } = useTranslation('translation');
+  const { t, i18n } = useTranslation('translation');
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
@@ -62,18 +61,13 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     }, 1500);
   };
 
-  const GetLocale = async () => {
-    const response = await getUserLocale();
-    setCurrLocale(response);
-  };
-
   const HandleInvite = () => {
     shareURL('check this out! @HiTaxiTestBot');
   };
 
   useEffect(() => {
-    GetLocale();
-  }, []);
+    setCurrLocale(i18n.language);
+  }, [i18n.language]);
 
   return (
     <div
