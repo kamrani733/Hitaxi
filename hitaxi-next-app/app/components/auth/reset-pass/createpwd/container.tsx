@@ -25,7 +25,6 @@ export default function Container() {
     validationSchema: Yup.object().shape({
       password1: Yup.string().min(8, 'Must be 8 characters or more').required('Password is Required'),
       password2: Yup.string()
-        .min(8, 'Must be 8 characters or more')
         .oneOf([Yup.ref('password1')], 'Passwords must match')
         .required('Password is Required'),
     }),
@@ -67,33 +66,38 @@ export default function Container() {
         <Image alt="Forgot_PWD" src="/img/create_pwd.png" height={250} width={275} />
       </div>
 
-      <form className="flex flex-col items-center justify-center space-y-5" onSubmit={formik.handleSubmit}>
-        <PasswordInput
-          key={1}
-          className="w-full"
-          name="password1"
-          value={formik.values.password1}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          errors={formik.errors.password1}
-        />
-        {formik.touched.password1 && formik.errors.password1 && (
-          <div className="text-red-500">{formik.errors.password1}</div>
-        )}
-        <PasswordInput
-          key={2}
-          className="w-full"
-          name="password2"
-          value={formik.values.password2}
-          onChange={formik.handleChange}
-          onBlur={formik.handleBlur}
-          errors={formik.errors.password2}
-        />
-        {formik.touched.password2 && formik.errors.password2 && (
-          <div className="text-red-500">{formik.errors.password2}</div>
-        )}
+      <form className="flex flex-col items-center justify-center space-y-6" onSubmit={formik.handleSubmit}>
+        <div className="flex flex-col w-full">
+          <PasswordInput
+            key={1}
+            className="w-full"
+            name="password1"
+            value={formik.values.password1}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            errors={formik.errors.password1}
+          />
+          {formik.touched.password1 && formik.errors.password1 && (
+            <div className="text-red-500 mt-2 m-auto">{formik.errors.password1}</div>
+          )}
+        </div>
 
-        <div className="flex items-center space-x-2 rounded-2xl">
+        <div className="flex flex-col w-full">
+          <PasswordInput
+            key={2}
+            className="w-full"
+            name="password2"
+            value={formik.values.password2}
+            onChange={formik.handleChange}
+            onBlur={formik.handleBlur}
+            errors={formik.errors.password2}
+          />
+          {formik.touched.password2 && formik.errors.password2 && (
+            <div className="text-red-500 mt-2 m-auto">{formik.errors.password2}</div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 rounded-2xl">
           <input
             id="rememberMe"
             type="checkbox"
@@ -106,16 +110,13 @@ export default function Container() {
           </label>
         </div>
 
-        <div className="flex flex-row items-center justify-center w-full">
+        <div className="flex flex-row items-center justify-center w-full mt-10">
           <div className="flex flex-col w-full">
-            <button type="submit" className="primary-btn">
+            <button type="submit" className="primary-btn ">
               Continue
             </button>
           </div>
         </div>
-
-        {error && <div className="text-red-500">{errorMessage}</div>}
-        {success && <div className="text-green-500">{success}</div>}
       </form>
     </div>
   );
