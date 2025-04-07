@@ -121,9 +121,9 @@ export default function Page() {
     const m = parseInt(dateParts.month, 10);
     const d = parseInt(dateParts.day, 10);
 
-    if (y < 1900) return 'Year must be 1900 or later';
-    if (m < 1 || m > 12) return 'Invalid month';
-    if (d < 1 || d > new Date(y, m, 0).getDate()) return 'Invalid day';
+    if (y < 1900) return t('profile:invalidYear');
+    if (m < 1 || m > 12) return t('profile:invalidMonth');
+    if (d < 1 || d > new Date(y, m, 0).getDate()) return t('profile:invalidDay');
 
     return '';
   };
@@ -161,25 +161,25 @@ export default function Page() {
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
-        <Navbar title={t('Edit Profile')} titleClassName="mt-1" hasChildNode />
+        <Navbar title={t('profile:Edit Profile')} titleClassName="mt-1" hasChildNode />
         {/* Full Name */}
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder={t('firstName')}
+          placeholder={t('profile:firstName')}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder={t('lastName')}
+          placeholder={t('profile:lastName')}
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
         />
         {/* Country Selector */}
         <Select
-          placeholder={t('selectCountry')}
+          placeholder={t('profile:selectCountry')}
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
@@ -231,7 +231,7 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
-            placeholder={t('phoneNumber')}
+            placeholder={t('profile:phoneNumber')}
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
           />
@@ -240,11 +240,11 @@ export default function Page() {
         {/* Gender Selector */}
         <Select
           value={gender}
-          placeholder={t('gender')}
+          placeholder={t('profile:gender')}
           onChange={(e) => setGender(e)}
           options={[
-            { value: '0', label: t('male') },
-            { value: '1', label: t('female') },
+            { value: '0', label: t('profile:male') },
+            { value: '1', label: t('profile:female') },
           ]}
           className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
@@ -290,7 +290,7 @@ export default function Page() {
               type="text"
               value={dateParts.year}
               onChange={(e) => handleInputChange(e, 'year')}
-              placeholder="YYYY"
+              placeholder={t('profile:year')}
               maxLength={4}
               className="w-14 text-center bg-transparent outline-none"
             />
@@ -300,7 +300,7 @@ export default function Page() {
               type="text"
               value={dateParts.month}
               onChange={(e) => handleInputChange(e, 'month')}
-              placeholder="MM"
+              placeholder={t('profile:month')}
               maxLength={2}
               className="w-10 text-center bg-transparent outline-none"
             />
@@ -310,7 +310,7 @@ export default function Page() {
               type="text"
               value={dateParts.day}
               onChange={(e) => handleInputChange(e, 'day')}
-              placeholder="DD"
+              placeholder={t('profile:day')}
               maxLength={2}
               className="w-10 text-center bg-transparent outline-none"
             />
@@ -323,14 +323,14 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="email"
-            placeholder={t('email')}
+            placeholder={t('profile:email')}
             value={mail}
             onChange={(e) => setMail(e.target.value)}
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
         {/* Update Button */}
-        <CustomBT title={t('update')} onclick={handleUpdate} />
+        <CustomBT title={t('profile:update')} onclick={handleUpdate} />
         {/* Notification */}
         {isMessageVisible && (
           <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">

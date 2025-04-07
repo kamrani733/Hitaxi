@@ -1,11 +1,15 @@
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import EnTranslations from './lang/en.json';
-import UkTranslations from './lang/uk.json';
+import EnProfile from './lang/en/profile.json';
+import UkProfile from './lang/uk/profile.json';
 
 const resources = {
-  en: { translation: EnTranslations },
-  uk: { translation: UkTranslations },
+  en: {
+    profile: EnProfile,
+  },
+  uk: {
+    profile: UkProfile,
+  },
 };
 
 i18next.use(initReactI18next).init({
