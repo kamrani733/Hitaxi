@@ -17,6 +17,7 @@ import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
 import I18nProvider from '@/app/components/providers/i18n-provider';
 import EmailBannerWrapper from './components/email/email-wrapper';
+import { Providers } from './providers';
 
 const urbanist = Urbanist({
   subsets: ['latin'],
@@ -29,48 +30,52 @@ export const metadata: Metadata = {
   icons: { icon: '/img/favicon.png' },
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   const className = `${urbanist.className}`;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
   config.autoAddCss = false;
 
   return (
-    <html lang={'en'}>
-      <StoreProvider>
-        <body className={className}>
-          <TelegramProvider>
-            <AuthProvider>
-              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                <ThemeScript />
-                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                  {/* <ProtectedRoute> */}
-                  <TanstackQueryProvider>
-                    <MapProvider>
-                      <ServiceWorkerScript />
-                      <HeartBeatScript />
-                      <Toaster
-                        toastOptions={{
-                          duration: 4000,
-                        }}
-                      />
-                      <HeroUIProvider>
-                        <EmailBannerWrapper />
+    <html lang="en">
+      <body>
+        <Providers>
+          <StoreProvider>
+            <body className={className}>
+              <TelegramProvider>
+                <AuthProvider>
+                  <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                    <ThemeScript />
+                    <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                      {/* <ProtectedRoute> */}
+                      <TanstackQueryProvider>
+                        <MapProvider>
+                          <ServiceWorkerScript />
+                          <HeartBeatScript />
+                          <Toaster
+                            toastOptions={{
+                              duration: 4000,
+                            }}
+                          />
+                          <HeroUIProvider>
+                            <EmailBannerWrapper />
 
-                        <I18nProvider>{children}</I18nProvider>
-                      </HeroUIProvider>
-                    </MapProvider>
-                  </TanstackQueryProvider>
-                  {/* </ProtectedRoute> */}
-                </div>
-              </GoogleOAuthProvider>
-            </AuthProvider>
-          </TelegramProvider>
-        </body>
-      </StoreProvider>
+                            <I18nProvider>{children}</I18nProvider>
+                          </HeroUIProvider>
+                        </MapProvider>
+                      </TanstackQueryProvider>
+                      {/* </ProtectedRoute> */}
+                    </div>
+                  </GoogleOAuthProvider>
+                </AuthProvider>
+              </TelegramProvider>
+            </body>
+          </StoreProvider>
+        </Providers>
+      </body>
     </html>
   );
 }
