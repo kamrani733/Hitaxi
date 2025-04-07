@@ -5,10 +5,10 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import TextInput from '@/app/components/forms/text-input';
 import UploadFile from '@/app/components/forms/upload-file';
-import { useCreateDriverProfile } from '@/app/core/services/hooks/driver/useDriver';
+import { useUpdateDriverProfile } from '@/app/core/services/hooks/driver/useDriver';
 
 export default function Container() {
-  const { mutate } = useCreateDriverProfile();
+  const { mutate } = useUpdateDriverProfile();
 
   const formik = useFormik({
     initialValues: {
