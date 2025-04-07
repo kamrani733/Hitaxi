@@ -47,24 +47,24 @@ export default async function RootLayout({
               <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                 <ThemeScript />
                 <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                  <ProtectedRoute>
-                    <TanstackQueryProvider>
-                      <MapProvider>
-                        <ServiceWorkerScript />
-                        <HeartBeatScript />
-                        <Toaster
-                          toastOptions={{
-                            duration: 4000,
-                          }}
-                        />
-                        <HeroUIProvider>
-                          <EmailBannerWrapper />
+                  {/* <ProtectedRoute> */}
+                  <TanstackQueryProvider>
+                    <MapProvider>
+                      <ServiceWorkerScript />
+                      <HeartBeatScript />
+                      <Toaster
+                        toastOptions={{
+                          duration: 4000,
+                        }}
+                      />
+                      <HeroUIProvider>
+                        <EmailBannerWrapper />
 
-                            <I18nProvider>{children}</I18nProvider>
-                        </HeroUIProvider>
-                      </MapProvider>
-                    </TanstackQueryProvider>
-                  </ProtectedRoute>
+                        <I18nProvider>{children}</I18nProvider>
+                      </HeroUIProvider>
+                    </MapProvider>
+                  </TanstackQueryProvider>
+                  {/* </ProtectedRoute> */}
                 </div>
               </GoogleOAuthProvider>
             </AuthProvider>

@@ -13,6 +13,7 @@ import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
 import { set } from 'lodash';
+import { useTranslation } from 'react-i18next';
 
 // Types
 type Country = {
@@ -39,6 +40,7 @@ export default function Page() {
   const [isDarkModeOn, setIsDarkModeOn] = useState<boolean>(false);
   const [dateParts, setDateParts] = useState({ year: '', month: '', day: '' });
   const [errorMessage, setErrorMessage] = useState('');
+  const { t } = useTranslation('translation');
 
   // Filtered Country Options based on available codes
   const availableCountryCodes = Object.keys(countryDialCodes); // List of country codes you have
@@ -151,7 +153,7 @@ export default function Page() {
       gender: genderValue,
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
       country: selectedCountry.value,
-      language: 'English',
+      language: '',
       dateOfBirth: `${dateParts.year}/${dateParts.month}/${dateParts.day}`,
     });
   };
@@ -159,24 +161,25 @@ export default function Page() {
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
-        <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
+        <Navbar title={t('Edit Profile')} titleClassName="mt-1" hasChildNode />
         {/* Full Name */}
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder="First Name"
+          placeholder={t('firstName')}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder="Last Name"
+          placeholder={t('lastName')}
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
         />
         {/* Country Selector */}
         <Select
+          placeholder={t('selectCountry')}
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
@@ -228,7 +231,7 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
-            placeholder="Phone Number"
+            placeholder={t('phoneNumber')}
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
           />
@@ -237,10 +240,11 @@ export default function Page() {
         {/* Gender Selector */}
         <Select
           value={gender}
+          placeholder={t('gender')}
           onChange={(e) => setGender(e)}
           options={[
-            { value: '0', label: 'Male' },
-            { value: '1', label: 'Female' },
+            { value: '0', label: t('male') },
+            { value: '1', label: t('female') },
           ]}
           className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
@@ -319,14 +323,14 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="email"
-            placeholder="Email"
+            placeholder={t('email')}
             value={mail}
             onChange={(e) => setMail(e.target.value)}
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
         {/* Update Button */}
-        <CustomBT title="Update" onclick={handleUpdate} />
+        <CustomBT title={t('update')} onclick={handleUpdate} />
         {/* Notification */}
         {isMessageVisible && (
           <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">
