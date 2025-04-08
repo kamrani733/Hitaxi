@@ -1,11 +1,12 @@
 'use client';
 
 import { useResetPassword } from '@/app/core/services/hooks/auth/useResetPassword';
+import { Spinner } from '@heroui/react';
 import { useEffect, useState } from 'react';
 
 export default function Container(): JSX.Element {
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
-  const { SendVerifyRequest, SendVerifyCode } = useResetPassword();
+  const { SendVerifyRequest, SendVerifyCode, isPending_3: isVerifing } = useResetPassword();
 
   useEffect(() => {
     SendVerifyRequest();
@@ -104,7 +105,14 @@ export default function Container(): JSX.Element {
       </div>
 
       <button className="primary-btn mt-8 mb-4" onClick={handleSubmit}>
-        Continue
+        {isVerifing ? (
+          <div className="flex gap-2 items-center">
+            Continue
+            <Spinner />
+          </div>
+        ) : (
+          'Continue'
+        )}
       </button>
 
       <div className="flex flex-col h-1/3">
