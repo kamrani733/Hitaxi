@@ -65,7 +65,7 @@ export default function ImageSection({ fullName, phoneNumber, imageAddress, type
         onOpen={onOpen}
       />
       {fullName && <h1 className="mt-[12px] text-[24px] font-[700]">{fullName}</h1>}
-      {phoneNumber && <h2 className="mt-[8px] text-[14px]">{phoneNumber}</h2>}
+      {phoneNumber && phoneNumber !== '' && <h2 className="mt-[8px] text-[14px]">{phoneNumber}</h2>}
     </div>
   );
 }
