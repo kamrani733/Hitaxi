@@ -5,7 +5,7 @@ namespace HitaxiApi.DTOs.Responses
     public class MessageResponse
     {
         public required string SenderId { get; set; }
-        public required string MessageContent { get; set; }
+        public required string Content { get; set; }
         public DateTime SentAt { get; set; }
         public bool IsRead { get; set; }
 
@@ -14,7 +14,7 @@ namespace HitaxiApi.DTOs.Responses
             return new MessageResponse
             {
                 SenderId = message.SenderId,
-                MessageContent = message.MessageContent,
+                Content = message.MessageContent,
                 SentAt = message.SentAt,
                 IsRead = message.IsRead,
             };

@@ -573,14 +573,13 @@ namespace HitaxiApi.Repositories
                 _context.DriverProfiles.Update(driverProfile);
             }
 
-            // Update the trip
-            _context.Trips.Update(trip);
-            await _context.SaveChangesAsync();
             if (trip.Status == TripStatus.SearchingForDriver)
             {
                 await SearchForDriverAsync(trip.Id);
-                await _context.SaveChangesAsync();
             }
+            // Update the trip
+            _context.Trips.Update(trip);
+            await _context.SaveChangesAsync();
 
             return trip; // Ensure a Trip object is returned
         }

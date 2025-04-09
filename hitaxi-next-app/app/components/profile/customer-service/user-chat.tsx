@@ -11,7 +11,6 @@ import ChatMessages from '../../inbox/chat/chat-messages';
 import { Message } from '@/app/core/types/message.type';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
 import useGetCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 
@@ -157,7 +156,7 @@ export default function UserChat() {
             if (!messagesLoadedRef.current && response.data?.messages) {
               const formattedMessages = response.data.messages.map((msg: Message) => ({
                 type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
-                content: msg.messageContent,
+                content: msg.content,
                 time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               }));
               setMessages(formattedMessages);

@@ -21,10 +21,7 @@ class GoogleMapsService {
     return GoogleMapsService.instance;
   }
 
-  public async getPlaceDetailsByLatLng(
-    lat: number,
-    lng: number
-  ): Promise<google.maps.GeocoderResult[] | null> {
+  public async getPlaceDetailsByLatLng(lat: number, lng: number): Promise<google.maps.GeocoderResult[] | null> {
     const google = await this.loadGoogleMaps();
     if (!google) {
       console.error('Google Maps API failed to load.');
@@ -39,9 +36,7 @@ class GoogleMapsService {
         if (status === google.maps.GeocoderStatus.OK && results) {
           resolve(results);
         } else {
-          reject(
-            `Failed to fetch place details for coordinates: ${lat}, ${lng}`
-          );
+          reject(`Failed to fetch place details for coordinates: ${lat}, ${lng}`);
         }
       });
     });
@@ -61,9 +56,7 @@ class GoogleMapsService {
   }
 
   // Fetch details of a place given a placeId (returns detailed info about the place)
-  public async getPlaceDetails(
-    placeId: string
-  ): Promise<google.maps.places.PlaceResult | null> {
+  public async getPlaceDetails(placeId: string): Promise<google.maps.places.PlaceResult | null> {
     if (!this.placesService) {
       const google = await this.loadGoogleMaps();
       if (!google) {
@@ -124,11 +117,7 @@ class GoogleMapsService {
           const endLatLng = new google.maps.LatLng(end.lat, end.lng);
 
           try {
-            const distance =
-              google.maps.geometry.spherical.computeDistanceBetween(
-                startLatLng,
-                endLatLng
-              );
+            const distance = google.maps.geometry.spherical.computeDistanceBetween(startLatLng, endLatLng);
             resolve({ distance: distance.toFixed(2) });
           } catch (error) {
             console.error('Error calculating distance:', error);
@@ -138,6 +127,25 @@ class GoogleMapsService {
         .catch((error) => {
           reject('Error loading Google Maps');
         });
+    });
+  }
+
+  public async geocodeAddress(address: string): Promise<google.maps.GeocoderResult[] | null> {
+    const google = await this.loadGoogleMaps();
+    if (!google) {
+      console.error('Google Maps API failed to load.');
+      return null;
+    }
+
+    return new Promise((resolve, reject) => {
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ address }, (results, status) => {
+        if (status === google.maps.GeocoderStatus.OK && results) {
+          resolve(results);
+        } else {
+          reject(`Failed to geocode address: ${address}`);
+        }
+      });
     });
   }
 }
