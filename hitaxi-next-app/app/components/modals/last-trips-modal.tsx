@@ -1,6 +1,6 @@
 import { Button } from '@heroui/button';
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure } from '@heroui/modal';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { ArrowRight, SaveIcon } from '../svgs';
 import LoadingHistory from '../common/loading/loading-history';
 import useGetHistory from '@/app/core/services/hooks/trip/useGetHistory';
@@ -37,7 +37,6 @@ export default function LastTripModal({ setFinalValueTo, setInputValueTo }: Prop
 
   useEffect(() => {
     if (toAddress) {
-      //   console.log('addresses :', toAddress, fromAddress);
       setFinalValueTo({
         address: {
           name: toAddress.addressName,
@@ -51,7 +50,9 @@ export default function LastTripModal({ setFinalValueTo, setInputValueTo }: Prop
       setInputValueTo(toAddress.addressName);
       onOpenChange();
     }
-  }, [toAddress, onOpenChange, setFinalValueTo, setInputValueTo]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [toAddress, setFinalValueTo, setInputValueTo]);
+
   return (
     <>
       <div

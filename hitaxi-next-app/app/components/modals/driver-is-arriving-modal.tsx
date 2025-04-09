@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../trips/chat/user-chat-trip';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type DriverIsArrivingModalProp = {
   remainingTime: number;
@@ -16,6 +17,8 @@ type DriverIsArrivingModalProp = {
 export default function DriverIsArrivingModal({ userId, remainingTime, Driver }: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(false); // New state for chat visibility
+  const router = useRouter();
+
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
   };
@@ -75,7 +78,7 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
 
             {/* Trip Info */}
             <section className="flex items-center justify-center gap-4 p-6 mb-4">
-              <button type="button" onClick={() => console.log('Cancel clicked')}>
+              <button type="button" onClick={() => router.push('cancel-trip')}>
                 <CancelIcon />
               </button>
               <button
