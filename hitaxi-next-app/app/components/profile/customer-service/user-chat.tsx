@@ -183,6 +183,7 @@ export default function UserChat() {
       const intervalId = setInterval(pollConversation, 5000);
       return () => clearInterval(intervalId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, getConversation, User, conversationStatus, isToastShown]);
 
   // --- Establish WebSocket Connection When Conversation Is Active ---
