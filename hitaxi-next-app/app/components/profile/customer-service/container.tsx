@@ -17,7 +17,12 @@ const ChatContainer = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [User, isUserLoading]);
 
-  if (isUserLoading) return <div className="max-w-screen-sm w-full h-screen">Loading chat...</div>;
+  if (isUserLoading)
+    return (
+      <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
+        Loading...
+      </div>
+    );
 
   return isCustomerService ? <CustomerServiceChat /> : <UserChat />;
 };

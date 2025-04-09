@@ -25,6 +25,8 @@ import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-desti
 import { useRouter } from 'next/navigation';
 
 import { INTERVALS } from '@/app/config/config';
+import { getUser } from '@/app/core/services/auth';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 interface GeocoderResult {
   geometry: {
@@ -50,9 +52,9 @@ export default function Container() {
   }, []);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
   const { mutate: SendLocation, data, isPending } = useSendLocation();
-
+  const { User, isLoading, isError } = useGetUser();
   const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
-  const [userId, setUserId] = useState<string>();
+  const [userId, setUserId] = useState<string>(User?.id);
   const queryClient = useQueryClient();
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
   const [recenterView, setRecenterView] = useState<boolean>(false);
@@ -79,9 +81,12 @@ export default function Container() {
   };
 
   const handleStartTripClick = () => {
+    console.log('clicked');
     checkForActvieTrip();
     if (!activeTrip.current) return;
+    console.log(activeTrip);
     if (activeTrip.current.status === 3) {
+      console.log('start');
       EditTrip({
         variables: {
           status: 4,
@@ -130,11 +135,13 @@ export default function Container() {
       }
     );
   };
+
   const updateRoute = () => {
-    if (!activeTrip.current && !pickupAddress && !dropoffAddress) return;
+    if (!activeTrip.current || !pickupAddress || !dropoffAddress || isLoading) return;
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
+        // Make callback async
         const driverLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
         setLocation(driverLocation);
         SendLocation({
@@ -143,10 +150,11 @@ export default function Container() {
           TripId: activeTrip.current ? activeTrip.current.id : '',
         });
 
+        const google = await googleMapsService.loadGoogleMaps(); // Load Google API
+        const geocoder = new google.maps.Geocoder(); // Create Geocoder instance
         if (tripState === 'Arriving' && activeTrip.current && pickupAddress) {
-          // For arriving state, use pickup address
-          googleMapsService?.geocode(
-            { address: pickupAddress },
+          geocoder.geocode(
+            { location: { lat: pickupAddress.lat, lng: pickupAddress.lng } },
             (results: GeocoderResult[], status: GeocoderStatus) => {
               if (status === 'OK' && results?.[0]) {
                 const pickupLocation = {
@@ -154,12 +162,14 @@ export default function Container() {
                   lng: results[0].geometry.location.lng(),
                 };
                 setRouteMarker(driverLocation, pickupLocation, true);
+              } else {
+                console.warn('Geocoding failed:', status);
               }
             }
           );
         } else if (tripState === 'Started' && dropoffAddress) {
-          // For started state, use dropoff address
-          googleMapsService?.geocode(
+          geocoder.geocode(
+            // Use geocoder instead of googleMapsService
             { address: dropoffAddress },
             (results: GeocoderResult[], status: GeocoderStatus) => {
               if (status === 'OK' && results?.[0]) {
@@ -188,8 +198,9 @@ export default function Container() {
   }, [tripState, location]);
 
   const checkForActvieTrip = async () => {
+    if (isLoading) return;
     // Get the stored trip info from local storage
-    const storedTrip = getItem('TaxiBookingStep');
+    const storedTrip: any = getItem('TaxiBookingStep');
 
     if (storedTrip && storedTrip.information && !userId) {
       if (storedTrip.information.status === 3) {

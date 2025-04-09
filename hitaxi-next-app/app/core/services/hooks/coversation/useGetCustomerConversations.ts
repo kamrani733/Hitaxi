@@ -18,6 +18,5 @@ export default function useGetCustomerConversations() {
   const invalidateConversations = () => {
     queryClient.invalidateQueries({ queryKey: ['CustomerConversations'] });
   };
-
   return { customerConversations, isLoading, isError, error, invalidateConversations };
 }

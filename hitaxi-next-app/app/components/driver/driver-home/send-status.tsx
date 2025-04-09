@@ -27,7 +27,8 @@ export default function SendStatus({ restartIntervalFlag }: SendStatusProps) {
 
   useEffect(() => {
     if (lat) {
-      toast.success('Continue to Destination', { duration: 1500 });
+      // toast.success('Continue to Destination', { duration: 1500 });
+      console.log('Continue to Destination');
       setIsRefetchEnabled(true);
     }
   }, [lat, setIsRefetchEnabled]);

@@ -132,6 +132,7 @@ namespace HitaxiApi.Services
 
             // Close old conversations
             await _repository.CloseOldConversationsAsync(request.SenderId);
+            await _repository.CloseOldConversationsAsync(request.ReceiverId);
 
             // Validate both participants exist
             var conversation = new Conversation

@@ -142,6 +142,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
                 setMessages((prev) => {
                   const existingIds = new Set(prev.map((m) => m.id));
                   const filteredNew = newMessages.filter((msg: any) => !existingIds.has(msg.id));
+                  console.log('filter', filteredNew);
                   return [
                     ...prev,
                     ...filteredNew.map((msg: any) =>
@@ -295,7 +296,7 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
   const handleActiveConversation = async (activeConv: Conversation) => {
     // Only update if conversationId changes
     if (activeConv.id !== conversationId && activeConv) {
-      console.log('Active conversation found:', activeConv);
+      console.log('Active conversation found.');
       setConversationId(activeConv.id);
       // Initialize connection before loading messages
       await initializeConnection(activeConv.id);

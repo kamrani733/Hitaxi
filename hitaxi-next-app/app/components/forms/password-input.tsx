@@ -38,6 +38,7 @@ export default function PasswordInput({ className, name, value, onChange, onBlur
           onBlur={onBlur}
           name={name}
           placeholder="Password"
+          autoComplete="current-password"
         />
 
         {!showPassword ? (

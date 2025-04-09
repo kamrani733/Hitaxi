@@ -43,7 +43,6 @@ export default function SelectCarCards() {
   const handleContinue = () => {
     dispatch(SetCarType(selectedCarType));
     dispatch(SetTripCost(selectedCost));
-    toast.success(`Selected Car Type Setted`);
     router.push('payment-method');
 
     // save step
