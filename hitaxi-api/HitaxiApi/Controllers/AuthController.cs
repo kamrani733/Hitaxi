@@ -54,7 +54,7 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> EmailVerification(string email)
         {
             var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
+            if (user == null || user.Email == null)
                 return NotFound("User not found");
 
             var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -646,8 +646,16 @@ namespace HitaxiApi.Controllers
             var values = new Dictionary<string, string>
             {
                 { "code", authorizationCode },
-                { "client_id", _configuration["Authentication:Google:ClientId"] },
-                { "client_secret", _configuration["Authentication:Google:ClientSecret"] },
+                {
+                    "client_id",
+                    _configuration["Authentication:Google:ClientId"]
+                        ?? throw new ArgumentNullException("Authentication:Google:ClientId")
+                },
+                {
+                    "client_secret",
+                    _configuration["Authentication:Google:ClientSecret"]
+                        ?? throw new ArgumentNullException("Authentication:Google:ClientSecret")
+                },
                 { "redirect_uri", "postmessage" }, // or your actual redirect URI
                 { "grant_type", "authorization_code" },
             };
@@ -659,11 +667,15 @@ namespace HitaxiApi.Controllers
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogError("Error exchanging authorization code: {0}", responseString);
-                return null;
+                throw new ArgumentNullException("Error exchanging authorization code");
             }
 
             var tokenResponse = JsonSerializer.Deserialize<GoogleTokenResponse>(responseString);
-            return tokenResponse?.IdToken;
+            if (tokenResponse == null || string.IsNullOrEmpty(tokenResponse.IdToken))
+            {
+                throw new InvalidOperationException("Failed to retrieve a valid ID token.");
+            }
+            return tokenResponse.IdToken;
         }
     }
 }
