@@ -13,8 +13,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
 import useGetCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
-import { removeItem } from '@/app/core/utils/storage.service';
-import { stat } from 'fs';
 
 export default function UserChat() {
   // --- UI State ---
