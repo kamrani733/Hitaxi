@@ -51,8 +51,6 @@ export default function SlidingFab() {
     <>
       {isLoading ? (
         <Spinner className="m-auto" />
-      ) : Addresses?.data.message ? (
-        <h1 className="text-[18px] m-auto">{Addresses?.data.message}</h1>
       ) : (
         <Swiper
           modules={[A11y]}
