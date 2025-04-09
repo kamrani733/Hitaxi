@@ -1,19 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { JSXElementConstructor, useState } from 'react';
 import { CallIcon, CancelIcon, TripChatIcon } from '../svgs';
 import UserChatTrip from '../trips/chat/user-chat-trip';
 import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import TripFab from '../overlays/start-trip-fab';
 
 type DriverIsArrivingModalProp = {
   userId: string;
   remainingTime: number;
-  userProfile: { fullName: string; profileImageUrl: string; phoneNumber: string; id: string }; // Added ID to the userProfile object
+  userProfile: { fullName: string; profileImageUrl: string; phoneNumber: string; id: string };
+  setIsWarningModalOpen: (e: boolean) => void;
 };
 
-export default function DriverSideIsArrivingModal({ remainingTime, userProfile, userId }: DriverIsArrivingModalProp) {
+export default function DriverSideIsArrivingModal({
+  remainingTime,
+  userProfile,
+  userId,
+  setIsWarningModalOpen,
+}: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const router = useRouter();
@@ -70,6 +77,8 @@ export default function DriverSideIsArrivingModal({ remainingTime, userProfile, 
               <button type="button" onClick={handleChatClick}>
                 <TripChatIcon />
               </button>
+
+              <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
             </section>
           </>
         )}

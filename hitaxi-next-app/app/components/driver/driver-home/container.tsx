@@ -23,9 +23,7 @@ import useSetRoute from '@/app/hooks/useSetRoute';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
 import { useRouter } from 'next/navigation';
-
 import { INTERVALS } from '@/app/config/config';
-import { getUser } from '@/app/core/services/auth';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 interface GeocoderResult {
@@ -199,12 +197,10 @@ export default function Container() {
 
   const checkForActvieTrip = async () => {
     if (isLoading) return;
-    // Get the stored trip info from local storage
     const storedTrip: any = getItem('TaxiBookingStep');
 
     if (storedTrip && storedTrip.information && !userId) {
       if (storedTrip.information.status === 3) {
-        // Optionally, clear the item from storage if the trip is finished
         setTripState('Arriving');
       } else if (storedTrip.information.status === 4) {
         setTripState('Started');
@@ -220,7 +216,6 @@ export default function Container() {
         queryKey: ['DriverLocation', storedTrip.information.id],
       });
     }
-    // Check if the trip is finished (status === 5)
   };
 
   return (
@@ -232,7 +227,9 @@ export default function Container() {
           setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
+
         <LocationErrorBanner isBannerVisible={isBannerVisible} setBannerVisible={setBannerVisible} />
+
         {isModalEnableLocationOpen && (
           <EnableLocationModal
             isOpen={isModalEnableLocationOpen}
@@ -242,30 +239,24 @@ export default function Container() {
         )}
 
         <GoogleMap recenterView={recenterView} location={location} />
+
         <div className="pointer-events-auto h-screen flex flex-col items-center w-full max-w-screen-sm">
           <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
-            {tripState === 'Arriving' && (
-              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
-                <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
-              </div>
-            )}
-            {tripState === 'Started' && (
-              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
-                <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
-              </div>
-            )}
           </div>
         </div>
       </Suspense>
+
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
+
       {userProfile && !isModalClosed && tripState == 'Arriving' && userId && (
         <DriverSideIsArrivingModal
           remainingTime={5}
           userProfile={userProfile}
           userId={activeTrip.current?.driverId ?? ''}
+          setIsWarningModalOpen={setIsWarningModalOpen}
         />
       )}
       {userProfile && !isModalClosed && tripState == 'Started' && (
@@ -273,6 +264,7 @@ export default function Container() {
           remainingTime={5}
           userProfile={userProfile}
           userId={activeTrip.current?.driverId ?? ''}
+          setIsWarningModalOpen={setIsWarningModalOpen}
         />
       )}
 
