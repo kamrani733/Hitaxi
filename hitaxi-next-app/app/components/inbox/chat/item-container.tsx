@@ -7,7 +7,7 @@ import { Chats, Participant } from '@/app/core/types/inbox.type';
 
 export default function ItemsContainer({ id, type }: { id: string; type: 'support' | 'general' }) {
   const currentPage = 1;
-  const pageSize = 100;
+  const pageSize = 10;
   const category = type === 'general' ? 5 : 0;
   console.log('category', category);
 
@@ -36,7 +36,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
 
   return (
     <>
-      {Chats && Chats.data.conversations.length > 0 ? (
+      {Chats && Chats.data.conversations.length > 0 && filteredChats.length > 0 ? (
         filteredChats.map((chat: Chats) => {
           const participant = CompareId({
             participant1: chat.participant1,
