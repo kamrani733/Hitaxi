@@ -7,8 +7,9 @@ import { ReactElement, useContext, useEffect, useState } from 'react';
 import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
-import { shareURL, init } from '@telegram-apps/sdk-react';
+import { shareURL, miniApp } from '@telegram-apps/sdk-react';
 import { TelegramContext } from '../providers/TelegramProvider';
+import toast from 'react-hot-toast';
 
 // import { useTranslations } from 'next-intl';
 
@@ -76,7 +77,12 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   };
 
   const HandleInvite = () => {
-    shareURL('check this out! @HiTaxiTestBot');
+    if (miniApp.isSupported()) {
+      shareURL('check this out! @HiTaxiTestBot');
+    } else {
+      navigator.clipboard.writeText('check this Id in Telegram ! @HiTaxiTestBot');
+      toast.success('Invite Friend Text Coppied !');
+    }
   };
 
   useEffect(() => {
