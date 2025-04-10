@@ -21,9 +21,7 @@ export default function PaymentItem({ product }: { product: StripeProduct }) {
       <div>
         <h3 className="font-semibold text-lg">{product.name}</h3>
         {product.description && <p className="dark:text-white text-black opacity-50">{product.description}</p>}
-        {product.defaultPrice && (
-          <p className="mt-5">Raw Amount: {(product.defaultPrice.unitAmount / 100).toFixed(2)} $</p>
-        )}
+        {product.defaultPrice && <p className="mt-5">Raw Amount: {product.defaultPrice.unitAmount} $</p>}
       </div>
       <button
         onClick={handleBuySubscription}

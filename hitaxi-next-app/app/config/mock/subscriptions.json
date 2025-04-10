@@ -1,26 +1,26 @@
 [
   {
     "id": "1",
-    "name": "Option 1",
-    "description": "Daily Sub",
-    "defaultPrice": { "id": "1", "unitAmount": 0, "currency": "$" }
+    "name": "HiTaxi One Day Subscription",
+    "description": "Buy one day of subscription.",
+    "defaultPrice": { "id": "1", "unitAmount": 3.99, "currency": "$" }
   },
   {
     "id": "2",
-    "name": "Option 2",
-    "description": "One Week Sub",
-    "defaultPrice": { "id": "2", "unitAmount": 0, "currency": "$" }
+    "name": "HiTaxi One Week Subscription",
+    "description": "Buy one week of subscription.",
+    "defaultPrice": { "id": "2", "unitAmount": 28.99, "currency": "$" }
   },
   {
     "id": "3",
-    "name": "Option 3",
-    "description": "two Week Sub",
-    "defaultPrice": { "id": "3", "unitAmount": 0, "currency": "$" }
+    "name": "HiTaxi Fortnight Subscription",
+    "description": "Buy two weeks of subscription.",
+    "defaultPrice": { "id": "3", "unitAmount": 54.99, "currency": "$" }
   },
   {
     "id": "4",
-    "name": "Option 4",
-    "description": "Monthly Sub",
-    "defaultPrice": { "id": "4", "unitAmount": 0, "currency": "$" }
+    "name": "HiTaxi One Month Subscription",
+    "description": "Buy one month of subscription.",
+    "defaultPrice": { "id": "4", "unitAmount": 99.99, "currency": "$" }
   }
 ]
