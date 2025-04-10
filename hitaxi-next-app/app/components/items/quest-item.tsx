@@ -63,8 +63,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
   }, [isSuccess, data, router, dispatch]);
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+
   const Duration =
-    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '';
 
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -128,10 +129,14 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
             <h3>{ItemObj.distance} km</h3>
           </div>
-          <div className="flex items-center gap-[8px]">
-            <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{Duration}</h3>
-          </div>
+
+          {(type === 'completed' || type === 'lastTrips') && Duration !== '' && (
+            <div className="flex items-center gap-[8px]">
+              <TimeIcon className="stroke-black dark:stroke-gray-300" />
+              <h3>{Duration}</h3>
+            </div>
+          )}
+
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
             <h3>${ItemObj.totalCost}</h3>

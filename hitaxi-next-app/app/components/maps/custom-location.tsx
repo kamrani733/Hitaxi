@@ -125,7 +125,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
   };
 
   return (
-    <div className="fixed top-0 left-0 w-full h-full z-[200] bg-white dark:bg-dark2">
+    <div className="fixed top-0 left-0 w-full h-full z-[100] bg-white dark:bg-dark2">
       <div ref={mapContainerRef} className="w-full h-screen" />
 
       {/* Move the button outside of the mapContainerRef div */}
@@ -136,7 +136,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
           className={`absolute bottom-20 left-1/2 transform -translate-x-1/2 w-[50%] rounded-full p-4 max-w-screen-sm ${
             isButtonDisabled ? 'bg-gray-400' : 'bg-primary text-white'
           }`}
-          style={{ zIndex: 5000 }} // Ensure button is above the map
+          style={{ zIndex: 2 }} // Ensure button is above the map
         >
           {isNewAddressInPath ? 'Add' : 'Finish'}
         </button>
