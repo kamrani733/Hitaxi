@@ -46,8 +46,8 @@ export default async function RootLayout({
               <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                 <ThemeScript />
                 <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                  <ProtectedRoute>
-                    <TanstackQueryProvider>
+                  <TanstackQueryProvider>
+                    <ProtectedRoute>
                       <MapProvider>
                         <ServiceWorkerScript />
                         <HeartBeatScript />
@@ -62,8 +62,8 @@ export default async function RootLayout({
                           {children}
                         </HeroUIProvider>
                       </MapProvider>
-                    </TanstackQueryProvider>
-                  </ProtectedRoute>
+                    </ProtectedRoute>
+                  </TanstackQueryProvider>
                 </div>
               </GoogleOAuthProvider>
             </AuthProvider>
