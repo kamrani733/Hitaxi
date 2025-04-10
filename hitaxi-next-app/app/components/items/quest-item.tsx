@@ -156,7 +156,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {fromAddress ? fromAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
                   </AddressDetailParagraph>
@@ -172,7 +174,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {toAddress ? toAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'}</AddressDetailParagraph>
                 </>
               )}
