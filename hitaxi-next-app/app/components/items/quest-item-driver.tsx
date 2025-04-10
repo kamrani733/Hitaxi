@@ -21,6 +21,7 @@ import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
 import { calculateDuration } from '@/app/core/utils/calculateDuration';
+import AvatarImg from '../common/avatar-img';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -88,7 +89,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
           {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
-            <Image alt="driver image" src={ItemObj.userProfileImgUrl} className="rounded-full" height={40} width={40} />
+            <AvatarImg alt="driver image" src={ItemObj.userProfileImgUrl} height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>

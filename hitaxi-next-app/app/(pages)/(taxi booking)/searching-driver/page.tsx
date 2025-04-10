@@ -1,4 +1,4 @@
-'use client'; // Add this directive to mark as a client component
+'use client';
 
 import React from 'react';
 import Logo from '@/public/svg/searching/logo.svg';

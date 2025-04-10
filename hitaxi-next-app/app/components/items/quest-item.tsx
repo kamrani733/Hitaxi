@@ -22,6 +22,7 @@ import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
 import Item from '../profile/notification-setting/item';
 import { calculateDuration } from '@/app/core/utils/calculateDuration';
+import AvatarImg from '../common/avatar-img';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -85,13 +86,7 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
           {ItemObj.driverProfileImgUrl && isValidUrl(ItemObj.driverProfileImgUrl) ? (
-            <Image
-              alt="driver image"
-              src={ItemObj.driverProfileImgUrl}
-              className="rounded-full"
-              height={48}
-              width={48}
-            />
+            <AvatarImg alt="driver image" src={ItemObj.driverProfileImgUrl} height={48} width={48} />
           ) : (
             <div className="rounded-full bg-gray-300 h-12 w-12 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>

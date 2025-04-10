@@ -6,6 +6,7 @@ import ImageUploader from './upload-image';
 import { useState } from 'react';
 import { useDisclosure } from '@heroui/modal';
 import { isValidUrl } from '@/app/config/validation';
+import AvatarImg from '../common/avatar-img';
 
 interface PropType {
   fullName?: string;
@@ -29,25 +30,11 @@ export default function ImageSection({ fullName, phoneNumber, imageAddress, type
           />
 
           {preview ? (
-            <Image
-              className="rounded-full min-w-[120px] min-h-[120px] max-w-[120px] max-h-[120px] object-cover"
-              src={preview}
-              alt="your profile image"
-              quality={80}
-              width={120}
-              height={120}
-            />
+            <AvatarImg src={preview} alt="your profile image" quality={80} width={120} height={120} />
           ) : (
             <>
               {imageAddress && isValidUrl(imageAddress) ? (
-                <Image
-                  className="rounded-full min-w-[120px] min-h-[120px] max-w-[120px] max-h-[120px] object-cover"
-                  src={imageAddress}
-                  alt="your profile image"
-                  quality={80}
-                  width={120}
-                  height={120}
-                />
+                <AvatarImg src={imageAddress} alt="your profile image" quality={80} width={120} height={120} />
               ) : (
                 <span className="bg-gray-500 rounded-full w-[120px] h-[120px] block"></span>
               )}

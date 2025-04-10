@@ -14,6 +14,7 @@ import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
 import { useDispatch } from 'react-redux';
 import { clearSelectedVehicle, setSelectedVehicle } from '@/app/lib/features/vehicleSlice';
+import AvatarImg from '../../common/avatar-img';
 
 interface ItemCardProps {
   ItemObj: ItemObjType;
@@ -116,13 +117,13 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
           <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
               {ItemObj.vehicleImgUrl && isValidUrl(ItemObj.vehicleImgUrl) ? (
-                <Image
-                  className="rounded-full mb-2 min-w-[70px] min-h-[70px] max-w-[70px] max-h-[70px] object-cover"
+                <AvatarImg
+                  extraClasses="mb-2"
                   src={ItemObj.vehicleImgUrl}
                   alt="your profile image"
                   quality={80}
-                  width={120}
-                  height={120}
+                  width={70}
+                  height={70}
                 />
               ) : (
                 <CabIcon className="min-w-1/5 " />

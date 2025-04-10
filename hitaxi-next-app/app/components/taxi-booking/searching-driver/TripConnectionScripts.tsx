@@ -36,12 +36,10 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const AssignPromosOperation = () => {
     let Promos = TripInformations.promos;
     let CostWithPromotion = TripInformations.tripCost;
-    // console.log('cost', CostWithPromotion);
     if (Promos.length > 0) {
       for (let index = 0; index < Promos.length; index++) {
         let currPercentage = Promos[index].offPercentage;
         CostWithPromotion = (Number(CostWithPromotion) * (100 - currPercentage)) / 100;
-        // console.log('Cost Promo', CostWithPromotion);
         AssignPromo({
           PromoId: Promos[index].id,
           AppiledAmount: Number(CostWithPromotion),

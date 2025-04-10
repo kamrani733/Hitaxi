@@ -6,6 +6,7 @@ import UserChatTrip from '../trips/chat/user-chat-trip';
 import TripFab from '../overlays/start-trip-fab';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
+import AvatarImg from '../common/avatar-img';
 
 type DriverIsArrivingModalProp = {
   userId: string;
@@ -51,13 +52,7 @@ export default function DriverSideIsToDestinationModal({
             <section className="flex items-center p-2 justify-between">
               <div className="flex items-center justify-start gap-4">
                 {userProfile.profileImageUrl && isValidUrl(userProfile.profileImageUrl) ? (
-                  <Image
-                    alt="driver image"
-                    src={userProfile.profileImageUrl}
-                    className="rounded-full"
-                    height={40}
-                    width={40}
-                  />
+                  <AvatarImg alt="driver image" src={userProfile.profileImageUrl} height={40} width={40} />
                 ) : (
                   <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
                     <span className="text-sm text-gray-600"></span>
