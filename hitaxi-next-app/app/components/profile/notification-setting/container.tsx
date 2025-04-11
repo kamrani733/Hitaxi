@@ -2,21 +2,15 @@
 
 import Item from './item';
 import useGetSettingNotification from '@/app/core/services/hooks/notification/useGetSettingNotification';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
-import { requestNotificationPermission } from '@/app/core/utils/requestNotificationPermission';
-import { subscribeToPush } from '@/app/core/utils/subscribeToPush';
-import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { useEditNotificationKeys } from '@/app/core/services/hooks/notification/useEditNotificaitonKeys';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
   const { mutate } = useEditNotificationSetting();
-  const { User } = useGetUser();
-  const { mutate: UpdateUser } = useEditNotificationKeys();
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
   const [ShowSave, setShowSave] = useState<boolean>(false);
@@ -97,15 +91,6 @@ export default function Container() {
     };
     mutate(StatusData);
   };
-
-  // requesing notification permission
-  useEffect(() => {
-    requestNotificationPermission().then((response) => {
-      if (response === 'granted') {
-        subscribeToPush({ User, UpdateUser });
-      }
-    });
-  }, [UpdateUser, User]);
 
   return (
     <>
