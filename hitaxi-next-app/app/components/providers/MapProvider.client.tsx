@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { createUserMarkerContent } from '../common/create-user-marker-content';
 type Address = {
   name: string;
   description: string;
@@ -91,30 +92,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
-    // Create the user location marker
-    const markerContent = document.createElement('div');
-
-    markerContent.classList.add(
-      'flex',
-      'justify-center',
-      'items-center',
-      'border-opacity-25',
-      'border-[12px]',
-      'border-yellow-200',
-      'rounded-full'
-    );
-
-    const innerContent = document.createElement('span');
-    innerContent.classList.add('flex', 'justify-center', 'items-center', 'p-[5px]', 'bg-primary', 'rounded-full');
-
-    const image = document.createElement('img');
-    image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
-    image.alt = 'User Location';
-    image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
-
-    // Append image to inner content, and inner content to the outer container
-    innerContent.appendChild(image);
-    markerContent.appendChild(innerContent);
+    const markerContent = createUserMarkerContent(User?.profileImageUrl);
 
     const userMarker = new AdvancedMarkerElement({
       map: mapInstance.current,
@@ -247,29 +225,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
-    const markerContent = document.createElement('div');
-
-    markerContent.classList.add(
-      'flex',
-      'justify-center',
-      'items-center',
-      'border-opacity-25',
-      'border-[12px]',
-      'border-yellow-200',
-      'rounded-full'
-    );
-
-    const innerContent = document.createElement('span');
-    innerContent.classList.add('flex', 'justify-center', 'items-center', 'p-[5px]', 'bg-primary', 'rounded-full');
-
-    const image = document.createElement('img');
-    image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
-    image.alt = 'User Location';
-    image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
-
-    // Append image to inner content, and inner content to the outer container
-    innerContent.appendChild(image);
-    markerContent.appendChild(innerContent);
+    const markerContent = createUserMarkerContent(User?.profileImageUrl);
 
     const marker = new AdvancedMarkerElement({
       map: mapInstance.current,
@@ -302,31 +258,7 @@ export const MapProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
 
         // clearMarkers();
-        // Using template literals to create the HTML structure
-        // Create a container element for the marker content
-        const markerContent = document.createElement('div');
-
-        markerContent.classList.add(
-          'flex',
-          'justify-center',
-          'items-center',
-          'border-opacity-25',
-          'border-[12px]',
-          'border-yellow-200',
-          'rounded-full'
-        );
-
-        const innerContent = document.createElement('span');
-        innerContent.classList.add('flex', 'justify-center', 'items-center', 'p-[5px]', 'bg-primary', 'rounded-full');
-
-        const image = document.createElement('img');
-        image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
-        image.alt = 'User Location';
-        image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
-
-        // Append image to inner content, and inner content to the outer container
-        innerContent.appendChild(image);
-        markerContent.appendChild(innerContent);
+        const markerContent = createUserMarkerContent(User?.profileImageUrl);
 
         const userMarker = new AdvancedMarkerElement({
           map: mapInstance.current,
