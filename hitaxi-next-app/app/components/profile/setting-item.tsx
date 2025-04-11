@@ -104,9 +104,6 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span> : null}
         {OptionObj.type === 'toggle' ? <ThemeSwitch onToggle={handleToggle} /> : null}
-        {OptionObj.hideArrowIcon ? null : (
-          <DynamicSvgImage src={`svg/setting/profile-arrow.svg`} alt="Example SVG" width={18} height={18} />
-        )}
       </div>
 
       {OptionObj.href ? <Link className="absolute w-full h-full" href={OptionObj.href}></Link> : null}

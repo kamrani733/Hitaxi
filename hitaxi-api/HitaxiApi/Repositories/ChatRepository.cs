@@ -191,9 +191,9 @@ namespace HitaxiApi.Repositories
 
             return await _context
                 .Conversations.Where(c =>
-                    c.Participant1Id == userId
-                    || c.Participant2Id == userId
-                        && c.Category == ConversationCategory.GeneralInquiry
+                    (c.Participant1Id == userId || c.Participant2Id == userId)
+                    && c.Category == ConversationCategory.GeneralInquiry
+                    && c.Status != ConversationStatus.Closed
                 )
                 .Include(c => c.Participant1)
                 .Include(c => c.Messages)

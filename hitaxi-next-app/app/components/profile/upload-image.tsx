@@ -40,7 +40,6 @@ export default function ImageUploader({
     e.preventDefault();
     if (file) {
       FirstPreview && setPreview(FirstPreview);
-      toast.loading('Uploading...');
 
       const formData = new FormData();
       formData.append('file', file);

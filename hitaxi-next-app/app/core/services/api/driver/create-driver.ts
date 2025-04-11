@@ -6,12 +6,12 @@ interface props {
   LicenseImgUrl: string;
 }
 
-async function CreateDriverProfile(Driver: props) {
-  const response = await http.post(ApiRoutes.CreateDriverProfile, {
+async function UpdateDriverProfile(Driver: props) {
+  const response = await http.put(ApiRoutes.CreateDriverProfile, {
     LicenseNumber: Driver.LicenseNumber,
     LicenseImgUrl: Driver.LicenseImgUrl,
   });
   return response;
 }
 
-export { CreateDriverProfile };
+export { UpdateDriverProfile };

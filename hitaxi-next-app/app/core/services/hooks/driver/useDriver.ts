@@ -1,4 +1,4 @@
-import { CreateDriverProfile } from '../../api/driver/create-driver';
+import { UpdateDriverProfile } from '../../api/driver/create-driver';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -8,11 +8,11 @@ interface props {
   LicenseImgUrl: string;
 }
 
-export function useCreateDriverProfile() {
+export function useUpdateDriverProfile() {
   const router = useRouter();
 
   const { mutate, isPending, data, error } = useMutation({
-    mutationFn: (driverProfile: props) => CreateDriverProfile(driverProfile),
+    mutationFn: (driverProfile: props) => UpdateDriverProfile(driverProfile),
     onSuccess: () => {
       toast.success('Your Account successfully Updated.');
       router.push('/home');

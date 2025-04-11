@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  motion,
-  useAnimate,
-  useDragControls,
-  useMotionValue,
-} from 'framer-motion';
+import { motion, useAnimate, useDragControls, useMotionValue } from 'framer-motion';
 
 import { FC, ReactNode, useEffect } from 'react';
 
@@ -17,13 +12,7 @@ interface IProps {
   type?: string;
 }
 
-const SwipeDownDrawer: FC<IProps> = ({
-  open,
-  setOpen,
-  children,
-  height,
-  type,
-}) => {
+const SwipeDownDrawer: FC<IProps> = ({ open, setOpen, children, height, type }) => {
   const [scope, animate] = useAnimate();
 
   const y = useMotionValue(0);
@@ -61,7 +50,7 @@ const SwipeDownDrawer: FC<IProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           onClick={handleClose}
-          className={`fixed inset-0 z-50 ${type === 'AddAddress' ? '' : 'backdrop-blur-sm'}`}
+          className={`fixed inset-0 z-500 ${type === 'AddAddress' ? '' : 'backdrop-blur-sm'}`}
         >
           <motion.div
             id="drawer"
@@ -98,9 +87,7 @@ const SwipeDownDrawer: FC<IProps> = ({
             >
               <button className="h-2 w-12  touch-none rounded-full bg-gray-600 "></button>
             </div>
-            <div className="relative z-0 h-full overflow-y-auto p-4 pt-12">
-              {children}
-            </div>
+            <div className="relative z-0 h-full overflow-y-auto p-4 pt-12">{children}</div>
           </motion.div>
         </motion.div>
       )}

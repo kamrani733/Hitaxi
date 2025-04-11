@@ -1,6 +1,7 @@
 import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
 import { useState } from 'react';
+import AvatarImg from '../common/avatar-img';
 
 type Props = {
   name: string;
@@ -16,7 +17,7 @@ export default function ChatItem({ name, message, avatarUrl, unreadCount, lastMe
   const getInitials = (name: string) => {
     return name
       .split(' ')
-      .map(word => word[0])
+      .map((word) => word[0])
       .join('')
       .toUpperCase()
       .slice(0, 2);
@@ -27,17 +28,10 @@ export default function ChatItem({ name, message, avatarUrl, unreadCount, lastMe
   return (
     <button className="flex items-center justify-between w-full p-4 cursor-pointer focus:outline-none ">
       <div className="flex items-center space-x-4">
-        {!showInitials && (
-          <Image 
-            src={avatarUrl} 
-            alt={name} 
-            width={50} 
-            height={50} 
-            className="rounded-full object-cover"
-            onError={() => setImageError(true)}
-          />
-        )}
-        <div className={`bg-gray-200 rounded-full min-w-[50px] min-h-[50px] flex items-center justify-center text-gray-600 font-semibold ${!showInitials ? 'hidden' : ''}`}>
+        {!showInitials && <AvatarImg src={avatarUrl} alt={name} width={50} height={50} />}
+        <div
+          className={`bg-gray-200 rounded-full min-w-[50px] min-h-[50px] flex items-center justify-center text-gray-600 font-semibold ${!showInitials ? 'hidden' : ''}`}
+        >
           {getInitials(name)}
         </div>
 
