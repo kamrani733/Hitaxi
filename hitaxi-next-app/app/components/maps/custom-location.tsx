@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 type AddressProp = {
   name: string;
@@ -18,9 +19,11 @@ export default function CustomLocation({ address, onComplete }: Props) {
   const { googleMapsService, AddCustomLocationMarker, mapInstance, clearMarkers } = useMap();
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const { User, isLoading } = useGetUser();
   const isNewAddressInPath = window.location.pathname.includes('profile');
   const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(null);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false); // For disabling the button
+  const userMarkerRendered = useRef(false);
 
   const fetchPlaceDetails = async (lat: number, lng: number) => {
     if (!googleMapsService) return null;
@@ -92,15 +95,44 @@ export default function CustomLocation({ address, onComplete }: Props) {
             currentMarkerRef.current = marker;
           } else {
             const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
-            const UserLocationIcon = document.createElement('img');
-            UserLocationIcon.src = '/svg/address/add-address-icon.svg';
+            const markerContent = document.createElement('div');
+
+            markerContent.classList.add(
+              'flex',
+              'justify-center',
+              'items-center',
+              'border-opacity-25',
+              'border-[12px]',
+              'border-yellow-200',
+              'rounded-full'
+            );
+
+            const innerContent = document.createElement('span');
+            innerContent.classList.add(
+              'flex',
+              'justify-center',
+              'items-center',
+              'p-[5px]',
+              'bg-primary',
+              'rounded-full'
+            );
+
+            const image = document.createElement('img');
+            image.src = User.profileImageUrl || '/svg/user-location-icon.svg';
+            image.alt = 'User Location';
+            image.classList.add('w-[40px]', 'h-[40px]', 'object-cover', 'rounded-full');
+
+            // Append image to inner content, and inner content to the outer container
+            innerContent.appendChild(image);
+            markerContent.appendChild(innerContent);
 
             const marker = new AdvancedMarkerElement({
               map: mapInstance.current,
               position: { lat, lng },
               title: 'You are here!',
-              content: UserLocationIcon,
+              content: markerContent,
             });
+
             currentMarkerRef.current = marker;
           }
 
