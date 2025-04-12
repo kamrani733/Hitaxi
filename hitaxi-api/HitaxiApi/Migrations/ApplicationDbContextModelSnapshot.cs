@@ -846,6 +846,9 @@ namespace HitaxiApi.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("ChatId")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
@@ -1534,34 +1537,6 @@ namespace HitaxiApi.Migrations
                     b.Navigation("Trip");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("HitaxiApi.Models.User", b =>
-                {
-                    b.OwnsOne("HitaxiApi.Models.NotifKey", "NotifKey", b1 =>
-                        {
-                            b1.Property<string>("UserId")
-                                .HasColumnType("varchar(255)");
-
-                            b1.Property<string>("auth")
-                                .HasColumnType("longtext");
-
-                            b1.Property<string>("p256dh")
-                                .HasColumnType("longtext");
-
-                            b1.Property<string>("url")
-                                .HasColumnType("longtext");
-
-                            b1.HasKey("UserId");
-
-                            b1.ToTable("AspNetUsers");
-
-                            b1.WithOwner()
-                                .HasForeignKey("UserId");
-                        });
-
-                    b.Navigation("NotifKey")
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("HitaxiApi.Models.UserPromo", b =>
