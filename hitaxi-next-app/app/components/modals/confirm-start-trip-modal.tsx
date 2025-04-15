@@ -24,7 +24,7 @@ export default function ConfirmStartTripModal({
       <div className="dark:bg-dark2 bg-light2 p-8 w-11/12 max-w-lg gap-4 shadow-lg rounded-2xl flex flex-col justify-between items-center">
         <Image alt="Confirmation" src="svg/trip/trip-completed.svg" width={120} height={120} />
         <h3 id="confirm-start-trip-title" className="text-primary text-xl text-center">
-          Confirm Trip Start
+          {isConfirmCaseStartingTrip ? 'Confirm Trip Finished' : 'Confirm Trip Start'}
         </h3>
         <p id="confirm-start-trip-description" className="text-md dark:text-dark8 text-light8 text-center mb-4">
           {isConfirmCaseStartingTrip

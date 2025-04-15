@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "name": "HiTaxi One Day Subscription",
+    "description": "Buy one day of subscription.",
+    "defaultPrice": { "id": "1", "unitAmount": 3.99, "currency": "$" }
+  },
+  {
+    "id": "2",
+    "name": "HiTaxi One Week Subscription",
+    "description": "Buy one week of subscription.",
+    "defaultPrice": { "id": "2", "unitAmount": 28.99, "currency": "$" }
+  },
+  {
+    "id": "3",
+    "name": "HiTaxi Fortnight Subscription",
+    "description": "Buy two weeks of subscription.",
+    "defaultPrice": { "id": "3", "unitAmount": 54.99, "currency": "$" }
+  },
+  {
+    "id": "4",
+    "name": "HiTaxi One Month Subscription",
+    "description": "Buy one month of subscription.",
+    "defaultPrice": { "id": "4", "unitAmount": 99.99, "currency": "$" }
+  }
+]

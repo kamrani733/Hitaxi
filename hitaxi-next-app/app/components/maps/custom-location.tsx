@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { createUserMarkerContent } from '../common/create-user-marker-content';
 
 type AddressProp = {
   name: string;
@@ -18,9 +20,11 @@ export default function CustomLocation({ address, onComplete }: Props) {
   const { googleMapsService, AddCustomLocationMarker, mapInstance, clearMarkers } = useMap();
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const { User, isLoading } = useGetUser();
   const isNewAddressInPath = window.location.pathname.includes('profile');
   const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(null);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false); // For disabling the button
+  const userMarkerRendered = useRef(false);
 
   const fetchPlaceDetails = async (lat: number, lng: number) => {
     if (!googleMapsService) return null;
@@ -92,15 +96,16 @@ export default function CustomLocation({ address, onComplete }: Props) {
             currentMarkerRef.current = marker;
           } else {
             const { AdvancedMarkerElement }: any = await google.maps.importLibrary('marker');
-            const UserLocationIcon = document.createElement('img');
-            UserLocationIcon.src = '/svg/address/add-address-icon.svg';
+
+            const markerContent = createUserMarkerContent(User?.profileImageUrl);
 
             const marker = new AdvancedMarkerElement({
               map: mapInstance.current,
               position: { lat, lng },
               title: 'You are here!',
-              content: UserLocationIcon,
+              content: markerContent,
             });
+
             currentMarkerRef.current = marker;
           }
 
@@ -125,7 +130,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
   };
 
   return (
-    <div className="fixed top-0 left-0 w-full h-full z-[200] bg-white dark:bg-dark2">
+    <div className="fixed top-0 left-0 w-full h-full z-[100] bg-white dark:bg-dark2">
       <div ref={mapContainerRef} className="w-full h-screen" />
 
       {/* Move the button outside of the mapContainerRef div */}
@@ -136,7 +141,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
           className={`absolute bottom-20 left-1/2 transform -translate-x-1/2 w-[50%] rounded-full p-4 max-w-screen-sm ${
             isButtonDisabled ? 'bg-gray-400' : 'bg-primary text-white'
           }`}
-          style={{ zIndex: 5000 }} // Ensure button is above the map
+          style={{ zIndex: 2 }} // Ensure button is above the map
         >
           {isNewAddressInPath ? 'Add' : 'Finish'}
         </button>

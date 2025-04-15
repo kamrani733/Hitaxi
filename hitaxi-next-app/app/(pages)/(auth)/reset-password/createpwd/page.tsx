@@ -5,7 +5,7 @@ export default function CreatePassword(): JSX.Element {
   return (
     <>
       <Navbar title="Create New Password" hasChildNode />
-      <Container />;
+      <Container />
     </>
   );
 }

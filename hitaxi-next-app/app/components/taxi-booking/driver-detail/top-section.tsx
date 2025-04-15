@@ -3,6 +3,7 @@ import CopyIcon from '@/public/svg/copy-yellow-icon.svg';
 import { DriverProfile } from '@/app/core/types/Driver.type';
 import { isValidUrl } from '@/app/config/validation';
 import toast from 'react-hot-toast';
+import AvatarImg from '../../common/avatar-img';
 
 export default function TopSection({ data }: { data: DriverProfile | undefined }) {
   const copyNumber = () => {
@@ -16,7 +17,7 @@ export default function TopSection({ data }: { data: DriverProfile | undefined }
   return (
     <div className="flex flex-col gap-[20px] mt-[24px] justify-center items-center">
       {data?.profileImageUrl && isValidUrl(data?.profileImageUrl) ? (
-        <Image src={data?.profileImageUrl} width={120} height={120} className="rounded-full" alt="" />
+        <AvatarImg src={data?.profileImageUrl} width={120} height={120} />
       ) : (
         <div className="rounded-full bg-gray-300 h-20 w-20 flex items-center justify-center"></div>
       )}

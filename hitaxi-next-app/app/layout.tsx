@@ -29,40 +29,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   config.autoAddCss = false;
 
   return (
-    <html lang="en">
-      <body>
-        <StoreProvider>
-          <body className={className}>
-            <TelegramProvider>
-              <AuthProvider>
-                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <ThemeScript />
-                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+    <html lang={'en'}>
+      <StoreProvider>
+        <body className={className}>
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <ThemeScript />
+                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                  <TanstackQueryProvider>
                     <ProtectedRoute>
-                      <TanstackQueryProvider>
-                        <MapProvider>
-                          <ServiceWorkerScript />
-                          <HeartBeatScript />
-                          <Toaster
-                            toastOptions={{
-                              duration: 4000,
-                            }}
-                          />
-                          <HeroUIProvider>
-                            <EmailBannerWrapper />
+                      <MapProvider>
+                        <ServiceWorkerScript />
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailBannerWrapper />
 
-                            <I18nProvider>{children}</I18nProvider>
-                          </HeroUIProvider>
-                        </MapProvider>
-                      </TanstackQueryProvider>
+                           <I18nProvider>{children}</I18nProvider>
+                        </HeroUIProvider>
+                      </MapProvider>
                     </ProtectedRoute>
-                  </div>
-                </GoogleOAuthProvider>
-              </AuthProvider>
-            </TelegramProvider>
-          </body>
-        </StoreProvider>
-      </body>
+                  </TanstackQueryProvider>
+                </div>
+              </GoogleOAuthProvider>
+            </AuthProvider>
+          </TelegramProvider>
+        </body>
+      </StoreProvider>
     </html>
   );
 }

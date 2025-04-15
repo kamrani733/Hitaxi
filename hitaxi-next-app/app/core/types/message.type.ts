@@ -1,6 +1,6 @@
 export type Message = {
   senderId: string;
-  messageContent: string;
+  content: string;
   sentAt: string;
   isRead: boolean;
 };

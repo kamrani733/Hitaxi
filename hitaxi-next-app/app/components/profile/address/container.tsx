@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { AddressItem } from './address-item';
-import { Spinner } from "@heroui/react";
+import { Spinner } from '@heroui/react';
 import useGetAddresses from '@/app/core/services/hooks/address/useGetAddresses';
 
 type AddressObjType = {
@@ -16,6 +16,7 @@ type AddressObjType = {
 
 export default function Container() {
   const { Addresses, isLoading } = useGetAddresses();
+
   return (
     <div className="mt-[24px] flex flex-col gap-[24px] min-h-[300px]">
       {isLoading ? (

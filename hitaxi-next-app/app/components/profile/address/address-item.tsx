@@ -2,7 +2,7 @@
 
 // Icons
 import LocationIcon from '@/public/svg/address/location-icon.svg';
-import { useDisclosure } from "@heroui/react";
+import { useDisclosure } from '@heroui/react';
 import DeleteModal from '../../common/modal/delete-modal';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
@@ -51,6 +51,7 @@ export const AddressItem = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
   return (
     <>
       <div className="flex items-center justify-between">

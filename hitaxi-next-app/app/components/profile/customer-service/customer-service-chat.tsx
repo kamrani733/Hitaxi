@@ -66,7 +66,7 @@ export default function CustomerServiceChat() {
         if (!messagesLoadedRef.current && response.data?.messages) {
           const formattedMessages = response.data.messages.map((msg: Message) => ({
             type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
-            content: msg.messageContent,
+            content: msg.content,
             time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           }));
           setMessages(formattedMessages);
@@ -84,13 +84,23 @@ export default function CustomerServiceChat() {
       // If a conversation has been closed, do not immediately reassign conversationId.
       if (!isChatClosed) {
         // First, check if there is any active conversation in the updated list.
-        const activeConversation = customerConversations?.data.find((conv: Conversation) => conv.status === 0);
+        const activeConversation = customerConversations?.data.find(
+          (conv: Conversation) => conv.status === 0 && conv.category == 0
+        );
         if (activeConversation) {
           setConversationId(activeConversation.id);
           setConversationStatus(0);
           setReceiverId(activeConversation.participant1.userName);
           pollConversation(activeConversation.id);
-
+          if (!messagesLoadedRef.current && activeConversation.messages) {
+            const formattedMessages = messages.map((msg: Message) => ({
+              type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
+              content: msg.content,
+              time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            }));
+            setMessages(formattedMessages);
+            messagesLoadedRef.current = true;
+          }
           return;
         }
       }
@@ -127,7 +137,6 @@ export default function CustomerServiceChat() {
         setReceiverId(conv.participant1.userName);
         setPendingConversations([]);
         setIsChatClosed(false);
-        console.log('Sending message to:', receiverId, 'in conversation:', conversationId);
 
         // Send an automatic welcome message
         const welcomeMessage = 'Hi Taxi Team, how can I help you?';

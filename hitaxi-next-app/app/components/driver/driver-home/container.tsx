@@ -23,8 +23,8 @@ import useSetRoute from '@/app/hooks/useSetRoute';
 import { useSendLocation } from '@/app/core/services/hooks/trip/useSendLocation';
 import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-destination-modal';
 import { useRouter } from 'next/navigation';
-
 import { INTERVALS } from '@/app/config/config';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 interface GeocoderResult {
   geometry: {
@@ -50,9 +50,9 @@ export default function Container() {
   }, []);
   const { pickupAddress, dropoffAddress } = useSelector((state: RootState) => state.TripInformations);
   const { mutate: SendLocation, data, isPending } = useSendLocation();
-
+  const { User, isLoading, isError } = useGetUser();
   const [restartIntervalFlag, setRestartIntervalFlag] = useState(false);
-  const [userId, setUserId] = useState<string>();
+  const [userId, setUserId] = useState<string>(User?.id);
   const queryClient = useQueryClient();
   const [isModalEnableLocationOpen, setEnableLocationModalOpen] = useState<boolean>(false);
   const [recenterView, setRecenterView] = useState<boolean>(false);
@@ -79,9 +79,12 @@ export default function Container() {
   };
 
   const handleStartTripClick = () => {
+    console.log('clicked');
     checkForActvieTrip();
     if (!activeTrip.current) return;
+    console.log(activeTrip);
     if (activeTrip.current.status === 3) {
+      console.log('start');
       EditTrip({
         variables: {
           status: 4,
@@ -130,11 +133,13 @@ export default function Container() {
       }
     );
   };
+
   const updateRoute = () => {
-    if (!activeTrip.current && !pickupAddress && !dropoffAddress) return;
+    if (!activeTrip.current || !pickupAddress || !dropoffAddress || isLoading) return;
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
+        // Make callback async
         const driverLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
         setLocation(driverLocation);
         SendLocation({
@@ -143,10 +148,11 @@ export default function Container() {
           TripId: activeTrip.current ? activeTrip.current.id : '',
         });
 
+        const google = await googleMapsService.loadGoogleMaps(); // Load Google API
+        const geocoder = new google.maps.Geocoder(); // Create Geocoder instance
         if (tripState === 'Arriving' && activeTrip.current && pickupAddress) {
-          // For arriving state, use pickup address
-          googleMapsService?.geocode(
-            { address: pickupAddress },
+          geocoder.geocode(
+            { location: { lat: pickupAddress.lat, lng: pickupAddress.lng } },
             (results: GeocoderResult[], status: GeocoderStatus) => {
               if (status === 'OK' && results?.[0]) {
                 const pickupLocation = {
@@ -154,12 +160,14 @@ export default function Container() {
                   lng: results[0].geometry.location.lng(),
                 };
                 setRouteMarker(driverLocation, pickupLocation, true);
+              } else {
+                console.warn('Geocoding failed:', status);
               }
             }
           );
         } else if (tripState === 'Started' && dropoffAddress) {
-          // For started state, use dropoff address
-          googleMapsService?.geocode(
+          geocoder.geocode(
+            // Use geocoder instead of googleMapsService
             { address: dropoffAddress },
             (results: GeocoderResult[], status: GeocoderStatus) => {
               if (status === 'OK' && results?.[0]) {
@@ -188,12 +196,11 @@ export default function Container() {
   }, [tripState, location]);
 
   const checkForActvieTrip = async () => {
-    // Get the stored trip info from local storage
-    const storedTrip = getItem('TaxiBookingStep');
+    if (isLoading) return;
+    const storedTrip: any = getItem('TaxiBookingStep');
 
     if (storedTrip && storedTrip.information && !userId) {
       if (storedTrip.information.status === 3) {
-        // Optionally, clear the item from storage if the trip is finished
         setTripState('Arriving');
       } else if (storedTrip.information.status === 4) {
         setTripState('Started');
@@ -209,7 +216,6 @@ export default function Container() {
         queryKey: ['DriverLocation', storedTrip.information.id],
       });
     }
-    // Check if the trip is finished (status === 5)
   };
 
   return (
@@ -221,7 +227,9 @@ export default function Container() {
           setModalOpen={setEnableLocationModalOpen}
           setBannerVisible={setBannerVisible}
         />
+
         <LocationErrorBanner isBannerVisible={isBannerVisible} setBannerVisible={setBannerVisible} />
+
         {isModalEnableLocationOpen && (
           <EnableLocationModal
             isOpen={isModalEnableLocationOpen}
@@ -231,30 +239,24 @@ export default function Container() {
         )}
 
         <GoogleMap recenterView={recenterView} location={location} />
+
         <div className="pointer-events-auto h-screen flex flex-col items-center w-full max-w-screen-sm">
           <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm px-4">
             <div className="self-end">
               <LocationFab onLocationClick={handleLocationClick} />
             </div>
-            {tripState === 'Arriving' && (
-              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
-                <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
-              </div>
-            )}
-            {tripState === 'Started' && (
-              <div className="fixed right-6 bottom-1/4 z-[300] transform -translate-y-1/2 ">
-                <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
-              </div>
-            )}
           </div>
         </div>
       </Suspense>
+
       <SendStatus restartIntervalFlag={restartIntervalFlag} />
+
       {userProfile && !isModalClosed && tripState == 'Arriving' && userId && (
         <DriverSideIsArrivingModal
           remainingTime={5}
           userProfile={userProfile}
           userId={activeTrip.current?.driverId ?? ''}
+          setIsWarningModalOpen={setIsWarningModalOpen}
         />
       )}
       {userProfile && !isModalClosed && tripState == 'Started' && (
@@ -262,6 +264,7 @@ export default function Container() {
           remainingTime={5}
           userProfile={userProfile}
           userId={activeTrip.current?.driverId ?? ''}
+          setIsWarningModalOpen={setIsWarningModalOpen}
         />
       )}
 

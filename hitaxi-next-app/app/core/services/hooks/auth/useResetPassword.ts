@@ -49,5 +49,5 @@ export function useResetPassword() {
   });
   isPending_3 ? toast.loading('Checking Verify Code ...', { id: 'LoadingToast3' }) : toast.dismiss('LoadingToast3');
 
-  return { SetNewPassword, SendVerifyCode, SendVerifyRequest };
+  return { SetNewPassword, SendVerifyCode, SendVerifyRequest, isPending_1, isPending_2, isPending_3 };
 }

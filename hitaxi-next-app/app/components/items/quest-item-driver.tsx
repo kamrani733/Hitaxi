@@ -21,6 +21,7 @@ import { QuestResponseType } from '@/app/core/types/quest.type';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
 import { calculateDuration } from '@/app/core/utils/calculateDuration';
+import AvatarImg from '../common/avatar-img';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -66,7 +67,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
   const Duration =
-    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '';
 
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -87,8 +88,8 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {ItemObj.userImgUrl && isValidUrl(ItemObj.userImgUrl) ? (
-            <Image alt="driver image" src={ItemObj.userImgUrl} className="rounded-full" height={40} width={40} />
+          {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
+            <AvatarImg alt="driver image" src={ItemObj.userProfileImgUrl} height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>
@@ -119,10 +120,14 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
             <h3>{ItemObj.distance} km</h3>
           </div>
-          <div className="flex items-center gap-[8px]">
-            <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{Duration}</h3>
-          </div>
+
+          {type === 'completed' && Duration !== '' && (
+            <div className="flex items-center gap-[8px]">
+              <TimeIcon className="stroke-black dark:stroke-gray-300" />
+              <h3>{Duration}</h3>
+            </div>
+          )}
+
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
             <h3>${ItemObj.finalCost}</h3>
@@ -142,7 +147,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {toAddress ? fromAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
                   </AddressDetailParagraph>
@@ -158,7 +165,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {toAddress ? toAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'} </AddressDetailParagraph>
                 </>
               )}

@@ -59,6 +59,7 @@ namespace HitaxiApi.DTOs.Responses
                 CarModel = primaryVehicle?.Model,
                 Subscription = driverProfile.DriverSubscription,
                 DriveInfoDocUrl = driverProfile.DriveInfoDocUrl,
+                ProfileImageUrl = driverProfile.User.ProfileImageUrl,
             };
         }
     }
