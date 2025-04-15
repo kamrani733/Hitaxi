@@ -47,7 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         />
                         <HeroUIProvider>
                           <EmailBannerWrapper />
-                          <I18nProvider>{children}</I18nProvider>
+                          {/* <I18nProvider>{children}</I18nProvider> */}
+                          {children}
                         </HeroUIProvider>
                       </MapProvider>
                     </ProtectedRoute>
