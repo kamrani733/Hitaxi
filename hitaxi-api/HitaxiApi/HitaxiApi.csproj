@@ -42,6 +42,7 @@
     <PackageReference Include="WebPush" Version="1.0.12" />
     <PackageReference Include="Stripe.net" Version="47.3.*" />
     <PackageReference Include="Stripe" Version="1.12.0" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.31" />
   </ItemGroup>
   <PropertyGroup>
       <_FunctionsSkipCleanOutput>true</_FunctionsSkipCleanOutput>
