@@ -29,5 +29,24 @@
   "selectCountry": "Please select a country.",
   "invalidYear": "Year must be 1900 or later",
   "invalidMonth": "Invalid month",
-  "invalidDay": "Invalid day"
+  "invalidDay": "Invalid day",
+
+  "Vehicles": "Vehicles",
+  "Inactive": "Inactive",
+  "Active": "Active",
+  "Type": "Type",
+  "Add New Vehicle": "Add New Vehicle",
+  "No Vehicle Found": "No Vehicle Found",
+  "Plate": "Plate",
+  "You already have an active vehicle!": "You already have an active vehicle!",
+  "Delete": "Delete",
+  "Edit": "Edit",
+  "Add Vehicle": "Add Vehicle",
+  "Edit Vehicle": "Edit Vehicle",
+  "Car Name": "Car Name",
+  "Plate Number": "Plate Number",
+  "Model": "Plate Number",
+  "Vehicle Type": "Vehicle Type",
+  "Save Vehicle": "Save Vehicle",
+  "Please fill in all fields.": "Please fill in all fields."
 }
