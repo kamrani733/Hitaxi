@@ -31,34 +31,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html>
       <body className={className}>
-        <StoreProvider>
-          <TelegramProvider>
-            <AuthProvider>
-              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                <ThemeScript />
-                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                  <ProtectedRoute>
-                    <TanstackQueryProvider>
-                      <MapProvider>
-                        <ServiceWorkerScript />
-                        <HeartBeatScript />
-                        <Toaster
-                          toastOptions={{
-                            duration: 4000,
-                          }}
-                        />
-                        <HeroUIProvider>
-                          <EmailBannerWrapper />
-                          <I18nProvider>{children}</I18nProvider>
-                        </HeroUIProvider>
-                      </MapProvider>
-                    </TanstackQueryProvider>
-                  </ProtectedRoute>
-                </div>
-              </GoogleOAuthProvider>
-            </AuthProvider>
-          </TelegramProvider>
-        </StoreProvider>
+        <TanstackQueryProvider>
+          <StoreProvider>
+            <TelegramProvider>
+              <AuthProvider>
+                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    {/* <ProtectedRoute> */}
+                    <MapProvider>
+                      <ServiceWorkerScript />
+                      <HeartBeatScript />
+                      <Toaster
+                        toastOptions={{
+                          duration: 4000,
+                        }}
+                      />
+                      <HeroUIProvider>
+                        <EmailBannerWrapper />
+                        <I18nProvider>{children}</I18nProvider>
+                      </HeroUIProvider>
+                    </MapProvider>
+                    {/* </ProtectedRoute> */}
+                  </div>
+                </GoogleOAuthProvider>
+              </AuthProvider>
+            </TelegramProvider>
+          </StoreProvider>
+        </TanstackQueryProvider>
       </body>
     </html>
   );
