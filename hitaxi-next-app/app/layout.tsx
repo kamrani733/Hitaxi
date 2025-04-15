@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Inter, Urbanist } from 'next/font/google';
 import StoreProvider from './components/providers/store-provider';
 import './globals.css';
 import TanstackQueryProvider from './components/providers/tanstack-query-provider';
@@ -17,12 +16,6 @@ import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
 import I18nProvider from '@/app/components/providers/i18n-provider';
 import EmailBannerWrapper from './components/email/email-wrapper';
-import { Providers } from './providers';
-
-const urbanist = Urbanist({
-  subsets: ['latin'],
-  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
-});
 
 export const metadata: Metadata = {
   title: 'HiTaxi',
@@ -30,27 +23,22 @@ export const metadata: Metadata = {
   icons: { icon: '/img/favicon.png' },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const className = `${urbanist.className}`;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const className = ``;
   const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
   config.autoAddCss = false;
 
   return (
     <html lang="en">
       <body>
-        <Providers>
-          <StoreProvider>
-            <body className={className}>
-              <TelegramProvider>
-                <AuthProvider>
-                  <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                    <ThemeScript />
-                    <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                      {/* <ProtectedRoute> */}
+        <StoreProvider>
+          <body className={className}>
+            <TelegramProvider>
+              <AuthProvider>
+                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                  <ThemeScript />
+                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                    <ProtectedRoute>
                       <TanstackQueryProvider>
                         <MapProvider>
                           <ServiceWorkerScript />
@@ -67,14 +55,13 @@ export default function RootLayout({
                           </HeroUIProvider>
                         </MapProvider>
                       </TanstackQueryProvider>
-                      {/* </ProtectedRoute> */}
-                    </div>
-                  </GoogleOAuthProvider>
-                </AuthProvider>
-              </TelegramProvider>
-            </body>
-          </StoreProvider>
-        </Providers>
+                    </ProtectedRoute>
+                  </div>
+                </GoogleOAuthProvider>
+              </AuthProvider>
+            </TelegramProvider>
+          </body>
+        </StoreProvider>
       </body>
     </html>
   );
