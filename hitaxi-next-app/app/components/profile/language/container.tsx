@@ -7,7 +7,7 @@ import Languages from '@/app/config/mock/languages.json';
 import { useTranslation } from 'react-i18next';
 
 export default function Page() {
-  const { t, i18n } = useTranslation('translation');
+  const { t, i18n } = useTranslation('profile');
 
   return (
     <div>
