@@ -38,20 +38,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
                     <ProtectedRoute>
-                    <MapProvider>
-                      <ServiceWorkerScript />
-                      <HeartBeatScript />
-                      <Toaster
-                        toastOptions={{
-                          duration: 4000,
-                        }}
-                      />
-                      <HeroUIProvider>
-                        <EmailBannerWrapper />
-                        <I18nProvider>{children}</I18nProvider>
-                      </HeroUIProvider>
-                    </MapProvider>
-                   </ProtectedRoute>
+                      <MapProvider>
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailBannerWrapper />
+                          <I18nProvider>{children}</I18nProvider>
+                        </HeroUIProvider>
+                      </MapProvider>
+                    </ProtectedRoute>
                   </div>
                 </GoogleOAuthProvider>
               </AuthProvider>
