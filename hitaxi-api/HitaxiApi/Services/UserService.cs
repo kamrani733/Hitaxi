@@ -460,26 +460,11 @@ public class UserService : IUserService
             user.Country = request.Country;
         if (!string.IsNullOrWhiteSpace(request.Language))
             user.Language = request.Language;
+        if (!string.IsNullOrWhiteSpace(request.ChatId))
+            user.ChatId = request.ChatId;
         user.DarkModeOn = request.IsDarkModeOn;
         // Handle RememberMe
         user.RememberMe = request.RememberMe;
-
-        // Handle NotifKey update
-        if (user.NotifKey == null)
-        {
-            user.NotifKey = new NotifKey();
-            _logger.LogWarning("NotifKeys is null in the request.");
-        }
-
-        if (request.NotifKeys != null)
-        {
-            _logger.LogWarning("NotifKeys.p256dh: {p256dh}", request.NotifKeys.p256dh);
-            _logger.LogWarning("NotifKeys.auth: {auth}", request.NotifKeys.auth);
-            _logger.LogWarning("NotifKeys.url: {url}", request.NotifKeys.url);
-            user.NotifKey.p256dh = request.NotifKeys.p256dh ?? user.NotifKey.p256dh;
-            user.NotifKey.auth = request.NotifKeys.auth ?? user.NotifKey.auth;
-            user.NotifKey.url = request.NotifKeys.url ?? user.NotifKey.url;
-        }
 
         return await _userManager.UpdateAsync(user);
     }

@@ -6,6 +6,8 @@ namespace HitaxiApi.DTOs.Responses
     {
         public string Id { get; set; } = string.Empty;
 
+        public string ChatId { get; set; }
+
         public string UserName { get; set; } = string.Empty;
 
         public string Email { get; set; } = string.Empty;
@@ -28,10 +30,9 @@ namespace HitaxiApi.DTOs.Responses
 
         public bool IsDarkModeOn { get; set; } = false;
 
-        public NotifKey NotifKey { get; set; } = new NotifKey();
-
         public bool? IsDriver { get; set; } = false;
-       public static UserResponse MapToDto(User user)
+
+        public static UserResponse MapToDto(User user)
         {
             return new UserResponse
             {
@@ -47,7 +48,7 @@ namespace HitaxiApi.DTOs.Responses
                 Country = user.Country ?? "",
                 RememberMe = user.RememberMe,
                 IsDarkModeOn = user.DarkModeOn ?? false,
-                NotifKey = user.NotifKey ?? new NotifKey(),
+                ChatId = user.ChatId,
             };
         }
     }

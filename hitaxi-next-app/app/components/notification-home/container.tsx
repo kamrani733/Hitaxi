@@ -6,28 +6,12 @@ import WalletIcon from '@/public/svg/wallet-notif.svg';
 import LocationIcon from '@/public/svg/location-notif.svg';
 import CreditCardIcon from '@/public/svg/credit-card-notif.svg';
 import MoneyIcon from '@/public/svg/money-notif.svg';
-
 import notificationsData from '@/app/config/mock/notifications.json';
-
-// notification checking
 import { useEffect } from 'react';
-import { requestNotificationPermission } from '@/app/core/utils/requestNotificationPermission';
-import { subscribeToPush } from '@/app/core/utils/subscribeToPush';
-import { useEditNotificationKeys } from '@/app/core/services/hooks/notification/useEditNotificaitonKeys';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Container() {
   const { User } = useGetUser();
-  const { mutate: UpdateUser } = useEditNotificationKeys();
-
-  // requesing notification permission
-  useEffect(() => {
-    requestNotificationPermission().then((response) => {
-      if (response === 'granted') {
-        subscribeToPush({ User, UpdateUser });
-      }
-    });
-  }, [UpdateUser, User]);
 
   function checkDateStatus(apiDate: string) {
     const dateFromApi = new Date(apiDate);

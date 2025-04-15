@@ -23,7 +23,6 @@ namespace HitaxiApi.Services
         public async Task<UserReview?> GetUserReviewByIdAsync(string reviewId)
         {
             return await _reviewRepository.GetUserReviewByIdAsync(reviewId);
-            ;
         }
 
         public async Task<DriverReview?> GetDriverReviewByIdAsync(string reviewId)

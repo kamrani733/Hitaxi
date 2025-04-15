@@ -45,7 +45,6 @@ namespace HitaxiApi.Data
             base.OnModelCreating(modelBuilder);
             // Configure InvitedFriendInfo as part of InviteFriend entity
             modelBuilder.Entity<InviteFriend>().OwnsOne(i => i.InvitedFriend); // This tells EF Core that InvitedFriendInfo is part of InviteFriend and shouldn't be treated as a separate entity
-            modelBuilder.Entity<User>().OwnsOne(u => u.NotifKey); // NotifKeys is owned by User and will not have its own table
             modelBuilder.Entity<CancelTrip>().OwnsOne(u => u.CancelReason); // NotifKeys is owned by User and will not have its own table
             modelBuilder
                 .Entity<RefreshToken>()

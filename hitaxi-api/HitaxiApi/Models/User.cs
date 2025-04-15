@@ -4,21 +4,12 @@ using Microsoft.AspNetCore.Identity;
 
 namespace HitaxiApi.Models
 {
-    public class NotifKey
-    {
-        public string? p256dh { get; set; }
-        public string? auth { get; set; }
-        public string? url { get; set; }
-    }
-
     public class User : IdentityUser
     {
         public ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 
-        public NotifKey NotifKey { get; set; } = new NotifKey(); // Owned complex type
-
         public override string? Email { get; set; }
-
+        public string? ChatId { get; set; }
         public bool RememberMe { get; set; } = false;
 
         // Google authentication details

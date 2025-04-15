@@ -10,6 +10,4 @@ public interface IReviewRepository
     Task<UserReview?> CreateUserReviewAsync(UserReview review);
     Task<DriverReview?> CreateDriverReviewAsync(DriverReview review);
     Task<UserReview?> GetReviewByTripIdAsync(string tripId);
-
-  }
-
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Urbanist } from 'next/font/google';
+import { Urbanist } from 'next/font/google';
 import StoreProvider from './components/providers/store-provider';
 import './globals.css';
 import TanstackQueryProvider from './components/providers/tanstack-query-provider';
@@ -11,7 +11,6 @@ import ThemeScript from './components/providers/theme-script';
 import { TelegramProvider } from './components/providers/TelegramProvider';
 import { AuthProvider } from './components/providers/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import ServiceWorkerScript from './components/providers/serviceworker-script';
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
@@ -49,7 +48,6 @@ export default async function RootLayout({
                   <TanstackQueryProvider>
                     <ProtectedRoute>
                       <MapProvider>
-                        <ServiceWorkerScript />
                         <HeartBeatScript />
                         <Toaster
                           toastOptions={{

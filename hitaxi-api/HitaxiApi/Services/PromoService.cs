@@ -1,6 +1,6 @@
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using HitaxiApi.Repositories;
-using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Validators;
 
 namespace HitaxiApi.Services
@@ -13,13 +13,15 @@ namespace HitaxiApi.Services
         public PromoService(IPromoRepository promoRepository, PromoValidator promoValidator)
         {
             _promoRepository = promoRepository;
-            _promoValidator = promoValidator ?? throw new ArgumentNullException(nameof(promoValidator));
+            _promoValidator =
+                promoValidator ?? throw new ArgumentNullException(nameof(promoValidator));
         }
 
         public async Task<Promo?> GetPromoByIdAsync(string promoId)
         {
             return await _promoRepository.GetByIdAsync(promoId);
         }
+
         public async Task<List<UserPromo>?> GetUserPromosAsync(string userId)
         {
             return await _promoRepository.GetAllByUserIdAsync(userId);
@@ -52,13 +54,13 @@ namespace HitaxiApi.Services
             {
                 UserId = userId,
                 PromoId = createdPromo.Id,
-                IsUsed = false
+                IsUsed = false,
             };
 
             var craetedUserPromo = await _promoRepository.CreateUserPromoAsync(userPromo);
             return craetedUserPromo;
         }
-        
+
         public async Task<UserPromo?> UpdatePromoAsync(PromoRequest request, string promoId)
         {
             // Retrieve the Promo by ID
@@ -86,7 +88,7 @@ namespace HitaxiApi.Services
             var userPromo = await _promoRepository.GetUserPromoByPromoIdAsync(updatedPromo.Id);
             if (userPromo == null)
             {
-                return null;  // Or handle the null case accordingly
+                return null; // Or handle the null case accordingly
             }
             return userPromo;
         }
@@ -95,6 +97,5 @@ namespace HitaxiApi.Services
         {
             return await _promoRepository.DeleteAsync(promoId);
         }
-
     }
 }

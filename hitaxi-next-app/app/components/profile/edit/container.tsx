@@ -2,7 +2,6 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
-import DatePicker from 'react-datepicker';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
@@ -12,9 +11,7 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
-import { set } from 'lodash';
 
-// Types
 type Country = {
   label: string;
   value: string;
@@ -26,13 +23,11 @@ export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
   const { User, isLoading, error } = useGetUser();
-  // Error messages for each field
-
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
-  const [gender, setGender] = useState<any>(null); // Using react-select format
+  const [gender, setGender] = useState<any>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');

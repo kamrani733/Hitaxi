@@ -1,15 +1,9 @@
 namespace HitaxiApi.DTOs.Requests
 {
-    public class NotifKeys
-    {
-        public string? p256dh { get; set; }
-        public string? auth { get; set; }
-        public string? url { get; set; }
-    }
-
     public class EditUserProfile
     {
         public string FirstName { get; set; } = string.Empty;
+        public string ChatId { get; set; }
         public string LastName { get; set; } = string.Empty;
         public bool IsDarkModeOn { get; set; } = false;
         public string ProfileImageUrl { get; set; } = string.Empty;
@@ -20,7 +14,5 @@ namespace HitaxiApi.DTOs.Requests
         public string Country { get; set; } = string.Empty;
         public string Language { get; set; } = string.Empty;
         public bool RememberMe { get; set; } = false;
-
-        public NotifKeys NotifKeys { get; set; } = new NotifKeys();
     }
 }
