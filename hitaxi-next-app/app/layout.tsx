@@ -10,7 +10,6 @@ import ThemeScript from './components/providers/theme-script';
 import { TelegramProvider } from './components/providers/TelegramProvider';
 import { AuthProvider } from './components/providers/AuthProvider';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import ServiceWorkerScript from './components/providers/serviceworker-script';
 import ProtectedRoute from './components/providers/ProtectedRoute';
 import HeartBeatScript from './components/providers/HeartBeatScript';
 import { HeroUIProvider } from '@heroui/system';
@@ -38,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
                   <ThemeScript />
                   <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    {/* <ProtectedRoute> */}
+                    <ProtectedRoute>
                     <MapProvider>
                       <ServiceWorkerScript />
                       <HeartBeatScript />
@@ -52,7 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <I18nProvider>{children}</I18nProvider>
                       </HeroUIProvider>
                     </MapProvider>
-                    {/* </ProtectedRoute> */}
+                   </ProtectedRoute>
                   </div>
                 </GoogleOAuthProvider>
               </AuthProvider>

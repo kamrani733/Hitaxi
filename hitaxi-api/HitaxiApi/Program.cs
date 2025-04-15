@@ -367,7 +367,7 @@ public class Program
             );
         }
         ConfigureMiddlewares(app);
-
+        app.UseHangfireDashboard();
         app.MapControllers();
         app.MapHub<ChatHub>("api/chatHub"); // Map your SignalR Hub endpoint
         app.Run();

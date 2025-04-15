@@ -2,7 +2,6 @@
 
 import Navbar from '@/app/components/layout/navbar';
 import { useEffect, useState } from 'react';
-import DatePicker from 'react-datepicker';
 import Select, { SingleValue } from 'react-select';
 import countryList from 'react-select-country-list';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
@@ -15,7 +14,6 @@ import { countryDialCodes } from '@/app/core/constants/country-code';
 import { set } from 'lodash';
 import { useTranslation } from 'react-i18next';
 
-// Types
 type Country = {
   label: string;
   value: string;
@@ -28,14 +26,11 @@ export default function Page() {
   const { mutate } = useEditProfile();
   const { User, isLoading, error } = useGetUser();
   const { t } = useTranslation('profile');
-
-  // Error messages for each field
-
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
-  const [gender, setGender] = useState<any>(null); // Using react-select format
+  const [gender, setGender] = useState<any>(null);
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [isMessageVisible, setIsMessageVisible] = useState<boolean>(false);
   const [message, setMessage] = useState<string>('');
