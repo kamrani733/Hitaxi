@@ -23,7 +23,7 @@ type OptionObjType = {
 };
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
-  const { t, i18n } = useTranslation('translation');
+  const { t, i18n } = useTranslation('profile');
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();

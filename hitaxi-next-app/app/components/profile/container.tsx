@@ -30,7 +30,7 @@ export default function Container() {
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
   const [notificationStatus, setNotificationStatus] = useState('');
-  const { t } = useTranslation('translation');
+  const { t } = useTranslation('profile');
 
   const handleSendNotification = async () => {
     if (User) {
