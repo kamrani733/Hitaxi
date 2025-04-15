@@ -21,12 +21,12 @@ export default function Container() {
 
   return (
     <>
-      {selectedLocation && <CustomLocation address={selectedLocation} onComplete={handleAddAddressComplete} />}
       <NewAddressModal
         AddressObj={AddressObj}
         openMobileModal={openMobileModal}
         setOpenMobileModal={setOpenMobileModal}
       />
+      {selectedLocation && <CustomLocation address={selectedLocation} onComplete={handleAddAddressComplete} />}
     </>
   );
 }

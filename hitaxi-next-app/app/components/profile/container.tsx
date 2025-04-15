@@ -15,7 +15,7 @@ import LogoutModal from '@/app/components/common/modal/logout-modal';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { Spinner } from '@heroui/react';
 import { getItem } from '@/app/core/utils/storage.service';
-import { isValidPhoneNumber, isValidString, isValidUrl } from '@/app/config/validation';
+import { isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification/notification-api';
 import LogOut from '@/app/core/utils/LogOut';
@@ -62,7 +62,7 @@ export default function Container() {
     if (!isLoading && User) {
       setFullName(isValidString(User.fullName) ? User.fullName : 'Not Provided');
       setMail(User.email);
-      setPhoneNumber(isValidPhoneNumber(User.phoneNumber) ? User.phoneNumber : 'Invalid Number');
+      setPhoneNumber(User.phoneNumber ? User.phoneNumber : '');
 
       const isValidProfileImageUrl = isValidUrl(User.profileImageUrl || '');
       setProfileImageUrl(isValidProfileImageUrl ? User.profileImageUrl : '');
@@ -89,7 +89,7 @@ export default function Container() {
         ) : (
           <ImageSection
             type="Profile"
-            fullName={fullName ? fullName : 'not found'}
+            fullName={fullName ? fullName : ''}
             phoneNumber={phoneNumber ? phoneNumber : 'not found'}
             imageAddress={profileImageUrl && profileImageUrl}
           />

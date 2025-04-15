@@ -8,6 +8,9 @@ import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 import { shareURL } from '@telegram-apps/sdk-react';
 import { useTranslation } from 'react-i18next';
+import { shareURL, miniApp } from '@telegram-apps/sdk-react';
+import { TelegramContext } from '../providers/TelegramProvider';
+import toast from 'react-hot-toast';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -62,7 +65,12 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
   };
 
   const HandleInvite = () => {
-    shareURL('check this out! @HiTaxiTestBot');
+    if (miniApp.isSupported()) {
+      shareURL('check this out! @HiTaxiTestBot');
+    } else {
+      navigator.clipboard.writeText('check this Id in Telegram ! @HiTaxiTestBot');
+      toast.success('Invite Friend Text Coppied !');
+    }
   };
 
   useEffect(() => {
@@ -82,9 +90,6 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       <div className="flex gap-[16px]">
         {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span> : null}
         {OptionObj.type === 'toggle' ? <ThemeSwitch onToggle={handleToggle} /> : null}
-        {OptionObj.hideArrowIcon ? null : (
-          <DynamicSvgImage src={`svg/setting/profile-arrow.svg`} alt="Example SVG" width={18} height={18} />
-        )}
       </div>
 
       {OptionObj.href ? <Link className="absolute w-full h-full" href={OptionObj.href}></Link> : null}

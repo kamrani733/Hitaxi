@@ -2,61 +2,33 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { getItem } from '../../core/utils/storage.service';
-import { ApiRoutes } from '@/app/core/services/api/api-routs';
-import http from '@/app/core/services/interceptor/index.interceptor';
-import LoadingPage from '../common/loading/loading-page';
+import { exceptedRoutes } from '@/app/config/excepted-routes';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [UserStatus, setUserStatus] = useState<Number>(0);
-  const [error, setError] = useState<string | null>(null);
-
-  const GetUserStatus = async () => {
-    try {
-      const response = await http.get(ApiRoutes.getUser);
-      setUserStatus(response.status);
-      setError(null);
-    } catch (err: any) {
-      setError(err.message || 'Network or server error');
-      setUserStatus(0);
-    }
-  };
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const { status } = useGetUser();
 
   useEffect(() => {
-    GetUserStatus();
-  }, []);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (isAuthenticated === null) {
-        router.push('/login');
+    if (!exceptedRoutes.some((route) => pathname.includes(route))) {
+      if (status === 'success') {
+        setIsAuthenticated(true);
+      } else if (status === 'error') {
+        pathname === '/' ? router.push('/welcome') : router.push('login');
       }
-    }, 5000);
-
-    return () => clearTimeout(timeout);
-  }, [isAuthenticated, router]);
-
-  useEffect(() => {
-    const token = getItem('token');
-    setIsAuthenticated(!!token);
-
-    if (!token || UserStatus === 401) {
-      if (pathname === '/') {
-        router.push('/welcome');
-      } else if (
-        !['login', 'signup', 'splash', 'welcome', 'carousel', 'swagger'].some((route) => pathname.includes(route))
-      ) {
-        router.push('/login');
-      }
+    } else {
+      setIsAuthenticated(true);
     }
-  }, [UserStatus, pathname, router]);
-
-  if (isAuthenticated === null) {
-    return <LoadingPage />;
+  }, [pathname, router, status]);
+  if (isAuthenticated == false) {
+    return (
+      <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  } else {
+    return <>{children}</>;
   }
-
-  return <>{children}</>;
 }

@@ -33,7 +33,7 @@ export function useEditTrip() {
       throw error;
     },
     onSuccess: () => {
-      toast.success('Trip updated successfully!');
+      console.log('Trip updated successfully!');
     },
   });
 

@@ -137,15 +137,21 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Users == null)
                 throw new InvalidOperationException("Users set cannot be null.");
-
+            Console.WriteLine($"User ID ******8 {userId}");
             var user = await _context
                 .Users.Where(u => u.Id == userId)
                 .Include(u => u.DriverProfile) // Include only DriverProfile
                 .ThenInclude(dp => dp!.Vehicles) // Include Vehicles within DriverProfile
                 .FirstOrDefaultAsync();
 
-            if (user?.DriverProfile == null)
+            if (user == null)
+            {
+                throw new InvalidOperationException("User not found.");
+            }
+
+            if (user.DriverProfile == null)
                 return null;
+
             user.DriverProfile.Id = userId;
             return user.DriverProfile;
         }

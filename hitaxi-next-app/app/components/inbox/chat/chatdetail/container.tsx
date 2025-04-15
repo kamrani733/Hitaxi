@@ -38,7 +38,7 @@ export default function Container(): JSX.Element {
   useEffect(() => {
     const fetchConversation = async () => {
       if (!conversationId) return;
-      
+
       try {
         setIsLoading(true);
         const response = await GetConversation(conversationId);
@@ -50,7 +50,7 @@ export default function Container(): JSX.Element {
             participant2: response.data.participant2,
             status: response.data.status,
             category: response.data.category,
-            messages: response.data.messages || []
+            messages: response.data.messages || [],
           };
           setConversation(conversationData);
           setMessages(conversationData.messages);
@@ -90,19 +90,19 @@ export default function Container(): JSX.Element {
   const handleInputKeyPress = async (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newMessage.trim() && conversationId && conversation) {
       const messageText = newMessage.trim();
-      
+
       // Create the message object according to the Message type
       const messageObj: Message = {
         senderId: conversation.participant1.userName,
-        messageContent: messageText,
+        content: messageText,
         sentAt: new Date().toISOString(),
-        isRead: false
+        isRead: false,
       };
 
       try {
         // Send the message using the API
         await sendMessage(messageObj);
-        
+
         // Add the message to the local state
         setMessages([...messages, messageObj]);
         setNewMessage('');
@@ -124,12 +124,12 @@ export default function Container(): JSX.Element {
 
   return (
     <div className="flex flex-col h-screen">
-      <Navbar 
-        title={conversation?.participant1?.fullName || "Chat"} 
-        hasChildNode={true} 
-        searchEnable={false} 
-        moreOptionEnable={true} 
-        callEnable={true} 
+      <Navbar
+        title={conversation?.participant1?.fullName || 'Chat'}
+        hasChildNode={true}
+        searchEnable={false}
+        moreOptionEnable={true}
+        callEnable={true}
       />
       <div className="flex w-auto justify-center">
         <TopStatusBar status="Today" />
@@ -140,22 +140,22 @@ export default function Container(): JSX.Element {
             const isOutgoing = chat.senderId === conversation?.participant1.userName;
             return isOutgoing ? (
               <div key={index} className="flex justify-end mb-4">
-                <OutgoingChatItem 
-                  message={chat.messageContent} 
+                <OutgoingChatItem
+                  message={chat.content}
                   created_at={new Date(chat.sentAt).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
-                  })} 
+                  })}
                 />
               </div>
             ) : (
               <div key={index} className="flex justify-start mb-4">
-                <IncomingChatItem 
-                  message={chat.messageContent} 
+                <IncomingChatItem
+                  message={chat.content}
                   created_at={new Date(chat.sentAt).toLocaleTimeString([], {
                     hour: '2-digit',
                     minute: '2-digit',
-                  })} 
+                  })}
                 />
               </div>
             );

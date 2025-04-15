@@ -13,7 +13,8 @@ import toast from 'react-hot-toast';
 import { isValidUrl } from '@/app/config/validation';
 import Image from 'next/image';
 import { useDispatch } from 'react-redux';
-import { setSelectedVehicle } from '@/app/lib/features/vehicleSlice';
+import { clearSelectedVehicle, setSelectedVehicle } from '@/app/lib/features/vehicleSlice';
+import AvatarImg from '../../common/avatar-img';
 
 interface ItemCardProps {
   ItemObj: ItemObjType;
@@ -40,6 +41,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
     }
   }, [showMore]);
 
+  // more action mini modal cloasing :
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -51,6 +53,10 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    dispatch(clearSelectedVehicle());
+  }, [dispatch]);
 
   const toggleDropdown = () => setIsDropOpen((prev) => !prev);
 
@@ -68,7 +74,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   };
 
   const handleEdit = () => {
-    dispatch(setSelectedVehicle(ItemObj));
+    dispatch(setSelectedVehicle(ItemObj.vehicleImgUrl ? ItemObj : { ...ItemObj, vehicleImgUrl: ' ' }));
     router.push('/profile/vehicle/add-new');
   };
 
@@ -111,13 +117,13 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
           <div className="flex flex-col w-full">
             <div className="flex gap-2 items-center">
               {ItemObj.vehicleImgUrl && isValidUrl(ItemObj.vehicleImgUrl) ? (
-                <Image
-                  className="rounded-full mb-2 min-w-[70px] min-h-[70px] max-w-[70px] max-h-[70px] object-cover"
+                <AvatarImg
+                  extraClasses="mb-2"
                   src={ItemObj.vehicleImgUrl}
                   alt="your profile image"
                   quality={80}
-                  width={120}
-                  height={120}
+                  width={70}
+                  height={70}
                 />
               ) : (
                 <CabIcon className="min-w-1/5 " />

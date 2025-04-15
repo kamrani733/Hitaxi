@@ -22,6 +22,7 @@ import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
 import Item from '../profile/notification-setting/item';
 import { calculateDuration } from '@/app/core/utils/calculateDuration';
+import AvatarImg from '../common/avatar-img';
 
 type Props = {
   ItemObj: QuestResponseType;
@@ -62,8 +63,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
   }, [isSuccess, data, router, dispatch]);
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
+
   const Duration =
-    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '.......';
+    ItemObj.startedAt && ItemObj.finshedAt ? calculateDuration(ItemObj.startedAt, ItemObj.finshedAt) : '';
 
   const AddressDetailParagraph = ({ children }: { children: React.ReactNode }) => {
     return (
@@ -85,13 +87,7 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
           {ItemObj.driverProfileImgUrl && isValidUrl(ItemObj.driverProfileImgUrl) ? (
-            <Image
-              alt="driver image"
-              src={ItemObj.driverProfileImgUrl}
-              className="rounded-full"
-              height={48}
-              width={48}
-            />
+            <AvatarImg alt="driver image" src={ItemObj.driverProfileImgUrl} height={48} width={48} />
           ) : (
             <div className="rounded-full bg-gray-300 h-12 w-12 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>
@@ -133,10 +129,14 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
             <h3>{ItemObj.distance} km</h3>
           </div>
-          <div className="flex items-center gap-[8px]">
-            <TimeIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{Duration}</h3>
-          </div>
+
+          {(type === 'completed' || type === 'lastTrips') && Duration !== '' && (
+            <div className="flex items-center gap-[8px]">
+              <TimeIcon className="stroke-black dark:stroke-gray-300" />
+              <h3>{Duration}</h3>
+            </div>
+          )}
+
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
             <h3>${ItemObj.totalCost}</h3>
@@ -156,7 +156,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">From</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {fromAddress ? fromAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>
                     {fromAddress ? fromAddress.addressDetail : 'Not Found'}
                   </AddressDetailParagraph>
@@ -172,7 +174,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
                 <Spinner className="mt-3" />
               ) : (
                 <>
-                  <h2 className="dark:text-white text-black font-bold text-[18px]">To</h2>
+                  <h2 className="dark:text-white text-black font-bold text-[18px]">
+                    {toAddress ? toAddress.addressName : 'Not Found'}
+                  </h2>
                   <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'}</AddressDetailParagraph>
                 </>
               )}

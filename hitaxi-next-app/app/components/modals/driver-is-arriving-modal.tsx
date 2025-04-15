@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../trips/chat/user-chat-trip';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 type DriverIsArrivingModalProp = {
   remainingTime: number;
@@ -15,13 +16,15 @@ type DriverIsArrivingModalProp = {
 
 export default function DriverIsArrivingModal({ userId, remainingTime, Driver }: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [showChat, setShowChat] = useState(false); // New state for chat visibility
+  const [showChat, setShowChat] = useState(false);
+  const router = useRouter();
+
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
   };
   const handleChatClick: () => void = () => {
     setShowChat(true);
-    setIsCollapsed(true); // Collapse the modal when opening chat
+    setIsCollapsed(true);
   };
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center pointer-events-auto">
@@ -30,20 +33,16 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
           isCollapsed ? 'h-20' : 'h-auto'
         }`}
       >
-        {/* Collapse Button */}
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer my-2" onClick={toggleCollapse} />
 
-        {/* Modal Content */}
         {!isCollapsed && (
           <>
-            {/* Card Header */}
             <div className="w-full py-6 flex justify-between items-center">
               <p className="text-left text-lg font-bold">Driver is Arriving...</p>
               <p className="dark:text-dark7 pr-2">{remainingTime} mins</p>
             </div>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
-            {/* Driver Info */}
             <section className="flex items-center p-2 justify-between">
               <div className="flex items-center justify-start gap-4">
                 {Driver.profileImageUrl ? (
@@ -73,32 +72,18 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
             </section>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
-            {/* Trip Info */}
             <section className="flex items-center justify-center gap-4 p-6 mb-4">
-              <button type="button" onClick={() => console.log('Cancel clicked')}>
+              <button type="button" onClick={() => router.push('cancel-trip')}>
                 <CancelIcon />
               </button>
-              <button
-                type="button"
-                onClick={handleChatClick} // Updated click handler
-              >
+              <button type="button" onClick={handleChatClick}>
                 <TripChatIcon />
-              </button>
-              <button type="button" onClick={() => console.log('Call clicked')}>
-                <CallIcon />
               </button>
             </section>
           </>
         )}
       </div>
-      {/* Render chat when showChat is true */}
-      {showChat && (
-        <UserChatTrip
-          userId={userId} // Make sure userProfile contains proper IDs
-          receiverId={Driver.id} // You need to get driver ID from your state/context
-          onClose={() => setShowChat(false)} // Add close handler
-        />
-      )}
+      {showChat && <UserChatTrip userId={userId} receiverId={Driver.id} onClose={() => setShowChat(false)} />}
     </div>
   );
 }

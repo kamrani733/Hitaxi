@@ -11,7 +11,6 @@ import ChatMessages from '../../inbox/chat/chat-messages';
 import { Message } from '@/app/core/types/message.type';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import useGetActiveCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 import useGetConversation from '@/app/core/services/hooks/coversation/useGetConversation';
 import useGetCustomerConversations from '@/app/core/services/hooks/coversation/useGetCustomerConversations';
 
@@ -108,7 +107,6 @@ export default function UserChat() {
     if (customerConversations?.data && customerConversations.data.length > 0) {
       const activeConv = customerConversations.data.find((conv: any) => conv.status === 0);
       const pendingConv = customerConversations.data.find((conv: any) => conv.status === 2);
-
       if (activeConv) {
         setConversationId(activeConv.id);
         setConversationStatus(activeConv.status);
@@ -122,7 +120,6 @@ export default function UserChat() {
     }
   }, [customerConversations, connectionRef.current?.state]);
 
-  // Pull Conversation each 5sec to check status
   // Poll Conversation for Status Updates and Load Messages Once
   useEffect(() => {
     if (conversationId) {
@@ -137,6 +134,8 @@ export default function UserChat() {
                 if (conversationStatus === 2 && conversationId) {
                   toast.error('Customer service is not available. Please try again later.');
                 } else {
+                  setMessages([]);
+                  setConversationId(null);
                   toast.error('Conversation closed. Please start a new conversation.');
                 }
                 setIsToastShown(true); // Prevent multiple toasts
@@ -145,19 +144,27 @@ export default function UserChat() {
               return;
             }
 
-            if (status === 0 && conversationStatus !== 0) {
+            if (status == 0 && conversationStatus == 2) {
               // Customer service joined
-              if (!isToastShown) {
-                toast.success('Customer service has joined the conversation!');
-                setIsToastShown(true); // Prevent multiple toasts
-                setConversationStatus(0); // Immediately set status to active
+              toast.success('Customer service has joined the conversation!');
+              setIsToastShown(true); // Prevent multiple toasts
+              setConversationStatus(0); // Immediately set status to active
+
+              if (!messagesLoadedRef.current && messages) {
+                const formattedMessages = messages.map((msg: Message) => ({
+                  type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
+                  content: msg.content,
+                  time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                }));
+                setMessages(formattedMessages);
+                messagesLoadedRef.current = true;
               }
             }
 
             if (!messagesLoadedRef.current && response.data?.messages) {
               const formattedMessages = response.data.messages.map((msg: Message) => ({
                 type: msg.senderId === User?.id ? 'outgoing' : 'incoming',
-                content: msg.messageContent,
+                content: msg.content,
                 time: new Date(msg.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               }));
               setMessages(formattedMessages);
@@ -174,6 +181,7 @@ export default function UserChat() {
       const intervalId = setInterval(pollConversation, 5000);
       return () => clearInterval(intervalId);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, getConversation, User, conversationStatus, isToastShown]);
 
   // --- Establish WebSocket Connection When Conversation Is Active ---

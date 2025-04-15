@@ -16,7 +16,6 @@ export default function NewAddressModal({
   const [addressName, setAddressName] = useState<string>('title');
   const [addressDetail, setAddressDetail] = useState<string>('description');
   const { mutate } = useCreateAddress();
-
   useEffect(() => {
     AddressObj && setAddressName(AddressObj.name);
     AddressObj && setAddressDetail(AddressObj.description);
@@ -32,7 +31,6 @@ export default function NewAddressModal({
         lng: AddressObj.lng,
       });
   };
-
   return (
     <SwipeDownDrawer open={openMobileModal} setOpen={setOpenMobileModal} type="AddAddress" height={600}>
       <div className="max-h-[350px] overflow-y-scroll overflow-x-hidden scrollbar-hide">

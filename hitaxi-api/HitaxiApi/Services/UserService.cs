@@ -45,9 +45,23 @@ public class UserService : IUserService
         ValidateFile(file, new[] { ".jpg", ".jpeg", ".png", ".gif" }, MaxImageSize);
 
         var userId = await GetUserIdFromTokenAsync(userPrincipal);
-        var existingProfile =
-            await _userRepository.GetDriverProfileByUserId(userId)
-            ?? throw new Exception("User not found.");
+        var existingProfile = await _userRepository.GetDriverProfileByUserId(userId);
+        if (existingProfile == null)
+        {
+            var driverProfile = new DriverProfile
+            {
+                DriverSubscription = DriverSubscription.OneDay,
+                LicenseNumber = "",
+                LicenseImgUrl = "", // allow empty initially
+                Status = DriverStatus.Active,
+                Rating = 0,
+                UpdatedAt = DateTime.UtcNow,
+                UserId = userId,
+            };
+            existingProfile = await _userRepository.CreateDriverProfile(driverProfile);
+            if (existingProfile == null)
+                throw new Exception("Creating Driver Profile encountered error.");
+        }
 
         HandleExistingFile(existingProfile.LicenseImgUrl, "license");
 
@@ -420,8 +434,6 @@ public class UserService : IUserService
             return IdentityResult.Failed(new IdentityError { Description = "User not found." });
         if (!string.IsNullOrWhiteSpace(request.Email) && request.Email != user.Email)
         {
-            Console.WriteLine($"Updating email from {user.Email} to {request.Email}");
-
             if (user.GoogleEmail == user.Email)
                 user.GoogleEmail = request.Email; // Update Google email to match the new email
             if (user.UserName == user.Email)
