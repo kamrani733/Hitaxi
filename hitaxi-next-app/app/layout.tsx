@@ -29,38 +29,35 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   config.autoAddCss = false;
 
   return (
-    <html lang="en">
-      <body>
+    <html>
+      <body className={className}>
         <StoreProvider>
-          <body className={className}>
-            <TelegramProvider>
-              <AuthProvider>
-                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <ThemeScript />
-                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
-                    <ProtectedRoute>
-                      <TanstackQueryProvider>
-                        <MapProvider>
-                          <ServiceWorkerScript />
-                          <HeartBeatScript />
-                          <Toaster
-                            toastOptions={{
-                              duration: 4000,
-                            }}
-                          />
-                          <HeroUIProvider>
-                            <EmailBannerWrapper />
-
-                            <I18nProvider>{children}</I18nProvider>
-                          </HeroUIProvider>
-                        </MapProvider>
-                      </TanstackQueryProvider>
-                    </ProtectedRoute>
-                  </div>
-                </GoogleOAuthProvider>
-              </AuthProvider>
-            </TelegramProvider>
-          </body>
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <ThemeScript />
+                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                  <ProtectedRoute>
+                    <TanstackQueryProvider>
+                      <MapProvider>
+                        <ServiceWorkerScript />
+                        <HeartBeatScript />
+                        <Toaster
+                          toastOptions={{
+                            duration: 4000,
+                          }}
+                        />
+                        <HeroUIProvider>
+                          <EmailBannerWrapper />
+                          <I18nProvider>{children}</I18nProvider>
+                        </HeroUIProvider>
+                      </MapProvider>
+                    </TanstackQueryProvider>
+                  </ProtectedRoute>
+                </div>
+              </GoogleOAuthProvider>
+            </AuthProvider>
+          </TelegramProvider>
         </StoreProvider>
       </body>
     </html>
