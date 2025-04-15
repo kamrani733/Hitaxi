@@ -150,7 +150,7 @@ export default function Container() {
 
   return (
     <div className="dark:bg-dark3">
-      <CheckStepScript />
+      {/* <CheckStepScript /> */}
 
       <Suspense fallback={<div>Loading Map...</div>}>
         <LocationPermissionHandler
