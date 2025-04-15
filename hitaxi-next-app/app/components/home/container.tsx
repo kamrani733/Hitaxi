@@ -170,7 +170,7 @@ export default function Container() {
 
         <GoogleMap recenterView={recenterView} location={location} />
 
-        <div className="h-screen fixed flex flex-col items-center w-full max-w-screen-sm">
+        {/* <div className="h-screen fixed flex flex-col items-center w-full max-w-screen-sm">
           <FloatingHeader />
           <div className="fixed bottom-36 flex-col flex justify-between w-full max-w-screen-sm">
             <div className="self-end mb-3">
@@ -180,7 +180,7 @@ export default function Container() {
               <SlidingFab />
             </div>
           </div>
-        </div>
+        </div> */}
 
         {!showRouteModalHome && !isMapModalOpen && (
           <div
