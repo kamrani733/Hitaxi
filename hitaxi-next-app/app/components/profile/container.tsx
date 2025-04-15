@@ -19,6 +19,7 @@ import { isValidString, isValidUrl } from '@/app/config/validation';
 import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
 import { sendNotification } from '@/app/core/services/api/notification/notification-api';
 import LogOut from '@/app/core/utils/LogOut';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function Container() {
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
   const [notificationStatus, setNotificationStatus] = useState('');
+  const { t } = useTranslation('profile');
 
   const handleSendNotification = async () => {
     if (User) {
@@ -80,7 +82,7 @@ export default function Container() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar title={'Profile'} hasChildNode={false} moreOptionEnable />
+      <Navbar title={t('Profile')} hasChildNode={false} moreOptionEnable />
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
           <Spinner className="h-[200px]" />

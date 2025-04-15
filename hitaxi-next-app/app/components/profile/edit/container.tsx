@@ -11,6 +11,8 @@ import emojiFlags from 'emoji-flags';
 import MailIcon from '@/public/svg/setting/setting-mail.svg';
 import CustomBT from '@/app/components/common/Button/Custom-BT';
 import { countryDialCodes } from '@/app/core/constants/country-code';
+import { set } from 'lodash';
+import { useTranslation } from 'react-i18next';
 
 type Country = {
   label: string;
@@ -23,6 +25,7 @@ export default function Page() {
   const router = useRouter();
   const { mutate } = useEditProfile();
   const { User, isLoading, error } = useGetUser();
+  const { t } = useTranslation('profile');
   const [name, setName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
   const [mail, setMail] = useState<string>('');
@@ -114,9 +117,9 @@ export default function Page() {
     const m = parseInt(dateParts.month, 10);
     const d = parseInt(dateParts.day, 10);
 
-    if (y < 1900) return 'Year must be 1900 or later';
-    if (m < 1 || m > 12) return 'Invalid month';
-    if (d < 1 || d > new Date(y, m, 0).getDate()) return 'Invalid day';
+    if (y < 1900) return t('invalidYear');
+    if (m < 1 || m > 12) return t('invalidMonth');
+    if (d < 1 || d > new Date(y, m, 0).getDate()) return t('invalidDay');
 
     return '';
   };
@@ -146,7 +149,7 @@ export default function Page() {
       gender: genderValue,
       phoneNumber: `${selectedCountry.dialCode} ${phoneNumber}`,
       country: selectedCountry.value,
-      language: 'English',
+      language: '',
       dateOfBirth: `${dateParts.year}/${dateParts.month}/${dateParts.day}`,
     });
   };
@@ -154,24 +157,25 @@ export default function Page() {
   return (
     <div className="mb-[48px]">
       <div className="flex flex-col gap-[24px]">
-        <Navbar title="Edit Profile" titleClassName="mt-1" hasChildNode />
+        <Navbar title={t('Edit Profile')} titleClassName="mt-1" hasChildNode />
         {/* Full Name */}
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder="First Name"
+          placeholder={t('firstName')}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
         <input
           className="w-full h-[56px] dark:bg-dark2 bg-light0 rounded-[12px] px-[20px] py-[18px] outline-none"
           type="text"
-          placeholder="Last Name"
+          placeholder={t('lastName')}
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
         />
         {/* Country Selector */}
         <Select
+          placeholder={t('selectCountry')}
           value={selectedCountry}
           onChange={handleCountryChange}
           options={countryOptions}
@@ -223,7 +227,7 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="text"
-            placeholder="Phone Number"
+            placeholder={t('phoneNumber')}
             value={phoneNumber}
             onChange={(e) => setPhoneNumber(e.target.value)}
           />
@@ -232,10 +236,11 @@ export default function Page() {
         {/* Gender Selector */}
         <Select
           value={gender}
+          placeholder={t('gender')}
           onChange={(e) => setGender(e)}
           options={[
-            { value: '0', label: 'Male' },
-            { value: '1', label: 'Female' },
+            { value: '0', label: t('male') },
+            { value: '1', label: t('female') },
           ]}
           className="w-full border-0 h-[56px] dark:bg-dark2  bg-light0 dark:text-light0  text-dark2 rounded-[12px] outline-none"
           styles={{
@@ -281,7 +286,7 @@ export default function Page() {
               type="text"
               value={dateParts.year}
               onChange={(e) => handleInputChange(e, 'year')}
-              placeholder="YYYY"
+              placeholder={t('year')}
               maxLength={4}
               className="w-14 text-center bg-transparent outline-none"
             />
@@ -291,7 +296,7 @@ export default function Page() {
               type="text"
               value={dateParts.month}
               onChange={(e) => handleInputChange(e, 'month')}
-              placeholder="MM"
+              placeholder={t('month')}
               maxLength={2}
               className="w-10 text-center bg-transparent outline-none"
             />
@@ -301,7 +306,7 @@ export default function Page() {
               type="text"
               value={dateParts.day}
               onChange={(e) => handleInputChange(e, 'day')}
-              placeholder="DD"
+              placeholder={t('day')}
               maxLength={2}
               className="w-10 text-center bg-transparent outline-none"
             />
@@ -314,14 +319,14 @@ export default function Page() {
           <input
             className="flex-1 outline-none bg-transparent text-[14px]"
             type="email"
-            placeholder="Email"
+            placeholder={t('email')}
             value={mail}
             onChange={(e) => setMail(e.target.value)}
           />
           <MailIcon className="dark:stroke-white stroke-black" />
         </div>
         {/* Update Button */}
-        <CustomBT title="Update" onclick={handleUpdate} />
+        <CustomBT title={t('update')} onclick={handleUpdate} />
         {/* Notification */}
         {isMessageVisible && (
           <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md">

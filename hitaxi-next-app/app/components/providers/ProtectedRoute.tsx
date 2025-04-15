@@ -22,7 +22,6 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
       setIsAuthenticated(true);
     }
   }, [pathname, router, status]);
-
   if (isAuthenticated == false) {
     return (
       <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
