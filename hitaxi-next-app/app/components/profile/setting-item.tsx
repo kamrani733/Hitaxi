@@ -1,15 +1,12 @@
 'use client';
 
-import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useContext, useEffect, useState } from 'react';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
-import { shareURL } from '@telegram-apps/sdk-react';
-import { useTranslation } from 'react-i18next';
 import { shareURL, miniApp } from '@telegram-apps/sdk-react';
-import { TelegramContext } from '../providers/TelegramProvider';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 
 interface propTypes {
