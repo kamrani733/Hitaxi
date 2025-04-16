@@ -48,5 +48,19 @@
   "Model": "Plate Number",
   "Vehicle Type": "Vehicle Type",
   "Save Vehicle": "Save Vehicle",
-  "Please fill in all fields.": "Please fill in all fields."
+  "Please fill in all fields.": "Please fill in all fields.",
+  "Add New Address": "Add New Address",
+  "Edit Address": "Edit Address",
+  "Address Title": "Address Title",
+  "Address Description": "Address Description",
+  "Save Address": "Save Address",
+  "Delete Address": "Delete Address",
+  "Are you sure you want to delete this address?": "Are you sure you want to delete this address?",
+  "Address Details": "Address Details",
+  "Address added successfully": "Address added successfully",
+  "Creating Address ...": "Creating Address ...",
+  "Address updated successfully": "Address updated successfully",
+  "Updating Address ...": "Updating Address ...",
+  "Address deleted successfully": "Address deleted successfully",
+  "Deleting Address ...": "Deleting Address ..."
 }

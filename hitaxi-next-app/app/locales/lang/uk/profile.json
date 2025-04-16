@@ -48,5 +48,19 @@
   "Model": "Модель",
   "Vehicle Type": "Тип ТЗ",
   "Save Vehicle": "Зберегти транспортний засіб",
-  "Please fill in all fields.": "Будь ласка, заповніть усі поля."
+  "Please fill in all fields.": "Будь ласка, заповніть усі поля.",
+  "Add New Address": "Додати нову адресу",
+  "Edit Address": "Редагувати адресу",
+  "Address Title": "Назва адреси",
+  "Address Description": "Опис адреси",
+  "Save Address": "Зберегти адресу",
+  "Delete Address": "Видалити адресу",
+  "Are you sure you want to delete this address?": "Ви впевнені, що хочете видалити цю адресу?",
+  "Address Details": "Деталі адреси",
+  "Address added successfully": "Адресу успішно додано",
+  "Creating Address ...": "Створення адреси ...",
+  "Address updated successfully": "Адресу успішно оновлено",
+  "Updating Address ...": "Оновлення адреси ...",
+  "Address deleted successfully": "Адресу успішно видалено",
+  "Deleting Address ...": "Видалення адреси ..."
 }

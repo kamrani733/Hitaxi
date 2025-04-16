@@ -1,5 +1,6 @@
 'use client';
 import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/react";
+import { useTranslation } from 'react-i18next';
 
 type DeleteModalProps = {
   isOpen: boolean;
@@ -9,6 +10,8 @@ type DeleteModalProps = {
 };
 
 export default function DeleteModal({ isOpen, onOpenChange, Title, DeleteHandler }: DeleteModalProps) {
+  const { t } = useTranslation('profile');
+  
   return (
     <Modal aria-labelledby="modal-title" isOpen={isOpen} onOpenChange={onOpenChange}>
       <ModalContent>
@@ -17,7 +20,7 @@ export default function DeleteModal({ isOpen, onOpenChange, Title, DeleteHandler
             <ModalHeader className="flex flex-col gap-1">Warning</ModalHeader>
             <ModalBody>
               <p className="text-left">
-                Are you sure you want to delete <span className="text-red-500">{Title}</span> ?
+                {t('Are you sure you want to delete this address?')} <span className="text-red-500">{Title}</span> ?
               </p>
             </ModalBody>
             <ModalFooter>
