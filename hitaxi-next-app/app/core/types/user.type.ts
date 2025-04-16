@@ -1,14 +1,15 @@
-export type User = {
-  id: number;
+export type UserType = {
+  id: string;
+  chatId: string;
   userName: string;
   email: string;
-  firstName: string;
-  lastName: string;
   fullName: string;
-  telegramId: string;
-  telegramUsername: string;
-  IsDarkModeOn: boolean;
   profileImageUrl: string;
-  isDriver: boolean;
   dateOfBirth: string;
+  gender: 'Male' | 'Female' | 'Other';
+  phoneNumber: string;
+  country: string;
+  rememberMe: boolean;
+  isDarkModeOn: boolean;
+  isDriver: boolean;
 };
