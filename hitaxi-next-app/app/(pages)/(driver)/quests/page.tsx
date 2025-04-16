@@ -5,7 +5,7 @@ import SideNav from '@/app/components/navbars/side-nav';
 import Container from '@/app/components/driver/quests/Container';
 import { useTranslation } from 'react-i18next';
 
-export default function page() {
+export default function Page() {
   const { t } = useTranslation('quest');
 
   return (
