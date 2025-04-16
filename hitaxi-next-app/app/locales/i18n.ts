@@ -13,16 +13,22 @@ import UkNavBar from './lang/uk/navBar.json';
 import EnWallet from './lang/en/wallet.json';
 import UkWallet from './lang/uk/wallet.json';
 
+// inbox section :
+import EnInbox from './lang/en/inbox.json';
+import UkInbox from './lang/uk/inbox.json';
+
 const resources = {
   en: {
     profile: EnProfile,
     navBar: EnNavBar,
     wallet: EnWallet,
+    inbox: EnInbox,
   },
   uk: {
     profile: UkProfile,
     navBar: UkNavBar,
     wallet: UkWallet,
+    inbox: UkInbox,
   },
 };
 

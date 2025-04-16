@@ -13,6 +13,7 @@ import MicIcon from '@/public/svg/mic-icon.svg';
 import AddImageIcon from '@/public/svg/image-add-icon.svg';
 import { Participant } from '@/app/core/types/inbox.type';
 import { Message } from '@/app/core/types/message.type';
+import { useTranslation } from 'react-i18next';
 
 interface Conversation {
   id: string;
@@ -24,6 +25,7 @@ interface Conversation {
 }
 
 export default function Container(): JSX.Element {
+  const { t } = useTranslation('inbox');
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [newMessage, setNewMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
@@ -119,20 +121,20 @@ export default function Container(): JSX.Element {
   });
 
   if (isLoading) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+    return <div className="flex justify-center items-center h-screen">{t('Loading...')}</div>;
   }
 
   return (
     <div className="flex flex-col h-screen">
       <Navbar
-        title={conversation?.participant1?.fullName || 'Chat'}
+        title={conversation?.participant1?.fullName || t('Chat')}
         hasChildNode={true}
         searchEnable={false}
         moreOptionEnable={true}
         callEnable={true}
       />
       <div className="flex w-auto justify-center">
-        <TopStatusBar status="Today" />
+        <TopStatusBar status={t('Today')} />
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         {sortedMessages && sortedMessages.length > 0 ? (
@@ -162,7 +164,7 @@ export default function Container(): JSX.Element {
           })
         ) : (
           <div className="flex justify-center items-center h-full">
-            <span className="text-gray-500">No messages yet. Start a conversation!</span>
+            <span className="text-gray-500">{t('No messages yet. Start a conversation!')}</span>
           </div>
         )}
 
@@ -189,7 +191,7 @@ export default function Container(): JSX.Element {
               value={newMessage}
               onChange={handleInputChange}
               onKeyDown={handleInputKeyPress}
-              placeholder="Message..."
+              placeholder={t('Message...')}
               className="px-5 pr-12 py-5 h-[56px] rounded-xl dark:bg-dark9 bg-gray-50  text-[14px] w-full focus:outline-none focus:ring-1 focus:ring-yellow-500 shadow-md dark:shadow-none focus:bg-[#FEBB1B14]"
               disabled={isSending}
             />
