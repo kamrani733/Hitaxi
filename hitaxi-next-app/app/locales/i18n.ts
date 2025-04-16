@@ -17,18 +17,24 @@ import UkWallet from './lang/uk/wallet.json';
 import EnInbox from './lang/en/inbox.json';
 import UkInbox from './lang/uk/inbox.json';
 
+// quest section :
+import EnQuest from './lang/en/quest.json';
+import UkQuest from './lang/uk/quest.json';
+
 const resources = {
   en: {
     profile: EnProfile,
     navBar: EnNavBar,
     wallet: EnWallet,
     inbox: EnInbox,
+    quest: EnQuest,
   },
   uk: {
     profile: UkProfile,
     navBar: UkNavBar,
     wallet: UkWallet,
     inbox: UkInbox,
+    quest: UkQuest,
   },
 };
 

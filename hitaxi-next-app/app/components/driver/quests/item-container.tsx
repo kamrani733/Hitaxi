@@ -9,6 +9,7 @@ import useGetHistory from '@/app/core/services/hooks/trip/useGetHistory';
 import { useQueryClient } from '@tanstack/react-query';
 import { GetHistory } from '@/app/core/services/api/trip/history';
 import CustomPagination from '../../common/pagination';
+import { useTranslation } from 'react-i18next';
 
 export default function ItemContainer({
   type,
@@ -17,6 +18,7 @@ export default function ItemContainer({
   type: 'active' | 'completed' | 'cancelled';
   userId: string;
 }): JSX.Element {
+  const { t } = useTranslation('quest');
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
@@ -58,13 +60,13 @@ export default function ItemContainer({
         </>
       ) : (
         <h2 className="text-center mt-10">
-          You Dont Have Any
+          {t("You Dont Have Any")}
           {type === 'cancelled' ? (
-            <span className="text-red-500"> Canceled </span>
+            <span className="text-red-500"> {t('Canceled')} </span>
           ) : (
-            <span className="text-orange-500"> Completed </span>
+            <span className="text-orange-500"> {t('Completed')} </span>
           )}
-          Trip Yet
+          {t('Trip Yet')}
         </h2>
       )}
     </>
