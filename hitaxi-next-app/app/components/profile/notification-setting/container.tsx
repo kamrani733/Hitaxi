@@ -8,11 +8,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
 import { useTranslation } from 'react-i18next';
+import { miniApp, initDataUser } from '@telegram-apps/sdk-react';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
-  const { mutate } = useEditNotificationSetting();
   const { t } = useTranslation('profile');
+  const { mutate: editNotificationSetting } = useEditNotificationSetting();
+  const { mutate: editProfile } = useEditProfile();
+  const { User } = useGetUser();
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
   const [ShowSave, setShowSave] = useState<boolean>(false);
@@ -91,7 +96,11 @@ export default function Container() {
       isNewServiceAvailableOn: ChangableData[6].status,
       isNewTipsAvailableOn: ChangableData[7].status,
     };
-    mutate(StatusData);
+
+    const chatId = initDataUser()?.id;
+    chatId && editProfile({ email: User.email, chatId: chatId.toString() });
+
+    editNotificationSetting(StatusData);
   };
 
   return (
