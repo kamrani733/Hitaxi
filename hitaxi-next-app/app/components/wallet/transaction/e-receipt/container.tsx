@@ -11,13 +11,15 @@ import CopyIcon from '@/public/svg/copy-icon.svg';
 import ArrowLeftIcon from '@/public/svg/arrow-left.svg';
 import MoreCircleIcon from '@/public/svg/more-circle-icon.svg';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 export default function Receipt(): JSX.Element {
   const router = useRouter();
+  const t = useTranslations('wallet');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const receipt = ReceiptData.find((receipt) => receipt.id === 1);
   if (!receipt) {
-    return <div>Chat not found</div>;
+    return <div>{t('Chat not found')}</div>;
   }
   const toggleDropdown = () => {
     setIsDropdownOpen(!isDropdownOpen);
@@ -35,7 +37,7 @@ export default function Receipt(): JSX.Element {
             <button type="button" onClick={() => router.back()}>
               <ArrowLeftIcon className="h-6 w-6 cursor-pointer" />
             </button>
-            <p className="font-urbanist font-bold text-xl">E-Receipt</p>
+            <p className="font-urbanist font-bold text-xl">{t('E-Receipt')}</p>
           </div>
           <div className="flex items-center space-x-4">
             <button
@@ -88,20 +90,20 @@ export default function Receipt(): JSX.Element {
       </div>
       <div className="flex flex-col p-6 bg-[#1F222A] rounded-2xl mt-5 ">
         <div className="flex flex-row justify-between items-center pb-5">
-          <div className="text-[14px] text-left">Amount</div>
+          <div className="text-[14px] text-left">{t('Amount')}</div>
           <div className="text-[14px] text-left">
             {USDollar.format(receipt.amount)}
           </div>
         </div>
         <div className="flex flex-row justify-between items-center pb-5">
-          <div className="text-[14px] text-left text-[#FEC949]">Promo</div>
+          <div className="text-[14px] text-left text-[#FEC949]">{t('Promo')}</div>
           <div className="text-[14px] text-left text-[#FEC949]">
             -{USDollar.format(receipt.promo)}
           </div>
         </div>
         <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-5" />
         <div className="flex flex-row justify-between items-cente">
-          <div className="text-[14px] text-left">Total</div>
+          <div className="text-[14px] text-left">{t('Total')}</div>
           <div className="text-[14px] text-left">
             {USDollar.format(receipt.total)}
           </div>
@@ -109,22 +111,22 @@ export default function Receipt(): JSX.Element {
       </div>
       <div className="flex flex-col p-6 bg-[#1F222A] rounded-2xl mt-5 text-[#E0E0E0] text-[14px] text-left">
         <div className="flex flex-row justify-between items-center pb-5">
-          <div>Payment Methods</div>
+          <div>{t('Payment Methods')}</div>
           <div>{receipt.paymentMethod}</div>
         </div>
         <div className="flex flex-row justify-between items-center pb-5 ">
-          <div>Date</div>
+          <div>{t('Date')}</div>
           <div>{receipt.date}</div>
         </div>
         <div className="flex flex-row justify-between items-center pb-5 ">
-          <div>Transaction ID</div>
+          <div>{t('Transaction ID')}</div>
           <div className="flex flex-row">
             {receipt.transactionId}
             <CopyIcon />
           </div>
         </div>
         <div className="flex flex-row justify-between items-center pb-5">
-          <div>Status</div>
+          <div>{t('Status')}</div>
           <div className="text-[10px] p-[6px] bg-[#FEBB1B] rounded-md">
             <div className="text-black">{receipt.status}</div>
           </div>
@@ -132,10 +134,10 @@ export default function Receipt(): JSX.Element {
       </div>
       <div className="flex flex-col p-6 bg-[#1F222A] rounded-2xl mt-5 text-[#E0E0E0] text-[14px]">
         <div className="flex flex-row justify-between items-center ">
-          <div className="text-[14px] text-left">Category</div>
+          <div className="text-[14px] text-left">{t('Category')}</div>
           <Menu>
             <div className="flex flew-row">
-              <MenuButton>Expense </MenuButton>
+              <MenuButton>{t('Expense')} </MenuButton>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5"
@@ -160,7 +162,7 @@ export default function Receipt(): JSX.Element {
                   className="block data-[focus]:bg-blue-100 text-[14px]"
                   href="/settings"
                 >
-                  Settings
+                  {t('Settings')}
                 </a>
               </MenuItem>
             </MenuItems>
