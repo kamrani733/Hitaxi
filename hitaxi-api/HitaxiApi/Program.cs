@@ -82,6 +82,9 @@ public class Program
         services.AddScoped<Stripe.CustomerService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ChargeService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ProductService>(); // Register IUserService and its implementation UserService
+
+        // services.AddScoped<IRedisRepository, RedisRepository>();
+        // services.AddScoped<IRedisCacheService, RedisCacheService>();
     }
 
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -349,7 +352,7 @@ public class Program
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds
             options.ClientTimeoutInterval = TimeSpan.FromMinutes(2); // Disconnect if no response within 2 minutes
         });
-
+        // builder.Services.AddSingleton<IConnectionMultiplexer>(x => ConnectionMultiplexer.Connect(builder.Configuration.GetSection("Redis:RedisUrl".Value!.ToString())));
         var app = builder.Build();
 
         if (app.Environment.IsDevelopment()) { }

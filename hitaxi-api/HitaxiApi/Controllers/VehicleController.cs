@@ -45,7 +45,7 @@ namespace HitaxiApi.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, "An error occurred while uploading the image.");
+                return StatusCode(500, ex);
             }
         }
 

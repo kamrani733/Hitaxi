@@ -6,7 +6,7 @@ namespace HitaxiApi.DTOs.Responses
     {
         public string Id { get; set; } = string.Empty;
 
-        public string ChatId { get; set; }
+        public string? ChatId { get; set; }
 
         public string UserName { get; set; } = string.Empty;
 
@@ -48,7 +48,7 @@ namespace HitaxiApi.DTOs.Responses
                 Country = user.Country ?? "",
                 RememberMe = user.RememberMe,
                 IsDarkModeOn = user.DarkModeOn ?? false,
-                ChatId = user.ChatId,
+                ChatId = user.ChatId ?? "",
             };
         }
     }
