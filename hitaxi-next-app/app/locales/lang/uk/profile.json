@@ -62,5 +62,17 @@
   "Address updated successfully": "Адресу успішно оновлено",
   "Updating Address ...": "Оновлення адреси ...",
   "Address deleted successfully": "Адресу успішно видалено",
-  "Deleting Address ...": "Видалення адреси ..."
+  "Deleting Address ...": "Видалення адреси ...",
+  
+  "General Notification": "Загальні сповіщення",
+  "Special Offers": "Спеціальні пропозиції",
+  "Promo & Discount": "Промо та знижки",
+  "Payments": "Платежі",
+  "Cashback": "Кешбек",
+  "App Updates": "Оновлення додатку",
+  "New Service Available": "Нова послуга доступна",
+  "New Tips Available": "Нові поради доступні",
+  "Save Changes": "Зберегти зміни",
+  "Notification settings updated successfully": "Налаштування сповіщень успішно оновлено",
+  "Updating notification settings...": "Оновлення налаштувань сповіщень..."
 }
