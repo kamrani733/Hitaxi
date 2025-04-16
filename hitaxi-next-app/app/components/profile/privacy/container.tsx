@@ -4,6 +4,7 @@ import React from 'react';
 import { Item } from './item';
 import useGetPrivacy from '@/app/core/services/hooks/profile/useGetPrivacy';
 import { PrivacySkeleton } from './privacy-skeleton';
+import { useTranslation } from 'react-i18next';
 
 type PrivacyType = {
   id: string;
@@ -13,6 +14,7 @@ type PrivacyType = {
 
 export default function Container() {
   const { Privacies, isLoading } = useGetPrivacy();
+  const { t } = useTranslation('profile');
   const Skeletons = [1, 2, 3, 4];
 
   return (
