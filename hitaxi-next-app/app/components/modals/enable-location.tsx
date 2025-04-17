@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { EnableLocationIcon } from '../svgs';
+import { useTranslation } from 'react-i18next';
 
 type EnableLocationModalProps = {
   isOpen: boolean;
@@ -13,6 +14,7 @@ export default function EnableLocationModal({
   onEnableLocation,
   onNotNow,
 }: EnableLocationModalProps) {
+  const { t } = useTranslation('home');
   if (!isOpen) return null; // Early return for better readability and performance.
 
   return (
@@ -29,26 +31,26 @@ export default function EnableLocationModal({
           id="enable-location-title"
           className="text-primary font-bold text-2xl text-center"
         >
-          Enable Location
+          {t('Enable Location')}
         </h3>
         <p
           id="enable-location-description"
           className="text-lg dark:text-dark8 text-light8 text-center"
         >
-          We need access to your location to be able to use this service.
+          {t('We need access to your location to be able to use this service.')}
         </p>
         <div className="w-full flex flex-col gap-3">
           <button
             onClick={onEnableLocation}
             className="bg-primary text-lg text-dark1 font-bold py-4 px-4 rounded-full w-full"
           >
-            Enable Location
+            {t('Enable Location')}
           </button>
           <button
             onClick={onNotNow}
             className="bg-dark3 text-lg text-light2 font-bold py-4 px-4 rounded-full w-full"
           >
-            Not Now
+            {t('Not Now')}
           </button>
         </div>
       </div>

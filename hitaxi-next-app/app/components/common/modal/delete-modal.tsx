@@ -10,17 +10,17 @@ type DeleteModalProps = {
 };
 
 export default function DeleteModal({ isOpen, onOpenChange, Title, DeleteHandler }: DeleteModalProps) {
-  const { t } = useTranslation('profile');
+  const { t } = useTranslation('home');
   
   return (
     <Modal aria-labelledby="modal-title" isOpen={isOpen} onOpenChange={onOpenChange}>
       <ModalContent>
         {(onClose) => (
           <>
-            <ModalHeader className="flex flex-col gap-1">Warning</ModalHeader>
+            <ModalHeader className="flex flex-col gap-1">{t('Warning')}</ModalHeader>
             <ModalBody>
               <p className="text-left">
-                {t('Are you sure you want to delete this address?')} <span className="text-red-500">{Title}</span> ?
+                {t('Are you sure you want to delete')} <span className="text-red-500">{Title}</span> ?
               </p>
             </ModalBody>
             <ModalFooter>
@@ -29,13 +29,13 @@ export default function DeleteModal({ isOpen, onOpenChange, Title, DeleteHandler
                 color="danger"
                 onClick={onClose}
               >
-                No
+                {t('No')}
               </button>
               <button
                 className="border px-4 py-1 rounded-[20px] hover:scale-105 transition-all text-red-500 border-red-500 "
                 onClick={() => DeleteHandler(onClose)}
               >
-                Yes
+                {t('Yes')}
               </button>
             </ModalFooter>
           </>
