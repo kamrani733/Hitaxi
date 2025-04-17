@@ -8,9 +8,7 @@ import { useMap } from '../providers/MapProvider.client';
 import { useState } from 'react';
 
 import { Swiper, SwiperSlide } from 'swiper/react';
-
 import 'swiper/css';
-
 import { A11y } from 'swiper/modules';
 
 type AddressObjType = {
@@ -21,15 +19,6 @@ type AddressObjType = {
   lat: string;
   lng: string;
 };
-
-interface savedLocation {
-  id: string;
-  addressName: string;
-  addressDetail: string;
-  placeId: string;
-  lat: string;
-  lng: string;
-}
 
 export default function SlidingFab() {
   const { changeCurrentLocation } = useMap();
@@ -47,10 +36,14 @@ export default function SlidingFab() {
     setIsClicked(true);
   };
 
+  const isValidList = Array.isArray(Addresses?.data) && Addresses.data.length > 0;
+
   return (
     <>
       {isLoading ? (
         <Spinner className="m-auto" />
+      ) : !isValidList ? (
+        <div className="text-left ml-4 text-lg text-white font-bold">No address found</div>
       ) : (
         <Swiper
           modules={[A11y]}
@@ -62,7 +55,7 @@ export default function SlidingFab() {
           touchReleaseOnEdges={true}
           className=" "
         >
-          {Addresses?.data.map((item: AddressObjType, index: number) => (
+          {Addresses.data.map((item: AddressObjType, index: number) => (
             <SwiperSlide key={index} style={{ width: 'auto' }}>
               <button
                 onClick={() =>
@@ -72,7 +65,7 @@ export default function SlidingFab() {
                     id: item.id,
                   })
                 }
-                className="border  flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
+                className="border flex items-center bg-transparent bg-white dark:bg-transparent backdrop-blur-[30px] bg-opacity-20 z-100 transition-all duration-300 border-yellow-500 text-yellow-500 rounded-full shadow-lg px-3 py-2 flex-shrink-0"
               >
                 <FontAwesomeIcon icon={faLocationDot} className="text-yellow-500" />
                 <span className="text-xs px-1">{item.addressName}</span>
