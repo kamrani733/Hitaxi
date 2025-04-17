@@ -83,6 +83,8 @@ public class Program
         services.AddScoped<ChargeService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ProductService>(); // Register IUserService and its implementation UserService
 
+        services.AddScoped<ITelegramService, TelegramService>(); // Add TelegramService to DI container
+
         // services.AddScoped<IRedisRepository, RedisRepository>();
         // services.AddScoped<IRedisCacheService, RedisCacheService>();
     }
