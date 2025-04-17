@@ -18,16 +18,58 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _userService;
+        private readonly ITelegramService _telegramService;
 
         public UserController(
             ILogger<UserController> logger,
             UserManager<User> userManager,
-            IUserService userService
+            IUserService userService,
+            ITelegramService telegramService
         )
         {
             _logger = logger;
             _userManager = userManager;
             _userService = userService;
+            _telegramService = telegramService;
+        }
+
+        // Send message to all users
+        [HttpPost("send-message-to-all")]
+        public async Task<IActionResult> SendMessageToAll()
+        {
+            try
+            {
+                await _telegramService.GetUserChatIdsAsync();
+                return Ok(new { Message = "Message sent to all users." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending message to all users.");
+                return StatusCode(500, "An error occurred while sending the message to all users.");
+            }
+        }
+
+        // Send message to a specific user by ID
+        [HttpPost("send-message-to-user/{userId}")]
+        public async Task<IActionResult> SendMessageToUser(string userId, [FromBody] string message)
+        {
+            var user = await _userManager.FindByIdAsync(userId);
+
+            if (user == null || string.IsNullOrEmpty(user.ChatId))
+            {
+                return NotFound("User or ChatId not found.");
+            }
+
+            try
+            {
+                await _telegramService.SendMessageAsync(user.ChatId, message);
+                return Ok(new { Message = "Message sent to user." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending message to user.");
+                return StatusCode(500, "An error occurred while sending the message.");
+            }
         }
 
         [HttpPost("upload-driver-profile")]

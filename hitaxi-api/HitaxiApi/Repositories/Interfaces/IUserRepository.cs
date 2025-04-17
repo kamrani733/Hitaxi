@@ -11,6 +11,7 @@ public interface IUserRepository
     Task<DriverProfile?> UpdateSubscriptionAsync(DriverProfile existingProfile);
     Task DeletePreviousResetCodes(string userId);
     Task<RefreshToken?> GetRefreshToken(string refreshToken);
+    Task<User?> GetUserByUsernameAsync(string userId);
     Task<string> GenerateRefreshToken(RefreshToken refreshToken);
     Task RemoveRefreshToken(string token);
     Task<PasswordResetCode?> GetPasswordResetCode(string userId);

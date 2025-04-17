@@ -566,14 +566,22 @@ namespace HitaxiApi.Controllers
 
                 if (string.IsNullOrEmpty(request?.TokenId))
                     return BadRequest("Authorization code is required");
+                // Inside AuthenticateByGoogle method
+                try
+                {
+                    // Attempt to validate as ID token
+                    var payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
+                }
+                catch (InvalidJwtException)
+                {
+                    // If invalid, treat as authorization code and exchange for ID token
+                    var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
+                    if (string.IsNullOrEmpty(idToken))
+                        return Unauthorized("Failed to retrieve ID token");
 
-                // Step 1: Exchange the authorization code for an ID token
-                var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
-                if (string.IsNullOrEmpty(idToken))
-                    return Unauthorized("Failed to retrieve ID token");
+                    payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+                }
 
-                // Step 2: Validate the ID token
-                var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
                 if (payload == null)
                     return Unauthorized("Invalid Google token");
 

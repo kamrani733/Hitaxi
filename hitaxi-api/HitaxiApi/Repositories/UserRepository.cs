@@ -184,6 +184,18 @@ namespace HitaxiApi.Repositories
             return existingProfile;
         }
 
+        public async Task<User?> GetUserByUsernameAsync(string userId)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+                return null;
+
+            return user;
+        }
+
         public async Task<DriverProfile?> UpdateAsync(
             CreateDirverProfileRequest request,
             string userId
