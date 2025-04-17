@@ -25,6 +25,10 @@ import UkQuest from './lang/uk/quest.json';
 import EnHome from './lang/en/home.json';
 import UkHome from './lang/uk/home.json';
 
+// onboarding section :
+import EnOnboarding from './lang/en/onboarding.json';
+import UkOnboarding from './lang/uk/onboarding.json';
+
 const resources = {
   en: {
     profile: EnProfile,
@@ -32,7 +36,8 @@ const resources = {
     wallet: EnWallet,
     inbox: EnInbox,
     quest: EnQuest,
-    home: EnHome
+    home: EnHome,
+    onboarding: EnOnboarding
   },
   uk: {
     profile: UkProfile,
@@ -40,7 +45,8 @@ const resources = {
     wallet: UkWallet,
     inbox: UkInbox,
     quest: UkQuest,
-    home: UkHome
+    home: UkHome,
+    onboarding: UkOnboarding
   },
 };
 
