@@ -11,38 +11,36 @@ async function EditProfile({
   phoneNumber,
   country,
   language,
-  p256dh,
-  auth,
-  url,
   IsDarkModeOn,
+  chatId,
 }: {
   email: string;
   firstName?: string;
   lastName?: string;
-  profileImageUrl: string;
-  gender: string;
-  phoneNumber: string;
-  country: string;
-  language: string;
+  profileImageUrl?: string;
+  gender?: string;
+  phoneNumber?: string;
+  country?: string;
+  language?: string;
   p256dh?: string;
   auth?: string;
   dateOfBirth?: string;
-  url?: string;
+  chatId?: string;
   IsDarkModeOn?: boolean;
 }) {
   try {
     const response = await http.put(ApiRoutes.editProfile, {
       Email: email,
+      chatId: chatId,
       FirstName: firstName,
       dateOfBirth: dateOfBirth,
       LastName: lastName,
-      ProfileImageUrl: profileImageUrl == null ? '' : profileImageUrl,
+      ProfileImageUrl: profileImageUrl,
       Gender: gender,
       PhoneNumber: phoneNumber,
       Country: country,
       Language: language,
       IsDarkModeOn: IsDarkModeOn,
-      NotifKeys: { p256dh: p256dh, auth: auth, url: url },
     });
     console.log(response);
     return response.data;
