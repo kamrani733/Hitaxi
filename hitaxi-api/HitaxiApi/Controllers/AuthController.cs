@@ -560,6 +560,7 @@ namespace HitaxiApi.Controllers
         [HttpPost("google")]
         public async Task<IActionResult> AuthenticateByGoogle([FromBody] GoogleAuthRequest request)
         {
+            GoogleJsonWebSignature.Payload payload;
             try
             {
                 _logger.LogInformation("******* Received Google auth request");
@@ -570,7 +571,7 @@ namespace HitaxiApi.Controllers
                 try
                 {
                     // Attempt to validate as ID token
-                    var payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
+                    payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
                 }
                 catch (InvalidJwtException)
                 {
@@ -581,7 +582,6 @@ namespace HitaxiApi.Controllers
 
                     payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
                 }
-
                 if (payload == null)
                     return Unauthorized("Invalid Google token");
 
