@@ -81,7 +81,7 @@ export default function Container(): JSX.Element {
             >
               <line y1="0.75" x2="155" y2="0.75" stroke="#35383F" />
             </svg>
-            Or
+            {t('system.or')}
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-[100px] sm:w-[155px]"
