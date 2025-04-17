@@ -16,13 +16,13 @@ export const PaymentMethodCard = ({
   img: ReactElement;
   id: number;
 }) => {
-  const { t } = useTranslation();
+  const { t } = useTranslation('home');
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
       <div className="w-full h-[80px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] flex px-[20px] py-[18px] justify-between items-center">
         <div className="flex items-center gap-[12px]">
           {img}
-          <h1 className="text-[18px]">{title}</h1>
+          <h1 className="text-[18px]">{t(title)}</h1>
         </div>
 
         <div className="flex gap-[12px] items-center">
