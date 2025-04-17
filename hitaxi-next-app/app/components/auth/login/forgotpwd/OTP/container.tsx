@@ -4,8 +4,10 @@ import { useForgotPassword } from '@/app/core/services/hooks/auth/useForgotPassw
 import { useResetPassword } from '@/app/core/services/hooks/auth/useResetPassword';
 import { getItem } from '@/app/core/utils/storage.service';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
+  const { t } = useTranslation(['auth']);
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
   const { SendVerifyCode } = useForgotPassword();
 
@@ -83,7 +85,7 @@ export default function Container(): JSX.Element {
   return (
     <div className="relative p-6 w-full flex flex-col h-full justify-between">
       <div className="flex flex-col py-8">
-        <div className="flex justify-center mb-10">Check Your Email !</div>
+        <div className="flex justify-center mb-10">{t('forgotPassword.checkEmail')}</div>
         <div className="flex flex-col flex-auto space-y-3">
           <div className="flex flex-row justify-center space-x-3">
             {pin.map((digit, index) => (
@@ -103,7 +105,7 @@ export default function Container(): JSX.Element {
       </div>
 
       <button className="primary-btn mt-8 mb-4" onClick={handleSubmit}>
-        Continue
+        {t('general.continue')}
       </button>
 
       <div className="flex flex-col h-1/3">

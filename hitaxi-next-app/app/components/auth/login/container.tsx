@@ -11,8 +11,10 @@ import { useContext } from 'react';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
+  const { t } = useTranslation(['auth']);
   const router = useRouter();
 
   const { webApp, user } = useContext(TelegramContext); // Directly access context
@@ -21,7 +23,7 @@ export default function Container(): JSX.Element {
 
   const handleTelegramLogin = async () => {
     if (!user || !webApp) {
-      toast.error('Telegram user data not available');
+      toast.error(t('errors.telegramNotAvailable'));
       return;
     }
 
@@ -41,7 +43,7 @@ export default function Container(): JSX.Element {
 
       telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err.message || t('errors.somethingWrong'));
     }
   };
 
@@ -49,23 +51,23 @@ export default function Container(): JSX.Element {
     <div className="w-full flex flex-col flex-grow">
       <div className="flex flex-col items-center justify-center space-y-6 py-6">
         <LoginLogo />
-        <h1 className="text-center">Let&apos;s you in</h1>
+        <h1 className="text-center">{t('login.letsYouIn')}</h1>
         <div className="flex flex-col flex-grow justify-center space-y-4 w-full">
           <div className="flex flex-col items-center justify-center w-full">
             <button className="default-btn" onClick={() => handleTelegramLogin()}>
-              <TelegramIcon className="mr-3" /> Continue with Telegram
+              <TelegramIcon className="mr-3" /> {t('socialLogin.telegram')}
             </button>
           </div>
 
           <div className="flex flex-col items-center justify-center ">
             <button onClick={() => googleLogin()} className="default-btn">
-              <GoogleIcon className="mr-3" /> Continue with Google
+              <GoogleIcon className="mr-3" /> {t('socialLogin.google')}
             </button>
           </div>
 
           <div className="flex flex-col items-center justify-center">
             <button className="default-btn">
-              <AppleIcon className="mr-3" /> Continue with Apple
+              <AppleIcon className="mr-3" /> {t('socialLogin.apple')}
             </button>
           </div>
 
@@ -93,15 +95,15 @@ export default function Container(): JSX.Element {
 
           <div className="flex flex-col items-center justify-center">
             <Link href="/login/pwd" className="primary-btn">
-              Sign in with password
+              {t('login.signInWithPassword')}
             </Link>
           </div>
 
           <div className="flex flex-row items-center justify-center font-light text-sm">
-            Don&apos;t have an account?
+            {t('general.doNotHaveAccount')}
             <Link className="ml-2 text-yellow-500" href="/signup">
               {' '}
-              Sign up{' '}
+              {t('general.signUp')}{' '}
             </Link>
           </div>
         </div>

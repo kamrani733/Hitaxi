@@ -19,8 +19,10 @@ import { TelegramContext } from '@/app/components/providers/TelegramProvider'; /
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
 import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
+  const { t } = useTranslation(['auth']);
   const router = useRouter();
   const { googleLogin } = useLoginGoogle();
   const [error, setError] = useState<string | null>(null);
@@ -41,12 +43,12 @@ export default function Container(): JSX.Element {
       password: '',
     },
     validationSchema: Yup.object().shape({
-      email: Yup.string().email('Invalid email').required('Required'),
+      email: Yup.string().email(t('validation.invalidEmail')).required(t('validation.required')),
       password: Yup.string()
-        .min(8, 'Password must be 8 characters or more')
-        .matches(/[A-Z]/, 'Password must have at least one uppercase letter')
-        .matches(/[^a-zA-Z0-9]/, 'Password must have at least one non-alphanumeric character')
-        .required('Password is required'),
+        .min(8, t('validation.passwordLength'))
+        .matches(/[A-Z]/, t('validation.passwordUppercase'))
+        .matches(/[^a-zA-Z0-9]/, t('validation.passwordNonAlphanumeric'))
+        .required(t('validation.passwordRequired')),
     }),
     onSubmit: (values) => {
       if (type) {
@@ -54,14 +56,14 @@ export default function Container(): JSX.Element {
         type === 'Customer' && registerMutate(values);
       } else {
         onOpen();
-        toast.error('please select Your Role');
+        toast.error(t('signup.pleaseSelectRole'));
       }
     },
   });
 
   const handleTelegramLogin = async () => {
     if (!user || !webApp) {
-      toast.error('Telegram user data not available');
+      toast.error(t('errors.telegramNotAvailable'));
       return;
     }
 
@@ -81,7 +83,7 @@ export default function Container(): JSX.Element {
 
       telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err.message || t('errors.somethingWrong'));
     }
   };
 
@@ -100,7 +102,7 @@ export default function Container(): JSX.Element {
 
     return (
       <button className={className} onClick={clickHandler}>
-        {type} {type === 'Customer' ? <CustomerIcon /> : <VehicleIcon className="dark:stroke-white stroke-black" />}
+        {type === 'Driver' ? t('signup.driver') : t('signup.customer')} {type === 'Customer' ? <CustomerIcon /> : <VehicleIcon className="dark:stroke-white stroke-black" />}
       </button>
     );
   };
@@ -108,7 +110,7 @@ export default function Container(): JSX.Element {
   return (
     <div className="w-full flex flex-col flex-grow">
       <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
-        <h1 className="text-center text-5xl font-bold leading-tight">Create your Account</h1>
+        <h1 className="text-center text-5xl font-bold leading-tight">{t('signup.title')}</h1>
 
         <div className="text-red-500">
           {formik.errors.password && formik.touched.password && (
@@ -143,14 +145,14 @@ export default function Container(): JSX.Element {
                 type="submit"
                 className="bg-primary w-full hover:bg-yellow-700 rounded-full text-dark1 font-semibold py-4 px-8 justify-center font-urbanist text-base"
               >
-                Sign up
+                {t('general.signUp')}
               </button>
             </div>
 
             <div>
-              As {type ? type : '?'} -{' '}
+              {t('signup.as')} {type ? type === 'Driver' ? t('signup.driver') : t('signup.customer') : '?'} -{' '}
               <span className="text-red-500 cursor-pointer" onClick={onOpenChange}>
-                change
+                {t('signup.change')}
               </span>
             </div>
 
@@ -168,7 +170,7 @@ export default function Container(): JSX.Element {
             >
               <line y1="0.75" x2="96" y2="0.75" stroke="#35383F" />
             </svg>
-            <span className="flex-grow text-center">or continue with</span>
+            <span className="flex-grow text-center">{t('general.continueWith')}</span>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-[48px] sm:w-[96px]"
@@ -207,9 +209,9 @@ export default function Container(): JSX.Element {
           </div>
 
           <div className="flex flex-row items-center justify-center font-light text-sm">
-            Already have an account?
+            {t('general.alreadyHaveAccount')}
             <Link className="ml-2 text-primary" href="/login">
-              Sign in
+              {t('general.signIn')}
             </Link>
           </div>
         </div>
@@ -218,7 +220,7 @@ export default function Container(): JSX.Element {
       <Modal defaultOpen isOpen={isOpen} placement="bottom" onOpenChange={onOpenChange}>
         <ModalContent>
           <>
-            <ModalHeader className="flex flex-col gap-1">Are You Driver Or Customer ?</ModalHeader>
+            <ModalHeader className="flex flex-col gap-1">{t('signup.selectRole')}</ModalHeader>
             <ModalBody>
               <div className="w-full h-fit mb-6 gap-[15px] flex justify-between ">
                 <SelectButton type="Driver" />
