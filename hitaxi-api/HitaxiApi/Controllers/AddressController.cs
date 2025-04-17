@@ -43,7 +43,7 @@ public class AddressController : ControllerBase
             return BadRequest(new { Message = "Failed to create address." });
 
         var response = AddressResponse.MapToDto(result);
-    return Ok(response);
+        return Ok(response);
     }
 
     [HttpPut("{AddressId}")]
@@ -83,7 +83,7 @@ public class AddressController : ControllerBase
         if (address == null)
             return NotFound(new { Message = "Address not found." });
         var response = AddressResponse.MapToDto(address);
-    
+
         return Ok(response);
     }
 

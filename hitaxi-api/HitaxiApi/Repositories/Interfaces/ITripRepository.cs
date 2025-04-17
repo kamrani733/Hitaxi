@@ -14,7 +14,6 @@ public interface ITripRepository
         int pageNumber,
         int pageSize
     );
-
     Task<TripHistoryPagedResponse> GetUserTripHistoryAsync(
         string userId,
         int pageNumber,

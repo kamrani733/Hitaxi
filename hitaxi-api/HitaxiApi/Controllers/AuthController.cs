@@ -248,12 +248,6 @@ namespace HitaxiApi.Controllers
             var roles = await _userManager.GetRolesAsync(user);
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
-
-            // Map user details to DTO, passing roles and IsDriver flag separately
-            var userResponse = UserResponse.MapToDto(user);
-            userResponse.IsDriver = isDriver;
-            // Return the token and user details
-
             // Generate JWT token
             var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                 user,
@@ -271,7 +265,7 @@ namespace HitaxiApi.Controllers
                 ),
             };
             Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
-            return Ok(new { token = accessToken, User = userResponse });
+            return Ok(new { token = accessToken, user = new { isDriver } });
         }
 
         [HttpPost("forget-password")]
@@ -427,7 +421,7 @@ namespace HitaxiApi.Controllers
                 return BadRequest(ModelState);
             }
 
-            if (String.IsNullOrEmpty(request.UserName))
+            if (string.IsNullOrEmpty(request.UserName))
             {
                 return BadRequest("Telegram Id and Name should not be empty.");
             }
@@ -462,11 +456,7 @@ namespace HitaxiApi.Controllers
                 // Determine if the user is a driver (you can implement your logic for this)
                 var isDriver = roles.Contains("Driver"); // Example:checking if the user has the "Driver" role
 
-                // Map user details to DTO, passing roles and IsDriver flag separately
-                var userResponse = UserResponse.MapToDto(user);
-                userResponse.IsDriver = isDriver;
-
-                return Ok(new { token = accessToken, user = userResponse });
+                return Ok(new { token = accessToken, user = new { isDriver } });
             }
             else
             {
@@ -524,8 +514,6 @@ namespace HitaxiApi.Controllers
                 var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
 
                 // Map user details to DTO, passing roles and IsDriver flag separately
-                var userResponse = UserResponse.MapToDto(newUser);
-                userResponse.IsDriver = isDriver;
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                     newUser,
                     _configuration
@@ -548,7 +536,7 @@ namespace HitaxiApi.Controllers
                         x.SendWelcomeEmailAsync(newUser.Email)
                     );
                 }
-                return Ok(new { token = accessToken, user = userResponse });
+                return Ok(new { token = accessToken, user = new { isDriver } });
             }
         }
 
@@ -630,7 +618,7 @@ namespace HitaxiApi.Controllers
                 if (isNewUser && !string.IsNullOrEmpty(user.Email))
                     BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
 
-                return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
+                return Ok(new { token = accessToken, user = new { isDriver = false } });
             }
             catch (Exception ex)
             {

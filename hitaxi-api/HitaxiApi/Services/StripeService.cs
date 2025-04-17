@@ -1,7 +1,5 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
-using HitaxiApi.Repositories;
-using HitaxiApi.Validators;
 
 namespace HitaxiApi.Services
 {
