@@ -21,12 +21,12 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("sends")]
-        public IActionResult SendEmail([FromBody] SendEmailRequest request)
+        public async Task<IActionResult> SendEmail([FromBody] SendEmailRequest request)
         {
             try
             {
                 // Directly call the email service to send the email
-                _emailService.SendEmail(request);
+                await _emailService.SendEmailAsync(request);
                 return Ok(new { message = "Email sent successfully" });
             }
             catch (Exception ex)

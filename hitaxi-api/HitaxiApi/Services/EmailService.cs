@@ -15,30 +15,42 @@ public class EmailService : IEmailService
         _configuration = configuration;
     }
 
-    public void SendEmail(SendEmailRequest request)
+    public async Task SendEmailAsync(SendEmailRequest request)
     {
-        var smtpSettings = _configuration.GetSection("Smtp");
-
-        var email = new MimeMessage();
-        email.From.Add(MailboxAddress.Parse(_configuration.GetValue<string>("Email")));
-        email.To.Add(MailboxAddress.Parse(request.To));
-        email.Subject = request.Subject;
-        email.Body = new TextPart(MimeKit.Text.TextFormat.Html) { Text = request.Body };
-
-        using (var smtpClient = new SmtpClient())
+        try
         {
-            var host = smtpSettings["Host"] ?? throw new ArgumentNullException("Host");
-            var port = smtpSettings["Port"] ?? throw new ArgumentNullException("Port");
-            var username = smtpSettings["Username"] ?? throw new ArgumentNullException("Username");
-            var password = smtpSettings["Password"] ?? throw new ArgumentNullException("Password");
-            smtpClient.Connect(host, int.Parse(port), SecureSocketOptions.StartTls); // 🔥 Use StartTLS
-            smtpClient.Authenticate(username, password);
-            smtpClient.Send(email);
-            smtpClient.Disconnect(true);
+            var email = new MimeMessage();
+            email.From.Add(MailboxAddress.Parse(_configuration["Email"]));
+            email.To.Add(MailboxAddress.Parse(request.To));
+            email.Subject = request.Subject;
+            email.Body = new TextPart(MimeKit.Text.TextFormat.Html) { Text = request.Body };
+
+            using var smtpClient = new SmtpClient();
+
+            await smtpClient.ConnectAsync(
+                _configuration["Smtp:Host"],
+                int.Parse(
+                    _configuration["Smtp:Port"]
+                        ?? throw new ArgumentNullException("Smtp:Port configuration is missing")
+                ),
+                SecureSocketOptions.StartTls
+            );
+
+            await smtpClient.AuthenticateAsync(
+                _configuration["Smtp:Username"],
+                _configuration["Smtp:Password"]
+            );
+
+            await smtpClient.SendAsync(email);
+            await smtpClient.DisconnectAsync(true);
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message, ex);
         }
     }
 
-    public void SendVerificationEmail(string email, string verificationLink)
+    public async Task SendVerificationEmail(string email, string verificationLink)
     {
         var encodedLink = HtmlEncoder.Default.Encode(verificationLink);
         var subject = "Verify Your Email";
@@ -51,17 +63,17 @@ public class EmailService : IEmailService
         </a></p>
         <p>If you didn't request this, please ignore this email.</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = email,
-            Subject = subject,
-            Body = body,
-        };
-
-        SendEmail(emailRequest);
+        await SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = email,
+                Subject = subject,
+                Body = body,
+            }
+        );
     }
 
-    public void SendWelcomeEmail(string emailAddress)
+    public async Task SendWelcomeEmailAsync(string emailAddress)
     {
         var subject = "Welcome to HiTaxi!";
         var body =
@@ -71,14 +83,13 @@ public class EmailService : IEmailService
             <p>If you have any questions, feel free to reach out to our support team.</p>
             <p>Best regards,<br>The HiTaxi Team</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = emailAddress,
-            Subject = subject,
-            Body = body,
-        };
-        Console.WriteLine($"Registered User Email: **********************: {emailRequest}");
-
-        SendEmail(emailRequest);
+        await SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = emailAddress,
+                Subject = subject,
+                Body = body,
+            }
+        );
     }
 }
