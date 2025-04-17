@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation';
 import LogoSvg from './LogoSvg';
 import { useTelegram } from '@/app/components/providers/TelegramProvider';
 import { useAuth } from '@/app/components/providers/AuthProvider';
+import { useTranslation } from 'react-i18next';
 
 export default function Splash() {
   const router = useRouter();
   const { webApp } = useTelegram();
   const { user, loginByTelegram } = useAuth();
   const [isThemeLoaded, setIsThemeLoaded] = useState(false);
+  const { t } = useTranslation('onboarding');
 
   useEffect(() => {
     const theme = localStorage.getItem('theme') || 'light';
@@ -48,12 +50,12 @@ export default function Splash() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen p-10 dark:bg-dark1"> 
+    <div className="flex flex-col items-center justify-center h-screen p-10 dark:bg-dark1" aria-label={t('Loading screen')}> 
       <div className="flex mb-20">
         <LogoSvg />
       </div>
       <div className="flex justify-center w-full">
-        <LoaderIcon className="animate-spin" />
+        <LoaderIcon className="animate-spin" aria-label={t('Loading indicator')} />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslation } from "react-i18next";
 
 type SlideData = {
   id: number;
@@ -12,10 +13,12 @@ type SlideData = {
 }
 
 export default function Container(): JSX.Element {
+  const { t } = useTranslation('onboarding');
+  
   const slides: SlideData[] = [
-    { id: 1, src: "/svg/carousel-slide1.svg", alt: "Slide 1", caption: "We provide professional taxi services for you" },
-    { id: 2, src: "/svg/carousel-slide2.svg", alt: "Slide 2", caption: "Your satisfaction is our number one priority" },
-    { id: 3, src: "/svg/carousel-slide3.svg", alt: "Slide 3", caption: "Let's make your day great with HiTaxi right now!" },
+    { id: 1, src: "/svg/carousel-slide1.svg", alt: t("Slide 1"), caption: t("We provide professional taxi services for you") },
+    { id: 2, src: "/svg/carousel-slide2.svg", alt: t("Slide 2"), caption: t("Your satisfaction is our number one priority") },
+    { id: 3, src: "/svg/carousel-slide3.svg", alt: t("Slide 3"), caption: t("Let's make your day great with HiTaxi right now!") },
   ];
 
   const router = useRouter();
@@ -47,9 +50,9 @@ export default function Container(): JSX.Element {
       <div className="flex flex-col justify-center items-center">
         {
           currentSlide < slides.length -1 ? (
-            <button className="primary-btn" onClick={nextSlide}>Next</button>
+            <button className="primary-btn" onClick={nextSlide}>{t("Next")}</button>
           ) : (
-            <button className="primary-btn" onClick={getStarted}>Get Started</button>
+            <button className="primary-btn" onClick={getStarted}>{t("Get Started")}</button>
           )
         }
       </div>
