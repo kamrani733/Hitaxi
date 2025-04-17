@@ -15,8 +15,10 @@ import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
+  const { t } = useTranslation(['auth']);
   const router = useRouter();
   const [rememberMe, setRememberMe] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,8 +33,8 @@ export default function Container() {
       password: '',
     },
     validationSchema: Yup.object().shape({
-      email: Yup.string().email('Invalid email').required('Required'),
-      password: Yup.string().min(8, 'Must be 8 characters or more').required('Required'),
+      email: Yup.string().email(t('validation.invalidEmail')).required(t('validation.required')),
+      password: Yup.string().min(8, t('validation.passwordLength')).required(t('validation.required')),
     }),
     onSubmit: (values) => handleLogin(values),
   });
@@ -47,7 +49,7 @@ export default function Container() {
   const handleTelegramLogin = async () => {
     console.log('Clicked tg');
     if (!user || !webApp) {
-      toast.error('Telegram user data not available');
+      toast.error(t('errors.telegramNotAvailable'));
       return;
     }
 
@@ -67,16 +69,17 @@ export default function Container() {
 
       telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
     } catch (err: any) {
-      toast.error(err.message || 'Something went wrong');
+      toast.error(err.message || t('errors.somethingWrong'));
     }
   };
+  
   const handleRememberMeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setRememberMe(event.target.checked);
   };
 
   return (
     <div className="flex flex-col items-center space-y-5 sm:space-y-10 py-3 sm:py-6 max-w-screen-sm">
-      <h1 className="text-center text-5xl font-bold leading-tight w-full">Login to your Account</h1>
+      <h1 className="text-center text-5xl font-bold leading-tight w-full">{t('login.title')}</h1>
       <div className="flex flex-col flex-grow justify-between space-y-5 sm:space-y-10">
         <form className="flex flex-col items-center justify-center space-y-5" onSubmit={formik.handleSubmit}>
           <EmailInput
@@ -106,7 +109,7 @@ export default function Container() {
               className="leading-tight border-primary accent-primary bg-transparent border-1 rounded-lg w-6 h-6"
             />
             <label htmlFor="rememberMe" className="text-sm text-gray-500">
-              Remember me
+              {t('general.rememberMe')}
             </label>
           </div>
 
@@ -115,12 +118,12 @@ export default function Container() {
               type="submit"
               className="bg-primary w-full hover:bg-yellow-700 rounded-full text-dark1 font-semibold py-4 px-8 justify-center font-urbanist text-base"
             >
-              Sign in
+              {t('general.signIn')}
             </button>
           </div>
 
           <Link className="ml-2 text-primary" href="./forgotpwd/methods">
-            Forgot the password?
+            {t('login.forgotPassword')}
           </Link>
 
           {error && <div className="text-red-500">{error}</div>}
@@ -137,7 +140,7 @@ export default function Container() {
           >
             <line y1="0.75" x2="96" y2="0.75" stroke="#35383F" />
           </svg>
-          <span className="flex-grow text-center">or continue with</span>
+          <span className="flex-grow text-center">{t('general.continueWith')}</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className="w-[48px] sm:w-[96px]"
@@ -170,9 +173,9 @@ export default function Container() {
         </div>
 
         <div className="flex flex-row items-center justify-center font-light text-sm">
-          Don&apos;t have an account?
+          {t('general.doNotHaveAccount')}
           <Link className="ml-2 text-primary" href="/signup">
-            Sign up
+            {t('general.signUp')}
           </Link>
         </div>
       </div>

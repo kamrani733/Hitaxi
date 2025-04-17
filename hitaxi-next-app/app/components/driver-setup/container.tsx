@@ -5,9 +5,17 @@ import * as Yup from 'yup';
 import TextInput from '@/app/components/forms/text-input';
 import UploadFile from '@/app/components/forms/upload-file';
 import { useUpdateDriverProfile } from '@/app/core/services/hooks/driver/useDriver';
+import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
 
 export default function Container() {
+  const { t } = useTranslation(['auth']);
+  const [isClient, setIsClient] = useState(false);
   const { mutate } = useUpdateDriverProfile();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const formik = useFormik({
     initialValues: {
@@ -16,9 +24,9 @@ export default function Container() {
       LicensePdf: '',
     },
     validationSchema: Yup.object().shape({
-      LicenseNumber: Yup.string().required(),
-      LicenseImg: Yup.string().required(),
-      LicensePdf: Yup.string().required(),
+      LicenseNumber: Yup.string().required(t('validation.required')),
+      LicenseImg: Yup.string().required(t('validation.required')),
+      LicensePdf: Yup.string().required(t('validation.required')),
     }),
     onSubmit: async (values) => {
       try {
@@ -40,7 +48,7 @@ export default function Container() {
           <TextInput
             className="w-full"
             name="LicenseNumber"
-            placeholder="License Number"
+            placeholder={isClient ? t('driver.licenseNumber') : "License Number"}
             value={formik.values.LicenseNumber}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
@@ -50,7 +58,7 @@ export default function Container() {
             type="img"
             name="LicenseImg"
             value={formik.values.LicenseImg}
-            placeholder="Licence Card Image ( jpg /... )"
+            placeholder={isClient ? t('driver.licenseCardImage') : "Licence Card Image ( jpg /... )"}
             onChange={(value: string) => formik.setFieldValue('LicenseImg', value)}
             errors={formik.errors.LicenseImg}
           />
@@ -58,7 +66,7 @@ export default function Container() {
             type="pdf"
             name="LicensePdf"
             value={formik.values.LicensePdf}
-            placeholder="Licence doc pdf (pdf)"
+            placeholder={isClient ? t('driver.licenseDocPdf') : "Licence doc pdf (pdf)"}
             onChange={(value: string) => formik.setFieldValue('LicensePdf', value)}
             errors={formik.errors.LicensePdf}
           />
@@ -69,7 +77,7 @@ export default function Container() {
             type="submit"
             className="bg-yellow-500 w-full hover:bg-yellow-700 rounded-full text-black font-semibold py-4 px-8 justify-center font-urbanist text-base"
           >
-            Continue
+            {isClient ? t('general.continue') : "Continue"}
           </button>
         </div>
       </form>

@@ -4,8 +4,10 @@ import ChatItem from '../../items/chat-item';
 import useGetChats from '@/app/core/services/hooks/trip/useGetChats';
 import LoadingHistory from '../../common/loading/loading-history';
 import { Chats, Participant } from '@/app/core/types/inbox.type';
+import { useTranslation } from 'react-i18next';
 
 export default function ItemsContainer({ id, type }: { id: string; type: 'support' | 'general' }) {
+  const { t } = useTranslation('inbox');
   const currentPage = 1;
   const pageSize = 10;
   const category = type === 'general' ? 5 : 0;
@@ -32,7 +34,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
     return null;
   };
 
-  if (isLoading) return <LoadingHistory title="Loading Chat History" />;
+  if (isLoading) return <LoadingHistory title={t('Loading Chat History')} />;
 
   return (
     <>
@@ -58,7 +60,7 @@ export default function ItemsContainer({ id, type }: { id: string; type: 'suppor
           );
         })
       ) : (
-        <h2 className="text-[20px] text-center mt-[100px]">You don&apos;t have any Chat yet !</h2>
+        <h2 className="text-[20px] text-center mt-[100px]">{t("You don't have any Chat yet !")}</h2>
       )}
     </>
   );

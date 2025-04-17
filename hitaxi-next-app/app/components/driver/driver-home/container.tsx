@@ -25,6 +25,7 @@ import DriverSideIsToDestinationModal from '../../modals/driver-side-is-to-desti
 import { useRouter } from 'next/navigation';
 import { INTERVALS } from '@/app/config/config';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useTranslation } from 'react-i18next';
 
 interface GeocoderResult {
   geometry: {
@@ -44,6 +45,7 @@ type GeocoderStatus =
   | 'UNKNOWN_ERROR';
 
 export default function Container() {
+  const { t } = useTranslation('home');
   const [isClient, setIsClient] = useState(false);
   useEffect(() => {
     setIsClient(true); // Ensure client-side only logic
@@ -221,7 +223,7 @@ export default function Container() {
   return (
     <>
       <CheckDriverTripScript onFinished={checkForActvieTrip} />
-      <Suspense fallback={<div>Loading Map...</div>}>
+      <Suspense fallback={<div>{t('Loading Map...')}</div>}>
         <LocationPermissionHandler
           setLocation={setLocation}
           setModalOpen={setEnableLocationModalOpen}

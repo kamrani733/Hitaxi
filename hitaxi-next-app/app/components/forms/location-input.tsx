@@ -2,6 +2,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   onSubmit?: (destination: string) => void;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export default function LocationInput({ onSubmit, toggleAddressInput, isvisible }: Props) {
+  const { t } = useTranslation('home');
   const [destination, setDestination] = useState('');
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setDestination(event.target.value);
@@ -36,7 +38,7 @@ export default function LocationInput({ onSubmit, toggleAddressInput, isvisible 
             <input
               type="text"
               className="text-dark1 dark:text-light1 bg-transparent flex rounded-l-md w-full text-xs focus:outline-none"
-              placeholder="Where would you go?"
+              placeholder={t('Where would you go?')}
               value={destination}
               onChange={handleInputChange}
             />

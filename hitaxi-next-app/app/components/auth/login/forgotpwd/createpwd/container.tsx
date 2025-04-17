@@ -9,8 +9,10 @@ import PasswordInput from '@/app/components/forms/password-input';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useForgotPassword } from '@/app/core/services/hooks/auth/useForgotPassword';
 import { getItem } from '@/app/core/utils/storage.service';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
+  const { t } = useTranslation(['auth']);
   const router = useRouter();
   const { User, isLoading, error } = useGetUser();
   const [rememberMe, setRememberMe] = useState<boolean>(false);
@@ -24,11 +26,11 @@ export default function Container() {
       password2: '',
     },
     validationSchema: Yup.object().shape({
-      password1: Yup.string().min(8, 'Must be 8 characters or more').required('Password is Required'),
+      password1: Yup.string().min(8, t('validation.passwordLength')).required(t('validation.passwordRequired')),
       password2: Yup.string()
-        .min(8, 'Must be 8 characters or more')
-        .oneOf([Yup.ref('password1')], 'Passwords must match')
-        .required('Password is Required'),
+        .min(8, t('validation.passwordLength'))
+        .oneOf([Yup.ref('password1')], t('validation.passwordsMatch'))
+        .required(t('validation.passwordRequired')),
     }),
     onSubmit: (values) => handleError(values),
   });
@@ -40,7 +42,7 @@ export default function Container() {
 
       const errors = await formik.validateForm();
       if (Object.keys(errors).length > 0) {
-        setErrorMessage('Please fix the errors in the form before submitting.');
+        setErrorMessage(t('errors.fixErrorsBeforeSubmit'));
         return;
       }
 
@@ -51,10 +53,10 @@ export default function Container() {
           email: email,
         });
       } else {
-        setErrorMessage('Passwords do not match.');
+        setErrorMessage(t('errors.passwordsDoNotMatch'));
       }
     } catch (error: any) {
-      setErrorMessage(error.response?.data?.message || 'Failed to update password.');
+      setErrorMessage(error.response?.data?.message || t('errors.failedToUpdatePassword'));
       setSuccess(null);
     }
   };
@@ -104,14 +106,14 @@ export default function Container() {
             className="leading-tight border-primary accent-primary dark:text-white bg-transparent border-3 rounded w-4 h-4"
           />
           <label htmlFor="rememberMe" className="text-sm text-gray-500">
-            Remember me
+            {t('general.rememberMe')}
           </label>
         </div>
 
         <div className="flex flex-row items-center justify-center w-full">
           <div className="flex flex-col w-full">
             <button type="submit" className="primary-btn">
-              Continue
+              {t('general.continue')}
             </button>
           </div>
         </div>

@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import { useTranslation } from 'react-i18next';
 
 type CancelTaxiModalProps = {
   handleSubmit: () => void;
@@ -9,6 +10,8 @@ type CancelTaxiModalProps = {
 export default function CancelTaxiModal({
   handleSubmit,
 }: CancelTaxiModalProps) {
+  const { t } = useTranslation('home');
+  
   return (
     <div
       className="fixed inset-0 bg-dark1 bg-opacity-70 z-50 flex justify-center items-center"
@@ -23,20 +26,20 @@ export default function CancelTaxiModal({
           id="enable-location-title"
           className="text-primary text-xl text-center"
         >
-          We&apos;re so sad about <br /> your cancellation
+          {t("We're so sad about")} <br /> {t("your cancellation")}
         </h3>
         <p
           id="enable-location-description"
           className="text-md dark:text-dark8 text-light8 text-center mb-4"
         >
-          We will continue to improve our <br /> service & satisfy you on the next trip.
+          {t("We will continue to improve our")} <br /> {t("service & satisfy you on the next trip.")}
         </p>
         <div className="w-[80%] flex flex-col gap-3">
           <button
             onClick={handleSubmit}
             className="bg-primary text-lg text-dark1 font-bold py-4 px-4 rounded-full w-full"
           >
-            OK
+            {t("OK")}
           </button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import GoogleMapsService from '@/app/core/services/GoogleMapsService';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import { useRouter } from 'next/navigation';
 import { Address } from '@/app/core/types/Address.type';
+import { useTranslation } from 'react-i18next';
 
 //Redux:
 import { useDispatch } from 'react-redux';
@@ -29,6 +30,7 @@ export default function RouteModal({
   initDistanceInKm,
   toggleAddressInput,
 }: RouteModalProps) {
+  const { t } = useTranslation('home');
   const { googleMapsService, setRouteMarker, clearMarkers } = useMap(); // Access the GoogleMapsService from context
   const [isEditing, setIsEditing] = useState(false);
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
@@ -61,7 +63,7 @@ export default function RouteModal({
       lng: toAddress.lng.toString(),
     });
     console.log('fromAddress ...', fromAddress);
-    toast.loading('Creating Trip ...', { id: 'LoadingToast' });
+    toast.loading(t('Creating Trip ...'), { id: 'LoadingToast' });
   };
 
   useEffect(() => {
@@ -153,8 +155,8 @@ export default function RouteModal({
       >
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleAddressInput} />
         <div className="w-full p-2 pt-4 flex justify-between items-center">
-          <p className="text-left">Distance</p>
-          <p className="dark:text-dark7 pr-2">{distanceInKm} km</p>
+          <p className="text-left">{t('Distance')}</p>
+          <p className="dark:text-dark7 pr-2">{distanceInKm} {t('km')}</p>
         </div>
         <hr className="w-full my-2 h-[0.5px] bg-gray-800" />
         <div className="flex self-start justify-start items-start w-full pb-2">
@@ -199,7 +201,7 @@ export default function RouteModal({
           onClick={handleSubmitRoute}
           className="bg-primary rounded-full font-bold p-4 w-full dark:text-dark1"
         >
-          Continue to Navigate
+          {t('Continue to Navigate')}
         </button>
       </form>
       {isEditing && editingAddress && (

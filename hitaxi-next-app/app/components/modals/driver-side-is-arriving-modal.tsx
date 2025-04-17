@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import TripFab from '../overlays/start-trip-fab';
 import AvatarImg from '../common/avatar-img';
+import { useTranslation } from 'react-i18next';
 
 type DriverIsArrivingModalProp = {
   userId: string;
@@ -25,6 +26,8 @@ export default function DriverSideIsArrivingModal({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const router = useRouter();
+  const { t } = useTranslation('home');
+
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
   };
@@ -44,8 +47,8 @@ export default function DriverSideIsArrivingModal({
         {!isCollapsed && (
           <>
             <div className="w-full py-6 flex justify-between items-center">
-              <p className="text-left text-lg font-bold">{userProfile.fullName} is Waiting For you...</p>
-              <p className="dark:text-dark7 pr-2">{remainingTime} mins</p>
+              <p className="text-left text-lg font-bold">{userProfile.fullName} {t('is Waiting For you...')}</p>
+              <p className="dark:text-dark7 pr-2">{remainingTime} {t('mins')}</p>
             </div>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
@@ -73,7 +76,7 @@ export default function DriverSideIsArrivingModal({
                 <TripChatIcon />
               </button>
 
-              <TripFab fabText={'Start The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              <TripFab fabText={t('Start The Trip!')} onTripClick={() => setIsWarningModalOpen(true)} />
             </section>
           </>
         )}

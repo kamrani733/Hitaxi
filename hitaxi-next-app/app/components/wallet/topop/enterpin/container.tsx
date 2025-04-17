@@ -4,11 +4,13 @@ import Navbar from '@/app/components/layout/navbar';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from '@/app/components/modals/top-up-modal';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const router = useRouter();
+  const { t } = useTranslation('wallet');
 
   useEffect(() => {
     if (isModalOpen) {
@@ -93,9 +95,9 @@ export default function Container(): JSX.Element {
 
   return (
     <div className="relative p-6 w-full flex flex-col h-full justify-between">
-      <Navbar title="Top Up E-Wallet" hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
+      <Navbar title={t('Top Up E-Wallet')} hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
       <div className="flex flex-col py-8">
-        <div className="flex justify-center mb-20">Enter your PIN to confirm top up</div>
+        <div className="flex justify-center mb-20">{t('Enter your PIN to confirm top up')}</div>
         <div className="flex flex-col flex-auto space-y-3">
           <div className="flex flex-row items-center space-x-3">
             {pin.map((digit, index) => (
@@ -114,16 +116,16 @@ export default function Container(): JSX.Element {
           </div>
         </div>
       </div>
-      <Modal isOpen={isCongratulationsModalOpen} onClose={closeCongratulationsModal} title="Top Up Successful">
+      <Modal isOpen={isCongratulationsModalOpen} onClose={closeCongratulationsModal} title={t('Top Up Successful')}>
         <div className="flex flex-col items-center justify-center space-y-8">
-          <p className="font-urbanist text-base text-center">You have successfully top up e-wallet for $120.</p>
+          <p className="font-urbanist text-base text-center">{t('You have successfully top up e-wallet for')} $120.</p>
           <button className="primary-btn my-8" onClick={() => router.push('./')}>
-            OK
+            {t('OK')}
           </button>
         </div>
       </Modal>
       <button className="primary-btn mt-8 mb-4" onClick={() => openCongratulationsModal()}>
-        Continue
+        {t('Continue')}
       </button>
       <div className="flex flex-col h-1/3">
         <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">

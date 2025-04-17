@@ -3,10 +3,12 @@
 import Navbar from '@/app/components/layout/navbar';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
   const router = useRouter();
   const [topupAmount, setTopupAmount] = useState<number>(120);
+  const { t } = useTranslation('wallet');
 
   const rightAddNumber = (arg: number): void => {
     setTopupAmount(topupAmount * 10 + arg);
@@ -19,8 +21,8 @@ export default function Container(): JSX.Element {
 
   return (
     <div className="relative p-4 w-full flex flex-col flex-grow mb-2">
-      <Navbar title="Top Up E-Wallet" hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
-      <div className="flex justify-center mt-2">Enter the amount of top up</div>
+      <Navbar title={t('Top Up E-Wallet')} hasChildNode={true} searchEnable={true} moreOptionEnable={true} />
+      <div className="flex justify-center mt-2">{t('Enter the amount of top up')}</div>
       <div className="flex mt-[1.25rem] mb-4 font-bold items-center justify-center text-4xl p-5 border-2 border-yellow-500 rounded-2xl">
         ${topupAmount}
       </div>
@@ -89,7 +91,7 @@ export default function Container(): JSX.Element {
       </div>
 
       <button className="primary-btn my-6" onClick={() => router.push('./method')}>
-        Continue
+        {t('Continue')}
       </button>
 
       <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">

@@ -28,15 +28,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   config.autoAddCss = false;
 
   return (
-    <html>
-      <body className={className}>
-        <TanstackQueryProvider>
-          <StoreProvider>
-            <TelegramProvider>
-              <AuthProvider>
-                <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-                  <ThemeScript />
-                  <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+    <html lang={'en'}>
+      <StoreProvider>
+        <body className={className}>
+          <TelegramProvider>
+            <AuthProvider>
+              <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+                <ThemeScript />
+                <div className="max-w-screen-sm flex-grow flex flex-col w-full">
+                  <TanstackQueryProvider>
                     <ProtectedRoute>
                       <MapProvider>
                         <HeartBeatScript />
@@ -47,17 +47,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         />
                         <HeroUIProvider>
                           <EmailBannerWrapper />
+
                           <I18nProvider>{children}</I18nProvider>
                         </HeroUIProvider>
                       </MapProvider>
                     </ProtectedRoute>
-                  </div>
-                </GoogleOAuthProvider>
-              </AuthProvider>
-            </TelegramProvider>
-          </StoreProvider>
-        </TanstackQueryProvider>
-      </body>
+                  </TanstackQueryProvider>
+                </div>
+              </GoogleOAuthProvider>
+            </AuthProvider>
+          </TelegramProvider>
+        </body>
+      </StoreProvider>
     </html>
   );
 }

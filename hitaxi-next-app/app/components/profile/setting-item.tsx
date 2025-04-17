@@ -66,7 +66,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       shareURL('check this out! @HiTaxiTestBot');
     } else {
       navigator.clipboard.writeText('check this Id in Telegram ! @HiTaxiTestBot');
-      toast.success('Invite Friend Text Coppied !');
+      toast.success(t('Invite Friend Text Copied!'));
     }
   };
 
@@ -85,7 +85,7 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
       </div>
 
       <div className="flex gap-[16px]">
-        {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span> : null}
+        {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? t('English') : t('Ukrainian')}</span> : null}
         {OptionObj.type === 'toggle' ? <ThemeSwitch onToggle={handleToggle} /> : null}
       </div>
 

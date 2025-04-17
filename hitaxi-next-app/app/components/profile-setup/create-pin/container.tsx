@@ -4,11 +4,18 @@ import Modal from '@/app/components/modals/modal';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import LoaderIcon from '@/public/svg/loader.svg';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
+  const { t } = useTranslation(['auth']);
   const router = useRouter();
   const [pin, setPin] = useState<string[]>(['', '', '', '']);
   const [isCongratulationsModalOpen, setIsCongratulationsModalOpen] = useState<boolean>(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const openCongratulationsModal = () => {
     setIsCongratulationsModalOpen(true);
@@ -94,11 +101,11 @@ export default function Container() {
 
   return (
     <div className="w-full flex flex-col flex-grow">
-      <Navbar title={'Create New Pin'} hasChildNode={true} />
+      <Navbar title={isClient ? t('modals.pin.createNewPin') : 'Create New Pin'} hasChildNode={true} />
       <div className="flex flex-col">
         <div className="flex flex-col py-8">
           <div className="flex justify-center my-20 px-5 text-center">
-            Add a PIN number to make your account more secure.
+            {isClient ? t('modals.pin.pinDescription') : "Add a PIN number to make your account more secure."}
           </div>
           <div className="flex flex-col flex-auto space-y-3 mb-10">
             <div className="flex flex-row items-center space-x-3">
@@ -120,7 +127,7 @@ export default function Container() {
         </div>
         <div className="flex flex-col">
           <button className="primary-btn mt-8 mb-4" onClick={() => openCongratulationsModal()}>
-            Continue
+            {isClient ? t('general.continue') : "Continue"}
           </button>
           <div className="flex flex-col h-1/3">
             <div className="flex flex-col bg-gray-800 rounded-2xl mb-5">
@@ -169,10 +176,10 @@ export default function Container() {
           </div>
         </div>
       </div>
-      <Modal isOpen={isCongratulationsModalOpen} onClose={closeCongratulationsModal} title="Congratulations!">
+      <Modal isOpen={isCongratulationsModalOpen} onClose={closeCongratulationsModal} title={isClient ? t('modals.pin.congratulations') : "Congratulations!"}>
         <div className="flex flex-col items-center justify-center space-y-8">
           <p className="font-urbanist text-base text-center">
-            Your account is ready to use. You will be redirected to the Home page in a few seconds..
+            {isClient ? t('modals.pin.accountReady') : "Your account is ready to use. You will be redirected to the Home page in a few seconds.."}
           </p>
           <LoaderIcon className="animate-spin" />
         </div>

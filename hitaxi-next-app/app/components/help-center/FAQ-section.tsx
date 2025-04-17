@@ -4,6 +4,7 @@ import { CheckboxGroup, Spinner } from "@heroui/react";
 import { useEffect, useState } from 'react';
 import { CustomCheckbox } from './custom-check-box';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 
 // Data and Icons
 const FilterOptions = [
@@ -26,6 +27,7 @@ type FAQType = {
 };
 
 export default function FAQSection() {
+  const { t } = useTranslation('profile');
   const [groupSelected, setGroupSelected] = useState<string[]>([]);
   const [search, setSearch] = useState<string>('');
   const [filteredData, setFilteredData] = useState<FAQType[] | null>(null);
@@ -33,6 +35,14 @@ export default function FAQSection() {
   const searchParams = useSearchParams();
 
   const { FAQs, isLoading } = useGetFaq();
+
+  // Translated filter options
+  const translatedFilterOptions = [
+    { label: t('General'), value: 'General' },
+    { label: t('Account'), value: 'Account' },
+    { label: t('Service'), value: 'Service' },
+    { label: t('Payment'), value: 'Payment' },
+  ];
 
   useEffect(() => {
     if (!FAQs?.data) return;
@@ -80,7 +90,7 @@ export default function FAQSection() {
           value={groupSelected}
           onChange={setGroupSelected}
         >
-          {FilterOptions.map((item, index) => (
+          {translatedFilterOptions.map((item, index) => (
             <CustomCheckbox key={index} value={item.value}>
               {item.label}
             </CustomCheckbox>

@@ -7,10 +7,12 @@ import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
   const { mutate } = useEditNotificationSetting();
+  const { t } = useTranslation('profile');
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
   const [ShowSave, setShowSave] = useState<boolean>(false);
@@ -20,46 +22,46 @@ export default function Container() {
     return [
       {
         id: Options.data.id,
-        title: 'General Notification',
+        title: t('General Notification'),
         status: Options.data.isGeneralNotificationOn,
       },
       {
         id: Options.data.id,
-        title: 'Special Offers',
+        title: t('Special Offers'),
         status: Options.data.isSpecialOffersOn,
       },
       {
         id: Options.data.id,
-        title: 'Promo & Discount',
+        title: t('Promo & Discount'),
         status: Options.data.isPromosAndDiscountsOn,
       },
       {
         id: Options.data.id,
-        title: 'Payments',
+        title: t('Payments'),
         status: Options.data.isPaymentOn,
       },
       {
         id: Options.data.id,
-        title: 'Cashback',
+        title: t('Cashback'),
         status: Options.data.isCashbackOn,
       },
       {
         id: Options.data.id,
-        title: 'App Updates',
+        title: t('App Updates'),
         status: Options.data.isAppUpdateOn,
       },
       {
         id: Options.data.id,
-        title: 'New Service Available',
+        title: t('New Service Available'),
         status: Options.data.isNewServiceAvailableOn,
       },
       {
         id: Options.data.id,
-        title: 'New Tips Available',
+        title: t('New Tips Available'),
         status: Options.data.isNewTipsAvailableOn,
       },
     ];
-  }, [Options]);
+  }, [Options, t]);
 
   useEffect(() => {
     setChangableData(Data);
@@ -112,7 +114,7 @@ export default function Container() {
         )}
       </div>
       <div className={ShowSave ? 'block animate-opacity-show' : 'hidden'}>
-        <CustomBT title="Save Changes" onclick={saveChangeHandler} />
+        <CustomBT title={t('Save Changes')} onclick={saveChangeHandler} />
       </div>
     </>
   );

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 type Props = {
   className?: string;
   name?: string;
@@ -14,6 +16,8 @@ type Option = {
 };
 
 export default function SelectInput({ placeholder, name, value, options, onChange, errors }: Props): JSX.Element {
+  const { t } = useTranslation('home');
+  
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     onChange?.(event.target.value);
   };
@@ -27,15 +31,15 @@ export default function SelectInput({ placeholder, name, value, options, onChang
         onChange={handleChange}
       >
         <option value="" disabled hidden>
-          Gender
+          {t(placeholder || 'Gender')}
         </option>
         {options?.map((option) => (
           <option value={option.value} key={option.value} className=" dark:text-white ">
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>
-      {errors && <p className="text-red-500">{errors}</p>}
+      {errors && <p className="text-red-500">{t(errors)}</p>}
     </div>
   );
 }

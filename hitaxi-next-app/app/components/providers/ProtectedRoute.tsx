@@ -4,12 +4,19 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { exceptedRoutes } from '@/app/config/excepted-routes';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useTranslation } from 'react-i18next';
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation(['auth']);
   const pathname = usePathname();
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isClient, setIsClient] = useState<boolean>(false);
   const { status } = useGetUser();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (!exceptedRoutes.some((route) => pathname.includes(route))) {
@@ -22,10 +29,11 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
       setIsAuthenticated(true);
     }
   }, [pathname, router, status]);
+  
   if (isAuthenticated == false) {
     return (
       <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-        Loading...
+        {isClient ? t('system.loading') : 'Loading...'}
       </div>
     );
   } else {

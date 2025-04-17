@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import DynamicSvgImage from '../profile/dynamic-svg-image';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type FriendObjType = {
   id: number;
@@ -14,6 +15,7 @@ type FriendObjType = {
 
 export default function FriendItem({ id, name, phoneNumber, img, isInvited }: FriendObjType) {
   const [isSelected, setIsSelected] = useState<boolean | undefined>(isInvited);
+  const { t } = useTranslation('profile');
 
   const InviteHandler = () => {
     setIsSelected(!isSelected);
@@ -27,7 +29,7 @@ export default function FriendItem({ id, name, phoneNumber, img, isInvited }: Fr
           width={60}
           height={60}
           className="rounded-full"
-          alt="friend img"
+          alt={t('Friend image')}
           quality={100}
         />
         <div className="flex flex-col gap-[4px]">
@@ -40,14 +42,14 @@ export default function FriendItem({ id, name, phoneNumber, img, isInvited }: Fr
           onClick={InviteHandler}
           className="w-[70px] h-[32px] text-primary border-2 border-primary rounded-[100px] text-[14px] hover:scale-105 transition-all"
         >
-          Invited
+          {t('Invited')}
         </button>
       ) : (
         <button
           onClick={InviteHandler}
           className="w-[70px] h-[32px] text-dark3 bg-primary rounded-[100px] text-[14px] hover:scale-105 transition-all"
         >
-          Invite
+          {t('Invite')}
         </button>
       )}
     </div>

@@ -7,6 +7,7 @@ import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../trips/chat/user-chat-trip';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 
 type DriverIsArrivingModalProp = {
   remainingTime: number;
@@ -18,6 +19,7 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const router = useRouter();
+  const { t } = useTranslation('home');
 
   const toggleCollapse = () => {
     setIsCollapsed(!isCollapsed);
@@ -38,8 +40,8 @@ export default function DriverIsArrivingModal({ userId, remainingTime, Driver }:
         {!isCollapsed && (
           <>
             <div className="w-full py-6 flex justify-between items-center">
-              <p className="text-left text-lg font-bold">Driver is Arriving...</p>
-              <p className="dark:text-dark7 pr-2">{remainingTime} mins</p>
+              <p className="text-left text-lg font-bold">{t('Driver is Arriving...')}</p>
+              <p className="dark:text-dark7 pr-2">{remainingTime} {t('mins')}</p>
             </div>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 

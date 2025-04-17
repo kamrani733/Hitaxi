@@ -3,9 +3,11 @@ import React, { useRef, useState } from 'react';
 import CloseIcon from '@/public/svg/searching/close.svg';
 import { useRouter } from 'next/navigation';
 import Draggable, { DraggableData, DraggableEvent } from 'react-draggable';
+import { useTranslation } from 'react-i18next';
 
 const DragCancel: React.FC = () => {
   const router = useRouter();
+  const { t } = useTranslation('home');
 
   const onCancel = () => {
     router.push('/cancel-trip');
@@ -47,7 +49,7 @@ const DragCancel: React.FC = () => {
       {isDragging ? (
         <p className="absolute right-5 top-1 mb-5 text-white text-[20px] animate-blink">{'> > > > > > >'}</p>
       ) : (
-        <p className="absolute right-4 top-2 mb-5  text-white">Slide to Cancels</p>
+        <p className="absolute right-4 top-2 mb-5 text-white">{t('Slide to Cancel')}</p>
       )}
 
       <div className={`w-16 h-16 rounded-lg m-0 absolute right-2 top-[-10px]`}></div>

@@ -1,4 +1,5 @@
 import SwipeDownDrawer from '../../modals/swipe-down-drawer';
+import { useTranslation } from 'react-i18next';
 
 export default function LogoutModal({
   openMobileModal,
@@ -9,6 +10,8 @@ export default function LogoutModal({
   setOpenMobileModal: (input: boolean) => void;
   handleLogout: () => void;
 }) {
+  const { t } = useTranslation('home');
+  
   return (
     <SwipeDownDrawer
       open={openMobileModal}
@@ -17,10 +20,10 @@ export default function LogoutModal({
     >
       <div className="max-h-[650px] overflow-y-scroll overflow-x-hidden scrollbar-hide">
         <div className="w-full h-fit mb-[58px] rounded-[16px] flex flex-col items-center gap-[24px]">
-          <h1 className="text-error text-[24px] font-[700]">Logout</h1>
+          <h1 className="text-error text-[24px] font-[700]">{t('Logout')}</h1>
           <span className="w-full h-0 border dark:border-dark3 border-gray-200 block rounded-full"></span>
           <h2 className="dark:text-white text-gray-800 text-[20px] font-[700] text-center">
-            Are you sure you want to log out?
+            {t('Are you sure you want to log out?')}
           </h2>
           <div className="flex gap-[12px] justify-center w-full max-w-[380px]">
             {
@@ -30,14 +33,14 @@ export default function LogoutModal({
                   setOpenMobileModal(!openMobileModal);
                 }}
               >
-                Cancel
+                {t('Cancel')}
               </button>
             }
             <button
               onClick={handleLogout}
               className="bg-primary h-[58px] w-1/2 rounded-[100px] text-dark3"
             >
-              Yes, Logout
+              {t('Yes, Logout')}
             </button>
           </div>
         </div>
