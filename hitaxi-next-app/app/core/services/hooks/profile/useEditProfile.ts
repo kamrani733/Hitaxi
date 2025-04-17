@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { EditProfile } from '../../api/profile/edit-profile';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 export function useEditProfile() {
   const queryClient = useQueryClient();
+  const { t } = useTranslation(['auth']);
+  
   const { mutate, isPending } = useMutation({
     mutationFn: ({
       email,
@@ -44,12 +47,12 @@ export function useEditProfile() {
       queryClient.invalidateQueries({ queryKey: ['User'] });
     },
     onError: (error) => {
-      toast.error('Profile not updated successfully');
+      toast.error(t('errors.profileNotUpdated'));
       throw error;
     },
   });
 
-  isPending ? toast.loading('Saving ...', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+  isPending ? toast.loading(t('system.saving'), { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
 
   return { mutate };
 }
