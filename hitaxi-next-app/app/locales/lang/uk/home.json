@@ -62,5 +62,13 @@
   "Cash": "Готівка",
   "Credit Card": "Кредитна картка",
   "Apple Pay": "Apple Pay",
-  "Google Pay": "Google Pay"
+  "Google Pay": "Google Pay",
+  "Loading...": "Завантаження...",
+  "Error in Loading User Data.": "Помилка завантаження даних користувача.",
+  "Searching Ride": "Пошук поїздки",
+  "This may take a few minutes": "Це може зайняти кілька хвилин",
+  "Slide to Cancel": "Проведіть, щоб скасувати",
+  "No Drivers Available": "Немає доступних водіїв",
+  "We couldn't find a driver for your trip request. Please try again.": "Ми не змогли знайти водія для вашого запиту на поїздку. Будь ласка, спробуйте знову.",
+  "Go Home": "На головну"
 } 

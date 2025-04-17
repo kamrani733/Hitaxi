@@ -62,5 +62,13 @@
   "Cash": "Cash",
   "Credit Card": "Credit Card",
   "Apple Pay": "Apple Pay",
-  "Google Pay": "Google Pay"
+  "Google Pay": "Google Pay",
+  "Loading...": "Loading...",
+  "Error in Loading User Data.": "Error in Loading User Data.",
+  "Searching Ride": "Searching Ride",
+  "This may take a few minutes": "This may take a few minutes",
+  "Slide to Cancel": "Slide to Cancel",
+  "No Drivers Available": "No Drivers Available",
+  "We couldn't find a driver for your trip request. Please try again.": "We couldn't find a driver for your trip request. Please try again.",
+  "Go Home": "Go Home"
 } 

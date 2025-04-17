@@ -3,9 +3,12 @@
 import { EnableLocationIcon } from '../../svgs';
 import { useRouter } from 'next/navigation';
 import { removeItem } from '@/app/core/utils/storage.service';
+import { useTranslation } from 'react-i18next';
 
 export default function DriverNotFound({ ShowModal }: { ShowModal: boolean }) {
   const router = useRouter();
+  const { t } = useTranslation('home');
+  
   const GoHome = () => {
     router.push('/home');
     removeItem('TaxiBookingStep');
@@ -21,16 +24,16 @@ export default function DriverNotFound({ ShowModal }: { ShowModal: boolean }) {
       <div className="bg-light rounded-2xl shadow-lg p-8 w-11/12 max-w-lg flex flex-col items-center gap-6">
         <EnableLocationIcon className="h-16 w-16 text-primary" />
         <h3 id="driver-not-found-title" className="text-2xl font-bold text-center text-primary">
-          No Drivers Available
+          {t('No Drivers Available')}
         </h3>
         <p id="driver-not-found-description" className="text-center text-gray-600 dark:text-gray-300 text-lg">
-          We couldn&apos;t find a driver for your trip request. Please try again.
+          {t('We couldn\'t find a driver for your trip request. Please try again.')}
         </p>
         <button
           onClick={GoHome}
           className="bg-primary animate-blink-light hover:scale-105 transition-all hover:bg-primary-dark text-white font-semibold text-lg py-3 px-6 rounded-full w-full"
         >
-          Go Home
+          {t('Go Home')}
         </button>
       </div>
     </div>

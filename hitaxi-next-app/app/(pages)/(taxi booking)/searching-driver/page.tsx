@@ -8,14 +8,16 @@ import DragCancel from '@/app/components/taxi-booking/searching-driver/drag-canc
 import ContentLoading from '@/app/components/taxi-booking/searching-driver/content-loading';
 import Container from '@/app/components/taxi-booking/searching-driver/container';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import { useTranslation } from 'react-i18next';
 
 export default function Page() {
   const { User, isLoading, isError } = useGetUser();
+  const { t } = useTranslation('home');
 
   if (isLoading) {
     return (
       <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-        Loading...
+        {t('Loading...')}
       </div>
     );
   }
@@ -23,7 +25,7 @@ export default function Page() {
   if (isError) {
     return (
       <div className="text-light1 font-bold text-3xl bg-dark1 h-screen w-full max-w-screen-sm flex items-center justify-center">
-        Error in Loading User Data.
+        {t('Error in Loading User Data.')}
       </div>
     );
   }
@@ -35,11 +37,11 @@ export default function Page() {
         <MapPath className="absolute top-[0px]" />
         <Logo className="relative mt-[20px]" />
         <span className="mt-[8px] text-[20px] relative flex gap-2 text-white">
-          Searching Ride
+          {t('Searching Ride')}
           <PulsatingDots />
         </span>
         <span className="text-[18px] relative flex gap-2 text-white">
-          This may take a few minutes
+          {t('This may take a few minutes')}
           <PulsatingDots />
         </span>
         <div className="absolute left-0 right-0 bottom-0 top-[380px] m-auto">
