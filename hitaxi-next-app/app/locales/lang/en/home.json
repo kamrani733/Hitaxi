@@ -70,5 +70,21 @@
   "Slide to Cancel": "Slide to Cancel",
   "No Drivers Available": "No Drivers Available",
   "We couldn't find a driver for your trip request. Please try again.": "We couldn't find a driver for your trip request. Please try again.",
-  "Go Home": "Go Home"
+  "Go Home": "Go Home",
+  "Cancel Trip": "Cancel Trip",
+  "Please select the reason for cancellation:": "Please select the reason for cancellation:",
+  "Waiting for long time": "Waiting for long time",
+  "Unable to contact driver": "Unable to contact driver",
+  "Driver denied to go to destination": "Driver denied to go to destination",
+  "Driver denied to come to pickup": "Driver denied to come to pickup",
+  "Wrong address shown": "Wrong address shown",
+  "The price is not reasonable": "The price is not reasonable",
+  "Others": "Others",
+  "Other Reasons": "Other Reasons",
+  "Submit": "Submit",
+  "We're so sad about": "We're so sad about",
+  "your cancellation": "your cancellation",
+  "We will continue to improve our": "We will continue to improve our",
+  "service & satisfy you on the next trip.": "service & satisfy you on the next trip.",
+  "OK": "OK"
 } 

@@ -70,5 +70,21 @@
   "Slide to Cancel": "Проведіть, щоб скасувати",
   "No Drivers Available": "Немає доступних водіїв",
   "We couldn't find a driver for your trip request. Please try again.": "Ми не змогли знайти водія для вашого запиту на поїздку. Будь ласка, спробуйте знову.",
-  "Go Home": "На головну"
+  "Go Home": "На головну",
+  "Cancel Trip": "Скасувати поїздку",
+  "Please select the reason for cancellation:": "Будь ласка, оберіть причину скасування:",
+  "Waiting for long time": "Чекаю занадто довго",
+  "Unable to contact driver": "Не вдається зв'язатися з водієм",
+  "Driver denied to go to destination": "Водій відмовився їхати до пункту призначення",
+  "Driver denied to come to pickup": "Водій відмовився приїхати на місце посадки",
+  "Wrong address shown": "Показана неправильна адреса",
+  "The price is not reasonable": "Ціна нерозумна",
+  "Others": "Інше",
+  "Other Reasons": "Інші причини",
+  "Submit": "Підтвердити",
+  "We're so sad about": "Нам дуже шкода щодо",
+  "your cancellation": "вашого скасування",
+  "We will continue to improve our": "Ми продовжимо вдосконалювати наш",
+  "service & satisfy you on the next trip.": "сервіс і задовольнити вас у наступній поїздці.",
+  "OK": "ОК"
 } 
