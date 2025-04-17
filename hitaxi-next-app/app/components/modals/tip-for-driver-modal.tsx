@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { StarIcon } from '../svgs';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { removeItem } from '@/app/core/utils/storage.service';
 import { useDispatch } from 'react-redux';
 import { ResetTripStates } from '@/app/lib/features/TripSlice';
 import { DriverProfile } from '@/app/core/types/Driver.type';
+import { useTranslation } from 'react-i18next';
 
 type TipForDriverModalProp = {
   Driver: DriverProfile;
@@ -16,9 +17,15 @@ type TipForDriverModalProp = {
 };
 
 export default function TipForDriverModal({ Driver, startNumber, onSubmit }: TipForDriverModalProp) {
+  const { t } = useTranslation(['auth']);
+  const [isClient, setIsClient] = useState(false);
   const [tip, setTip] = useState(2); // Change this line to set the default tip
   const router = useRouter();
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleSubmit = (action: 'cancel' | 'submit') => {
     if (action === 'submit') {
@@ -46,7 +53,7 @@ export default function TipForDriverModal({ Driver, startNumber, onSubmit }: Tip
 
       {/* Card Header */}
       <div className="w-full p-2 pt-4 flex justify-center items-center">
-        <p className="text-left font-bold">Rate Driver</p>
+        <p className="text-left font-bold">{isClient ? t('modals.tipForDriver.rateDriver') : "Rate Driver"}</p>
         <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
       </div>
       <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
@@ -76,8 +83,12 @@ export default function TipForDriverModal({ Driver, startNumber, onSubmit }: Tip
       <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
       {/* Rating Section */}
-      <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">Wow {startNumber} Star!</p>
-      <p className="text-dark8 text-small text-center">Do you want to add an additional tip for {Driver.userName}?</p>
+      <p className="font-bold text-lg p-3 text-center text-dark1 dark:text-light1">
+        {isClient ? t('modals.tipForDriver.wowStar', { stars: startNumber }) : `Wow ${startNumber} Star!`}
+      </p>
+      <p className="text-dark8 text-small text-center">
+        {isClient ? t('modals.tipForDriver.addTip', { name: Driver.userName }) : `Do you want to add an additional tip for ${Driver.userName}?`}
+      </p>
       <div className="flex justify-center gap-2 my-2">
         {[2, 4, 6, 8].map((selectedTip) => (
           <button
@@ -99,13 +110,13 @@ export default function TipForDriverModal({ Driver, startNumber, onSubmit }: Tip
           onClick={() => handleSubmit('cancel')}
           className="w-1/2 font-bold h-14 bg-dark4 text-light1 rounded-full"
         >
-          No, Thanks!
+          {isClient ? t('modals.tipForDriver.noThanks') : "No, Thanks!"}
         </button>
         <button
           onClick={() => handleSubmit('submit')}
           className="w-1/2 h-14 font-bold bg-primary text-dark3 rounded-full"
         >
-          Pay Tip
+          {isClient ? t('modals.tipForDriver.payTip') : "Pay Tip"}
         </button>
       </section>
     </div>

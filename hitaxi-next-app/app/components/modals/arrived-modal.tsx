@@ -1,6 +1,7 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { EnableLocationIcon } from '../svgs';
+import { useTranslation } from 'react-i18next';
 
 type ArrivedTripModalProps = {
   isOpen: boolean;
@@ -11,6 +12,13 @@ export default function ArrivedTripModal({
   isOpen,
   onCloseModal,
 }: ArrivedTripModalProps) {
+  const { t } = useTranslation(['auth']);
+  const [isClient, setIsClient] = useState(false);
+  
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
   if (!isOpen) return null; // Early return for better readability and performance.
 
   return (
@@ -27,20 +35,20 @@ export default function ArrivedTripModal({
           id="enable-location-title"
           className="text-primary text-xl text-center"
         >
-          You have arrived at <br /> your destination!
+          {isClient ? t('modals.arrived.title') : "You have arrived at your destination!"}
         </h3>
         <p
           id="enable-location-description"
           className="text-md dark:text-dark8 text-light8 text-center mb-4"
         >
-          See you on the next trip :)
+          {isClient ? t('modals.arrived.description') : "See you on the next trip :)"}
         </p>
         <div className="w-[80%] flex flex-col gap-3">
           <button
             onClick={onCloseModal}
             className="bg-primary text-lg text-dark1 font-bold py-4 px-4 rounded-full w-full"
           >
-            OK
+            {isClient ? t('modals.arrived.button') : "OK"}
           </button>
         </div>
       </div>
