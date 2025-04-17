@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 type Props = {
   className?: string;
   name?: string;
@@ -17,6 +19,8 @@ export default function TextInput({
   onBlur,
   errors,
 }: Props): JSX.Element {
+  const { t } = useTranslation('home');
+  
   return (
     <div className="flex flex-col items-center justify-center w-full">
       <div
@@ -25,13 +29,14 @@ export default function TextInput({
         <input
           className="bg-transparent border-0 font-semibold text-sm font-urbanist flex-grow focus:outline-none"
           type="text"
-          placeholder={placeholder}
+          placeholder={placeholder ? t(placeholder) : ''}
           onChange={onChange}
           onBlur={onBlur}
           name={name}
           value={value}
         />
       </div>
+      {errors && <p className="text-red-500">{t(errors)}</p>}
     </div>
   );
 }

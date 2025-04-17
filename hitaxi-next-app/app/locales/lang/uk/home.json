@@ -30,5 +30,19 @@
   "Warning": "Попередження",
   "Are you sure you want to delete": "Ви впевнені, що хочете видалити",
   "No": "Ні",
-  "Yes": "Так"
+  "Yes": "Так",
+  "Search...": "Пошук...",
+  "Gender": "Стать",
+  "Current Location": "Поточне місцезнаходження",
+  "Select Address": "Вибрати адресу",
+  "Continue": "Продовжити",
+  "Last Trips": "Останні поїздки",
+  "Select a Trip": "Виберіть поїздку",
+  "You Dont Have Any Trip Yet": "У вас ще немає жодної поїздки",
+  "Close": "Закрити",
+  "Where would you go?": "Куди ви хочете поїхати?",
+  "Distance": "Відстань",
+  "km": "км",
+  "Continue to Navigate": "Продовжити до навігації",
+  "Creating Trip ...": "Створення поїздки ..."
 } 
