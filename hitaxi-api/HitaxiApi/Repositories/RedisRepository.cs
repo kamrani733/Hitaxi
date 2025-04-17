@@ -35,7 +35,7 @@ namespace HitaxiApi.Repositories
                     return default; // Cache miss, no data found
                 }
                 _logger.LogInformation("Cache hit for key: {Key}", key);
-                return JsonSerializer.Deserialize<T>(data); // Deserialize using System.Text.Json
+                return JsonSerializer.Deserialize<T>(data.ToString()); // Deserialize using System.Text.Json
             }
             catch (Exception ex)
             {

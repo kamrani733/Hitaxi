@@ -294,13 +294,14 @@ public class UserService : IUserService
     <p>Your password reset code is: <strong>{code}</strong></p>
     <p>This code will expire in 10 minutes.</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = email,
-            Subject = subject,
-            Body = body,
-        };
-        _emailService.SendEmail(emailRequest);
+        await _emailService.SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = email,
+                Subject = subject,
+                Body = body,
+            }
+        );
 
         return IdentityResult.Success;
     }
@@ -335,13 +336,14 @@ public class UserService : IUserService
     <p>Your password reset code is: <strong>{code}</strong></p>
     <p>This code will expire in 24 hours.</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = email,
-            Subject = subject,
-            Body = body,
-        };
-        _emailService.SendEmail(emailRequest);
+        await _emailService.SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = email,
+                Subject = subject,
+                Body = body,
+            }
+        );
 
         return IdentityResult.Success;
     }

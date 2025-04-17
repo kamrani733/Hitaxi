@@ -19,7 +19,9 @@ public class TelegramService : ITelegramService
         IUserRepository userRepository
     )
     {
-        _botToken = configuration["BotToken"];
+        _botToken =
+            configuration["BotToken"]
+            ?? throw new ArgumentNullException("BotToken", "BotToken configuration is missing.");
         _httpClient = new HttpClient();
         _logger = logger;
         _userRepository = userRepository;
@@ -50,6 +52,8 @@ public class TelegramService : ITelegramService
 
             // Log the chat ID and username
             _logger.LogInformation($"Captured chat ID: {chatId}, Username: {username}");
+            if (username == null)
+                throw new Exception("The username is not available");
 
             // Update user repository with the chat ID
             var user = await _userRepository.GetUserByUsernameAsync(username);

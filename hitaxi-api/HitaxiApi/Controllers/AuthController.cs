@@ -4,6 +4,7 @@ using Google.Apis.Auth;
 using Google.Apis.Auth.OAuth2;
 using Google.Apis.Oauth2.v2;
 using Google.Apis.Services;
+using Hangfire;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
@@ -72,7 +73,7 @@ namespace HitaxiApi.Controllers
             if (string.IsNullOrEmpty(verificationLink))
                 return BadRequest("Error generating verification link");
 
-            _emailService.SendVerificationEmail(user.Email, verificationLink);
+            await _emailService.SendVerificationEmail(user.Email, verificationLink);
             return Ok("Verification email sent");
         }
 
@@ -166,7 +167,7 @@ namespace HitaxiApi.Controllers
                 // Send the welcome email
                 if (!string.IsNullOrEmpty(user.Email))
                 {
-                    _emailService.SendWelcomeEmail(user.Email);
+                    BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
                 }
                 return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
             }
@@ -208,20 +209,16 @@ namespace HitaxiApi.Controllers
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
                 // Set new Refresh Token as HTTP-only Cookie
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    newRefreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
-
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
                 return Ok(new { token = newAccessToken });
             }
             catch (Exception ex)
@@ -268,13 +265,12 @@ namespace HitaxiApi.Controllers
             {
                 HttpOnly = true,
                 Secure = isProduction,
-                SameSite = SameSiteMode.Strict,
+                SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddMinutes(
                     _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
                 ),
             };
             Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
-
             return Ok(new { token = accessToken, User = userResponse });
         }
 
@@ -536,22 +532,21 @@ namespace HitaxiApi.Controllers
                 );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    refreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
-                if (newUser.Email != null)
+                var cookieOptions = new CookieOptions
                 {
-                    _emailService.SendWelcomeEmail(newUser.Email);
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
+                if (!string.IsNullOrEmpty(newUser.Email))
+                {
+                    BackgroundJob.Enqueue<EmailService>(x =>
+                        x.SendWelcomeEmailAsync(newUser.Email)
+                    );
                 }
                 return Ok(new { token = accessToken, user = userResponse });
             }
@@ -618,25 +613,22 @@ namespace HitaxiApi.Controllers
                 );
 
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    refreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Lax,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
 
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
                 await _signInManager.SignInAsync(user, false);
 
                 // Send welcome email if the user is new
                 if (isNewUser && !string.IsNullOrEmpty(user.Email))
-                    _emailService.SendWelcomeEmail(user.Email);
+                    BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
 
                 return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
             }
