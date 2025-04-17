@@ -105,5 +105,16 @@
   "Name": "Name",
   "Message": "Message",
   "Your message has been sent": "Your message has been sent",
-  "Sending message...": "Sending message..."
+  "Sending message...": "Sending message...",
+
+  "Edit Image": "Edit Image",
+  "Preview": "Preview",
+  "Upload": "Upload",
+  "Friends": "Friends",
+  "Friend image": "Friend image",
+  "Invited": "Invited",
+  "Invite": "Invite",
+  "English": "English",
+  "Ukrainian": "Ukrainian",
+  "Invite Friend Text Copied!": "Invite Friend Text Copied!"
 }

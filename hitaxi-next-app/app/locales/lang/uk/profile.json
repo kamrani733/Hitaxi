@@ -105,5 +105,16 @@
   "Name": "Ім'я",
   "Message": "Повідомлення",
   "Your message has been sent": "Ваше повідомлення надіслано",
-  "Sending message...": "Надсилання повідомлення..."
+  "Sending message...": "Надсилання повідомлення...",
+
+  "Edit Image": "Редагувати зображення",
+  "Preview": "Перегляд",
+  "Upload": "Завантажити",
+  "Friends": "Друзі",
+  "Friend image": "Зображення друга",
+  "Invited": "Запрошено",
+  "Invite": "Запросити",
+  "English": "Англійська",
+  "Ukrainian": "Українська",
+  "Invite Friend Text Copied!": "Текст запрошення друга скопійовано!"
 }
