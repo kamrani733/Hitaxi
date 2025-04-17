@@ -33,6 +33,10 @@ import UkOnboarding from './lang/uk/onboarding.json';
 import EnAuth from './lang/en/auth.json';
 import UkAuth from './lang/uk/auth.json';
 
+// others :
+import EnOthers from './lang/en/others.json';
+import UkOthers from './lang/uk/others.json';
+
 const resources = {
   en: {
     profile: EnProfile,
@@ -42,7 +46,8 @@ const resources = {
     quest: EnQuest,
     home: EnHome,
     onboarding: EnOnboarding,
-    auth: EnAuth
+    auth: EnAuth,
+    others: EnOthers,
   },
   uk: {
     profile: UkProfile,
@@ -52,7 +57,8 @@ const resources = {
     quest: UkQuest,
     home: UkHome,
     onboarding: UkOnboarding,
-    auth: UkAuth
+    auth: UkAuth,
+    others: UkOthers,
   },
 };
 
