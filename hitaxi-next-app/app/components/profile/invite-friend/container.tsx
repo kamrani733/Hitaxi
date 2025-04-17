@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 //data:
 import Friends from '@/app/config/mock/friends.json';
 
-export default function page() {
+export default function FriendsContainer() {
   const { t } = useTranslation('profile');
 
   return (
