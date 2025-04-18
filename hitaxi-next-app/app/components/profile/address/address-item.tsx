@@ -7,6 +7,7 @@ import DeleteModal from '../../common/modal/delete-modal';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteAddress } from '@/app/core/services/hooks/address/useDeleteAddress';
+import { useTranslation } from 'react-i18next';
 
 export const AddressItem = ({
   title,
@@ -27,6 +28,8 @@ export const AddressItem = ({
   const [isDropOpen, setIsDropOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { t } = useTranslation('profile');
+  
   const toggleDropdown = () => {
     setIsDropOpen(!isDropOpen);
   };
@@ -102,7 +105,7 @@ export const AddressItem = ({
                   }}
                   className="cursor-pointer text-blue-600 hover:bg-blue-100 dark:text-blue-400 dark:hover:text-white dark:hover:bg-blue-500 transition duration-150 ease-in-out rounded-md p-2"
                 >
-                  Edit
+                  {t('Edit')}
                 </div>
                 <div
                   onClick={() => {
@@ -111,7 +114,7 @@ export const AddressItem = ({
                   }}
                   className="cursor-pointer text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-500 dark:hover:text-white transition duration-150 ease-in-out rounded-md p-2"
                 >
-                  Delete
+                  {t('Delete')}
                 </div>
               </div>
             </div>

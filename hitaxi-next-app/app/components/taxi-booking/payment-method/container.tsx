@@ -5,9 +5,11 @@ import React from 'react';
 import { PaymentMethodCard } from './item';
 import CustomBT from '../../common/Button/Custom-BT';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const router = useRouter();
+  const { t } = useTranslation('home');
 
   const nvigateToPayment = () => {
     router.push('/searching-driver');
@@ -27,7 +29,7 @@ export default function Container() {
           />
         ))}
       </div>
-      <CustomBT title="continue" onclick={nvigateToPayment} />
+      <CustomBT title={t('Continue')} onclick={nvigateToPayment} />
     </>
   );
 }

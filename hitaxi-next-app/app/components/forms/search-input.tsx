@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import { SearchIcon, SliderIcon } from '../svgs';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   value: string;
@@ -22,6 +23,7 @@ export default function SearchInput({
   onSubmit, // Submit handler for search
   errors,
 }: Props): JSX.Element {
+  const { t } = useTranslation('home');
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function SearchInput({
             focus:outline-none focus:border-primary hover:border-primary 
             dark:bg-dark1 dark:text-white dark:border-gray-600 dark:focus:border-primary 
             dark:hover:border-primary"
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           required
         />
 
@@ -68,7 +70,7 @@ export default function SearchInput({
           <SliderIcon className="text-primary w-4 h-4" />
         </span>
       </div>
-      {errors && <p className="text-red-500">{errors}</p>}
+      {errors && <p className="text-red-500">{t(errors)}</p>}
     </form>
   );
 }

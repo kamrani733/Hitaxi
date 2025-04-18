@@ -7,6 +7,7 @@ import AddreessSelectInput from './address-select-input';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import LastTripModal from '../modals/last-trips-modal';
 import CustomLocation from '../maps/custom-location';
+import { useTranslation } from 'react-i18next';
 
 type SelectAddressInputProps = {
   onSubmit?: () => void;
@@ -14,6 +15,7 @@ type SelectAddressInputProps = {
 };
 
 const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInputProps) => {
+  const { t } = useTranslation('home');
   const [inputValueFrom, setInputValueFrom] = useState('');
   const { updateAddresses, selectedLocation } = useMap();
   const [showCustomMap, setShowCustomMap] = useState(false);
@@ -75,17 +77,17 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
     if (selectedLocation) {
       setFinalValueFrom({
         address: {
-          name: 'Current Location',
-          description: 'Current Location',
+          name: t('Current Location'),
+          description: t('Current Location'),
           id: 'Current-Location-id',
           lat: selectedLocation.lat.toString(),
           lng: selectedLocation.lng.toString(),
           distance: 0,
         },
       });
-      setInputValueFrom('Current Location');
+      setInputValueFrom(t('Current Location'));
     }
-  }, [selectedLocation]);
+  }, [selectedLocation, t]);
 
   useEffect(() => {
     const initializeAutocomplete = async () => {
@@ -332,7 +334,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
     <div className="dark:bg-dark1 bg-light fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
       <div className="max-w-screen-sm gap-4 w-full bg-light5 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100">
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleAddressInput} />
-        <p className="text-center p-1">Select Address</p>
+        <p className="text-center p-1">{t('Select Address')}</p>
         <hr className="w-full my-3 h-[0.5px] bg-gray-800 " />
 
         {/* Input fields */}
@@ -360,7 +362,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           disabled={!isFormValid}
           className={`p-3 ${isFormValid ? 'bg-primary text-light1' : 'bg-dark7 text-light4'} rounded-md`}
         >
-          Continue
+          {t('Continue')}
         </button>
       </div>
       {showCustomMap && (
@@ -370,8 +372,8 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
               ? finalValueFrom.address.lat && finalValueFrom.address.lng
                 ? finalValueFrom.address
                 : {
-                    name: 'Current Location',
-                    description: 'Current Location',
+                    name: t('Current Location'),
+                    description: t('Current Location'),
                     id: selectedLocation.id,
                     lat: selectedLocation.lat.toString(),
                     lng: selectedLocation.lng.toString(),
@@ -379,8 +381,8 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
               : finalValueTo.address.lat && finalValueTo.address.lng
                 ? finalValueTo.address
                 : {
-                    name: 'Current Location',
-                    description: 'Current Location',
+                    name: t('Current Location'),
+                    description: t('Current Location'),
                     id: selectedLocation.id,
                     lat: selectedLocation.lat.toString(),
                     lng: selectedLocation.lng.toString(),

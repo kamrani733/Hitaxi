@@ -6,6 +6,7 @@ import SelectCarOptions from '@/app/config/mock/select-car.json';
 import { SelectCarCard } from '../../items/select-car-item';
 import AddIcon from '@/public/svg/car/add.svg';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 
 // redux
 import { useSelector } from 'react-redux';
@@ -25,6 +26,7 @@ import { getItemGeneric, removeItem, setItem } from '@/app/core/utils/storage.se
 import Navbar from '../../layout/navbar';
 
 export default function SelectCarCards() {
+  const { t } = useTranslation('home');
   const router = useRouter();
   const dispatch = useDispatch();
   const SavedPromos = useSelector((state: RootState) => state.TripInformations.promos);
@@ -37,7 +39,7 @@ export default function SelectCarCards() {
 
   const handleDeletePromo = (id: string, off: number) => {
     dispatch(DeletePromo(id));
-    toast.success(`Discount ${off}% Off Deleted`);
+    toast.success(t('Discount {{off}}% Off Deleted', { off }));
   };
 
   const handleContinue = () => {
@@ -76,7 +78,7 @@ export default function SelectCarCards() {
   return (
     <>
       <Navbar
-        title="Select Car"
+        title={t('Select Car')}
         titleClassName="mt-1"
         hasChildNode
         optionalFuctionality={() => {
@@ -85,7 +87,7 @@ export default function SelectCarCards() {
         }}
         rootRouter="/home"
       />
-      <p>Select the vehicle category you want to ride.</p>
+      <p>{t('Select the vehicle category you want to ride.')}</p>
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-5">
           {SelectCarOptions.map((car, index) => (
@@ -103,12 +105,12 @@ export default function SelectCarCards() {
         </div>
 
         <hr className="my-2" />
-        <p>Promo Code</p>
+        <p>{t('Promo Code')}</p>
         <div className="flex justify-between items-start">
           <div className="flex flex-wrap gap-2">
             {SavedPromos.map((promo, index) => (
               <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
-                <h3 className="text-dark4">Discount {promo.offPercentage}% Off</h3>
+                <h3 className="text-dark4">{t('Discount')} {promo.offPercentage}% {t('Off')}</h3>
                 <button
                   className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
                   onClick={() => {
@@ -125,13 +127,13 @@ export default function SelectCarCards() {
             onClick={() => {
               router.push('add-promo');
             }}
-            aria-label="Add promo"
+            aria-label={t('Add promo')}
           >
             <AddIcon className="mr-2" />
           </button>
         </div>
 
-        <CustomBT title="Continue" onclick={handleContinue} />
+        <CustomBT title={t('Continue')} onclick={handleContinue} />
       </div>
     </>
   );

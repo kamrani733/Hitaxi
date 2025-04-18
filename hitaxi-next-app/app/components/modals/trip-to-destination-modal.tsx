@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { CallIcon, DestinationIcon, OriginIcon, StarIcon, TripChatIcon } from '../svgs';
 import Image from 'next/image';
 import { DriverProfile } from '@/app/core/types/Driver.type';
 import UserChatTrip from '../trips/chat/user-chat-trip';
+import { useTranslation } from 'react-i18next';
 
 type Address = {
   name: string;
@@ -28,8 +29,14 @@ export default function TripToDestinationModal({
   Driver,
   userId,
 }: TripToDestinationModalProp) {
+  const { t } = useTranslation(['auth']);
   const [expandTripInfo, setExpandTripInfo] = useState(true); // Correctly initialize state
   const [showChat, setShowChat] = useState(false); // New state for chat visibility
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const toggleExpand = () => {
     setExpandTripInfo((prev) => !prev); // Fix toggle logic
@@ -45,7 +52,7 @@ export default function TripToDestinationModal({
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleExpand} />
         {/* Card Header */}
         <div className="w-full p-2 pt-4 flex justify-between items-center">
-          <p className="text-left font-bold">Trip to Destination</p>
+          <p className="text-left font-bold">{isClient ? t('modals.tripToDestination.title') : "Trip to Destination"}</p>
           <p className="dark:text-dark7 pr-2">{DistanceInKm} km</p>
         </div>
         <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
@@ -94,7 +101,7 @@ export default function TripToDestinationModal({
               <div className="flex flex-col w-full gap-4 ml-4 text-sm">
                 <div className="flex items-center p-3 justify-between rounded-md w-full">
                   <div className="flex flex-col">
-                    <h3 className="font-bold">My Current Location</h3>
+                    <h3 className="font-bold">{isClient ? t('modals.tripToDestination.myCurrentLocation') : "My Current Location"}</h3>
                     <p className="dark:text-dark7">{FromAddress.description}</p>
                   </div>
                 </div>

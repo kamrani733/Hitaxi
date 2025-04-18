@@ -17,6 +17,7 @@ import { Spinner } from '@heroui/react';
 import { getItem } from '@/app/core/utils/storage.service';
 import { isValidString, isValidUrl } from '@/app/config/validation';
 import LogOut from '@/app/core/utils/LogOut';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const router = useRouter();
@@ -27,6 +28,7 @@ export default function Container() {
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
   const [notificationStatus, setNotificationStatus] = useState('');
+  const { t } = useTranslation('profile');
 
   useEffect(() => {
     if (!isLoading && User) {
@@ -52,7 +54,7 @@ export default function Container() {
 
   return (
     <div className="mb-[90px]">
-      <Navbar title={'Profile'} hasChildNode={false} moreOptionEnable />
+      <Navbar title={t('Profile')} hasChildNode={false} moreOptionEnable />
       <div className="flex flex-col gap-[20px]">
         {isLoading ? (
           <Spinner className="h-[200px]" />

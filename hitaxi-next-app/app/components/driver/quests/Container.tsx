@@ -11,8 +11,10 @@ import toast from 'react-hot-toast';
 import { INTERVALS } from '@/app/config/config';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import LoadingHistory from '../../common/loading/loading-history';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
+  const { t } = useTranslation('quest');
   const queryClient = useQueryClient();
   const { User, isLoading: isUserLoading } = useGetUser();
   const prefetchHistory = useCallback(async () => {
@@ -55,16 +57,16 @@ export default function Container() {
     setLat(undefined);
     setLng(undefined);
     setIsRefetchEnabled(false);
-    toast("Now you're Offline", { duration: 1500 });
+    toast(t("Now you're Offline"), { duration: 1500 });
   };
 
   useEffect(() => {
     if (lat) {
-      toast.success("Now you're Online", { duration: 1500 });
+      toast.success(t("Now you're Online"), { duration: 1500 });
       setLoading(false);
       setIsRefetchEnabled(true);
     }
-  }, [lat, setIsRefetchEnabled]);
+  }, [lat, setIsRefetchEnabled, t]);
 
   useEffect(() => {
     let intervalId: number | undefined;
@@ -96,7 +98,7 @@ export default function Container() {
         key="ActiveNow"
         title={
           <div className="flex items-center space-x-2">
-            <span>Active Now</span>
+            <span>{t('Active Now')}</span>
           </div>
         }
       >
@@ -112,7 +114,7 @@ export default function Container() {
         key="Completed"
         title={
           <div className="flex items-center space-x-2">
-            <span>Completed</span>
+            <span>{t('Completed')}</span>
           </div>
         }
       >
@@ -122,7 +124,7 @@ export default function Container() {
         key="Cancelled"
         title={
           <div className="flex items-center space-x-2">
-            <span>Cancelled</span>
+            <span>{t('Cancelled')}</span>
           </div>
         }
       >

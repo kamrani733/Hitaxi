@@ -2,6 +2,7 @@
 
 import MoreIcon from '@/public/svg/help/more-arrow.svg';
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export default function FAQItem({
   Question,
@@ -12,6 +13,7 @@ export default function FAQItem({
   Answer: string;
   Type: string;
 }) {
+  const { t } = useTranslation('profile');
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -43,6 +45,11 @@ export default function FAQItem({
     setIsClose(!isClose);
   };
 
+  // Try to translate the question and answer if they match any of our translation keys
+  const translatedQuestion = t(Question) !== Question ? t(Question) : Question;
+  const translatedAnswer = t(Answer) !== Answer ? t(Answer) : Answer;
+  const translatedType = t(Type) !== Type ? t(Type) : Type;
+
   return (
     <div
       className={`w-full rounded-[20px] px-[24px] overflow-hidden shadow-customLight dark:shadow-none dark:bg-dark2 bg-[#FFFFFF] transition-all py-[24px]`}
@@ -55,7 +62,7 @@ export default function FAQItem({
           id="question"
           className={`text-[18px] leading-[1.2] ${isOverflow ? 'text-[14px] leading-[1.1]' : ''}`}
         >
-          {Question}
+          {translatedQuestion}
         </h1>
         <MoreIcon
           className={`transform ${isClose ? 'rotate-[0deg]' : 'rotate-[180deg]'} transition-all min-w-[24px]`}
@@ -73,7 +80,7 @@ export default function FAQItem({
           className={`w-full h-0 border dark:border-[#35383F] border-[#EEEEEE] block rounded-full ${isClose && 'hidden'}`}
         ></span>
         <p className="dark:text-[#F5F5F5] text-[14px] leading-[20px] font-[500] mt-[16px] text-[#424242]">
-          {Answer}
+          {translatedAnswer}
         </p>
       </div>
     </div>

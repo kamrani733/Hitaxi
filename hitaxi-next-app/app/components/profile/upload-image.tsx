@@ -6,6 +6,7 @@ import { useState, useEffect, FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { useUploadProfile } from '@/app/core/services/hooks/profile/useUploadProfile';
 import { useUploadVehicle } from '@/app/core/services/hooks/vehicle/useUploadVehicle';
+import { useTranslation } from 'react-i18next';
 
 export default function ImageUploader({
   type,
@@ -26,6 +27,7 @@ export default function ImageUploader({
   const [FirstPreview, setFirstPreview] = useState<string | null>(null);
   const { mutate: UploadProfile } = useUploadProfile();
   const { mutate: UplaodVehicle } = useUploadVehicle();
+  const { t } = useTranslation('profile');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -67,7 +69,7 @@ export default function ImageUploader({
     <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
       <ModalContent>
         <ModalContent>
-          <ModalHeader className="flex flex-col gap-1">Edit Image</ModalHeader>
+          <ModalHeader className="flex flex-col gap-1">{t('Edit Image')}</ModalHeader>
           <ModalBody>
             <div className="max-w-md mx-auto p-6 bg-transparent">
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -93,7 +95,7 @@ export default function ImageUploader({
                         src={FirstPreview}
                         width={100}
                         height={100}
-                        alt="Preview"
+                        alt={t('Preview')}
                         className="w-full h-auto rounded-lg object-cover"
                       />
                     </div>
@@ -106,7 +108,7 @@ export default function ImageUploader({
                disabled:bg-gray-400 
               disabled:cursor-not-allowed transition-colors"
                   >
-                    Upload
+                    {t('Upload')}
                   </button>
                 </div>
               </form>

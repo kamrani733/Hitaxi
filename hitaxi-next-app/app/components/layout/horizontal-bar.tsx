@@ -2,12 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   initialRoute: string;
 };
 
 export default function HorizontalBar({ initialRoute }: Props): JSX.Element {
+  const { t } = useTranslation('inbox');
   const [activeTab, setActiveTab] = useState(initialRoute);
   const router = useRouter();
   return (
@@ -22,7 +24,7 @@ export default function HorizontalBar({ initialRoute }: Props): JSX.Element {
             router.push('/general-chat');
           }}
         >
-          Trip Chats
+          {t('Trip Chats')}
         </button>
       </div>
       <div
@@ -35,7 +37,7 @@ export default function HorizontalBar({ initialRoute }: Props): JSX.Element {
             router.push('/support-chat');
           }}
         >
-          Support Chats
+          {t('Support Chats')}
         </button>
       </div>
     </nav>

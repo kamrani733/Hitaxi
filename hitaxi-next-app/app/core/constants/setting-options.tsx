@@ -12,7 +12,6 @@ import InviteProfileIcon from '@/public/svg/setting/profile-invite.svg';
 import VehicleIcon from '@/public/svg/vehicle/car.svg';
 
 const iconsClassNames = 'dark:stroke-white stroke-black';
-
 export const settingOptions = [
   {
     label: 'Edit Profile',
@@ -29,16 +28,6 @@ export const settingOptions = [
     icon: <NotificationProfileIcon className={iconsClassNames} />,
     href: '/profile/notification',
   },
-  {
-    label: 'Reset Password',
-    icon: <SecurityProfileIcon className={iconsClassNames} />,
-    href: '/reset-password',
-  },
-  /* {
-    label: 'Payment',
-    icon: <PaymentProfileIcon className={iconsClassNames} />,
-    href: '/profile/payment',
-  }, */
   {
     label: 'Security',
     icon: <SecurityProfileIcon className={iconsClassNames} />,

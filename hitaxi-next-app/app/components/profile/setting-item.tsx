@@ -1,17 +1,13 @@
 'use client';
 
-import DynamicSvgImage from './dynamic-svg-image';
 import Link from 'next/link';
 import ThemeSwitch from './toggle-switch';
 import { ReactElement, useContext, useEffect, useState } from 'react';
-import { getUserLocale } from '@/app/core/utils/locale';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
 import { shareURL, miniApp } from '@telegram-apps/sdk-react';
-import { TelegramContext } from '../providers/TelegramProvider';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-
-// import { useTranslations } from 'next-intl';
 
 interface propTypes {
   OptionObj: OptionObjType;
@@ -25,18 +21,12 @@ type OptionObjType = {
   type?: string;
   hideArrowIcon?: boolean;
 };
-// declare global {
-//   interface Window {
-//     Telegram: any;
-//   }
-// }
 
 export default function SettingItem({ OptionObj, onClick }: propTypes) {
+  const { t, i18n } = useTranslation('profile');
   const [CurrLocale, setCurrLocale] = useState<string>();
   const { User } = useGetUser();
   const { mutate } = useEditProfile();
-
-  // const t = useTranslations('profilePage');
 
   let SaveTimeout: any = null;
   const handleToggle = (newState: boolean) => {
@@ -71,23 +61,18 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     }, 1500);
   };
 
-  const GetLocale = async () => {
-    const response = await getUserLocale();
-    setCurrLocale(response);
-  };
-
   const HandleInvite = () => {
     if (miniApp.isSupported()) {
       shareURL('check this out! @HiTaxiTestBot');
     } else {
       navigator.clipboard.writeText('check this Id in Telegram ! @HiTaxiTestBot');
-      toast.success('Invite Friend Text Coppied !');
+      toast.success(t('Invite Friend Text Copied!'));
     }
   };
 
   useEffect(() => {
-    GetLocale();
-  }, []);
+    setCurrLocale(i18n.language);
+  }, [i18n.language]);
 
   return (
     <div
@@ -96,13 +81,11 @@ export default function SettingItem({ OptionObj, onClick }: propTypes) {
     >
       <div className="flex gap-[16px] w-fit items-center">
         {OptionObj.icon}
-        <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>
-          {/* t(OptionObj.label) */ OptionObj.label}
-        </span>
+        <span className={`${OptionObj.type === 'logout' && 'text-[#F75555]'}`}>{t(OptionObj.label)}</span>
       </div>
 
       <div className="flex gap-[16px]">
-        {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? 'English' : 'Ukrainian'}</span> : null}
+        {OptionObj.type === 'select' ? <span>{CurrLocale === 'en' ? t('English') : t('Ukrainian')}</span> : null}
         {OptionObj.type === 'toggle' ? <ThemeSwitch onToggle={handleToggle} /> : null}
       </div>
 

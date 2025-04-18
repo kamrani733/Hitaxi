@@ -1,40 +1,31 @@
 'use client';
 
-import { Locale } from '@/app/core/i18n/config';
-import { setUserLocale } from '@/app/core/utils/locale';
-import { useRouter } from 'next/navigation';
+import { useChangeLanguage } from '@/app/locales/change-language';
 import React from 'react';
-import toast from 'react-hot-toast';
 
 export default function LanguageItem({
   id,
   title,
-  selected,
   short,
   currentLocale,
 }: {
   id: number;
   title: string;
-  selected: boolean | undefined;
   short: string;
   currentLocale: string;
 }) {
-  const ChangeLanguage = (value: string) => {
-    const locale = value as Locale;
-    setUserLocale(locale);
-    toast.success(`language updated to ${title}`);
-  };
+  const { change } = useChangeLanguage();
 
   return (
     <label
       onClick={() => {
-        ChangeLanguage(short);
+        change(short);
       }}
       htmlFor={`input_${id}`}
       className="cursor-pointer"
     >
       <div className="flex justify-between">
-        <h2 className="text-[18px] ">{title}</h2>
+        <h2 className="text-[18px]">{title}</h2>
         <input
           id={`input_${id}`}
           type="radio"

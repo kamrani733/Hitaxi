@@ -7,15 +7,17 @@ import TransactionData from '@/app/config/mock/walle-history.json';
 import TransactionItem from '@/app/components/items/transaction-item';
 import CreditCardData from '@/app/config/mock/credit-card-data.json';
 import SideNav from '@/app/components/navbars/side-nav';
+import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
   const router = useRouter();
   const activeCard = CreditCardData[0];
+  const { t } = useTranslation('wallet');
 
   return (
     <div className="w-full flex flex-col dark:bg-dark1 mb-16">
       <div className="relative p-6 w-full flex flex-col">
-        <Navbar title="Wallet" hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
+        <Navbar title={t('Wallet')} hasChildNode={false} searchEnable={true} moreOptionEnable={true} />
 
         <div className="flex justify-center my-5">
           <div className="relative flex">
@@ -34,7 +36,7 @@ export default function Container(): JSX.Element {
             </div>
 
             <div className="absolute z-10 bottom-5 left-5 md:bottom-7 md:left-7">
-              <p className="text-white text-sm font-urbanist">Your Balance</p>
+              <p className="text-white text-sm font-urbanist">{t('Your Balance')}</p>
               <p className="text-white text-5xl mt-1 md:text-[48px] font-bold font-urbanist">${activeCard.balance}</p>
             </div>
 
@@ -52,14 +54,14 @@ export default function Container(): JSX.Element {
         </div>
 
         <div className="flex flex-row justify-between h-full dark:bg-dark1 items-center">
-          <span className="font-bold mb-1">Transaction History</span>
+          <span className="font-bold mb-1">{t('Transaction History')}</span>
           <span
             className="font-semibold text-secondary cursor-pointer"
             onClick={() => {
               router.push('wallet/history');
             }}
           >
-            See All
+            {t('See All')}
           </span>
         </div>
 

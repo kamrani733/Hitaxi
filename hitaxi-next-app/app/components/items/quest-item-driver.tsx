@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
 import FromIcon from '@/public/svg/quest/from.svg';
@@ -29,6 +30,7 @@ type Props = {
 };
 
 export default function DriverQuestItem({ ItemObj, type }: Props) {
+  const { t } = useTranslation('quest');
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -54,16 +56,16 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
   const AcceptHandler = () => {
     AcceptQuest(ItemObj.id);
     console.log(ItemObj.id);
-    isPending ? toast.loading('Accepting the Quest', { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
+    isPending ? toast.loading(t('Accepting the Quest'), { id: 'LoadingToast' }) : toast.dismiss('LoadingToast');
   };
 
   useEffect(() => {
     if (isSuccess) {
-      toast.success('You Accepted The Quest Successfully');
+      toast.success(t('You Accepted The Quest Successfully'));
       dispatch(SetTripObj(data));
       router.push('/driver-home');
     }
-  }, [isSuccess, data, router, dispatch]);
+  }, [isSuccess, data, router, dispatch, t]);
 
   const stratedTime = ItemObj.startedAt ? new Date(ItemObj.startedAt).toLocaleDateString() : '......';
   const Duration =
@@ -101,9 +103,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
         <div
           className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'active' && 'bg-green-500'} ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'}`}
         >
-          {type == 'active' && 'Available'}
-          {type == 'cancelled' && 'Cancelled'}
-          {type == 'completed' && 'Completed'}
+          {type == 'active' && t('Available')}
+          {type == 'cancelled' && t('Cancelled')}
+          {type == 'completed' && t('Completed')}
         </div>
       </div>
       <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200  rounded-full mt-4"></div>
@@ -118,23 +120,23 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
         <div className="flex gap-5 justify-between text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.distance} km</h3>
+            <h3>{ItemObj.distance} {t('Distance')}</h3>
           </div>
 
           {type === 'completed' && Duration !== '' && (
             <div className="flex items-center gap-[8px]">
               <TimeIcon className="stroke-black dark:stroke-gray-300" />
-              <h3>{Duration}</h3>
+              <h3>{Duration} {t('Duration')}</h3>
             </div>
           )}
 
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>${ItemObj.finalCost}</h3>
+            <h3>${ItemObj.finalCost} {t('Price')}</h3>
           </div>
         </div>
         <div className="flex justify-between mt-4">
-          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
+          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">{t('Date & Time')}</h3>
           <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
@@ -148,10 +150,10 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
-                    {toAddress ? fromAddress.addressName : 'Not Found'}
+                    {t('From')}: {toAddress ? fromAddress.addressName : t('Not Found')}
                   </h2>
                   <AddressDetailParagraph>
-                    {fromAddress ? fromAddress.addressDetail : 'Not Found'}
+                    {fromAddress ? fromAddress.addressDetail : t('Not Found')}
                   </AddressDetailParagraph>
                 </>
               )}
@@ -166,9 +168,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
-                    {toAddress ? toAddress.addressName : 'Not Found'}
+                    {t('To')}: {toAddress ? toAddress.addressName : t('Not Found')}
                   </h2>
-                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'} </AddressDetailParagraph>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : t('Not Found')} </AddressDetailParagraph>
                 </>
               )}
             </div>
@@ -180,7 +182,7 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
             <Spinner />
           </div>
         ) : (
-          <CustomBT title="Accept Quest" style={{ height: '32px' }} onclick={AcceptHandler} />
+          <CustomBT title={t('Accept Quest')} style={{ height: '32px' }} onclick={AcceptHandler} />
         )}
       </div>
 

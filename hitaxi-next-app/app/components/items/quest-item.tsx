@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // icons:
 import ArrowIcon from '@/public/svg/quest/arrow.svg';
@@ -31,6 +32,7 @@ type Props = {
 };
 
 export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
+  const { t } = useTranslation('quest');
   const [isClose, setIsClose] = useState<boolean>(true);
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -108,9 +110,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
             }
             className={`text-[10px] font-semibold rounded-[6px]  text-white px-[10px] py-[6px] ${type == 'cancelled' && 'bg-red-500'} ${type == 'completed' && 'bg-green-500'} ${type == 'lastTrips' && 'bg-primary text-[15px] cursor-pointer hover:scale-105 transition-all'}`}
           >
-            {type == 'cancelled' && 'Cancelled'}
-            {type == 'completed' && 'Completed'}
-            {type == 'lastTrips' && 'Select Again'}
+            {type == 'cancelled' && t('Cancelled')}
+            {type == 'completed' && t('Completed')}
+            {type == 'lastTrips' && t('Select Again')}
           </div>
           {ItemObj.carModel && <p className="text-[16px] font-semibold">{ItemObj.carModel}</p>}
         </div>
@@ -127,23 +129,23 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
         <div className="flex gap-5 justify-between max-sm:justify-center flex-wrap text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>{ItemObj.distance} km</h3>
+            <h3>{ItemObj.distance} {t('Distance')}</h3>
           </div>
 
           {(type === 'completed' || type === 'lastTrips') && Duration !== '' && (
             <div className="flex items-center gap-[8px]">
               <TimeIcon className="stroke-black dark:stroke-gray-300" />
-              <h3>{Duration}</h3>
+              <h3>{Duration} {t('Duration')}</h3>
             </div>
           )}
 
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300" />
-            <h3>${ItemObj.totalCost}</h3>
+            <h3>${ItemObj.totalCost} {t('Price')}</h3>
           </div>
         </div>
         <div className="flex justify-between mt-4">
-          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">Date & Time</h3>
+          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">{t('Date & Time')}</h3>
           <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
         </div>
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
@@ -157,10 +159,10 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
-                    {fromAddress ? fromAddress.addressName : 'Not Found'}
+                    {t('From')}: {fromAddress ? fromAddress.addressName : t('Not Found')}
                   </h2>
                   <AddressDetailParagraph>
-                    {fromAddress ? fromAddress.addressDetail : 'Not Found'}
+                    {fromAddress ? fromAddress.addressDetail : t('Not Found')}
                   </AddressDetailParagraph>
                 </>
               )}
@@ -175,9 +177,9 @@ export default function QuestItem({ ItemObj, type, handleSelect }: Props) {
               ) : (
                 <>
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
-                    {toAddress ? toAddress.addressName : 'Not Found'}
+                    {t('To')}: {toAddress ? toAddress.addressName : t('Not Found')}
                   </h2>
-                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : 'Not Found'}</AddressDetailParagraph>
+                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : t('Not Found')}</AddressDetailParagraph>
                 </>
               )}
             </div>

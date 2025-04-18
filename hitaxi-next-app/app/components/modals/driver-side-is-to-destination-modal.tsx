@@ -7,6 +7,7 @@ import TripFab from '../overlays/start-trip-fab';
 import Image from 'next/image';
 import { isValidUrl } from '@/app/config/validation';
 import AvatarImg from '../common/avatar-img';
+import { useTranslation } from 'react-i18next';
 
 type DriverIsArrivingModalProp = {
   userId: string;
@@ -23,6 +24,7 @@ export default function DriverSideIsToDestinationModal({
 }: DriverIsArrivingModalProp) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showChat, setShowChat] = useState(false);
+  const { t } = useTranslation('home');
 
   const handleChatClick: () => void = () => {
     setShowChat(true);
@@ -44,8 +46,8 @@ export default function DriverSideIsToDestinationModal({
         {!isCollapsed && (
           <>
             <div className="w-full py-6 flex justify-between items-center">
-              <p className="text-left text-lg font-bold">Wish you and {userProfile.fullName} an enjoyable trip!</p>
-              <p className="dark:text-dark7 pr-2">{remainingTime} mins</p>
+              <p className="text-left text-lg font-bold">{t('Wish you and')} {userProfile.fullName} {t('an enjoyable trip!')}</p>
+              <p className="dark:text-dark7 pr-2">{remainingTime} {t('mins')}</p>
             </div>
             <hr className="h-0.5 border-t-0 bg-neutral-100 dark:bg-white/10 mb-1" />
 
@@ -73,7 +75,7 @@ export default function DriverSideIsToDestinationModal({
                 <TripChatIcon />
               </button>
 
-              <TripFab fabText={'Finish The Trip!'} onTripClick={() => setIsWarningModalOpen(true)} />
+              <TripFab fabText={t('Finish The Trip!')} onTripClick={() => setIsWarningModalOpen(true)} />
             </section>
           </>
         )}

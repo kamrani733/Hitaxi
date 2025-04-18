@@ -1,3 +1,7 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
+
 const Item = ({
   question,
   answer,
@@ -7,6 +11,8 @@ const Item = ({
   answer: string;
   index: number;
 }) => {
+  const { t } = useTranslation('profile');
+  
   return (
     <div className="flex flex-col gap-[24px]">
       <h1 className="dark:text-[#E0E0E0] text-[#212121] text-[20px] font-[700]">

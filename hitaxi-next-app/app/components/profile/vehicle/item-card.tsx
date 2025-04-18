@@ -1,20 +1,22 @@
+'use client';
+
 import { useDisclosure } from '@heroui/react';
 import DeleteModal from '../../common/modal/delete-modal';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDeleteVehicle } from '@/app/core/services/hooks/vehicle/useDeleteVehicle';
 import { useRouter } from 'next/navigation';
 import { ItemObjType } from '@/app/core/types/Vehicle.type';
-import { getStatusLabel, getCarType } from '@/app/core/constants/status';
+import { getCarType } from '@/app/core/constants/status';
 import MoreIcon from '@/public/svg/more-dot.svg';
 import CabIcon from '@/public/svg/vehicle/cab.svg';
 import Down from '@/public/svg/vehicle/down.svg';
 import { useEditVehicle } from '@/app/core/services/hooks/vehicle/useEditVehicle';
 import toast from 'react-hot-toast';
 import { isValidUrl } from '@/app/config/validation';
-import Image from 'next/image';
 import { useDispatch } from 'react-redux';
 import { clearSelectedVehicle, setSelectedVehicle } from '@/app/lib/features/vehicleSlice';
 import AvatarImg from '../../common/avatar-img';
+import { useTranslation } from 'react-i18next';
 
 interface ItemCardProps {
   ItemObj: ItemObjType;
@@ -34,6 +36,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
   const { mutate: updateVehicleStatus } = useEditVehicle();
   const [maxHeight, setMaxHeight] = useState<number>(0);
   const dispatch = useDispatch();
+  const { t } = useTranslation('profile');
 
   useEffect(() => {
     if (contentRef.current) {
@@ -82,7 +85,6 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
     if (newStatus === 0) {
       const activeVehicleExists = vehicleData.some((vehicle) => vehicle.id !== ItemObj.id && vehicle.status === 0);
       if (activeVehicleExists) {
-        toast.error('You already have an active vehicle!');
         toggleDropdown();
         return;
       }
@@ -131,7 +133,9 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
               <div className="flex justify-between w-4/5">
                 <div>
                   <h3 className="text-[15px] font-[700]">{ItemObj.model}</h3>
-                  <span className="dark:text-dark10 text-black text-sm">Type: {getCarType(ItemObj.vehicleType)}</span>
+                  <span className="dark:text-dark10 text-black text-sm">
+                    {t('Type')}: {getCarType(ItemObj.vehicleType)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -140,7 +144,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
             <div className="flex gap-3">
               {ItemObj.status === 0 && (
                 <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-success justify-center hover:scale-105 transition-all">
-                  Active
+                  {t('Active')}
                 </div>
               )}
               {ItemObj.status === 1 && (
@@ -150,7 +154,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
               )}
               {ItemObj.status === 2 && (
                 <div className="flex items-center text-xs font-bold rounded-md h-7 px-2 bg-error justify-center hover:scale-105 transition-all">
-                  Inactive
+                  {t('Inactive')}
                 </div>
               )}
               <button
@@ -175,13 +179,13 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
                       }}
                       className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
                     >
-                      Delete
+                      {t('Delete')}
                     </div>
                     <div
                       onClick={() => handleStatusChange(0)}
                       className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
                     >
-                      Active
+                      {t('Active')}
                     </div>
                   </>
                 )}
@@ -191,7 +195,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
                     onClick={() => handleStatusChange(2)}
                     className="cursor-pointer text-light0 dark:text-white dark:hover:bg-error px-3 dark:hover:text-light0 rounded-md p-2"
                   >
-                    Inactive
+                    {t('Inactive')}
                   </div>
                 )}
               </div>
@@ -203,19 +207,16 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
           style={{ maxHeight: showMore ? `${maxHeight}px` : '0px' }}
           className="w-full overflow-hidden transition-all duration-500 ease-in-out mt-4"
         >
-          <div className="flex justify-between">
+          <div className="flex justify-center">
             <div>
-              Status: <span className="ml-1">{getStatusLabel(ItemObj.status)}</span>
-            </div>
-            <div>
-              Plate: <span className="ml-1">{ItemObj.plateNum}</span>
+              {t('Plate')} : <span className="ml-1">{ItemObj.plateNum}</span>
             </div>
           </div>
           <div
             onClick={handleEdit}
             className="flex text-md mt-5 h-10 mb-2 dark:text-dark1 my-10 items-center font-bold p-2 bg-primary rounded-3xl justify-center cursor-pointer"
           >
-            Edit
+            {t('Edit')}
           </div>
         </div>
         <div onClick={() => setShowMore(!showMore)} className="flex items-center justify-center">
@@ -231,7 +232,7 @@ export const ItemCard = ({ isBottom, ItemObj, setVehicleData, vehicleData }: Ite
         DeleteHandler={DeleteHandler}
         isOpen={isOpen}
         onOpenChange={onOpenChange}
-        Title={`Delete ${ItemObj.model}`}
+        Title={`${t('Delete')} ${ItemObj.model}`}
       />
     </>
   );

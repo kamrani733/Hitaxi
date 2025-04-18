@@ -12,10 +12,13 @@ import { useEditTrip } from '@/app/core/services/hooks/trip/useEditTrip';
 import { useDispatch } from 'react-redux';
 import { removeItem } from '@/app/core/utils/storage.service';
 import { ResetTripStates } from '@/app/lib/features/TripSlice';
+import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: EditTrip, isSuccess: isEditSuccess } = useEditTrip();
+  const { t } = useTranslation('home');
+  
   const [reasons, setReasons] = useState<any>(
     cancelReasons.reduce((value, item) => {
       return Object.assign(value, { [item.key]: false });
@@ -58,7 +61,7 @@ export default function Container() {
   return (
     <>
       <div className="mt-6 ml-4">
-        <p>Please select the reason for cancellation:</p>
+        <p>{t('Please select the reason for cancellation:')}</p>
 
         {cancelReasons.map(({ key, description }, index) => (
           <label key={index} className="flex items-center text-sm cursor-pointer w-full py-3 mt-2">
@@ -68,21 +71,21 @@ export default function Container() {
               onChange={() => handleChange(key)}
               className="mr-3 leading-tight border-primary accent-primary sbg-transparent border-1 rounded-lg w-6 h-6"
             />
-            {description}
+            {t(description)}
           </label>
         ))}
-        <p className="mt-6 mb-4">Others</p>
+        <p className="mt-6 mb-4">{t('Others')}</p>
         <div className="flex bg-dark2 p-3 rounded">
           <input
             className="flex-grow text-dark5 bg-transparent rounded-l-md focus:outline-none"
-            placeholder="Other Reasons"
+            placeholder={t('Other Reasons')}
             value={otherReason}
             onChange={(e) => setOtherReason(e.target.value)}
           />
         </div>
       </div>
 
-      <CustomBT title="Submit" onclick={() => setShowCancelModal(true)} />
+      <CustomBT title={t('Submit')} onclick={() => setShowCancelModal(true)} />
 
       {showCancelModal && <CancelTaxiModal handleSubmit={handleSubmit} />}
     </>

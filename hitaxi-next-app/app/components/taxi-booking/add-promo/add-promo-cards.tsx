@@ -12,8 +12,10 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/app/lib/store';
 import { AddPromos } from '@/app/lib/features/TripSlice';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 export default function AddPromoCards() {
+  const { t } = useTranslation('home');
   const router = useRouter();
   const dispatch = useDispatch();
   const SavedPromos = useSelector((state: RootState) => state.TripInformations.promos);
@@ -24,7 +26,7 @@ export default function AddPromoCards() {
     const AddingProcess = () => {
       dispatch(AddPromos(selectedPromo));
       router.push('/select-car');
-      toast.success('Promotion Added sucessfully', { duration: 1500 });
+      toast.success(t('Promotion Added successfully'), { duration: 1500 });
     };
 
     if (selectedPromo) {
@@ -33,7 +35,7 @@ export default function AddPromoCards() {
       } else {
         const found = SavedPromos.find((obj) => obj.id === selectedPromo?.id);
         found
-          ? toast.error('You Already Selected this Promotion', {
+          ? toast.error(t('You Already Selected this Promotion'), {
               duration: 3000,
             })
           : AddingProcess();
@@ -50,10 +52,10 @@ export default function AddPromoCards() {
           {Promos.data.map((item: PromoType) => (
             <PromoCard key={item.id} PromoObj={item} handleSelectPromo={setSelectedPromo} />
           ))}
-          <CustomBT title="Apply Promo" onclick={handlePromoselection} />
+          <CustomBT title={t('Apply Promo')} onclick={handlePromoselection} />
         </>
       ) : (
-        <h1 className="text-[26px] text-center mt-10">You Dont Have Any Available Promotion</h1>
+        <h1 className="text-[26px] text-center mt-10">{t('You Dont Have Any Available Promotion')}</h1>
       )}
     </div>
   );
