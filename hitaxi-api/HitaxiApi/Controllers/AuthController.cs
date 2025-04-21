@@ -28,6 +28,7 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
+        private readonly IPromoService _promoService;
 
         private readonly IEmailService _emailService;
         private readonly JwtTokenService _jwtTokenService;
@@ -39,7 +40,8 @@ namespace HitaxiApi.Controllers
             ILogger<AuthController> logger,
             JwtTokenService jwtTokenService,
             IUserService userService,
-            IEmailService emailService
+            IEmailService emailService,
+            IPromoService promoService
         )
         {
             _emailService = emailService;
@@ -48,6 +50,7 @@ namespace HitaxiApi.Controllers
             _configuration = configuration;
             _logger = logger;
             _jwtTokenService = jwtTokenService;
+            _promoService = promoService;
             _userService = userService;
         }
 
@@ -168,6 +171,24 @@ namespace HitaxiApi.Controllers
                 if (!string.IsNullOrEmpty(user.Email))
                 {
                     BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
+                    var promo = await _promoService.GeneratePromo(user.Id, DiscountType.FirstTrip);
+                    var subject = "HiTaxi Password Reset Code";
+                    var body =
+                        $@"
+                    <h1>HiTaxi First Trip Promo Code!</h1>
+                    <p>Your 50% 💥 Promo Code is: <strong> {promo.Code}</strong></p>
+                    <p>This code will expire 📅 in 30 days.</p>";
+
+                    BackgroundJob.Enqueue<EmailService>(x =>
+                        x.SendEmailAsync(
+                            new SendEmailRequest
+                            {
+                                To = user.Email,
+                                Subject = subject,
+                                Body = body,
+                            }
+                        )
+                    );
                 }
                 return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
             }
