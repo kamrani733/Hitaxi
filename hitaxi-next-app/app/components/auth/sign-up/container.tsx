@@ -20,6 +20,9 @@ import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramR
 import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 import { useTranslation } from 'react-i18next';
+import { initDataUser } from '@telegram-apps/sdk-react';
+import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
+import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 
 export default function Container(): JSX.Element {
   const { t } = useTranslation(['auth']);
@@ -102,7 +105,8 @@ export default function Container(): JSX.Element {
 
     return (
       <button className={className} onClick={clickHandler}>
-        {type === 'Driver' ? t('signup.driver') : t('signup.customer')} {type === 'Customer' ? <CustomerIcon /> : <VehicleIcon className="dark:stroke-white stroke-black" />}
+        {type === 'Driver' ? t('signup.driver') : t('signup.customer')}{' '}
+        {type === 'Customer' ? <CustomerIcon /> : <VehicleIcon className="dark:stroke-white stroke-black" />}
       </button>
     );
   };
@@ -150,7 +154,7 @@ export default function Container(): JSX.Element {
             </div>
 
             <div>
-              {t('signup.as')} {type ? type === 'Driver' ? t('signup.driver') : t('signup.customer') : '?'} -{' '}
+              {t('signup.as')} {type ? (type === 'Driver' ? t('signup.driver') : t('signup.customer')) : '?'} -{' '}
               <span className="text-red-500 cursor-pointer" onClick={onOpenChange}>
                 {t('signup.change')}
               </span>

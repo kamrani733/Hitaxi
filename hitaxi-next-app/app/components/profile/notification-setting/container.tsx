@@ -14,10 +14,8 @@ import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
-  const { t } = useTranslation('profile');
   const { mutate: editNotificationSetting } = useEditNotificationSetting();
-  const { mutate: editProfile } = useEditProfile();
-  const { User } = useGetUser();
+  const { t } = useTranslation('profile');
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
   const [ShowSave, setShowSave] = useState<boolean>(false);
@@ -96,9 +94,6 @@ export default function Container() {
       isNewServiceAvailableOn: ChangableData[6].status,
       isNewTipsAvailableOn: ChangableData[7].status,
     };
-
-    const chatId = initDataUser()?.id;
-    chatId && editProfile({ email: User.email, chatId: chatId.toString() });
 
     editNotificationSetting(StatusData);
   };
