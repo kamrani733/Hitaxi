@@ -1,5 +1,5 @@
-using HitaxiApi.Models;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -9,18 +9,15 @@ namespace HitaxiApi.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-
     public class PromoController : ControllerBase
     {
         private readonly IPromoService _promoService;
         private readonly IUserService _userService;
 
-
         public PromoController(IPromoService promoService, IUserService userService)
         {
             _promoService = promoService;
             _userService = userService;
-
         }
 
         [HttpGet("{id}")]
@@ -36,20 +33,17 @@ namespace HitaxiApi.Controllers
 
             var result = await _promoService.GetUserPromosAsync(userId);
             // Filter out null promos before mapping
-                // Return an empty list if no promos are found
+            // Return an empty list if no promos are found
             if (result == null || !result.Any())
                 return Ok(new List<PromoResponse>());
 
-
             var response = result.Select(PromoResponse.MapToDto).ToList();
             return Ok(response);
-
         }
 
         [HttpPost]
         public async Task<IActionResult> CreatePromo([FromBody] PromoRequest request)
         {
-            
             var userId = await _userService.GetUserIdFromTokenAsync(User);
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized(new { Message = "User not authenticated." });
@@ -65,11 +59,11 @@ namespace HitaxiApi.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdatePromo([FromBody] PromoRequest request, string id)
         {
-           var result = await _promoService.UpdatePromoAsync(request, id);
+            var result = await _promoService.UpdatePromoAsync(request, id);
             if (result == null)
                 return BadRequest(new { Message = "Failed to create Promo." });
 
-            var response = PromoResponse.MapToDto(result);  
+            var response = PromoResponse.MapToDto(result);
             return Ok(response);
         }
 
@@ -82,7 +76,6 @@ namespace HitaxiApi.Controllers
                 return NotFound(new { Message = "Promo not found." });
 
             return Ok(new { Message = "Promo deleted successfully." });
- 
         }
     }
 }
