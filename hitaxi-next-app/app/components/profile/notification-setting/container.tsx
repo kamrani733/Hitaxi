@@ -7,16 +7,12 @@ import CustomBT from '../../common/Button/Custom-BT';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
-import { miniApp, initDataUser } from '@telegram-apps/sdk-react';
-import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
-import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
+import { miniApp } from '@telegram-apps/sdk-react';
 import { useTranslation } from 'react-i18next';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
   const { mutate: editNotificationSetting } = useEditNotificationSetting();
-  const { mutate: editProfile } = useEditProfile();
-  const { User } = useGetUser();
   const { t } = useTranslation('profile');
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
@@ -96,9 +92,6 @@ export default function Container() {
       isNewServiceAvailableOn: ChangableData[6].status,
       isNewTipsAvailableOn: ChangableData[7].status,
     };
-
-    const chatId = initDataUser()?.id;
-    chatId && editProfile({ email: User.email, chatId: chatId.toString() });
 
     editNotificationSetting(StatusData);
   };
