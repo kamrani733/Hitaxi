@@ -20,49 +20,44 @@ namespace HitaxiApi.Controllers
         private readonly IUserService _userService;
         private readonly ITelegramService _telegramService;
 
+        private readonly IPromoService _promoService;
+
         public UserController(
             ILogger<UserController> logger,
             UserManager<User> userManager,
             IUserService userService,
-            ITelegramService telegramService
+            ITelegramService telegramService,
+            IPromoService promoService
         )
         {
             _logger = logger;
             _userManager = userManager;
             _userService = userService;
             _telegramService = telegramService;
-        }
-
-        // Send message to all users
-        [HttpPost("send-message-to-all")]
-        public async Task<IActionResult> SendMessageToAll()
-        {
-            try
-            {
-                await _telegramService.GetUserChatIdsAsync();
-                return Ok(new { Message = "Message sent to all users." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error sending message to all users.");
-                return StatusCode(500, "An error occurred while sending the message to all users.");
-            }
+            _promoService = promoService;
         }
 
         // Send message to a specific user by ID
-        [HttpPost("send-message-to-user/{userId}")]
-        public async Task<IActionResult> SendMessageToUser(string userId, [FromBody] string message)
+        [HttpPost("send-tg-to-user/{chatId}")]
+        public async Task<IActionResult> SendMessageToUser(string chatId)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
 
-            if (user == null || string.IsNullOrEmpty(user.ChatId))
+            if (userId == null || chatId == null)
             {
                 return NotFound("User or ChatId not found.");
             }
 
             try
             {
-                await _telegramService.SendMessageAsync(user.ChatId, message);
+                var promo = await _promoService.GeneratePromo(userId, DiscountType.FirstTrip);
+                var body =
+                    $@"
+            HiTaxi First Trip Promo Code!
+            Your 50% 💥 Promo Code is: {promo.Code}
+            This code will expire 📅 in 30 days.";
+
+                await _telegramService.SendMessageAsync(chatId, body);
                 return Ok(new { Message = "Message sent to user." });
             }
             catch (Exception ex)

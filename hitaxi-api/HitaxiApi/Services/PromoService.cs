@@ -27,6 +27,46 @@ namespace HitaxiApi.Services
             return await _promoRepository.GetAllByUserIdAsync(userId);
         }
 
+        public async Task<Promo?> GeneratePromo(string userId, DiscountType type)
+        {
+            var random = new Random();
+            var code = random.Next(1000, 9999).ToString();
+
+            int offPercentage = type switch
+            {
+                DiscountType.BirthDay => 30,
+                DiscountType.FirstTrip => 50,
+                DiscountType.MoreOneTripInADay => 10,
+                _ => 0, // Fallback in case of unexpected enum value
+            };
+
+            var promo = new Promo
+            {
+                ExpireAt = DateTime.UtcNow.AddDays(30),
+                Code = code,
+                CreatedAt = DateTime.UtcNow,
+                Status = PromoStatus.Active,
+                UsageCount = 1,
+                DiscountType = type,
+                MaxUsage = 1,
+                OffPercentage = offPercentage,
+            };
+
+            var createdPromo = await _promoRepository.CreatePromoAsync(promo);
+            if (createdPromo == null)
+                return null;
+
+            var userPromo = new UserPromo
+            {
+                UserId = userId,
+                PromoId = createdPromo.Id,
+                IsUsed = false,
+            };
+
+            await _promoRepository.CreateUserPromoAsync(userPromo);
+            return createdPromo;
+        }
+
         public async Task<UserPromo?> CreatePromoAsync(PromoRequest request, string userId)
         {
             var validationResult = _promoValidator.ValidatePromoRequest(request);

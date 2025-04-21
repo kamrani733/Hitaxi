@@ -7,6 +7,9 @@ namespace HitaxiApi.Models
     {
         General,
         Refferal,
+        BirthDay,
+        FirstTrip,
+        MoreOneTripInADay,
     }
 
     public enum PromoStatus
