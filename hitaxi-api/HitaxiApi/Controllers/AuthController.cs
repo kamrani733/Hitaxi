@@ -614,6 +614,21 @@ namespace HitaxiApi.Controllers
                         return BadRequest(createResult.Errors);
 
                     await _userManager.AddToRoleAsync(user, "User");
+                    if (!string.IsNullOrEmpty(user.Email))
+                    {
+                        BackgroundJob.Enqueue<EmailService>(x =>
+                            x.SendWelcomeEmailAsync(user.Email)
+                        );
+                        var promo = await _promoService.GeneratePromo(
+                            user.Id,
+                            DiscountType.FirstTrip
+                        );
+                        if (promo == null)
+                            throw new Exception("Promo did not craeted sucessfully");
+                        BackgroundJob.Enqueue<EmailService>(x =>
+                            x.SendFirstTripPromotionAsync(user.Email, promo)
+                        );
+                    }
                 }
 
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
