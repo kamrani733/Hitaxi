@@ -15,6 +15,17 @@ namespace HitaxiApi.Repositories
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
+        public async Task<List<User>> GetUsersByBirthday(int month, int day)
+        {
+            return await _context
+                .Users.Where(u =>
+                    u.DateOfBirth != null
+                    && u.DateOfBirth.Value.Month == month
+                    && u.DateOfBirth.Value.Day == day
+                )
+                .ToListAsync();
+        }
+
         public async Task<bool> UpdateHeartbeat(User user)
         {
             if (_context.Users == null)

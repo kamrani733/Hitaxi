@@ -39,10 +39,16 @@ namespace HitaxiApi.Services
                 DiscountType.MoreOneTripInADay => 10,
                 _ => 0, // Fallback in case of unexpected enum value
             };
-
+            DateTime expireAt = type switch
+            {
+                DiscountType.BirthDay => DateTime.UtcNow.AddDays(1), // 7 days for birthday promos
+                DiscountType.FirstTrip => DateTime.UtcNow.AddDays(30), // 15 days for first trip promos
+                DiscountType.MoreOneTripInADay => DateTime.UtcNow.AddDays(1), // 3 days for multiple trips in a day
+                _ => DateTime.UtcNow.AddDays(30), // Default to 30 days
+            };
             var promo = new Promo
             {
-                ExpireAt = DateTime.UtcNow.AddDays(30),
+                ExpireAt = expireAt,
                 Code = code,
                 CreatedAt = DateTime.UtcNow,
                 Status = PromoStatus.Active,
@@ -136,6 +142,11 @@ namespace HitaxiApi.Services
         public async Task<bool> DeletePromoAsync(string promoId)
         {
             return await _promoRepository.DeleteAsync(promoId);
+        }
+
+        public async Task<bool> HasActiveBirthdayPromo(string userId, int year)
+        {
+            return await _promoRepository.HasActiveBirthdayPromo(userId, year);
         }
     }
 }
