@@ -1,8 +1,8 @@
 // Services/TripCompletionService.cs
 using HitaxiApi.Data;
+using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using HitaxiApi.Services;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 public class TripCompletionService : ITripCompletionService
@@ -88,6 +88,24 @@ public class TripCompletionService : ITripCompletionService
         // 2. Handle promotions
         await ProcessDailyPromo(trip.UserId, trip.User.Email);
         await UpdatePromoUsageAsync(tripId);
+        var emailBody =
+            $@"
+            <h1>Hi Taxi Trip Invoice</h1>
+            <p>Hi {trip.User.FirstName}, hope you had a great experience with us!</p>
+            <p>Please check your receipt and inform us in case of any issues.</p>
+            <p>Customer: {trip.User.FirstName} {trip.User.LastName}</p>
+            <p>Driver: {driverProfile.User.FirstName} {driverProfile.User.LastName}</p>
+            <p>Trip Finished At: {trip.FinshedAt}</p>
+            <p>Total cost: {trip.FinalCost}</p>";
+
+        await _emailService.SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = trip.User.Email ?? throw new ArgumentNullException(nameof(trip.User.Email)),
+                Subject = "Trip Invoice",
+                Body = emailBody,
+            }
+        );
 
         // 3. Finalize trip status
         trip.Status = TripStatus.Completed;
@@ -109,11 +127,17 @@ public class TripCompletionService : ITripCompletionService
         if (completedToday >= 1)
         {
             var promo = await _promoService.GeneratePromo(userId, DiscountType.MoreOneTripInADay);
+
             var user = await _userService.GetUserById(userId);
             var tgMessage =
-                $" Congradualtion! You had one amazing trip with us toady. use This Promo code on your next trip within next 24 hours {promo.Code} for 10% off!";
+                promo != null && !string.IsNullOrEmpty(promo.Code)
+                    ? $"Congratulations! You had one amazing trip with us today. Use promo code {promo.Code} for 10% off your next trip within the next 24 hours!"
+                    : "Congratulations! You had one amazing trip with us today.";
             if (user != null && user.Email != null)
-                await _emailService.SendDailyPromoNotification(promo, user.Email);
+                if (promo != null)
+                {
+                    await _emailService.SendDailyPromoNotification(promo, user.Email);
+                }
             if (user != null && user.ChatId != null)
                 await _telegramService.SendMessageAsync(user.ChatId, tgMessage);
         }

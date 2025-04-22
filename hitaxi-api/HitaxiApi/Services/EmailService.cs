@@ -117,11 +117,9 @@ public class EmailService : IEmailService
         var subject = "HiTaxi Second Daily Trip Trip Promo Code";
         var body =
             $@"
-                    <h1>HiTaxi Second Daily Trip Trip Promo Code!</h1>
-                    <p>Congradulation! You had more than one trip with us today!</p> 
-                    <p>Your amazing 10% 💥 Promo Code is: <strong> {promo.Code}</strong></p>
-                    <p>This code will expire 📅 in 1 days.</p>";
-
+            <h1>HiTaxi Second Daily Trip Trip Promo Code!</h1>
+            <p>Congratulations! You had one amazing trip with us today.</p> 
+            <p>Use promo code <strong> {promo.Code}</strong> for 10% off your next trip within the next 24 hours</p>";
         await SendEmailAsync(
             new SendEmailRequest
             {

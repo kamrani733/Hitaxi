@@ -5,7 +5,6 @@ using HitaxiApi.Models;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
 using NetTopologySuite.IO;
-using Newtonsoft.Json.Linq;
 
 namespace HitaxiApi.Repositories
 {
@@ -90,6 +89,7 @@ namespace HitaxiApi.Repositories
                     var geoJson = city
                         .GeoJson.Replace("\"Type\"", "\"type\"")
                         .Replace("\"Coordinates\"", "\"coordinates\"");
+                    Console.WriteLine($"parsing GeoJSON for city {city.Name}");
 
                     var cityPolygon = reader.Read<Polygon>(geoJson);
 
