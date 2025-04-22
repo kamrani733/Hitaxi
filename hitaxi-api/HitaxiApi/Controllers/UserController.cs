@@ -51,6 +51,8 @@ namespace HitaxiApi.Controllers
             try
             {
                 var promo = await _promoService.GeneratePromo(userId, DiscountType.FirstTrip);
+                if (promo == null || promo.Code == null)
+                    return StatusCode(500, "Could not create promo code.");
                 var body =
                     $@"
             HiTaxi First Trip Promo Code!
@@ -63,7 +65,7 @@ namespace HitaxiApi.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending message to user.");
-                return StatusCode(500, "An error occurred while sending the message.");
+                return StatusCode(500, ex);
             }
         }
 
