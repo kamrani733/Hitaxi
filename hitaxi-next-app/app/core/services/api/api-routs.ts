@@ -2,6 +2,7 @@ export const ApiRoutes = {
   login: '/auth/login',
   refreshToken: '/auth/refresh-token',
   register: '/auth/register',
+  sendTgFirstMessage: '/user/send-tg-to-user',
   googleLogin: '/auth/google',
   getUser: '/auth/user',
   getDriver: '/user/driver',
