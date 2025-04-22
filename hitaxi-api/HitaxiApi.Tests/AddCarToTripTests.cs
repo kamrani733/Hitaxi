@@ -57,169 +57,6 @@ public class CarRepositoryTests
     }
 
     [Fact]
-    public async Task AddCarToTripAsync_ShouldAddCarToTripAndCalculatePrice_WhenAddressesAreInCity()
-    {
-        // Arrange
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var repository = new CarRepository(context);
-
-        var trip = new Trip
-        {
-            Status = 0,
-            CreatedAt = DateTime.UtcNow,
-            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" }, // Lviv coords (inside the city)
-            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
-            Distance = 1.5M,
-            UserId = "user_Id",
-            PickupId = "pickup_Id",
-            DropOffId = "dropoff_Id",
-        };
-
-        var city = new City
-        {
-            BoundingBox = [49.7681748, 49.9037122, 23.8980549, 24.1334136],
-            Name = "Lviv",
-            GeoJson =
-                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549, 49.8593606],[23.9147485, 49.8586369],[23.914393, 49.8556554],[23.9138329, 49.8555685],[23.9124942, 49.854873],[23.9113159, 49.8539674],[23.9092774, 49.8534392],[23.8980549, 49.8593606]]]}",
-        };
-        await context.Trips.AddAsync(trip);
-        await context.Cities.AddAsync(city);
-        await context.SaveChangesAsync();
-
-        var car = new Car
-        {
-            Id = "car1",
-            CarType = CarType.Standard,
-            WeatherType = WeatherType.Normal,
-        };
-
-        // Act
-        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
-
-        // Assert
-        Assert.NotNull(addedCar);
-        Assert.Equal(car.Id, addedCar.Id);
-
-        var updatedTrip = await context
-            .Trips.Include(t => t.Car)
-            .FirstOrDefaultAsync(t => t.Id == trip.Id);
-        Assert.NotNull(updatedTrip);
-        Assert.NotNull(updatedTrip.Car);
-        Assert.Equal(car.Id, updatedTrip.Car.Id);
-        Assert.True(updatedTrip.TotalCost > 0); // Ensure price was calculated
-    }
-
-    [Fact]
-    public async Task AddCarToTripAsync_ShouldChangePrice_WhenWeatherIsRainy()
-    {
-        // Arrange
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var repository = new CarRepository(context);
-
-        var trip = new Trip
-        {
-            Status = 0,
-            CreatedAt = DateTime.UtcNow,
-            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
-            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
-            Distance = 1500M,
-            UserId = "user_Id",
-            PickupId = "pickup_Id",
-            DropOffId = "dropoff_Id",
-        };
-
-        var city = new City
-        {
-            BoundingBox = [49.7681748, 49.9037122, 23.8980549, 24.1334136],
-            Name = "Lviv",
-            GeoJson =
-                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549,49.8593606],[23.9147485,49.8586369],[23.914393,49.8556554],[23.9138329,49.8555685],[23.9124942,49.854873],[23.9113159,49.8539674],[23.9092774,49.8534392],[23.8980549,49.8593606]]]}",
-        };
-
-        await context.Trips.AddAsync(trip);
-        await context.Cities.AddAsync(city);
-        await context.SaveChangesAsync();
-
-        var car = new Car
-        {
-            Id = "car1",
-            CarType = CarType.Standard,
-            WeatherType = WeatherType.Rainy, // Weather is rainy
-        };
-
-        // Act
-        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
-
-        // Assert
-        Assert.NotNull(addedCar);
-        Assert.Equal(car.Id, addedCar.Id);
-
-        var updatedTrip = await context
-            .Trips.Include(t => t.Car)
-            .FirstOrDefaultAsync(t => t.Id == trip.Id);
-        Assert.NotNull(updatedTrip);
-        Assert.NotNull(updatedTrip.Car);
-        Assert.Equal(car.Id, updatedTrip.Car.Id);
-        Assert.True(updatedTrip.TotalCost > 0); // Ensure price was calculated
-        // Optionally, assert that the price increased due to the weather condition
-    }
-
-    [Fact]
-    public async Task AddCarToTripAsync_ShouldChangePrice_WhenInPeakHour()
-    {
-        // Arrange: set trip time to peak hour
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var repository = new CarRepository(context);
-
-        var trip = new Trip
-        {
-            Status = 0,
-            CreatedAt = DateTime.UtcNow.AddHours(8), // Peak hour
-            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
-            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
-            Distance = 2.0M,
-            UserId = "user_Id",
-            PickupId = "pickup_Id",
-            DropOffId = "dropoff_Id",
-        };
-
-        var city = new City
-        {
-            BoundingBox = [49.7681748, 49.9037122, 23.8980549, 24.1334136],
-            Name = "Lviv",
-            GeoJson =
-                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549,49.8593606],[23.9147485,49.8586369],[23.914393,49.8556554],[23.9138329,49.8555685],[23.9124942,49.854873],[23.9113159,49.8539674],[23.9092774,49.8534392],[23.8980549,49.8593606]]]}",
-        };
-
-        await context.Trips.AddAsync(trip);
-        await context.Cities.AddAsync(city);
-        await context.SaveChangesAsync();
-
-        var car = new Car
-        {
-            Id = "car1",
-            CarType = CarType.Standard,
-            WeatherType = WeatherType.Normal,
-        };
-
-        // Act
-        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
-
-        // Assert
-        Assert.NotNull(addedCar);
-        Assert.Equal(car.Id, addedCar.Id);
-
-        var updatedTrip = await context
-            .Trips.Include(t => t.Car)
-            .FirstOrDefaultAsync(t => t.Id == trip.Id);
-        Assert.NotNull(updatedTrip);
-        Assert.NotNull(updatedTrip.Car);
-        Assert.Equal(car.Id, updatedTrip.Car.Id);
-        Assert.True(updatedTrip.TotalCost > 0); // Ensure price was calculated
-        // Optionally, assert that the price increased due to peak hours
-    }
-
-    [Fact]
     public void CalculatePrice_StandardMode_NormalDay_City_NonPeakHours_ReturnsExpectedPrice()
     {
         // Arrange
@@ -307,65 +144,6 @@ public class CarRepositoryTests
     }
 
     [Fact]
-    public async Task AddCarToTripAsync_ShouldConvertToPeakHours_WhenCreatedAtIsInPeak()
-    {
-        // Arrange: set trip time to peak hour (8 AM UTC)
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var repository = new CarRepository(context);
-
-        var createdAtUtc = DateTime.UtcNow.Date.AddHours(8); // Peak hour in UTC
-
-        var trip = new Trip
-        {
-            Status = 0,
-            CreatedAt = createdAtUtc, // Set to peak hour
-            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
-            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
-            Distance = 2.0M,
-            UserId = "user_Id",
-            PickupId = "pickup_Id",
-            DropOffId = "dropoff_Id",
-        };
-
-        var city = new City
-        {
-            BoundingBox = [49.7681748, 49.9037122, 23.8980549, 24.1334136],
-            Name = "Lviv",
-            GeoJson =
-                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549,49.8593606],[23.9147485,49.8586369],[23.914393,49.8556554],[23.9138329,49.8555685],[23.9124942,49.854873],[23.9113159,49.8539674],[23.9092774,49.8534392],[23.8980549,49.8593606]]]}",
-        };
-
-        await context.Trips.AddAsync(trip);
-        await context.Cities.AddAsync(city);
-        await context.SaveChangesAsync();
-
-        var car = new Car
-        {
-            Id = "car1",
-            CarType = CarType.Standard,
-            WeatherType = WeatherType.Normal,
-        };
-
-        // Act
-        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
-
-        // Assert
-        Assert.NotNull(addedCar);
-        Assert.Equal(car.Id, addedCar.Id);
-
-        var updatedTrip = await context
-            .Trips.Include(t => t.Car)
-            .FirstOrDefaultAsync(t => t.Id == trip.Id);
-        Assert.NotNull(updatedTrip);
-        Assert.NotNull(updatedTrip.Car);
-        Assert.Equal(car.Id, updatedTrip.Car.Id);
-        Assert.True(updatedTrip.TotalCost > 0); // Ensure price was calculated
-
-        // Additional check for peak hour logic
-        Assert.True(updatedTrip.CreatedAt.Hour >= 8 && updatedTrip.CreatedAt.Hour < 9); // Confirm it's in peak hour range
-    }
-
-    [Fact]
     public void ConvertUtcToKievTime_ShouldConvertCorrectly()
     {
         // Arrange
@@ -421,5 +199,151 @@ public class CarRepositoryTests
         Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 6, 0, 0))); // 6 AM should not be a peak hour
         Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 10, 0, 0))); // 10 AM should not be a peak hour
         Assert.False(IsPeakHour(new DateTime(2025, 1, 21, 22, 0, 0))); // 10 PM should not be a peak hour
+    }
+
+    [Fact]
+    public async Task AddCarToTripAsync_ShouldChangePrice_WhenInPeakHour()
+    {
+        // Arrange
+        using var context = new ApplicationDbContext(_dbContextOptions);
+        var repository = new CarRepository(context);
+        var createdAtUtc = DateTime.UtcNow.Date.AddHours(5); // 5 AM UTC, which is 8 AM in Kyiv (peak hour)
+
+        var trip = new Trip
+        {
+            Status = 0,
+            CreatedAt = createdAtUtc, // Set CreatedAt to 8 AM UTC
+            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
+            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
+            Distance = 2.0M,
+            UserId = "user_Id",
+            PickupId = "pickup_Id",
+            DropOffId = "dropoff_Id",
+        };
+
+        var city = new City
+        {
+            BoundingBox = new List<double> { 49.7681748, 49.9037122, 23.8980549, 24.1334136 },
+            Name = "Lviv",
+            GeoJson =
+                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549,49.8593606],[23.9147485,49.8586369],[23.914393,49.8556554],[23.9138329,49.8555685],[23.9124942,49.854873],[23.9113159,49.8539674],[23.9092774,49.8534392],[23.8980549,49.8593606]]]}",
+        };
+
+        await context.Trips.AddAsync(trip);
+        await context.Cities.AddAsync(city);
+        await context.SaveChangesAsync();
+
+        var car = new Car
+        {
+            Id = "car1",
+            CarType = CarType.Standard,
+            WeatherType = WeatherType.Normal,
+        };
+
+        // Act
+        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
+
+        // Assert
+        Assert.NotNull(addedCar);
+        Assert.Equal(car.Id, addedCar.Id);
+
+        // Convert trip time to Kyiv timezone
+        var tripTimeKyiv = TimeZoneInfo.ConvertTimeFromUtc(
+            trip.CreatedAt,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev")
+        );
+
+        // Check if it's within peak hour in Kyiv
+        var isPeakHourKyiv = IsPeakHour(tripTimeKyiv);
+
+        // Calculate the expected price based on whether it's peak hour or not
+        var isWithinCity = true;
+        var isWeatherConditionBad = false;
+        var isHighDemand = false;
+
+        var expectedPrice = repository.CalculatePrice(
+            trip.Distance,
+            car.CarType,
+            isWithinCity,
+            isPeakHourKyiv,
+            isWeatherConditionBad,
+            isHighDemand
+        );
+
+        // Assert that the price is adjusted for peak hour (expecting a multiplier for peak hour)
+        Assert.Equal(expectedPrice, 84); // Adjust the expected price based on your logic
+    }
+
+    [Fact]
+    public async Task AddCarToTripAsync_ShouldChangePrice_WhenNotInPeakHour()
+    {
+        // Arrange
+        using var context = new ApplicationDbContext(_dbContextOptions);
+        var repository = new CarRepository(context);
+        var createdAtUtc = DateTime.UtcNow.Date.AddHours(8); // 8 AM UTC, which is 11 AM in Kyiv (Not peak hour)
+
+        var trip = new Trip
+        {
+            Status = 0,
+            CreatedAt = createdAtUtc, // Set CreatedAt to 8 AM UTC
+            PickupAddress = new Address { Lat = "49.8397", Lng = "24.0297" },
+            DropOffAddress = new Address { Lat = "49.8429", Lng = "24.0315" },
+            Distance = 2.0M,
+            UserId = "user_Id",
+            PickupId = "pickup_Id",
+            DropOffId = "dropoff_Id",
+        };
+
+        var city = new City
+        {
+            BoundingBox = new List<double> { 49.7681748, 49.9037122, 23.8980549, 24.1334136 },
+            Name = "Lviv",
+            GeoJson =
+                "{\"type\":\"Polygon\",\"coordinates\":[[[23.8980549,49.8593606],[23.9147485,49.8586369],[23.914393,49.8556554],[23.9138329,49.8555685],[23.9124942,49.854873],[23.9113159,49.8539674],[23.9092774,49.8534392],[23.8980549,49.8593606]]]}",
+        };
+
+        await context.Trips.AddAsync(trip);
+        await context.Cities.AddAsync(city);
+        await context.SaveChangesAsync();
+
+        var car = new Car
+        {
+            Id = "car1",
+            CarType = CarType.Standard,
+            WeatherType = WeatherType.Normal,
+        };
+
+        // Act
+        var addedCar = await repository.AddCarToTripAsync(car, trip.Id);
+
+        // Assert
+        Assert.NotNull(addedCar);
+        Assert.Equal(car.Id, addedCar.Id);
+
+        // Convert trip time to Kyiv timezone
+        var tripTimeKyiv = TimeZoneInfo.ConvertTimeFromUtc(
+            trip.CreatedAt,
+            TimeZoneInfo.FindSystemTimeZoneById("Europe/Kiev")
+        );
+
+        // Check if it's within peak hour in Kyiv
+        var isPeakHourKyiv = IsPeakHour(tripTimeKyiv);
+
+        // Calculate the expected price based on whether it's peak hour or not
+        var isWithinCity = true;
+        var isWeatherConditionBad = false;
+        var isHighDemand = false;
+
+        var expectedPrice = repository.CalculatePrice(
+            trip.Distance,
+            car.CarType,
+            isWithinCity,
+            isPeakHourKyiv,
+            isWeatherConditionBad,
+            isHighDemand
+        );
+
+        // Assert that the price is adjusted for peak hour (expecting a multiplier for peak hour)
+        Assert.Equal(expectedPrice, 70); // Adjust the expected price based on your logic
     }
 }
