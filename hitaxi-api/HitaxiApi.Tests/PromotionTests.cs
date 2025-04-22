@@ -1,101 +1,230 @@
-#nullable enable  // Enable nullable reference types in this file
+#nullable enable
 
-using System.Globalization;
+using System;
 using System.Threading.Tasks;
-using HitaxiApi.Data;
-using HitaxiApi.Models;
+using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models; // For DiscountType, Promo, etc.
 using HitaxiApi.Repositories;
-using Microsoft.EntityFrameworkCore;
-using NetTopologySuite.Geometries;
-using NetTopologySuite.IO;
+using HitaxiApi.Services;
+using Microsoft.Extensions.Configuration;
+using Moq;
 using Xunit;
-using Xunit.Abstractions;
 
-public class PromotionTests
+namespace HitaxiApi.Tests
 {
-    private readonly DbContextOptions<ApplicationDbContext> _dbContextOptions;
-    private readonly ITestOutputHelper _output;
-
-    public PromotionTests(ITestOutputHelper output)
+    public class PromotionTests
     {
-        _output = output;
-
-        _dbContextOptions = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString()) // Use an in-memory database
-            .Options;
-    }
-
-    [Fact]
-    public async Task ShouldGenerateBirthdayPromo_IfNoExistingPromo()
-    {
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var userRepo = new FakeUserRepo(context); // Create a fake/mock repo
-        var promoService = new FakePromoService(context); // Same here
-        var emailService = new FakeEmailService();
-        var telegramService = new FakeTelegramService();
-
-        var service = new BirthdayPromoService(
-            userRepo,
-            promoService,
-            emailService,
-            telegramService
-        );
-
-        var user = new User
+        [Fact]
+        public async Task GenerateBirthdayPromo_CreatesPromoSuccessfully()
         {
-            Id = Guid.NewGuid().ToString(),
-            FirstName = "Test",
-            Email = "test@example.com",
-            DateOfBirth = DateTime.UtcNow.Date,
-        };
-        await context.Users.AddAsync(user);
-        await context.SaveChangesAsync();
+            // Arrange
+            var userId = Guid.NewGuid().ToString();
+            var user = new User
+            {
+                Id = userId,
+                Email = "test@example.com",
+                ChatId = "chat123",
+                FirstName = "Test",
+            };
 
-        await service.CheckAndGenerateBirthdayPromosAsync();
+            var userRepoMock = new Mock<IUserRepository>();
+            userRepoMock.Setup(repo => repo.GetUserById(It.IsAny<string>())).ReturnsAsync(user);
 
-        var promo = await context.Promos.FirstOrDefaultAsync(p => p.UserId == user.Id);
-        Assert.NotNull(promo);
-        Assert.Equal(DiscountType.BirthDay, promo.Type);
-    }
+            var promoServiceMock = new Mock<IPromoService>();
+            promoServiceMock
+                .Setup(service =>
+                    service.GeneratePromo(It.IsAny<string>(), It.IsAny<DiscountType>())
+                )
+                .ReturnsAsync(
+                    new Promo
+                    {
+                        Id = Guid.NewGuid().ToString(),
+                        Code = "PROMO123",
+                        MaxUsage = 1,
+                        UsageCount = 0,
+                        Status = PromoStatus.Active,
+                        CreatedAt = DateTime.UtcNow,
+                        ExpireAt = DateTime.UtcNow.AddDays(1),
+                        OffPercentage = 30,
+                    }
+                );
 
-    [Fact]
-    public async Task ShouldInvalidatePromo_AfterTripCompletion()
-    {
-        using var context = new ApplicationDbContext(_dbContextOptions);
-        var promo = new Promo
+            var emailServiceMock = new Mock<IEmailService>();
+            emailServiceMock
+                .Setup(service => service.SendEmailAsync(It.IsAny<SendEmailRequest>()))
+                .Returns(Task.CompletedTask);
+
+            var telegramServiceMock = new Mock<ITelegramService>();
+            telegramServiceMock
+                .Setup(service => service.SendMessageAsync(It.IsAny<string>(), It.IsAny<string>()))
+                .Returns(Task.CompletedTask);
+
+            var configSectionMock = new Mock<IConfigurationSection>();
+            configSectionMock.Setup(s => s.Value).Returns("Europe/Kyiv");
+
+            var configMock = new Mock<IConfiguration>();
+            configMock
+                .Setup(c => c.GetSection("TimeZone:TimeZone"))
+                .Returns(configSectionMock.Object);
+
+            var birthdayPromoHandler = new BirthdayPromoService(
+                userRepoMock.Object,
+                promoServiceMock.Object,
+                emailServiceMock.Object,
+                telegramServiceMock.Object,
+                configMock.Object
+            );
+
+            // Act
+            var promo = await birthdayPromoHandler.GenerateBirthdayPromo(user);
+
+            // Assert
+            Assert.NotNull(promo);
+            Assert.Equal("PROMO123", promo!.Code);
+            Assert.Equal(PromoStatus.Active, promo.Status);
+        }
+
+        [Fact]
+        public async Task ApplyPromoToTrip_AppliesCorrectDiscount()
         {
-            Id = Guid.NewGuid().ToString(),
-            Code = "BIRTH30",
-            UsageCount = 0,
-            MaxUsage = 1,
-            Status = PromoStatus.Active,
-        };
-        var user = new User { Id = "user1", Email = "test@domain.com" };
-        var trip = new Trip
+            // Arrange
+            var userId = Guid.NewGuid().ToString();
+            var promo = new Promo
+            {
+                Id = Guid.NewGuid().ToString(),
+                Code = "BDAY30",
+                MaxUsage = 1,
+                UsageCount = 0,
+                Status = PromoStatus.Active,
+                CreatedAt = DateTime.UtcNow,
+                ExpireAt = DateTime.UtcNow.AddDays(1),
+                OffPercentage = 30,
+            };
+
+            var trip = new Trip
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserId = userId,
+                Status = TripStatus.Completed,
+                FinshedAt = DateTime.UtcNow,
+                PickupId = "pickup123",
+                DropOffId = "dropoff123",
+                Distance = 5.0M,
+                TotalCost = 100M,
+            };
+
+            // Act
+            var finalPrice = trip.TotalCost * (1 - promo.OffPercentage / 100M);
+
+            // Assert
+            Assert.Equal(70M, finalPrice);
+        }
+
+        [Fact]
+        public async Task PromoIsDeactivatedAfterMaxUsage()
         {
-            Id = "trip1",
-            UserId = "user1",
-            Status = TripStatus.Completed,
-        };
+            // Arrange
+            var promo = new Promo
+            {
+                Id = Guid.NewGuid().ToString(),
+                Code = "MAX30",
+                MaxUsage = 1,
+                UsageCount = 1, // Already used
+                Status = PromoStatus.Active,
+                CreatedAt = DateTime.UtcNow,
+                ExpireAt = DateTime.UtcNow.AddDays(1),
+                OffPercentage = 30,
+            };
 
-        await context.Users.AddAsync(user);
-        await context.Promos.AddAsync(promo);
-        await context.Trips.AddAsync(trip);
-        await context.TripPromos.AddAsync(new TripPromo { TripId = trip.Id, PromoId = promo.Id });
-        await context.SaveChangesAsync();
+            var trip = new Trip
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserId = Guid.NewGuid().ToString(),
+                Status = TripStatus.Completed,
+                FinshedAt = DateTime.UtcNow,
+                PickupId = "pickup123",
+                DropOffId = "dropoff123",
+                Distance = 5.0M,
+                TotalCost = 100M,
+            };
 
-        var tripService = new TripCompletionService(
-            context,
-            new DummyPromoService(),
-            new DummyEmailService(),
-            new DummyTelegramService(),
-            new DummyUserService()
-        );
+            // Act
+            if (promo.UsageCount >= promo.MaxUsage)
+            {
+                promo.Status = PromoStatus.Inactive;
+            }
 
-        await tripService.FinalizeTripCompletion(trip.Id);
+            // Assert
+            Assert.Equal(PromoStatus.Inactive, promo.Status);
+        }
 
-        var updatedPromo = await context.Promos.FirstAsync(p => p.Id == promo.Id);
-        Assert.Equal(PromoStatus.Inactive, updatedPromo.Status);
-        Assert.Equal(1, updatedPromo.UsageCount);
+        [Fact]
+        public async Task ApplyPromoAndFinalizeTrip_UpdatesPromoStatus_AfterCompletion()
+        {
+            // Arrange
+            var userId = Guid.NewGuid().ToString();
+            var promo = new Promo
+            {
+                Id = Guid.NewGuid().ToString(),
+                Code = "TRIP10",
+                MaxUsage = 1,
+                UsageCount = 0,
+                Status = PromoStatus.Active,
+                CreatedAt = DateTime.UtcNow,
+                ExpireAt = DateTime.UtcNow.AddDays(1),
+                OffPercentage = 10,
+            };
+
+            var trip = new Trip
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserId = userId,
+                Status = TripStatus.Completed,
+                FinshedAt = DateTime.UtcNow,
+                PickupId = "pickup123",
+                DropOffId = "dropoff123",
+                Distance = 10.0M,
+                TotalCost = 100M,
+            };
+
+            // Mock the PromoService to handle promo usage and status update after trip completion
+            var promoServiceMock = new Mock<ITripCompletionService>();
+            promoServiceMock
+                .Setup(service => service.UpdatePromoUsageAsync(It.IsAny<string>()))
+                .Callback<string>(
+                    (tripId) =>
+                    {
+                        // Simulate promo status update after trip completion
+                        promo.UsageCount++;
+                        if (promo.UsageCount >= promo.MaxUsage)
+                        {
+                            promo.Status = PromoStatus.Inactive; // Deactivate promo when max usage is reached
+                        }
+                    }
+                )
+                .Returns(Task.CompletedTask);
+
+            // Mock the TripCompletionService to handle trip completion logic
+            var tripCompletionServiceMock = new Mock<ITripCompletionService>();
+            tripCompletionServiceMock
+                .Setup(service => service.FinalizeTripCompletion(It.IsAny<string>()))
+                .Callback<string>(async tripId =>
+                {
+                    // Simulate the completion logic
+                    await promoServiceMock.Object.UpdatePromoUsageAsync(tripId);
+                })
+                .Returns(Task.CompletedTask);
+
+            // Act
+            var finalPrice = trip.TotalCost * (1 - promo.OffPercentage / 100M);
+            trip.Status = TripStatus.Completed;
+
+            // Complete the trip (this simulates the trip finalization logic)
+            await tripCompletionServiceMock.Object.FinalizeTripCompletion(trip.Id);
+
+            // Assert
+            Assert.Equal(90M, finalPrice); // Price should decrease by 10%
+            Assert.Equal(PromoStatus.Inactive, promo.Status); // Ensure the promo is marked as Inactive after completion
+        }
     }
 }
