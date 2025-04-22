@@ -351,14 +351,8 @@ public class Program
         // Add Hangfire services using in-memory storage
         // Add Hangfire services using memory storage
         builder.Services.AddHangfire(config => config.UseMemoryStorage()); // This will use in-memory storage
-        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tehran");
         // Schedule birthday check to run daily at midnight local time
-        RecurringJob.AddOrUpdate<IBirthdayPromoService>(
-            "birthday-promos",
-            s => s.CheckAndGenerateBirthdayPromosAsync(),
-            "0 0 * * *", // Cron for midnight daily
-            timeZone
-        );
+
         // Add Hangfire server to run background jobs
         builder.Services.AddHangfireServer();
         builder.Services.AddSignalR(options =>
@@ -385,6 +379,13 @@ public class Program
         }
         ConfigureMiddlewares(app);
         app.UseHangfireDashboard();
+        var kyivTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv");
+        RecurringJob.AddOrUpdate<IBirthdayPromoService>(
+            "birthday-promos",
+            s => s.CheckAndGenerateBirthdayPromosAsync(),
+            "0 0 * * *", // Midnight daily
+            kyivTimeZone
+        );
         app.MapControllers();
         app.MapHub<ChatHub>("api/chatHub"); // Map your SignalR Hub endpoint
         app.Run();
