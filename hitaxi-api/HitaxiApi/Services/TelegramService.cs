@@ -1,10 +1,4 @@
-using System.Net.Http;
 using System.Text;
-using System.Text.Json; // Add this namespace for JsonDocument
-using HitaxiApi.DTOs.Requests;
-using HitaxiApi.Models;
-using HitaxiApi.Repositories;
-using HitaxiApi.Validators;
 
 public class TelegramService : ITelegramService
 {
@@ -14,9 +8,11 @@ public class TelegramService : ITelegramService
 
     public TelegramService(IConfiguration configuration, ILogger<TelegramService> logger)
     {
+        var jwtSettings = configuration.GetSection("Telegram");
         _botToken =
-            configuration["BotToken"]
+            jwtSettings.GetValue<string>("Token")
             ?? throw new ArgumentNullException("BotToken", "BotToken configuration is missing.");
+
         _httpClient = new HttpClient();
         _logger = logger;
     }

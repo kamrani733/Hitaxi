@@ -1,9 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
 using Google.Apis.Auth;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Oauth2.v2;
-using Google.Apis.Services;
 using Hangfire;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
@@ -28,10 +25,9 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
-        private readonly IPromoService _promoService;
-
         private readonly IEmailService _emailService;
         private readonly JwtTokenService _jwtTokenService;
+        private readonly IPromoService _promoService;
 
         public AuthController(
             IConfiguration configuration,
@@ -50,8 +46,8 @@ namespace HitaxiApi.Controllers
             _configuration = configuration;
             _logger = logger;
             _jwtTokenService = jwtTokenService;
-            _promoService = promoService;
             _userService = userService;
+            _promoService = promoService;
         }
 
         [HttpPost("send-verification-link/{email}")]
@@ -172,22 +168,10 @@ namespace HitaxiApi.Controllers
                 {
                     BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
                     var promo = await _promoService.GeneratePromo(user.Id, DiscountType.FirstTrip);
-                    var subject = "HiTaxi Password Reset Code";
-                    var body =
-                        $@"
-                    <h1>HiTaxi First Trip Promo Code!</h1>
-                    <p>Your 50% 💥 Promo Code is: <strong> {promo.Code}</strong></p>
-                    <p>This code will expire 📅 in 30 days.</p>";
-
+                    if (promo == null)
+                        throw new Exception("Promo did not craeted sucessfully");
                     BackgroundJob.Enqueue<EmailService>(x =>
-                        x.SendEmailAsync(
-                            new SendEmailRequest
-                            {
-                                To = user.Email,
-                                Subject = subject,
-                                Body = body,
-                            }
-                        )
+                        x.SendFirstTripPromotionAsync(user.Email, promo)
                     );
                 }
                 return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
@@ -564,32 +548,48 @@ namespace HitaxiApi.Controllers
         [HttpPost("google")]
         public async Task<IActionResult> AuthenticateByGoogle([FromBody] GoogleAuthRequest request)
         {
-            GoogleJsonWebSignature.Payload payload;
             try
             {
                 _logger.LogInformation("******* Received Google auth request");
 
                 if (string.IsNullOrEmpty(request?.TokenId))
                     return BadRequest("Authorization code is required");
-                // Inside AuthenticateByGoogle method
+
+                GoogleJsonWebSignature.Payload? payload = null;
+
+                // First attempt: validate the token directly
                 try
                 {
-                    // Attempt to validate as ID token
                     payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
+                    _logger.LogInformation("******* Token successfully validated as ID token");
                 }
-                catch (InvalidJwtException)
+                catch (InvalidJwtException ex1)
                 {
-                    // If invalid, treat as authorization code and exchange for ID token
-                    var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
-                    if (string.IsNullOrEmpty(idToken))
-                        return Unauthorized("Failed to retrieve ID token");
+                    _logger.LogWarning(
+                        ex1,
+                        "Token is not a valid ID token, attempting to exchange it"
+                    );
 
-                    payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+                    try
+                    {
+                        var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
+                        if (string.IsNullOrEmpty(idToken))
+                        {
+                            _logger.LogError("Failed to exchange auth code for ID token.");
+                            return Unauthorized("Failed to retrieve ID token");
+                        }
+
+                        payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+                        _logger.LogInformation(
+                            "******* Token successfully validated after exchange"
+                        );
+                    }
+                    catch (Exception ex2)
+                    {
+                        _logger.LogError(ex2, "Failed to validate ID token after exchange");
+                        return Unauthorized("Google token validation failed");
+                    }
                 }
-                if (payload == null)
-                    return Unauthorized("Invalid Google token");
-
-                _logger.LogInformation("******* Token successfully verified");
 
                 // Step 3: Find or create the user in the database
                 var user = await _userManager.FindByEmailAsync(payload.Email);

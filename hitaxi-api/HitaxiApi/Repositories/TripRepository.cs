@@ -1,3 +1,4 @@
+using Hangfire;
 using HitaxiApi.Data;
 using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Models;
@@ -86,22 +87,13 @@ namespace HitaxiApi.Repositories
             // Check if the trip status is being updated to Completed
             if (trip.Status == TripStatus.Completed)
             {
-                await UpdatePromoUsageAsync(trip.Id);
+                // Only mark for completion here
                 trip.FinshedAt = DateTime.UtcNow;
 
-                // Retrieve the driver profile using the DriverId from the trip
-                var driverProfile = await _context.DriverProfiles.FirstOrDefaultAsync(dp =>
-                    dp.UserId == trip.DriverId
+                // Enqueue background processing
+                BackgroundJob.Enqueue<ITripCompletionService>(s =>
+                    s.FinalizeTripCompletion(trip.Id)
                 );
-                if (driverProfile == null)
-                    throw new KeyNotFoundException("Driver profile not found.");
-
-                // Count the number of completed trips for the driver
-                var completedTripsCount = await _context.Trips.CountAsync(t =>
-                    t.DriverId == trip.DriverId && t.Status == TripStatus.Completed
-                );
-                driverProfile.NumTrips += 1;
-                _context.DriverProfiles.Update(driverProfile);
             }
 
             // Update the trip
@@ -389,39 +381,6 @@ namespace HitaxiApi.Repositories
                 await transaction.RollbackAsync();
                 throw; // Re-throw the exception to propagate it
             }
-        }
-
-        public async Task UpdatePromoUsageAsync(string tripId)
-        {
-            if (_context.TripPromos == null || _context.Promos == null)
-                throw new InvalidOperationException("Database sets cannot be null.");
-
-            // Fetch related TripPromos and their associated Promos in one query.
-            var tripPromosWithDetails = await _context
-                .TripPromos.Where(tp => tp.TripId == tripId)
-                .Join(
-                    _context.Promos,
-                    tp => tp.PromoId,
-                    p => p.Id,
-                    (tp, p) => new { TripPromo = tp, Promo = p }
-                )
-                .ToListAsync();
-
-            if (tripPromosWithDetails.Count == 0)
-                return; // No promos to update.
-
-            foreach (var item in tripPromosWithDetails)
-            {
-                item.Promo.UsageCount += 1; // Increment usage count in-memory.
-                // Deactivate promo if reached max usage
-                if (item.Promo.UsageCount >= item.Promo.MaxUsage)
-                {
-                    item.Promo.Status = PromoStatus.Inactive;
-                }
-            }
-
-            // Save changes in batch to reduce database hits.
-            await _context.SaveChangesAsync();
         }
 
         public async Task<List<TripQuestResponse>> GetDriverTripQuestsAsync(string userId)

@@ -1,9 +1,9 @@
 using System.Text.Encodings.Web;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.Models;
 using HitaxiApi.Services;
 using MailKit.Net.Smtp;
 using MailKit.Security;
-using Microsoft.Extensions.Configuration;
 using MimeKit;
 
 public class EmailService : IEmailService
@@ -82,6 +82,45 @@ public class EmailService : IEmailService
             <p>Thank you for joining HiTaxi. We wish you the best trips and a seamless experience with our service.</p>
             <p>If you have any questions, feel free to reach out to our support team.</p>
             <p>Best regards,<br>The HiTaxi Team</p>";
+
+        await SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = emailAddress,
+                Subject = subject,
+                Body = body,
+            }
+        );
+    }
+
+    public async Task SendFirstTripPromotionAsync(string emailAddress, Promo promo)
+    {
+        var subject = "HiTaxi First Trip Promo Code";
+        var body =
+            $@"
+                    <h1>HiTaxi First Trip Promo Code!</h1>
+                    <p>Your 50% 💥 Promo Code is: <strong> {promo.Code}</strong></p>
+                    <p>This code will expire 📅 in 30 days.</p>";
+
+        await SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = emailAddress,
+                Subject = subject,
+                Body = body,
+            }
+        );
+    }
+
+    public async Task SendDailyPromoNotification(Promo promo, string emailAddress)
+    {
+        var subject = "HiTaxi Second Daily Trip Trip Promo Code";
+        var body =
+            $@"
+                    <h1>HiTaxi Second Daily Trip Trip Promo Code!</h1>
+                    <p>Congradulation! You had more than one trip with us today!</p> 
+                    <p>Your amazing 10% 💥 Promo Code is: <strong> {promo.Code}</strong></p>
+                    <p>This code will expire 📅 in 1 days.</p>";
 
         await SendEmailAsync(
             new SendEmailRequest

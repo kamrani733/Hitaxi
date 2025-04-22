@@ -86,6 +86,9 @@ public class Program
         services.AddScoped<ITelegramService, TelegramService>(); // Add TelegramService to DI container
         services.AddScoped<IDriverSearchService, DriverSearchService>(); // Add TelegramService to DI container
 
+        services.AddScoped<IBirthdayPromoService, BirthdayPromoService>(); // Add TelegramService to DI container
+        services.AddScoped<ITripCompletionService, TripCompletionService>(); // Add TelegramService to DI container
+
         // services.AddScoped<IRedisRepository, RedisRepository>();
         // services.AddScoped<IRedisCacheService, RedisCacheService>();
     }
@@ -328,6 +331,7 @@ public class Program
         app.UseAuthorization();
     }
 
+    [Obsolete]
     private static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -347,7 +351,14 @@ public class Program
         // Add Hangfire services using in-memory storage
         // Add Hangfire services using memory storage
         builder.Services.AddHangfire(config => config.UseMemoryStorage()); // This will use in-memory storage
-
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Tehran");
+        // Schedule birthday check to run daily at midnight local time
+        RecurringJob.AddOrUpdate<IBirthdayPromoService>(
+            "birthday-promos",
+            s => s.CheckAndGenerateBirthdayPromosAsync(),
+            "0 0 * * *", // Cron for midnight daily
+            timeZone
+        );
         // Add Hangfire server to run background jobs
         builder.Services.AddHangfireServer();
         builder.Services.AddSignalR(options =>

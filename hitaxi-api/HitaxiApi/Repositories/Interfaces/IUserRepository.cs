@@ -7,6 +7,7 @@ public interface IUserRepository
 {
     Task<User?> EditUserProfile(User userProfile);
     Task<DriverProfile?> UpdateDriverProfileById(DriverProfile driverProfile);
+    Task<List<User>> GetUsersByBirthday(int month, int day);
 
     Task<DriverProfile?> UpdateSubscriptionAsync(DriverProfile existingProfile);
     Task DeletePreviousResetCodes(string userId);
