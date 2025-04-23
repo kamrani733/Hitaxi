@@ -379,13 +379,14 @@ public class Program
         }
         ConfigureMiddlewares(app);
         app.UseHangfireDashboard();
-        var kyivTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv");
+        var kyivTimeZone = TimeZoneInfo.FindSystemTimeZoneById("GTB Standard Time");
         RecurringJob.AddOrUpdate<IBirthdayPromoService>(
             "birthday-promos",
             s => s.CheckAndGenerateBirthdayPromosAsync(),
             "0 0 * * *", // Midnight daily
             kyivTimeZone
         );
+
         app.MapControllers();
         app.MapHub<ChatHub>("api/chatHub"); // Map your SignalR Hub endpoint
         app.Run();
