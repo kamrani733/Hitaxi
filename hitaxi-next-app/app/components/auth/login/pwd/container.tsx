@@ -26,6 +26,7 @@ export default function Container() {
   const { webApp, user } = useContext(TelegramContext);
   const { mutate: telegramMutate } = useTelegramLogin();
   const { googleLogin } = useLoginGoogle();
+  const { mutate } = useLogin();
 
   const formik = useFormik({
     initialValues: {
@@ -38,9 +39,6 @@ export default function Container() {
     }),
     onSubmit: (values) => handleLogin(values),
   });
-
-  // Simple Login
-  const { mutate } = useLogin();
 
   const handleLogin = async (values: any) => {
     mutate({ email: values.email, password: values.password });
@@ -72,7 +70,7 @@ export default function Container() {
       toast.error(err.message || t('errors.somethingWrong'));
     }
   };
-  
+
   const handleRememberMeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setRememberMe(event.target.checked);
   };
