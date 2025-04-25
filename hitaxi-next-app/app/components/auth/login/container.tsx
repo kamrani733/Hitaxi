@@ -15,8 +15,6 @@ import { useTranslation } from 'react-i18next';
 
 export default function Container(): JSX.Element {
   const { t } = useTranslation(['auth']);
-  const router = useRouter();
-
   const { webApp, user } = useContext(TelegramContext); // Directly access context
   const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
   const { googleLogin } = useLoginGoogle();
