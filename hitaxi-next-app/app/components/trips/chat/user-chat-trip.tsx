@@ -355,14 +355,16 @@ export default function UserChatTrip({ userId, receiverId, onClose }: UserChatPr
           <ChatMessages messages={messages} messagesEndRef={messagesEndRef} />
         </div>
         <div className="flex-none">
-          <ChatInput
-            newMessage={inputMessage}
-            setNewMessage={setInputMessage}
-            sendMessage={sendMessageToReceiver}
-            handleImageUpload={() => {}}
-            isSending={isSending}
-            status={connectionStatus}
-          />
+          {connectionStatus === 'connected' && conversationId && (
+            <ChatInput
+              newMessage={inputMessage}
+              setNewMessage={setInputMessage}
+              sendMessage={sendMessageToReceiver}
+              handleImageUpload={() => {}}
+              isSending={isSending}
+              status={connectionStatus}
+            />
+          )}
         </div>
       </div>
     </div>
