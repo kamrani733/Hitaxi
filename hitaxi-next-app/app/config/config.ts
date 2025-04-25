@@ -7,3 +7,5 @@ export const INTERVALS = {
   TRIP_CONNECTION_SCRIPT: 5000,
   TRIP_MAP: 15000,
 };
+
+export const PROMO_SELECTION_TYPE: 'single' | 'multiple' = 'single';
