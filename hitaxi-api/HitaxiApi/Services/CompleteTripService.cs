@@ -54,6 +54,7 @@ public class TripCompletionService : ITripCompletionService
             if (item.Promo.UsageCount >= item.Promo.MaxUsage)
             {
                 item.Promo.Status = PromoStatus.Inactive;
+                item.Promo.UpdatedAt = DateTime.UtcNow.Date;
             }
         }
 
@@ -131,7 +132,7 @@ public class TripCompletionService : ITripCompletionService
             var user = await _userService.GetUserById(userId);
             var tgMessage =
                 promo != null && !string.IsNullOrEmpty(promo.Code)
-                    ? $"Congratulations! You had one amazing trip with us today. Use promo code {promo.Code} for 10% off your next trip within the next 24 hours!"
+                    ? $"Congratulations! You had one amazing trip with us today. Use promo code {promo.Code} for 10% off your next trip within the next 3 days!"
                     : "Congratulations! You had one amazing trip with us today.";
             if (user != null && user.Email != null)
                 if (promo != null)

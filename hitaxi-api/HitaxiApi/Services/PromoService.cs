@@ -43,7 +43,7 @@ namespace HitaxiApi.Services
             {
                 DiscountType.BirthDay => DateTime.UtcNow.AddDays(1), // 7 days for birthday promos
                 DiscountType.FirstTrip => DateTime.UtcNow.AddDays(30), // 15 days for first trip promos
-                DiscountType.MoreOneTripInADay => DateTime.UtcNow.AddDays(1), // 3 days for multiple trips in a day
+                DiscountType.MoreOneTripInADay => DateTime.UtcNow.AddDays(3), // 3 days for multiple trips in a day
                 _ => DateTime.UtcNow.AddDays(30), // Default to 30 days
             };
             var promo = new Promo
