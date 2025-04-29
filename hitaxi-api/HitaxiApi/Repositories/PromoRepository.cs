@@ -86,6 +86,19 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Promos == null)
                 throw new InvalidOperationException("Promos set cannot be null.");
+            // 1. Find all expired but still active promos
+            var expiredPromos = await _context
+                .Promos.Where(p =>
+                    p.Status == PromoStatus.Active && p.ExpireAt < DateTime.UtcNow.Date
+                )
+                .ToListAsync();
+
+            // 2. Set status to Inactive
+            foreach (var expiredPromo in expiredPromos)
+            {
+                expiredPromo.Status = PromoStatus.Inactive;
+                expiredPromo.UpdatedAt = DateTime.UtcNow;
+            }
 
             _context.Promos.Add(Promo);
             await _context.SaveChangesAsync();
