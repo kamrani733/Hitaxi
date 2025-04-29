@@ -524,6 +524,7 @@ namespace HitaxiApi.Controllers
                     _configuration
                 );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
+                var promo = await _promoService.GeneratePromo(newUser.Id, DiscountType.FirstTrip);
 
                 var cookieOptions = new CookieOptions
                 {
