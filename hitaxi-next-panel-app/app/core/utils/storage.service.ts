@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
 const setItem = (key: string, value: any): void => {
   localStorage.setItem(key, JSON.stringify(value));
 };
@@ -23,4 +25,11 @@ const clearStorage = (): void => {
   localStorage.clear();
 };
 
-export { setItem, getItem, removeItem, clearStorage, setItemGeneric, getItemGeneric };
+export {
+  setItem,
+  getItem,
+  removeItem,
+  clearStorage,
+  setItemGeneric,
+  getItemGeneric,
+};
