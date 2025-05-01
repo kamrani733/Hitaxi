@@ -4,6 +4,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-pimaryBg: #f4f5f9;
+  --color-NavItemBg: #deccfe;
+  --color-NavItem: #6e39cb;
+  --color-Dark1: #3a3541;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

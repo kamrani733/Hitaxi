@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Toaster } from "@/app/components/ui/sonner";
-import TanstackQueryProvider from "./components/tanstack-query-provider";
+import TanstackQueryProvider from "@/components/partials/providers/tanstack-query-provider";
 import "./globals.css";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "Admin Panel",
@@ -16,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="dark">
+      <body>
         <TanstackQueryProvider>{children}</TanstackQueryProvider>
         <Toaster />
       </body>
