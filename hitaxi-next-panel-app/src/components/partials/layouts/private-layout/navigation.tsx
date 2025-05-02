@@ -11,17 +11,13 @@ import {
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { NavigationItemSelector } from "@/core/icons";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { TypingAnimation } from "@/components/magicui/typing-animation";
 
 const Navigation = () => {
   const pathName = usePathname();
   const router = useRouter();
   const [openItem, setOpenItem] = useState("");
-
-  useEffect(() => {
-    console.log(openItem);
-  }, [openItem]);
 
   return (
     <div className="flex items-center w-full flex-col gap-4 pl-3 pr-2">
