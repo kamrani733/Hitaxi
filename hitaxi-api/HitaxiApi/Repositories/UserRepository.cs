@@ -101,6 +101,14 @@ namespace HitaxiApi.Repositories
             return await _context.Users.FirstOrDefaultAsync(t => t.Id == userId);
         }
 
+        public async Task<User?> GetUserByEmail(string email)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            return await _context.Users.FirstOrDefaultAsync(t => t.Email == email);
+        }
+
         public async Task RemoveRefreshToken(string token)
         {
             var oldRefreshToken = _context.RefreshTokens?.FirstOrDefault(rt => rt.Token == token);
@@ -249,6 +257,33 @@ namespace HitaxiApi.Repositories
                 return null; // Token is invalid or expired
             }
             return refreshTokenEntity;
+        }
+
+        public async Task DeleteUserAsync(string email)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users DbSet is not initialized.");
+
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+            if (user == null)
+                throw new KeyNotFoundException("User not found.");
+
+            // Remove the user
+            _context.Users.Remove(user);
+
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<User>?> GetAllUsers(int pageNumber, int pageSize)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users DbSet is not initialized.");
+
+            return await _context
+                .Users.OrderBy(u => u.JoinedAt) // Sort by CreatedAt date
+                .Skip((pageNumber - 1) * pageSize) // Skip records for pagination
+                .Take(pageSize) // Take the specified number of records
+                .ToListAsync(); // Convert to a list
         }
     }
 }

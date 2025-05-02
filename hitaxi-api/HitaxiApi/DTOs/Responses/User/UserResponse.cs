@@ -5,8 +5,9 @@ namespace HitaxiApi.DTOs.Responses
     public class UserResponse
     {
         public string Id { get; set; } = string.Empty;
+        public bool? IsCustomerService { get; set; } = false;
 
-        public string ChatId { get; set; }
+        public string? ChatId { get; set; }
 
         public string UserName { get; set; } = string.Empty;
 
