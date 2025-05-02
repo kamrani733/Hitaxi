@@ -50,6 +50,68 @@ namespace HitaxiApi.Controllers
             _promoService = promoService;
         }
 
+        [HttpPost("admin-register")]
+        public async Task<IActionResult> adminRegister([FromBody] RegisterRequest model)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var user = new User
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                RememberMe = model.RememberMe,
+                JoinedAt = DateTime.UtcNow,
+            };
+            var result = await _userManager.CreateAsync(user, model.Password);
+
+            if (result.Succeeded)
+            {
+                var userResponse = UserResponse.MapToDto(user);
+
+                var roleResult = await _userManager.AddToRoleAsync(user, "Admin");
+                // Force re-fetch the user to get updated claims/roles
+                user = await _userManager.FindByIdAsync(user.Id);
+                var roles = await _userManager.GetRolesAsync(user);
+
+                if (!roleResult.Succeeded)
+                {
+                    _logger.LogError("Failed to add user to Admin role");
+                    return StatusCode(500, "Could not assign admin role");
+                }
+                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
+                    user,
+                    _configuration
+                );
+                var isProduction = _configuration.GetValue<string>("Environment") == "Production";
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
+
+                // Send the welcome email
+                if (!string.IsNullOrEmpty(user.Email))
+                {
+                    await _emailService.SendWelcomeEmailAsync(user.Email);
+                }
+                return Ok(new { token = accessToken, User = userResponse });
+            }
+
+            foreach (var error in result.Errors)
+            {
+                _logger.LogError($"Registration error: {error.Description}");
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return BadRequest(ModelState);
+        }
+
         [HttpPost("send-verification-link/{email}")]
         public async Task<IActionResult> EmailVerification(string email)
         {
@@ -109,68 +171,6 @@ namespace HitaxiApi.Controllers
                 return NotFound("User not found");
 
             return Ok(new { EmailVerified = user.EmailConfirmed, Email = user.Email });
-        }
-
-        [HttpPost("admin-register")]
-        public async Task<IActionResult> adminRegister([FromBody] RegisterRequest model)
-        {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
-            var user = new User
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                RememberMe = model.RememberMe,
-                JoinedAt = DateTime.UtcNow,
-            };
-            var result = await _userManager.CreateAsync(user, model.Password);
-
-            if (result.Succeeded)
-            {
-                var userResponse = UserResponse.MapToDto(user);
-
-                var roleResult = await _userManager.AddToRoleAsync(user, "Admin");
-                // Force re-fetch the user to get updated claims/roles
-                user = await _userManager.FindByIdAsync(user.Id);
-                var roles = await _userManager.GetRolesAsync(user);
-
-                if (!roleResult.Succeeded)
-                {
-                    _logger.LogError("Failed to add user to Admin role");
-                    return StatusCode(500, "Could not assign admin role");
-                }
-                var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
-                    user,
-                    _configuration
-                );
-                var isProduction = _configuration.GetValue<string>("Environment") == "Production";
-                var cookieOptions = new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = isProduction,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(
-                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                    ),
-                };
-                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
-
-                // Send the welcome email
-                if (!string.IsNullOrEmpty(user.Email))
-                {
-                    _emailService.SendWelcomeEmail(user.Email);
-                }
-                return Ok(new { token = accessToken, User = userResponse });
-            }
-
-            foreach (var error in result.Errors)
-            {
-                _logger.LogError($"Registration error: {error.Description}");
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return BadRequest(ModelState);
         }
 
         [HttpPost("register")]
