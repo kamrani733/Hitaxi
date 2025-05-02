@@ -9,9 +9,12 @@ import { initDataUser, miniApp } from '@telegram-apps/sdk-react';
 import { useEditProfile } from '../profile/useEditProfile';
 import { useGetUser } from '../profile/useUser';
 import { useSendTgFirstMessage } from './useSendTgFirstMessage';
+import { useDispatch } from 'react-redux';
+import { setLoggedRecently } from '@/app/lib/features/authSlice';
 
 export function useLogin() {
   const router = useRouter();
+  const dispatch = useDispatch();
   const { t } = useTranslation(['auth']);
   const { mutate: editProfile } = useEditProfile();
   const { User } = useGetUser();
@@ -28,6 +31,7 @@ export function useLogin() {
         }
       }
 
+      dispatch(setLoggedRecently(true));
       router.push('/home');
     },
     onError: (err) => {

@@ -9,12 +9,15 @@ import { useGetUser } from '../profile/useUser';
 import { useEditProfile } from '../profile/useEditProfile';
 import { useSendTgFirstMessage } from './useSendTgFirstMessage';
 import { initDataUser, miniApp } from '@telegram-apps/sdk-react';
+import { useDispatch } from 'react-redux';
+import { setLoggedRecently } from '@/app/lib/features/authSlice';
 
 export function useRegister() {
   const router = useRouter();
   const { mutate: editProfile } = useEditProfile();
   const { User } = useGetUser();
   const { mutate: sendTelegramMessage } = useSendTgFirstMessage();
+  const dispatch = useDispatch();
 
   const { mutate, isPending } = useMutation({
     mutationFn: ({ email, password, isDriver }: { email: string; password: string; isDriver?: boolean }) =>
@@ -27,13 +30,11 @@ export function useRegister() {
           sendTelegramMessage(chatId.toString());
         }
       }
-
+    dispatch(setLoggedRecently(true));
       router.push('/profilesetup');
-      console.log(data);
     },
-    onError: (err) => {
+    onError: () => {
       toast.error('Reginster Failed , try agian');
-      console.log(err);
     },
   });
 
