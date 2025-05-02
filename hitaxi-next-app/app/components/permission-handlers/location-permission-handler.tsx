@@ -1,5 +1,5 @@
 import { useMap } from '@/app/components/providers/MapProvider.client';
-import { select } from "@heroui/theme";
+import { select } from '@heroui/theme';
 import { useAmp } from 'next/amp';
 import React, { useEffect } from 'react';
 
@@ -26,8 +26,7 @@ const LocationPermissionHandler: React.FC<LocationPermissionHandlerProps> = ({
           handlePermissionStatus(permissionStatus);
 
           // Listen for permission state changes
-          permissionStatus.onchange = () =>
-            handlePermissionStatus(permissionStatus);
+          permissionStatus.onchange = () => handlePermissionStatus(permissionStatus);
         } catch (error) {
           console.error('Error querying permissions:', error);
           fallbackToModal();
