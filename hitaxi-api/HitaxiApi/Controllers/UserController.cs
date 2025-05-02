@@ -229,6 +229,30 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet("users")]
+        public async Task<IActionResult> GetAllUsers(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10
+        )
+        {
+            var users = await _userService.GetAllUsers(pageNumber, pageSize);
+            if (users == null || !users.Any())
+                return NotFound("No users found.");
+
+            var response = users.Select(UserResponse.MapToDto).ToList();
+
+            return Ok(response);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("{email}")]
+        public async Task<IActionResult> DeleteUser(string email)
+        {
+            await _userService.DeleteUser(email);
+            return Ok("User Deleted Successfully!");
+        }
+
         [HttpPost("heartbeat")]
         public async Task<IActionResult> UpdateDriverStatusAsync()
         {

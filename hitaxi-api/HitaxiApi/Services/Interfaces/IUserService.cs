@@ -19,13 +19,14 @@ public interface IUserService
     Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user);
 
     Task<string> UploadDriverLicenseImageAsync(IFormFile file, ClaimsPrincipal user);
-
+    Task<List<User>?> GetAllUsers(int pageNumber, int pageSize);
     Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user);
-
+    Task DeleteUser(string email);
     Task<DriverProfile?> CreateDriverProfile(
         CreateDirverProfileRequest request,
         ClaimsPrincipal userPrincipal
     );
+    Task<User?> GetUserByEmail(string email);
     Task<IdentityResult> UpdateUserProfile(UpdateUserRequest request);
     Task<IdentityResult> EditUserProfile(EditUserProfile request, string userId);
     Task<IdentityResult> ResetPassword(ResetPasswordRequest request, ClaimsPrincipal user);
