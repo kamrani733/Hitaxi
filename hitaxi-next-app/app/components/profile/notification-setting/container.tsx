@@ -8,10 +8,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NotificationSettingOptionType } from '@/app/core/types/notification-setting-options.type';
 import { useEditNotificationSetting } from '@/app/core/services/hooks/notification/useEditNotificationSetting';
 import { useTranslation } from 'react-i18next';
+import { miniApp } from '@telegram-apps/sdk-react';
 
 export default function Container() {
   const { Options, isLoading } = useGetSettingNotification();
-  const { mutate } = useEditNotificationSetting();
+  const { mutate: editNotificationSetting } = useEditNotificationSetting();
   const { t } = useTranslation('profile');
 
   const [ChangableData, setChangableData] = useState<NotificationSettingOptionType[]>();
@@ -91,31 +92,38 @@ export default function Container() {
       isNewServiceAvailableOn: ChangableData[6].status,
       isNewTipsAvailableOn: ChangableData[7].status,
     };
-    mutate(StatusData);
+
+    editNotificationSetting(StatusData);
   };
 
   return (
     <>
-      <div className="flex flex-col gap-[40px] mt-[24px]">
-        {isLoading ? (
-          <Spinner />
-        ) : (
-          ChangableData &&
-          ChangableData.map((item, index) => (
-            <div key={index}>
-              <Item
-                initialState={item.status}
-                title={item.title}
-                ChangableData={ChangableData}
-                setChangableData={setChangableData}
-              />
-            </div>
-          ))
-        )}
-      </div>
-      <div className={ShowSave ? 'block animate-opacity-show' : 'hidden'}>
-        <CustomBT title={t('Save Changes')} onclick={saveChangeHandler} />
-      </div>
+      {miniApp.isSupported() ? (
+        <>
+          <div className="flex flex-col gap-[40px] mt-[24px]">
+            {isLoading ? (
+              <Spinner />
+            ) : (
+              ChangableData &&
+              ChangableData.map((item, index) => (
+                <div key={index}>
+                  <Item
+                    initialState={item.status}
+                    title={item.title}
+                    ChangableData={ChangableData}
+                    setChangableData={setChangableData}
+                  />
+                </div>
+              ))
+            )}
+          </div>
+          <div className={ShowSave ? 'block animate-opacity-show' : 'hidden'}>
+            <CustomBT title={t('Save Changes')} onclick={saveChangeHandler} />
+          </div>
+        </>
+      ) : (
+        <h1 className="text-[20px] text-center mt-20">Please use Telegram For Notification Features</h1>
+      )}
     </>
   );
 }

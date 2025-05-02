@@ -82,6 +82,15 @@ public class Program
         services.AddScoped<Stripe.CustomerService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ChargeService>(); // Register IUserService and its implementation UserService
         services.AddScoped<ProductService>(); // Register IUserService and its implementation UserService
+
+        services.AddScoped<ITelegramService, TelegramService>(); // Add TelegramService to DI container
+        services.AddScoped<IDriverSearchService, DriverSearchService>(); // Add TelegramService to DI container
+
+        services.AddScoped<IBirthdayPromoService, BirthdayPromoService>(); // Add TelegramService to DI container
+        services.AddScoped<ITripCompletionService, TripCompletionService>(); // Add TelegramService to DI container
+
+        // services.AddScoped<IRedisRepository, RedisRepository>();
+        // services.AddScoped<IRedisCacheService, RedisCacheService>();
     }
 
     private static void ConfigureServices(IServiceCollection services, IConfiguration configuration)
@@ -322,6 +331,7 @@ public class Program
         app.UseAuthorization();
     }
 
+    [Obsolete]
     private static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -341,6 +351,7 @@ public class Program
         // Add Hangfire services using in-memory storage
         // Add Hangfire services using memory storage
         builder.Services.AddHangfire(config => config.UseMemoryStorage()); // This will use in-memory storage
+        // Schedule birthday check to run daily at midnight local time
 
         // Add Hangfire server to run background jobs
         builder.Services.AddHangfireServer();
@@ -349,7 +360,7 @@ public class Program
             options.KeepAliveInterval = TimeSpan.FromSeconds(15); // Send pings every 15 seconds
             options.ClientTimeoutInterval = TimeSpan.FromMinutes(2); // Disconnect if no response within 2 minutes
         });
-
+        // builder.Services.AddSingleton<IConnectionMultiplexer>(x => ConnectionMultiplexer.Connect(builder.Configuration.GetSection("Redis:RedisUrl".Value!.ToString())));
         var app = builder.Build();
 
         if (app.Environment.IsDevelopment()) { }
@@ -368,6 +379,14 @@ public class Program
         }
         ConfigureMiddlewares(app);
         app.UseHangfireDashboard();
+        var kyivTimeZone = TimeZoneInfo.FindSystemTimeZoneById("GTB Standard Time");
+        RecurringJob.AddOrUpdate<IBirthdayPromoService>(
+            "birthday-promos",
+            s => s.CheckAndGenerateBirthdayPromosAsync(),
+            "0 0 * * *", // Midnight daily
+            kyivTimeZone
+        );
+
         app.MapControllers();
         app.MapHub<ChatHub>("api/chatHub"); // Map your SignalR Hub endpoint
         app.Run();

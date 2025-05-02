@@ -17,7 +17,7 @@ namespace HitaxiApi.DTOs.Responses
 
         public string? ProfileImageUrl { get; set; }
 
-        public string? DateOfBirth { get; internal set; }
+        public DateTime? DateOfBirth { get; internal set; }
 
         public string? Gender { get; internal set; }
 
@@ -44,12 +44,12 @@ namespace HitaxiApi.DTOs.Responses
                 ProfileImageUrl = user.ProfileImageUrl,
                 PhoneNumber = user.PhoneNumber ?? "",
                 Gender = user.Gender ?? "",
-                DateOfBirth = user.DateOfBirth ?? "",
+                DateOfBirth = user.DateOfBirth,
                 Language = user.Language ?? "",
                 Country = user.Country ?? "",
                 RememberMe = user.RememberMe,
                 IsDarkModeOn = user.DarkModeOn ?? false,
-                ChatId = user.ChatId,
+                ChatId = user.ChatId ?? "",
             };
         }
     }

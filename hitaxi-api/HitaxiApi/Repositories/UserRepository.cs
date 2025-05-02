@@ -15,6 +15,17 @@ namespace HitaxiApi.Repositories
             _context = context ?? throw new ArgumentNullException(nameof(context));
         }
 
+        public async Task<List<User>> GetUsersByBirthday(int month, int day)
+        {
+            return await _context
+                .Users.Where(u =>
+                    u.DateOfBirth != null
+                    && u.DateOfBirth.Value.Month == month
+                    && u.DateOfBirth.Value.Day == day
+                )
+                .ToListAsync();
+        }
+
         public async Task<bool> UpdateHeartbeat(User user)
         {
             if (_context.Users == null)
@@ -190,6 +201,18 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
 
             return existingProfile;
+        }
+
+        public async Task<User?> GetUserByUsernameAsync(string userId)
+        {
+            if (_context.Users == null)
+                throw new InvalidOperationException("Users set cannot be null.");
+
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null)
+                return null;
+
+            return user;
         }
 
         public async Task<DriverProfile?> UpdateAsync(

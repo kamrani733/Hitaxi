@@ -13,6 +13,21 @@ namespace HitaxiApi.Repositories
             _context = context;
         }
 
+        public async Task<bool> HasActiveBirthdayPromo(string userId, int year)
+        {
+            if (_context.UserPromos == null)
+                throw new InvalidOperationException("Promos set cannot be null.");
+
+            return await _context
+                .UserPromos.Include(up => up.Promo)
+                .AnyAsync(up =>
+                    up.UserId == userId
+                    && up.Promo.DiscountType == DiscountType.BirthDay
+                    && up.Promo.CreatedAt.Year == year
+                    && !up.IsUsed
+                );
+        }
+
         public async Task<Promo?> GetByIdAsync(string promoId)
         {
             if (_context.Promos == null)

@@ -3,7 +3,7 @@ namespace HitaxiApi.DTOs.Requests
     public class EditUserProfile
     {
         public string FirstName { get; set; } = string.Empty;
-        public string ChatId { get; set; }
+        public string? ChatId { get; set; }
         public string LastName { get; set; } = string.Empty;
         public bool IsDarkModeOn { get; set; } = false;
         public string ProfileImageUrl { get; set; } = string.Empty;

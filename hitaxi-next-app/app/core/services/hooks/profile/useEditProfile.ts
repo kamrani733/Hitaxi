@@ -19,17 +19,19 @@ export function useEditProfile() {
       language,
       dateOfBirth,
       IsDarkModeOn,
+      chatId,
     }: {
       email: string;
-      firstName: string;
-      lastName: string;
-      profileImageUrl: string;
-      gender: string;
-      phoneNumber: string;
-      country: string;
-      language: string;
-      dateOfBirth: string;
-      IsDarkModeOn: boolean;
+      firstName?: string;
+      lastName?: string;
+      profileImageUrl?: string;
+      gender?: string;
+      phoneNumber?: string;
+      country?: string;
+      language?: string;
+      dateOfBirth?: string;
+      IsDarkModeOn?: boolean;
+      chatId?: string;
     }) =>
       EditProfile({
         email,
@@ -42,6 +44,7 @@ export function useEditProfile() {
         IsDarkModeOn,
         country,
         language,
+        chatId,
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['User'] });

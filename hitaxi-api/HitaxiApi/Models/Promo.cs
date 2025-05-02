@@ -1,12 +1,14 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
     public enum DiscountType
     {
         General,
-        Refferal,
+        Referral,
+        BirthDay,
+        FirstTrip,
+        MoreOneTripInADay,
     }
 
     public enum PromoStatus

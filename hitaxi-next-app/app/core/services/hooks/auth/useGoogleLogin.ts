@@ -4,9 +4,16 @@ import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { GoogleLogin } from '../../api/auth/google-login';
+import { initDataUser, miniApp } from '@telegram-apps/sdk-react';
+import { useEditProfile } from '../profile/useEditProfile';
+import { useGetUser } from '../profile/useUser';
+import { useSendTgFirstMessage } from './useSendTgFirstMessage';
 
 export function useLoginGoogle() {
   const router = useRouter();
+  const { mutate: editProfile } = useEditProfile();
+  const { User } = useGetUser();
+  const { mutate: sendTelegramMessage } = useSendTgFirstMessage();
 
   // Use Google login hook
   const googleLogin = useGoogleLogin({
@@ -28,6 +35,13 @@ export function useLoginGoogle() {
       return response;
     },
     onSuccess: (data) => {
+      if (miniApp.isSupported()) {
+        const chatId = initDataUser()?.id;
+        if (chatId && User?.email && User?.chatId == null) {
+          editProfile({ email: User.email, chatId: chatId.toString() });
+          sendTelegramMessage(chatId.toString());
+        }
+      }
       router.push('/home');
     },
     onError: (err) => {

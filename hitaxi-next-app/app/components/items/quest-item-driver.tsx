@@ -119,19 +119,19 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
       >
         <div className="flex gap-5 justify-between text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
-            <LocationIcon className="stroke-black dark:stroke-gray-300" />
+            <LocationIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
             <h3>{ItemObj.distance} {t('Distance')}</h3>
           </div>
 
           {type === 'completed' && Duration !== '' && (
             <div className="flex items-center gap-[8px]">
-              <TimeIcon className="stroke-black dark:stroke-gray-300" />
+              <TimeIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
               <h3>{Duration} {t('Duration')}</h3>
             </div>
           )}
 
           <div className="flex items-center gap-[8px]">
-            <PriceIcon className="stroke-black dark:stroke-gray-300" />
+            <PriceIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
             <h3>${ItemObj.finalCost} {t('Price')}</h3>
           </div>
         </div>

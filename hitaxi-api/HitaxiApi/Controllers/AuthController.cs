@@ -1,9 +1,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using Google.Apis.Auth;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Oauth2.v2;
-using Google.Apis.Services;
+using Hangfire;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
@@ -27,9 +25,9 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AuthController> _logger;
-
         private readonly IEmailService _emailService;
         private readonly JwtTokenService _jwtTokenService;
+        private readonly IPromoService _promoService;
 
         public AuthController(
             IConfiguration configuration,
@@ -38,7 +36,8 @@ namespace HitaxiApi.Controllers
             ILogger<AuthController> logger,
             JwtTokenService jwtTokenService,
             IUserService userService,
-            IEmailService emailService
+            IEmailService emailService,
+            IPromoService promoService
         )
         {
             _emailService = emailService;
@@ -48,67 +47,7 @@ namespace HitaxiApi.Controllers
             _logger = logger;
             _jwtTokenService = jwtTokenService;
             _userService = userService;
-        }
-
-        [HttpPost("send-verification-link/{email}")]
-        public async Task<IActionResult> EmailVerification(string email)
-        {
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null || user.Email == null)
-                return NotFound("User not found");
-
-            var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
-            // Proper URL encoding
-            var encodedToken = Uri.EscapeDataString(emailToken);
-
-            var verificationLink = Url.Action(
-                "VerifyEmail",
-                "Auth",
-                new { token = encodedToken, email = user.Email },
-                protocol: Request.Scheme
-            );
-
-            if (string.IsNullOrEmpty(verificationLink))
-                return BadRequest("Error generating verification link");
-
-            _emailService.SendVerificationEmail(user.Email, verificationLink);
-            return Ok("Verification email sent");
-        }
-
-        [HttpGet("verify-email")]
-        public async Task<IActionResult> VerifyEmail(string token, string email)
-        {
-            // Validate input
-            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(email))
-                return BadRequest("Invalid verification request");
-
-            // Find user by email (not from JWT claims)
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
-                return BadRequest("User not found");
-
-            if (user.EmailConfirmed)
-                return Ok("Email already verified");
-
-            // URL decode the token
-            var decodedToken = Uri.UnescapeDataString(token);
-
-            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
-            if (!result.Succeeded)
-                return BadRequest("Invalid or expired token");
-
-            return Ok("Email successfully verified");
-        }
-
-        [HttpGet("check-email-verification/{email}")]
-        public async Task<IActionResult> CheckEmailVerification(string email)
-        {
-            var user = await _userManager.FindByEmailAsync(email);
-            if (user == null)
-                return NotFound("User not found");
-
-            return Ok(new { EmailVerified = user.EmailConfirmed, Email = user.Email });
+            _promoService = promoService;
         }
 
         [HttpPost("admin-register")]
@@ -159,7 +98,7 @@ namespace HitaxiApi.Controllers
                 // Send the welcome email
                 if (!string.IsNullOrEmpty(user.Email))
                 {
-                    _emailService.SendWelcomeEmail(user.Email);
+                    await _emailService.SendWelcomeEmailAsync(user.Email);
                 }
                 return Ok(new { token = accessToken, User = userResponse });
             }
@@ -171,6 +110,67 @@ namespace HitaxiApi.Controllers
             }
 
             return BadRequest(ModelState);
+        }
+
+        [HttpPost("send-verification-link/{email}")]
+        public async Task<IActionResult> EmailVerification(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null || user.Email == null)
+                return NotFound("User not found");
+
+            var emailToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+            // Proper URL encoding
+            var encodedToken = Uri.EscapeDataString(emailToken);
+
+            var verificationLink = Url.Action(
+                "VerifyEmail",
+                "Auth",
+                new { token = encodedToken, email = user.Email },
+                protocol: Request.Scheme
+            );
+
+            if (string.IsNullOrEmpty(verificationLink))
+                return BadRequest("Error generating verification link");
+
+            await _emailService.SendVerificationEmail(user.Email, verificationLink);
+            return Ok("Verification email sent");
+        }
+
+        [HttpGet("verify-email")]
+        public async Task<IActionResult> VerifyEmail(string token, string email)
+        {
+            // Validate input
+            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(email))
+                return BadRequest("Invalid verification request");
+
+            // Find user by email (not from JWT claims)
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return BadRequest("User not found");
+
+            if (user.EmailConfirmed)
+                return Ok("Email already verified");
+
+            // URL decode the token
+            var decodedToken = Uri.UnescapeDataString(token);
+
+            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
+            if (!result.Succeeded)
+                return BadRequest("Invalid or expired token");
+
+            return Ok("Email successfully verified");
+        }
+
+        [HttpGet("check-email-verification/{email}")]
+        public async Task<IActionResult> CheckEmailVerification(string email)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return NotFound("User not found");
+
+            return Ok(new { EmailVerified = user.EmailConfirmed, Email = user.Email });
         }
 
         [HttpPost("register")]
@@ -229,7 +229,13 @@ namespace HitaxiApi.Controllers
                 // Send the welcome email
                 if (!string.IsNullOrEmpty(user.Email))
                 {
-                    _emailService.SendWelcomeEmail(user.Email);
+                    BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
+                    var promo = await _promoService.GeneratePromo(user.Id, DiscountType.FirstTrip);
+                    if (promo == null)
+                        throw new Exception("Promo did not craeted sucessfully");
+                    BackgroundJob.Enqueue<EmailService>(x =>
+                        x.SendFirstTripPromotionAsync(user.Email, promo)
+                    );
                 }
                 return Ok(new { token = accessToken, User = UserResponse.MapToDto(user) });
             }
@@ -271,20 +277,16 @@ namespace HitaxiApi.Controllers
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
                 // Set new Refresh Token as HTTP-only Cookie
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    newRefreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
-
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
                 return Ok(new { token = newAccessToken });
             }
             catch (Exception ex)
@@ -314,12 +316,6 @@ namespace HitaxiApi.Controllers
             }
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
-
-            // Map user details to DTO, passing roles and IsDriver flag separately
-            var userResponse = UserResponse.MapToDto(user);
-            userResponse.IsDriver = isDriver;
-            // Return the token and user details
-
             // Generate JWT token
             var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                 user,
@@ -331,14 +327,13 @@ namespace HitaxiApi.Controllers
             {
                 HttpOnly = true,
                 Secure = isProduction,
-                SameSite = SameSiteMode.Strict,
+                SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
                 Expires = DateTime.UtcNow.AddMinutes(
                     _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
                 ),
             };
             Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
-
-            return Ok(new { token = accessToken, User = userResponse });
+            return Ok(new { token = accessToken, user = new { isDriver } });
         }
 
         [HttpPost("forget-password")]
@@ -494,7 +489,7 @@ namespace HitaxiApi.Controllers
                 return BadRequest(ModelState);
             }
 
-            if (String.IsNullOrEmpty(request.UserName))
+            if (string.IsNullOrEmpty(request.UserName))
             {
                 return BadRequest("Telegram Id and Name should not be empty.");
             }
@@ -529,11 +524,7 @@ namespace HitaxiApi.Controllers
                 // Determine if the user is a driver (you can implement your logic for this)
                 var isDriver = roles.Contains("Driver"); // Example:checking if the user has the "Driver" role
 
-                // Map user details to DTO, passing roles and IsDriver flag separately
-                var userResponse = UserResponse.MapToDto(user);
-                userResponse.IsDriver = isDriver;
-
-                return Ok(new { token = accessToken, user = userResponse });
+                return Ok(new { token = accessToken, user = new { isDriver } });
             }
             else
             {
@@ -591,32 +582,29 @@ namespace HitaxiApi.Controllers
                 var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
 
                 // Map user details to DTO, passing roles and IsDriver flag separately
-                var userResponse = UserResponse.MapToDto(newUser);
-                userResponse.IsDriver = isDriver;
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                     newUser,
                     _configuration
                 );
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
 
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    refreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Strict,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
-                if (newUser.Email != null)
+                var cookieOptions = new CookieOptions
                 {
-                    _emailService.SendWelcomeEmail(newUser.Email);
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
+                if (!string.IsNullOrEmpty(newUser.Email))
+                {
+                    BackgroundJob.Enqueue<EmailService>(x =>
+                        x.SendWelcomeEmailAsync(newUser.Email)
+                    );
                 }
-                return Ok(new { token = accessToken, user = userResponse });
+                return Ok(new { token = accessToken, user = new { isDriver } });
             }
         }
 
@@ -630,17 +618,41 @@ namespace HitaxiApi.Controllers
                 if (string.IsNullOrEmpty(request?.TokenId))
                     return BadRequest("Authorization code is required");
 
-                // Step 1: Exchange the authorization code for an ID token
-                var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
-                if (string.IsNullOrEmpty(idToken))
-                    return Unauthorized("Failed to retrieve ID token");
+                GoogleJsonWebSignature.Payload? payload = null;
 
-                // Step 2: Validate the ID token
-                var payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
-                if (payload == null)
-                    return Unauthorized("Invalid Google token");
+                // First attempt: validate the token directly
+                try
+                {
+                    payload = await GoogleJsonWebSignature.ValidateAsync(request.TokenId);
+                    _logger.LogInformation("******* Token successfully validated as ID token");
+                }
+                catch (InvalidJwtException ex1)
+                {
+                    _logger.LogWarning(
+                        ex1,
+                        "Token is not a valid ID token, attempting to exchange it"
+                    );
 
-                _logger.LogInformation("******* Token successfully verified");
+                    try
+                    {
+                        var idToken = await ExchangeCodeForIdTokenAsync(request.TokenId);
+                        if (string.IsNullOrEmpty(idToken))
+                        {
+                            _logger.LogError("Failed to exchange auth code for ID token.");
+                            return Unauthorized("Failed to retrieve ID token");
+                        }
+
+                        payload = await GoogleJsonWebSignature.ValidateAsync(idToken);
+                        _logger.LogInformation(
+                            "******* Token successfully validated after exchange"
+                        );
+                    }
+                    catch (Exception ex2)
+                    {
+                        _logger.LogError(ex2, "Failed to validate ID token after exchange");
+                        return Unauthorized("Google token validation failed");
+                    }
+                }
 
                 // Step 3: Find or create the user in the database
                 var user = await _userManager.FindByEmailAsync(payload.Email);
@@ -665,6 +677,21 @@ namespace HitaxiApi.Controllers
                         return BadRequest(createResult.Errors);
 
                     await _userManager.AddToRoleAsync(user, "User");
+                    if (!string.IsNullOrEmpty(user.Email))
+                    {
+                        BackgroundJob.Enqueue<EmailService>(x =>
+                            x.SendWelcomeEmailAsync(user.Email)
+                        );
+                        var promo = await _promoService.GeneratePromo(
+                            user.Id,
+                            DiscountType.FirstTrip
+                        );
+                        if (promo == null)
+                            throw new Exception("Promo did not craeted sucessfully");
+                        BackgroundJob.Enqueue<EmailService>(x =>
+                            x.SendFirstTripPromotionAsync(user.Email, promo)
+                        );
+                    }
                 }
 
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
@@ -673,27 +700,24 @@ namespace HitaxiApi.Controllers
                 );
 
                 var isProduction = _configuration.GetValue<string>("Environment") == "Production";
-                Response.Cookies.Append(
-                    "RefreshToken",
-                    refreshToken,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = isProduction,
-                        SameSite = SameSiteMode.Lax,
-                        Expires = DateTime.UtcNow.AddMinutes(
-                            _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
-                        ),
-                    }
-                );
 
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = isProduction,
+                    SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+                    Expires = DateTime.UtcNow.AddMinutes(
+                        _configuration.GetValue<int>("JwtSettings:RefreshTokenLifetimeMinutes")
+                    ),
+                };
+                Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
                 await _signInManager.SignInAsync(user, false);
 
                 // Send welcome email if the user is new
                 if (isNewUser && !string.IsNullOrEmpty(user.Email))
-                    _emailService.SendWelcomeEmail(user.Email);
+                    BackgroundJob.Enqueue<EmailService>(x => x.SendWelcomeEmailAsync(user.Email));
 
-                return Ok(new { token = accessToken, user = UserResponse.MapToDto(user) });
+                return Ok(new { token = accessToken, user = new { isDriver = false } });
             }
             catch (Exception ex)
             {

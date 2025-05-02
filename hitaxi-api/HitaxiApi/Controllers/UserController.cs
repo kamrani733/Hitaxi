@@ -18,16 +18,55 @@ namespace HitaxiApi.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ILogger<UserController> _logger;
         private readonly IUserService _userService;
+        private readonly ITelegramService _telegramService;
+
+        private readonly IPromoService _promoService;
 
         public UserController(
             ILogger<UserController> logger,
             UserManager<User> userManager,
-            IUserService userService
+            IUserService userService,
+            ITelegramService telegramService,
+            IPromoService promoService
         )
         {
             _logger = logger;
             _userManager = userManager;
             _userService = userService;
+            _telegramService = telegramService;
+            _promoService = promoService;
+        }
+
+        // Send message to a specific user by ID
+        [HttpPost("send-tg-to-user/{chatId}")]
+        public async Task<IActionResult> SendMessageToUser(string chatId)
+        {
+            var userId = await _userService.GetUserIdFromTokenAsync(User);
+
+            if (userId == null || chatId == null)
+            {
+                return NotFound("User or ChatId not found.");
+            }
+
+            try
+            {
+                var promo = await _promoService.GeneratePromo(userId, DiscountType.FirstTrip);
+                if (promo == null || promo.Code == null)
+                    return StatusCode(500, "Could not create promo code.");
+                var body =
+                    $@"
+            HiTaxi First Trip Promo Code!
+            Your 50% 💥 Promo Code is: {promo.Code}
+            This code will expire 📅 in 30 days.";
+
+                await _telegramService.SendMessageAsync(chatId, body);
+                return Ok(new { Message = "Message sent to user." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending message to user.");
+                return StatusCode(500, ex);
+            }
         }
 
         [HttpPost("upload-driver-profile")]

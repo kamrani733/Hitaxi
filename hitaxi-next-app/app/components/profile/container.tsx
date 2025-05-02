@@ -16,8 +16,6 @@ import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { Spinner } from '@heroui/react';
 import { getItem } from '@/app/core/utils/storage.service';
 import { isValidString, isValidUrl } from '@/app/config/validation';
-import { NotificationRequest } from '@/app/core/types/notification-setting-options.type';
-import { sendNotification } from '@/app/core/services/api/notification/notification-api';
 import LogOut from '@/app/core/utils/LogOut';
 import { useTranslation } from 'react-i18next';
 
@@ -31,32 +29,6 @@ export default function Container() {
   const [profileImageUrl, setProfileImageUrl] = useState<string>('');
   const [notificationStatus, setNotificationStatus] = useState('');
   const { t } = useTranslation('profile');
-
-  const handleSendNotification = async () => {
-    if (User) {
-      const requestData: NotificationRequest = {
-        endpoint: User.notifKey.url,
-        p256dh: User.notifKey.p256dh,
-        auth: User.notifKey.auth,
-        payload: {
-          title: 'HiTaxi', // Required field
-          body: 'Welcome to HiTaxi!', // Required field
-          icon: '/img/favicon.png', // Required field
-          badge: '/img/favicon.png', // Required field
-          clickAction: '/path/to/action', // Required field
-        },
-      };
-
-      try {
-        const result = await sendNotification(requestData);
-        setNotificationStatus('Notification sent successfully.');
-        console.log('Notification sent:', result);
-      } catch (error) {
-        console.error('Error sending notification:', error);
-        setNotificationStatus('Error: ' + error);
-      }
-    }
-  };
 
   useEffect(() => {
     if (!isLoading && User) {

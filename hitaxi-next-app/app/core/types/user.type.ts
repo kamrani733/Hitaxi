@@ -1,3 +1,21 @@
+export type UserEditType = {
+  id: string;
+  chatId: string;
+  firstName: string;
+  lastName: string;
+  userName: string;
+  email: string;
+  language: string;
+  fullName: string;
+  profileImageUrl: string;
+  dateOfBirth: string;
+  gender: 'Male' | 'Female' | 'Other';
+  phoneNumber: string;
+  country: string;
+  rememberMe: boolean;
+  isDarkModeOn: boolean;
+  isDriver: boolean;
+};
 export type User = {
   id: number;
   userName: string;

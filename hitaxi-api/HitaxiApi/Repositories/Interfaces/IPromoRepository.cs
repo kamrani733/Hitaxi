@@ -10,4 +10,5 @@ public interface IPromoRepository
     Task<UserPromo> CreateUserPromoAsync(UserPromo userPromo);
     Task<Promo> UpdatePromoAsync(Promo promo);
     Task<bool> DeleteAsync(string promoId);
+    Task<bool> HasActiveBirthdayPromo(string userId, int year);
 }

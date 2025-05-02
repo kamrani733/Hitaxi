@@ -294,13 +294,14 @@ public class UserService : IUserService
     <p>Your password reset code is: <strong>{code}</strong></p>
     <p>This code will expire in 10 minutes.</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = email,
-            Subject = subject,
-            Body = body,
-        };
-        _emailService.SendEmail(emailRequest);
+        await _emailService.SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = email,
+                Subject = subject,
+                Body = body,
+            }
+        );
 
         return IdentityResult.Success;
     }
@@ -335,13 +336,14 @@ public class UserService : IUserService
     <p>Your password reset code is: <strong>{code}</strong></p>
     <p>This code will expire in 24 hours.</p>";
 
-        var emailRequest = new SendEmailRequest
-        {
-            To = email,
-            Subject = subject,
-            Body = body,
-        };
-        _emailService.SendEmail(emailRequest);
+        await _emailService.SendEmailAsync(
+            new SendEmailRequest
+            {
+                To = email,
+                Subject = subject,
+                Body = body,
+            }
+        );
 
         return IdentityResult.Success;
     }
@@ -408,7 +410,14 @@ public class UserService : IUserService
             if (!string.IsNullOrWhiteSpace(request.LastName))
                 user.LastName = request.LastName;
             if (!string.IsNullOrWhiteSpace(request.DateOfBirth))
-                user.DateOfBirth = request.DateOfBirth;
+                if (DateTime.TryParse(request.DateOfBirth, out var parsedDateOfBirth))
+                {
+                    user.DateOfBirth = parsedDateOfBirth;
+                }
+                else
+                {
+                    throw new ArgumentException("Invalid DateOfBirth format.");
+                }
             if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl))
                 user.ProfileImageUrl = request.ProfileImageUrl;
             if (!string.IsNullOrWhiteSpace(request.Gender))
@@ -451,7 +460,9 @@ public class UserService : IUserService
         if (!string.IsNullOrWhiteSpace(request.ProfileImageUrl))
             user.ProfileImageUrl = request.ProfileImageUrl;
         if (!string.IsNullOrWhiteSpace(request.DateOfBirth))
-            user.DateOfBirth = request.DateOfBirth;
+            user.DateOfBirth = DateTime.TryParse(request.DateOfBirth, out var parsedDateOfBirth)
+                ? parsedDateOfBirth
+                : null;
         if (!string.IsNullOrWhiteSpace(request.Gender))
             user.Gender = request.Gender;
         if (!string.IsNullOrWhiteSpace(request.PhoneNumber))

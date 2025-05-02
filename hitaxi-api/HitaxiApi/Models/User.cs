@@ -24,7 +24,7 @@ namespace HitaxiApi.Models
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public string? ProfileImageUrl { get; set; }
-        public string? DateOfBirth { get; internal set; }
+        public DateTime? DateOfBirth { get; internal set; }
         public string? Gender { get; internal set; }
         public string? Language { get; internal set; }
         public string? Country { get; internal set; }
