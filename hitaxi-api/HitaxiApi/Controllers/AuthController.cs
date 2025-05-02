@@ -130,8 +130,16 @@ namespace HitaxiApi.Controllers
             {
                 var userResponse = UserResponse.MapToDto(user);
 
-                await _userManager.AddToRoleAsync(user, "Admin");
+                var roleResult = await _userManager.AddToRoleAsync(user, "Admin");
+                // Force re-fetch the user to get updated claims/roles
+                user = await _userManager.FindByIdAsync(user.Id);
+                var roles = await _userManager.GetRolesAsync(user);
 
+                if (!roleResult.Succeeded)
+                {
+                    _logger.LogError("Failed to add user to Admin role");
+                    return StatusCode(500, "Could not assign admin role");
+                }
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                     user,
                     _configuration
@@ -196,6 +204,7 @@ namespace HitaxiApi.Controllers
                 else if (model.IsCustomerService)
                 {
                     await _userManager.AddToRoleAsync(user, "CustomerService");
+                    userResponse.IsCustomerService = true;
                 }
                 else
                 {
@@ -296,13 +305,13 @@ namespace HitaxiApi.Controllers
             {
                 return Unauthorized("Invalid login attempt.");
             }
+            var roles = await _userManager.GetRolesAsync(user);
 
             var result = await _userManager.CheckPasswordAsync(user, request.Password);
             if (!result)
             {
                 return Unauthorized("Invalid login attempt.");
             }
-            var roles = await _userManager.GetRolesAsync(user);
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
 

@@ -501,6 +501,14 @@ public class UserService : IUserService
         return user;
     }
 
+    public async Task<User?> GetUserByEmail(string userId)
+    {
+        var user = await _userRepository.GetUserByEmail(userId);
+        if (user == null)
+            return null;
+        return user;
+    }
+
     public async Task<bool> UpdateHeartbeat(ClaimsPrincipal userClaims)
     {
         var user = await _userManager.GetUserAsync(userClaims);
@@ -572,5 +580,15 @@ public class UserService : IUserService
         existingProfile.UpdatedAt = DateTime.UtcNow;
         existingProfile.Status = 0;
         return await _userRepository.UpdateSubscriptionAsync(existingProfile);
+    }
+
+    public Task DeleteUser(string email)
+    {
+        return _userRepository.DeleteUserAsync(email);
+    }
+
+    public Task<List<User>?> GetAllUsers(int pageNumber, int pageSize)
+    {
+        return _userRepository.GetAllUsers(pageNumber, pageSize);
     }
 }
