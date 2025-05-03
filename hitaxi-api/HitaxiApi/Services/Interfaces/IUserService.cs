@@ -19,7 +19,7 @@ public interface IUserService
     Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user);
 
     Task<string> UploadDriverLicenseImageAsync(IFormFile file, ClaimsPrincipal user);
-    Task<List<User>?> GetAllUsers(int pageNumber, int pageSize);
+    Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(int pageNumber, int pageSize);
     Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user);
     Task DeleteUser(string email);
     Task<DriverProfile?> CreateDriverProfile(

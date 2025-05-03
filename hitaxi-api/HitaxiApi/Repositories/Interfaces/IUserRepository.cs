@@ -7,7 +7,7 @@ public interface IUserRepository
 {
     Task DeleteUserAsync(string email);
 
-    Task<List<User>?> GetAllUsers(int pageNumber, int pageSize);
+    Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(int pageNumber, int pageSize);
     Task<User?> EditUserProfile(User userProfile);
     Task<DriverProfile?> UpdateDriverProfileById(DriverProfile driverProfile);
     Task<List<User>> GetUsersByBirthday(int month, int day);
