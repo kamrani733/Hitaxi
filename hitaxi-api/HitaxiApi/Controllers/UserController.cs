@@ -236,13 +236,20 @@ namespace HitaxiApi.Controllers
             [FromQuery] int pageSize = 10
         )
         {
-            var users = await _userService.GetAllUsers(pageNumber, pageSize);
+            var (users, totalUsers) = await _userService.GetAllUsersWithCount(pageNumber, pageSize); // Call repository
+
             if (users == null || !users.Any())
                 return NotFound("No users found.");
 
             var response = users.Select(UserResponse.MapToDto).ToList();
 
-            return Ok(response);
+            var result = new
+            {
+                TotalUsers = totalUsers, // Return total number of users
+                Users = response, // Paginated user list
+            };
+
+            return Ok(result);
         }
 
         [Authorize(Roles = "Admin")]

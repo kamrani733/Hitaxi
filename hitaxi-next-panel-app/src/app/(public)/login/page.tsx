@@ -1,7 +1,8 @@
+import LoginPage from "@/features/auth/login-page";
 import React from "react";
 
 const page = () => {
-  return <div>Login Page</div>;
+  return <LoginPage />;
 };
 
 export default page;

@@ -297,16 +297,23 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<List<User>?> GetAllUsers(int pageNumber, int pageSize)
+        public async Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+            int pageNumber,
+            int pageSize
+        )
         {
             if (_context.Users == null)
                 throw new InvalidOperationException("Users DbSet is not initialized.");
 
-            return await _context
-                .Users.OrderBy(u => u.JoinedAt) // Sort by CreatedAt date
+            var totalCount = await _context.Users.CountAsync(); // Get the total count of users
+
+            var users = await _context
+                .Users.OrderBy(u => u.JoinedAt) // Sort by JoinedAt date
                 .Skip((pageNumber - 1) * pageSize) // Skip records for pagination
                 .Take(pageSize) // Take the specified number of records
                 .ToListAsync(); // Convert to a list
+
+            return (users, totalCount); // Return both users and total count as a tuple
         }
     }
 }

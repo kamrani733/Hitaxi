@@ -405,10 +405,11 @@ namespace HitaxiApi.Controllers
             var roles = await _userManager.GetRolesAsync(user);
             // Determine if the user is a driver (you can implement your logic for this)
             var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
-
+            var IsCustomerService = roles.Contains("CustomerService");
             // Map user details to DTO, passing roles and IsDriver flag separately
             var userResponse = UserResponse.MapToDto(user);
             userResponse.IsDriver = isDriver;
+            userResponse.IsCustomerService = IsCustomerService;
             // Return the token and user details
             return Ok(new { user = userResponse });
         }
