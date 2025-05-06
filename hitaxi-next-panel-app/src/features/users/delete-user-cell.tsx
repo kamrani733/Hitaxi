@@ -1,0 +1,95 @@
+import { Button } from "@/components/ui/button";
+import {
+  DialogHeader,
+  DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useDeleteUser } from "@/core/services/hook/user/useDeleteUser";
+import { User } from "@/core/types/user";
+import { Row } from "@tanstack/react-table";
+import { MoreHorizontal } from "lucide-react";
+import React, { useState } from "react";
+
+const DeleteUserCell = ({ row }: { row: Row<User> }) => {
+  const data = row.original;
+  const [open, setOpen] = useState(false);
+  const [openDrop, setOpenDrop] = useState(false);
+  const { isPending, mutate: DeleteUser } = useDeleteUser();
+
+  const deleteHandler = () => {
+    DeleteUser({ email: data.email });
+    setOpen(false);
+    setOpenDrop(false);
+  };
+
+  const handleDeleteClick = () => {
+    setOpen(true);
+    setOpenDrop(false);
+  };
+
+  return (
+    <>
+      <DropdownMenu open={openDrop} onOpenChange={setOpenDrop}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0">
+            <span className="sr-only">Open menu</span>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onClick={() => navigator.clipboard.writeText(data.id)}
+          >
+            Copy User ID
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>View Detail</DropdownMenuItem>
+          <DropdownMenuItem
+            className="text-red-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
+            onClick={handleDeleteClick}
+          >
+            Delete User
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-red-500">Delete User</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete{" "}
+              <span className="font-bold">{data.email}</span>?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setOpen(false)} disabled={isPending}>
+              Cancel
+            </Button>
+            <Button
+              onClick={deleteHandler}
+              className={`bg-red-600 hover:bg-red-700 ${
+                isPending && "opacity-15 cursor-wait"
+              }`}
+              disabled={isPending}
+            >
+              Yes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+export default DeleteUserCell;
