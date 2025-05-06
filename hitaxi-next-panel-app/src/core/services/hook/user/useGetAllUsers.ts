@@ -13,10 +13,11 @@ export default function useGetAllUsers() {
   const page = Number(searchParams.get("page")) || 1;
   const perPage = Number(searchParams.get("perPage")) || 10;
   const roleFilter = searchParams.get("roleFilter") || "User";
+  const searchTerm = searchParams.get("searchTerm") || "";
 
   const { data, isLoading, isError, error } = useQuery<ResponseType>({
-    queryKey: ["users", page, perPage, roleFilter],
-    queryFn: () => getUsers({ page, perPage, roleFilter }),
+    queryKey: ["users", page, perPage, roleFilter, searchTerm],
+    queryFn: () => getUsers({ page, perPage, roleFilter, searchTerm }),
   });
 
   const totalUsers = data?.totalUsers;
