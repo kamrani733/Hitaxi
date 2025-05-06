@@ -33,14 +33,19 @@ export default function SimplePagination({
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get(pageSearchParam)) || 1;
   const totalPages = Math.ceil(totalItems / perPage);
+  const roleFilter = searchParams.get("roleFilter") || "User";
 
   useEffect(() => {
     const prefetchPage = async (page: number) => {
       if (page >= 1 && page <= totalPages) {
         await queryClient.prefetchQuery({
-          queryKey: ["users", page, perPage],
+          queryKey: ["users", page, perPage, roleFilter],
           queryFn: () =>
-            getUsers({ page: Number(page), perPage: Number(perPage) }),
+            getUsers({
+              page: Number(page),
+              perPage: Number(perPage),
+              roleFilter,
+            }),
         });
       }
     };
@@ -51,7 +56,7 @@ export default function SimplePagination({
     if (currentPage < totalPages) {
       prefetchPage(currentPage + 1);
     }
-  }, [currentPage, perPage, totalPages, queryClient]);
+  }, [currentPage, perPage, totalPages, queryClient, roleFilter]);
 
   const updateUrl = useCallback(
     (newPage: number) => {

@@ -40,7 +40,7 @@ export function PerPageSelect({
   return (
     <div className="flex justify-end mb-6">
       <Select value={currentPerPage} onValueChange={updatePerPage}>
-        <SelectTrigger className="w-[180px]">
+        <SelectTrigger className="w-fit">
           <SelectValue placeholder="Per Page" />
         </SelectTrigger>
         <SelectContent>
