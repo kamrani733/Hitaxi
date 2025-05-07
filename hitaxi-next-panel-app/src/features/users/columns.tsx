@@ -60,7 +60,13 @@ export const UsersColumns: ColumnDef<User>[] = [
       const data = row.original;
 
       return (
-        <h1 className="text-gray-500">{data.isDriver ? "Driver" : "Client"}</h1>
+        <h1 className="text-gray-500">
+          {data.isCustomerService
+            ? "CustomerService"
+            : data.isDriver
+            ? "Driver"
+            : "client"}
+        </h1>
       );
     },
   },
