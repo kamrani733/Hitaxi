@@ -284,16 +284,31 @@ namespace HitaxiApi.Repositories
 
         public async Task DeleteUserAsync(string email)
         {
-            if (_context.Users == null)
+            if (
+                _context.Users == null
+                || _context.Trips == null
+                || _context.Addresses == null
+                || _context.Conversations == null
+            )
                 throw new InvalidOperationException("Users DbSet is not initialized.");
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
                 throw new KeyNotFoundException("User not found.");
+            var trips = await _context.Trips.Where(t => t.UserId == user.Id).ToListAsync();
+            var addresses = await _context.Addresses.Where(t => t.UserId == user.Id).ToListAsync();
+            var conversations = await _context
+                .Conversations.Where(c =>
+                    c.Participant1Id == user.Id || c.Participant2Id == user.Id
+                )
+                .ToListAsync();
+
+            _context.Trips.RemoveRange(trips); // or update UserId to null if FK allows it
+            _context.Addresses.RemoveRange(addresses); // or update UserId to null if FK allows it
+            _context.Conversations.RemoveRange(conversations); // or update UserId to null if FK allows it
 
             // Remove the user
             _context.Users.Remove(user);
-
             await _context.SaveChangesAsync();
         }
 
