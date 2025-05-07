@@ -376,6 +376,22 @@ namespace HitaxiApi.Controllers
             if (!string.IsNullOrEmpty(userId))
             {
                 // Admin passed userId explicitly
+                var claimsIdentity = User.Identity as ClaimsIdentity;
+
+                var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userIdClaim))
+                {
+                    return Unauthorized(new { message = "User ID claim is missing or invalid" });
+                }
+                var adminUser = await _userManager.FindByIdAsync(userIdClaim);
+                if (adminUser == null)
+                {
+                    return NotFound(new { message = "Admin user not found" });
+                }
+
+                var adminRole = await _userManager.GetRolesAsync(adminUser);
+                if (adminRole.Contains("Admin") == false)
+                    return Forbid("You do not have access to this data.");
                 actualUserId = userId;
             }
             else
