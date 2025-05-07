@@ -246,7 +246,7 @@ namespace HitaxiApi.Controllers
             ); // Call repository
 
             if (users == null || !users.Any())
-                return NotFound("No users found.");
+                return Ok(new { TotalUsers = 0, Users = new List<UserResponse>() });
 
             var response = users.Select(UserResponse.MapToDto).ToList();
 
