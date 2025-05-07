@@ -20,6 +20,15 @@ public interface ITripRepository
         int pageSize,
         int status
     );
+    Task<(List<TripResponse> Trips, int TotalCount)> GetAllTripsWithCount(
+        int pageNumber,
+        int pageSize,
+        DateTime? startDate,
+        DateTime? endDate,
+        int? status,
+        int? rate,
+        int? tripType
+    );
     Task<Trip?> CreateAsync(Trip trip, string userId);
     Task<Trip?> UpdateAsync(Trip trip);
     Task DeleteAsync(string tripId);

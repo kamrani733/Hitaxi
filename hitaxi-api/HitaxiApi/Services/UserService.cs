@@ -598,11 +598,13 @@ public class UserService : IUserService
         return _userRepository.DeleteUserAsync(email);
     }
 
-    public Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+    Task<(List<User> Users, int TotalCount)> IUserService.GetAllUsersWithCount(
         int pageNumber,
-        int pageSize
+        int pageSize,
+        string? roleFilter,
+        string? searchTerm
     )
     {
-        return _userRepository.GetAllUsersWithCount(pageNumber, pageSize);
+        return _userRepository.GetAllUsersWithCount(pageNumber, pageSize, roleFilter, searchTerm);
     }
 }

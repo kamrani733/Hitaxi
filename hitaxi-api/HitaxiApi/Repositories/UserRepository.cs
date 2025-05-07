@@ -299,21 +299,50 @@ namespace HitaxiApi.Repositories
 
         public async Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
             int pageNumber,
-            int pageSize
+            int pageSize,
+            string? roleFilter = null,
+            string? searchTerm = null
         )
         {
             if (_context.Users == null)
                 throw new InvalidOperationException("Users DbSet is not initialized.");
 
-            var totalCount = await _context.Users.CountAsync(); // Get the total count of users
+            IQueryable<User> query = _context.Users;
 
-            var users = await _context
-                .Users.OrderBy(u => u.JoinedAt) // Sort by JoinedAt date
-                .Skip((pageNumber - 1) * pageSize) // Skip records for pagination
-                .Take(pageSize) // Take the specified number of records
-                .ToListAsync(); // Convert to a list
+            // Apply role filter
+            // Apply role filter using join with ASP.NET Identity tables
+            if (!string.IsNullOrWhiteSpace(roleFilter))
+            {
+                query = query.Where(u =>
+                    _context.UserRoles.Any(ur =>
+                        ur.UserId == u.Id
+                        && _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == roleFilter)
+                    )
+                );
+            }
 
-            return (users, totalCount); // Return both users and total count as a tuple
+            // Apply search term
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+                query = query.Where(u =>
+                    (u.Email ?? "").ToLower().Contains(searchTerm)
+                    || (u.UserName ?? "").ToLower().Contains(searchTerm)
+                    || ((u.FirstName ?? "") + " " + (u.LastName ?? ""))
+                        .ToLower()
+                        .Contains(searchTerm)
+                );
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var users = await query
+                .OrderBy(u => u.JoinedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (users, totalCount);
         }
     }
 }

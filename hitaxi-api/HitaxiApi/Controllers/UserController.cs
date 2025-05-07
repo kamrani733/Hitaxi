@@ -233,10 +233,17 @@ namespace HitaxiApi.Controllers
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers(
             [FromQuery] int pageNumber = 1,
-            [FromQuery] int pageSize = 10
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? roleFilter = null,
+            [FromQuery] string? searchTerm = null
         )
         {
-            var (users, totalUsers) = await _userService.GetAllUsersWithCount(pageNumber, pageSize); // Call repository
+            var (users, totalUsers) = await _userService.GetAllUsersWithCount(
+                pageNumber,
+                pageSize,
+                roleFilter,
+                searchTerm
+            ); // Call repository
 
             if (users == null || !users.Any())
                 return NotFound("No users found.");
