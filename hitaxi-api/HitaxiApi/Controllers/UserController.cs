@@ -238,23 +238,12 @@ namespace HitaxiApi.Controllers
             [FromQuery] string? searchTerm = null
         )
         {
-            var (users, totalUsers) = await _userService.GetAllUsersWithCount(
+            var result = await _userService.GetAllUserDtosWithRoles(
                 pageNumber,
                 pageSize,
                 roleFilter,
                 searchTerm
-            ); // Call repository
-
-            if (users == null || !users.Any())
-                return Ok(new { TotalUsers = 0, Users = new List<UserResponse>() });
-
-            var response = users.Select(UserResponse.MapToDto).ToList();
-
-            var result = new
-            {
-                TotalUsers = totalUsers, // Return total number of users
-                Users = response, // Paginated user list
-            };
+            );
 
             return Ok(result);
         }

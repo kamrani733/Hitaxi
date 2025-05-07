@@ -7,7 +7,11 @@ public interface IUserRepository
 {
     Task DeleteUserAsync(string email);
 
-    Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+    Task<(
+        List<User> Users,
+        int TotalCount,
+        Dictionary<string, List<string>> UserRoles
+    )> GetAllUsersWithRoles(
         int pageNumber,
         int pageSize,
         string? roleFilter = null,

@@ -19,11 +19,11 @@ public interface IUserService
     Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user);
 
     Task<string> UploadDriverLicenseImageAsync(IFormFile file, ClaimsPrincipal user);
-    Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+    Task<object> GetAllUserDtosWithRoles(
         int pageNumber,
         int pageSize,
-        string? roleFilter = null,
-        string? searchTerm = null
+        string? roleFilter,
+        string? searchTerm
     );
     Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user);
     Task DeleteUser(string email);

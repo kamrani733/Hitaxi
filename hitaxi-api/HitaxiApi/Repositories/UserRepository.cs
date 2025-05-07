@@ -312,52 +312,78 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+        public async Task<(
+            List<User> Users,
+            int TotalCount,
+            Dictionary<string, List<string>> UserRoles
+        )> GetAllUsersWithRoles(
             int pageNumber,
             int pageSize,
             string? roleFilter = null,
             string? searchTerm = null
         )
         {
-            if (_context.Users == null)
-                throw new InvalidOperationException("Users DbSet is not initialized.");
+            var query = _context.Users.AsQueryable();
 
-            IQueryable<User> query = _context.Users;
-
-            // Apply role filter
-            // Apply role filter using join with ASP.NET Identity tables
+            // Pre-join UserRoles and Roles for filtering
             if (!string.IsNullOrWhiteSpace(roleFilter))
             {
+                var roleFilterLower = roleFilter.ToLower();
                 query = query.Where(u =>
-                    _context.UserRoles.Any(ur =>
-                        ur.UserId == u.Id
-                        && _context.Roles.Any(r => r.Id == ur.RoleId && r.Name == roleFilter)
-                    )
+                    _context
+                        .UserRoles.Where(ur => ur.UserId == u.Id)
+                        .Join(
+                            _context.Roles,
+                            ur => ur.RoleId,
+                            r => r.Id,
+                            (ur, r) => r.Name.ToLower()
+                        )
+                        .Any(roleName => roleName == roleFilterLower)
                 );
             }
 
-            // Apply search term
+            // Apply search filter
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                searchTerm = searchTerm.Trim();
+                var term = searchTerm.ToLower().Trim();
                 query = query.Where(u =>
-                    (u.Email ?? "").ToLower().Contains(searchTerm)
-                    || (u.UserName ?? "").ToLower().Contains(searchTerm)
-                    || ((u.FirstName ?? "") + " " + (u.LastName ?? ""))
-                        .ToLower()
-                        .Contains(searchTerm)
+                    EF.Functions.Like((u.Email ?? "").ToLower(), $"%{term}%")
+                    || EF.Functions.Like((u.UserName ?? "").ToLower(), $"%{term}%")
+                    || EF.Functions.Like(
+                        ((u.FirstName ?? "") + " " + (u.LastName ?? "")).ToLower(),
+                        $"%{term}%"
+                    )
                 );
             }
 
             var totalCount = await query.CountAsync();
 
+            // Materialize paged user list
             var users = await query
                 .OrderBy(u => u.JoinedAt)
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
 
-            return (users, totalCount);
+            if (!users.Any())
+                return (users, totalCount, new());
+
+            var userIds = users.Select(u => u.Id).ToList();
+
+            // Efficiently join roles in a single query
+            var userIdToRoles = await _context
+                .UserRoles.Where(ur => userIds.Contains(ur.UserId))
+                .Join(
+                    _context.Roles,
+                    ur => ur.RoleId,
+                    r => r.Id,
+                    (ur, r) => new { ur.UserId, r.Name }
+                )
+                .GroupBy(x => x.UserId)
+                .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.Name ?? string.Empty).ToList());
+
+            return (users, totalCount, userIdToRoles);
         }
     }
 }
