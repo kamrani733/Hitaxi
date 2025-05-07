@@ -37,6 +37,39 @@ namespace HitaxiApi.Controllers
             return Ok(trip);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet("trips")]
+        public async Task<IActionResult> GetAllTrips(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10,
+            [FromQuery] DateTime? startDate = null,
+            [FromQuery] DateTime? endDate = null,
+            [FromQuery] int? status = null,
+            [FromQuery] int? rate = null,
+            [FromQuery] int? TripType = null
+        )
+        {
+            var (trips, totaltrips) = await _tripService.GetAllTripsWithCount(
+                pageNumber,
+                pageSize,
+                startDate,
+                endDate,
+                status,
+                rate,
+                TripType
+            ); // Call repository
+
+            if (trips == null || !trips.Any())
+                return NotFound("No Trips found.");
+            var result = new
+            {
+                totaltrips, // Return total number of users
+                trips, // Paginated user list
+            };
+
+            return Ok(result);
+        }
+
         // Get all trips for a user
         [HttpGet("trips/{userId}")]
         public async Task<IActionResult> GetUserTrips(

@@ -284,36 +284,106 @@ namespace HitaxiApi.Repositories
 
         public async Task DeleteUserAsync(string email)
         {
-            if (_context.Users == null)
+            if (
+                _context.Users == null
+                || _context.Trips == null
+                || _context.Addresses == null
+                || _context.Conversations == null
+            )
                 throw new InvalidOperationException("Users DbSet is not initialized.");
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
             if (user == null)
                 throw new KeyNotFoundException("User not found.");
+            var trips = await _context.Trips.Where(t => t.UserId == user.Id).ToListAsync();
+            var addresses = await _context.Addresses.Where(t => t.UserId == user.Id).ToListAsync();
+            var conversations = await _context
+                .Conversations.Where(c =>
+                    c.Participant1Id == user.Id || c.Participant2Id == user.Id
+                )
+                .ToListAsync();
+
+            _context.Trips.RemoveRange(trips); // or update UserId to null if FK allows it
+            _context.Addresses.RemoveRange(addresses); // or update UserId to null if FK allows it
+            _context.Conversations.RemoveRange(conversations); // or update UserId to null if FK allows it
 
             // Remove the user
             _context.Users.Remove(user);
-
             await _context.SaveChangesAsync();
         }
 
-        public async Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+        public async Task<(
+            List<User> Users,
+            int TotalCount,
+            Dictionary<string, List<string>> UserRoles
+        )> GetAllUsersWithRoles(
             int pageNumber,
-            int pageSize
+            int pageSize,
+            string? roleFilter = null,
+            string? searchTerm = null
         )
         {
-            if (_context.Users == null)
-                throw new InvalidOperationException("Users DbSet is not initialized.");
+            var query = _context.Users.AsQueryable();
 
-            var totalCount = await _context.Users.CountAsync(); // Get the total count of users
+            // Pre-join UserRoles and Roles for filtering
+            if (!string.IsNullOrWhiteSpace(roleFilter))
+            {
+                var roleFilterLower = roleFilter.ToLower();
+                query = query.Where(u =>
+                    _context
+                        .UserRoles.Where(ur => ur.UserId == u.Id)
+                        .Join(
+                            _context.Roles,
+                            ur => ur.RoleId,
+                            r => r.Id,
+                            (ur, r) => r.Name.ToLower()
+                        )
+                        .Any(roleName => roleName == roleFilterLower)
+                );
+            }
 
-            var users = await _context
-                .Users.OrderBy(u => u.JoinedAt) // Sort by JoinedAt date
-                .Skip((pageNumber - 1) * pageSize) // Skip records for pagination
-                .Take(pageSize) // Take the specified number of records
-                .ToListAsync(); // Convert to a list
+            // Apply search filter
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.ToLower().Trim();
+                query = query.Where(u =>
+                    EF.Functions.Like((u.Email ?? "").ToLower(), $"%{term}%")
+                    || EF.Functions.Like((u.UserName ?? "").ToLower(), $"%{term}%")
+                    || EF.Functions.Like(
+                        ((u.FirstName ?? "") + " " + (u.LastName ?? "")).ToLower(),
+                        $"%{term}%"
+                    )
+                );
+            }
 
-            return (users, totalCount); // Return both users and total count as a tuple
+            var totalCount = await query.CountAsync();
+
+            // Materialize paged user list
+            var users = await query
+                .OrderBy(u => u.JoinedAt)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .AsNoTracking()
+                .ToListAsync();
+
+            if (!users.Any())
+                return (users, totalCount, new());
+
+            var userIds = users.Select(u => u.Id).ToList();
+
+            // Efficiently join roles in a single query
+            var userIdToRoles = await _context
+                .UserRoles.Where(ur => userIds.Contains(ur.UserId))
+                .Join(
+                    _context.Roles,
+                    ur => ur.RoleId,
+                    r => r.Id,
+                    (ur, r) => new { ur.UserId, r.Name }
+                )
+                .GroupBy(x => x.UserId)
+                .ToDictionaryAsync(g => g.Key, g => g.Select(x => x.Name ?? string.Empty).ToList());
+
+            return (users, totalCount, userIdToRoles);
         }
     }
 }

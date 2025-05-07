@@ -369,48 +369,68 @@ namespace HitaxiApi.Controllers
 
         [HttpGet("user")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-        public async Task<IActionResult> GetUserAsync()
+        public async Task<IActionResult> GetUserAsync([FromQuery] string? userId = null)
         {
-            // Log available claims
-            if (User.Identity?.IsAuthenticated != true)
+            string actualUserId;
+
+            if (!string.IsNullOrEmpty(userId))
             {
-                return Unauthorized(new { message = "User is not authenticated" });
+                // Admin passed userId explicitly
+                var claimsIdentity = User.Identity as ClaimsIdentity;
+
+                var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (string.IsNullOrEmpty(userIdClaim))
+                {
+                    return Unauthorized(new { message = "User ID claim is missing or invalid" });
+                }
+                var adminUser = await _userManager.FindByIdAsync(userIdClaim);
+                if (adminUser == null)
+                {
+                    return NotFound(new { message = "Admin user not found" });
+                }
+
+                var adminRole = await _userManager.GetRolesAsync(adminUser);
+                if (adminRole.Contains("Admin") == false)
+                    return Forbid("You do not have access to this data.");
+                actualUserId = userId;
+            }
+            else
+            {
+                // Use token claims
+                if (User.Identity?.IsAuthenticated != true)
+                {
+                    return Unauthorized(new { message = "User is not authenticated" });
+                }
+
+                var claimsIdentity = User.Identity as ClaimsIdentity;
+                if (claimsIdentity == null)
+                {
+                    return Unauthorized(new { message = "No claims found" });
+                }
+
+                var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (userIdClaim == null)
+                {
+                    return Unauthorized(new { message = "User ID claim is missing" });
+                }
+
+                actualUserId = userIdClaim;
             }
 
-            var claimsIdentity = User.Identity as ClaimsIdentity;
-
-            // Access the claims from HttpContext.User
-
-            if (claimsIdentity == null)
-            {
-                return Unauthorized(new { message = "No claims found" });
-            }
-
-            // Extract claims (e.g., user ID, email)
-            var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (userIdClaim == null)
-            {
-                return Unauthorized(new { message = "User ID claim is missing" });
-            }
-
-            // Perform business logic, such as fetching user data from the database
-            var user = await _userManager.FindByIdAsync(userIdClaim);
-
+            var user = await _userManager.FindByIdAsync(actualUserId);
             if (user == null)
             {
                 return NotFound(new { message = "User not found" });
             }
 
             var roles = await _userManager.GetRolesAsync(user);
-            // Determine if the user is a driver (you can implement your logic for this)
-            var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
-            var IsCustomerService = roles.Contains("CustomerService");
-            // Map user details to DTO, passing roles and IsDriver flag separately
+            var isDriver = roles.Contains("Driver");
+            var isCustomerService = roles.Contains("CustomerService");
+
             var userResponse = UserResponse.MapToDto(user);
             userResponse.IsDriver = isDriver;
-            userResponse.IsCustomerService = IsCustomerService;
-            // Return the token and user details
+            userResponse.IsCustomerService = isCustomerService;
+
             return Ok(new { user = userResponse });
         }
 

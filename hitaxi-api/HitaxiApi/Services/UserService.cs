@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Hangfire;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Requests;
+using HitaxiApi.DTOs.Responses;
 using HitaxiApi.Helper;
 using HitaxiApi.Models;
 using HitaxiApi.Services;
@@ -598,11 +599,30 @@ public class UserService : IUserService
         return _userRepository.DeleteUserAsync(email);
     }
 
-    public Task<(List<User> Users, int TotalCount)> GetAllUsersWithCount(
+    public async Task<object> GetAllUserDtosWithRoles(
         int pageNumber,
-        int pageSize
+        int pageSize,
+        string? roleFilter,
+        string? searchTerm
     )
     {
-        return _userRepository.GetAllUsersWithCount(pageNumber, pageSize);
+        var (users, totalCount, userRoles) = await _userRepository.GetAllUsersWithRoles(
+            pageNumber,
+            pageSize,
+            roleFilter,
+            searchTerm
+        );
+
+        var userDtos = users
+            .Select(user =>
+            {
+                var roles = userRoles.ContainsKey(user.Id)
+                    ? userRoles[user.Id]
+                    : new List<string>();
+                return UserListResponse.MapToDto(user, roles);
+            })
+            .ToList();
+
+        return new { TotalUsers = totalCount, Users = userDtos };
     }
 }

@@ -113,5 +113,26 @@ namespace HitaxiApi.Services
             int pageSize,
             int status
         ) => await _tripRepository.GetUserTripHistoryAsync(userId, pageNumber, pageSize, status);
+
+        public Task<(List<TripResponse> trips, int TotalCount)> GetAllTripsWithCount(
+            int pageNumber,
+            int pageSize,
+            DateTime? startDate,
+            DateTime? endDate,
+            int? status,
+            int? rate,
+            int? TripType
+        )
+        {
+            return _tripRepository.GetAllTripsWithCount(
+                pageNumber,
+                pageSize,
+                startDate,
+                endDate,
+                status,
+                rate,
+                TripType
+            );
+        }
     }
 }

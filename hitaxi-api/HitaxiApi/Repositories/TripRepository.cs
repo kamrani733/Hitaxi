@@ -640,5 +640,165 @@ namespace HitaxiApi.Repositories
                 };
             }
         }
+
+        public async Task<(List<TripResponse> Trips, int TotalCount)> GetAllTripsWithCount(
+            int pageNumber,
+            int pageSize,
+            DateTime? startDate,
+            DateTime? endDate,
+            int? status,
+            int? rate,
+            int? tripType
+        )
+        {
+            if (
+                _context.Trips == null
+                || _context.TripPromos == null
+                || _context.Promos == null
+                || _context.DriverProfiles == null
+                || _context.Vehicles == null
+                || _context.Users == null
+                || _context.Addresses == null
+            )
+            {
+                throw new InvalidOperationException("Required database sets cannot be null.");
+            }
+            // Base query with soft delete filter
+            var baseQuery = _context.Trips.Where(t => !t.IsDeleted);
+            Console.WriteLine($"baseQuery Trips: {baseQuery}");
+            // Apply date filters
+            if (startDate.HasValue)
+                baseQuery = baseQuery.Where(t => t.CreatedAt >= startDate.Value);
+
+            if (endDate.HasValue)
+            {
+                var end = endDate.Value.Date.AddDays(1).AddTicks(-1);
+                baseQuery = baseQuery.Where(t => t.CreatedAt <= end);
+            }
+            // // Apply status filter
+            if (status.HasValue)
+                baseQuery = baseQuery.Where(t => t.Status == (TripStatus)status.Value);
+
+            // // Apply rating filter through UserReview
+            if (rate.HasValue)
+                baseQuery = baseQuery.Where(t =>
+                    t.UserReview != null && t.UserReview.Score == rate.Value
+                );
+
+            // Apply trip type filter through Car
+            if (tripType.HasValue)
+                baseQuery = baseQuery.Where(t =>
+                    t.Car != null && t.Car.CarType == (CarType)tripType.Value
+                );
+            Console.WriteLine($"After Filter Trips: {baseQuery}");
+
+            // Get total count before pagination
+            var totalCount = await baseQuery.CountAsync();
+
+            // Get paged trip IDs
+            var pagedTripIds = await baseQuery
+                .OrderByDescending(t => t.CreatedAt)
+                .Select(t => t.Id)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            if (!pagedTripIds.Any())
+                return (new List<TripResponse>(), totalCount);
+
+            // Detailed query with joins including addresses
+            var tripsWithDetails = await (
+                from trip in _context.Trips.Include(t => t.Car).Include(t => t.UserReview)
+                where pagedTripIds.Contains(trip.Id)
+                join pickupAddress in _context.Addresses
+                    on trip.PickupId equals pickupAddress.Id
+                    into paGroup
+                from pickupAddress in paGroup.DefaultIfEmpty()
+                join dropoffAddress in _context.Addresses
+                    on trip.DropOffId equals dropoffAddress.Id
+                    into daGroup
+                from dropoffAddress in daGroup.DefaultIfEmpty()
+                join tripPromo in _context.TripPromos
+                    on trip.Id equals tripPromo.TripId
+                    into tpGroup
+                from tripPromo in tpGroup.DefaultIfEmpty()
+                join promo in _context.Promos on tripPromo.PromoId equals promo.Id into pGroup
+                from promo in pGroup.DefaultIfEmpty()
+                join driverProfile in _context.DriverProfiles
+                    on trip.DriverId equals driverProfile.UserId
+                    into dpGroup
+                from driverProfile in dpGroup.DefaultIfEmpty()
+                join vehicle in _context.Vehicles
+                    on driverProfile.Id equals vehicle.DriverId
+                    into vGroup
+                from vehicle in vGroup.DefaultIfEmpty()
+                join user in _context.Users on trip.UserId equals user.Id into uGroup
+                from user in uGroup.DefaultIfEmpty()
+                join driverUser in _context.Users on trip.DriverId equals driverUser.Id into duGroup
+                from driverUser in duGroup.DefaultIfEmpty()
+                select new
+                {
+                    trip,
+                    PromoCode = promo != null ? promo.Code : null,
+                    Vehicle = vehicle,
+                    UserProfileImgUrl = user != null ? user.ProfileImageUrl : null,
+                    UserFirstName = user != null ? user.FirstName : null,
+                    UserLastName = user != null ? user.LastName : null,
+                    DriverImgProfile = driverUser != null ? driverUser.ProfileImageUrl : null,
+                    DriverFirstName = driverProfile != null ? driverProfile.User.FirstName : null,
+                    DriverLastName = driverProfile != null ? driverProfile.User.LastName : null,
+                    PickupAddress = pickupAddress,
+                    DropoffAddress = dropoffAddress,
+                    UserReviewScore = trip.UserReview != null ? trip.UserReview.Score : (int?)null,
+                    CarType = trip.Car != null ? trip.Car.CarType : (CarType?)null,
+                }
+            ).ToListAsync();
+
+            // Group and map results
+            var tripResponses = tripsWithDetails
+                .GroupBy(x => x.trip.Id)
+                .Select(group =>
+                {
+                    var firstRecord = group.First();
+                    var trip = firstRecord.trip;
+
+                    return new TripResponse
+                    {
+                        Id = trip.Id,
+                        UserId = trip.UserId,
+                        DriverId = trip.DriverId ?? string.Empty,
+                        PickupId = trip.PickupId,
+                        DropOffId = trip.DropOffId,
+                        Distance = trip.Distance,
+                        PickupLocation =
+                            firstRecord.PickupAddress != null
+                                ? $"{firstRecord.PickupAddress.AddressName}, {firstRecord.PickupAddress.AddressDetail}"
+                                : null,
+                        DropoffLocation =
+                            firstRecord.DropoffAddress != null
+                                ? $"{firstRecord.DropoffAddress.AddressName}, {firstRecord.DropoffAddress.AddressDetail}"
+                                : null,
+                        CreatedAt = trip.CreatedAt,
+                        Status = trip.Status,
+                        Promos = group
+                            .Where(x => x.PromoCode != null)
+                            .Select(x => x.PromoCode)
+                            .Distinct()
+                            .ToList(),
+                        UserName = $"{firstRecord.UserFirstName} {firstRecord.UserLastName}",
+                        UserProfileImgUrl = firstRecord.UserProfileImgUrl,
+                        DriverName = $"{firstRecord.DriverFirstName} {firstRecord.DriverLastName}",
+                        DriverProfileImgUrl = firstRecord.DriverImgProfile,
+                        CarModel = firstRecord.Vehicle?.Model,
+                        PlateNumber = firstRecord.Vehicle?.PlateNum,
+                        Rating = firstRecord.UserReviewScore,
+                        CarType = firstRecord.CarType.HasValue ? firstRecord.CarType.Value : null,
+                    };
+                })
+                .OrderByDescending(x => x.CreatedAt)
+                .ToList();
+
+            return (tripResponses, totalCount);
+        }
     }
 }

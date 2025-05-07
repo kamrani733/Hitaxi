@@ -1,4 +1,4 @@
-import { FileText, House } from "lucide-react";
+import { FileText, House, User } from "lucide-react";
 
 export const NavItems = [
   {
@@ -8,6 +8,11 @@ export const NavItems = [
       { title: "Dashboard", href: "/dashboard" },
       { title: "Analytics", href: "/analytics" },
     ],
+  },
+  {
+    icon: User,
+    title: "Users",
+    children: [{ title: "Users List", href: "/users" }],
   },
   {
     icon: FileText,

@@ -233,21 +233,17 @@ namespace HitaxiApi.Controllers
         [HttpGet("users")]
         public async Task<IActionResult> GetAllUsers(
             [FromQuery] int pageNumber = 1,
-            [FromQuery] int pageSize = 10
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? roleFilter = null,
+            [FromQuery] string? searchTerm = null
         )
         {
-            var (users, totalUsers) = await _userService.GetAllUsersWithCount(pageNumber, pageSize); // Call repository
-
-            if (users == null || !users.Any())
-                return NotFound("No users found.");
-
-            var response = users.Select(UserResponse.MapToDto).ToList();
-
-            var result = new
-            {
-                TotalUsers = totalUsers, // Return total number of users
-                Users = response, // Paginated user list
-            };
+            var result = await _userService.GetAllUserDtosWithRoles(
+                pageNumber,
+                pageSize,
+                roleFilter,
+                searchTerm
+            );
 
             return Ok(result);
         }

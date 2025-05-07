@@ -6,6 +6,9 @@ namespace HitaxiApi.DTOs.Responses
     {
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        public string? PickupLocation { get; set; }
+        public string? DropoffLocation { get; set; }
+
         public string? PlateNumber { get; set; }
         public string? CarModel { get; set; }
         public string? DriverName { get; set; }
@@ -23,6 +26,9 @@ namespace HitaxiApi.DTOs.Responses
         public string? CarId { get; set; }
         public string? UserName { get; set; }
         public decimal? FinalCost { get; set; }
+        public decimal? Rating { get; set; }
+        public CarType? CarType { get; set; }
+
         public required string PickupId { get; set; } // Foreign key for one participant (e.g., initiator)
         public required string DropOffId { get; set; } // Foreign key for one participant (e.g., initiator)
         public List<string> Promos { get; set; } = new List<string>();
@@ -45,6 +51,8 @@ namespace HitaxiApi.DTOs.Responses
                 Distance = trip.Distance,
                 StartedAt = trip.StartedAt,
                 FinshedAt = trip.FinshedAt,
+                Rating = trip.UserReview?.Score,
+                CarType = trip.Car?.CarType,
             };
         }
     }
