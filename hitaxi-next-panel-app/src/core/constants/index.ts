@@ -4,10 +4,7 @@ export const NavItems = [
   {
     icon: House,
     title: "Home",
-    children: [
-      { title: "Dashboard", href: "/dashboard" },
-      { title: "Analytics", href: "/analytics" },
-    ],
+    children: [{ title: "Dashboard", href: "/dashboard" }],
   },
   {
     icon: User,
@@ -16,10 +13,7 @@ export const NavItems = [
   },
   {
     icon: FileText,
-    title: "Other",
-    children: [
-      { title: "Dashboard", href: "/dashboard" },
-      { title: "Analytics", href: "/analytics" },
-    ],
+    title: "Trips",
+    children: [{ title: "Trips List", href: "/trips" }],
   },
 ];

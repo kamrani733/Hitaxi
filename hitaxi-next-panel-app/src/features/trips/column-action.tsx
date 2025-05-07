@@ -16,21 +16,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDeleteUser } from "@/core/services/hook/user/useDeleteUser";
-import { User } from "@/core/types/user";
+import { Trip } from "@/core/types/trip";
 import { CheckedState } from "@radix-ui/react-checkbox";
 import { Row } from "@tanstack/react-table";
 import { MoreHorizontal, TriangleAlert } from "lucide-react";
 import React, { useState } from "react";
 
-const DeleteUserCell = ({ row }: { row: Row<User> }) => {
+const ColumnAction = ({ row }: { row: Row<Trip> }) => {
   const data = row.original;
   const [open, setOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(false);
   const [checked, setChecked] = useState(false);
-  const { isPending, mutate: DeleteUser } = useDeleteUser();
+  const { isPending } = useDeleteUser();
 
   const deleteHandler = () => {
-    DeleteUser({ email: data.email });
+    // DeleteUser({ email: data.email });
     setOpen(false);
     setOpenDrop(false);
   };
@@ -57,7 +57,7 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
           <DropdownMenuItem
             onClick={() => navigator.clipboard.writeText(data.id)}
           >
-            Copy User ID
+            Copy Trip ID
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem>View Detail</DropdownMenuItem>
@@ -65,7 +65,7 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
             className="text-red-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
             onClick={handleDeleteClick}
           >
-            Delete User
+            Delete Trip
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -79,7 +79,7 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
             <DialogDescription className="text-[16px]">
               Are you sure you want to
               <span className="text-red-500 font-extrabold"> delete </span>
-              <span className="font-bold">{data.email}</span>?
+              <span className="font-bold">{/* enter some uniqe thing */}</span>?
             </DialogDescription>
           </DialogHeader>
 
@@ -127,4 +127,4 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
   );
 };
 
-export default DeleteUserCell;
+export default ColumnAction;

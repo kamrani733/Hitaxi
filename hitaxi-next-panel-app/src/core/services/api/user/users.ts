@@ -19,8 +19,6 @@ async function getUsers({
     searchTerm: searchTerm,
   };
 
-  console.log(params);
-
   const response = await http.get(ApiRoutes.users, { params });
 
   return response.data;
