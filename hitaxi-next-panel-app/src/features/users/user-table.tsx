@@ -33,7 +33,7 @@ export default function UserTable() {
       )}
 
       <div className="mt-10">
-        {totalUsers && (
+        {totalUsers != 0 && totalUsers && (
           <SimplePagination totalItems={totalUsers} perPage={perPage} />
         )}
       </div>
