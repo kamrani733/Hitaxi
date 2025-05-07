@@ -18,7 +18,7 @@ interface PerPageSelectProps {
 }
 
 export function PerPageSelect({
-  perPageOptions = [8, 10, 20, 50],
+  perPageOptions = [8, 10, 20],
   perPageSearchParam = "perPage",
   pageSearchParam = "page",
 }: PerPageSelectProps) {

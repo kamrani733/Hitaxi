@@ -33,8 +33,8 @@ export default function SimplePagination({
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get(pageSearchParam)) || 1;
   const totalPages = Math.ceil(totalItems / perPage);
-  const roleFilter = searchParams.get("roleFilter") || "User";
-  const searchTerm = searchParams.get("searchTerm") || "";
+  const roleFilter = searchParams.get("roleFilter");
+  const searchTerm = searchParams.get("searchTerm");
 
   useEffect(() => {
     const prefetchPage = async (page: number) => {

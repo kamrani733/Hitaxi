@@ -9,8 +9,8 @@ async function getUsers({
 }: {
   page: number;
   perPage: number;
-  roleFilter: string;
-  searchTerm: string;
+  roleFilter?: string | null;
+  searchTerm?: string | null;
 }) {
   const params = {
     pageNumber: page,
@@ -18,6 +18,8 @@ async function getUsers({
     roleFilter: roleFilter,
     searchTerm: searchTerm,
   };
+
+  console.log(params);
 
   const response = await http.get(ApiRoutes.users, { params });
 

@@ -51,8 +51,8 @@ export const UsersColumns: ColumnDef<User>[] = [
     },
   },
   {
-    accessorKey: "id",
-    header: "User Id",
+    accessorKey: "userName",
+    header: "User Name",
   },
   {
     header: "Role",

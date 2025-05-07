@@ -36,6 +36,7 @@ export function SearchInput({
       newSearchParams.delete(searchTermSearchParam);
     }
     newSearchParams.set(pageSearchParam, "1"); // Reset to page 1
+
     router.replace(`${pathname}?${newSearchParams.toString()}`, {
       scroll: false,
     });
