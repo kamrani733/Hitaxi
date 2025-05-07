@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function UserTable() {
   const { users, totalUsers, isLoading } = useGetAllUsers();
   const searchParams = useSearchParams();
-  const perPage = Number(searchParams.get("perPage")) || 10;
+  const perPage = Number(searchParams.get("perPage")) || 8;
 
   return (
     <div>

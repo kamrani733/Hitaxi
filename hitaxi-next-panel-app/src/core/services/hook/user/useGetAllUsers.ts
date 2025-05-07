@@ -11,7 +11,7 @@ type ResponseType = {
 export default function useGetAllUsers() {
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
-  const perPage = Number(searchParams.get("perPage")) || 10;
+  const perPage = Number(searchParams.get("perPage")) || 8;
   const roleFilter = searchParams.get("roleFilter") || "User";
   const searchTerm = searchParams.get("searchTerm") || "";
 

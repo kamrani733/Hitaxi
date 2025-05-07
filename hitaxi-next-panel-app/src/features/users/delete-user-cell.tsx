@@ -38,7 +38,7 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
   };
 
   return (
-    <>
+    <div className="flex justify-center">
       <DropdownMenu open={openDrop} onOpenChange={setOpenDrop}>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
@@ -88,7 +88,7 @@ const DeleteUserCell = ({ row }: { row: Row<User> }) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 };
 

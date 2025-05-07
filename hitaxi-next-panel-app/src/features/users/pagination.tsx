@@ -58,7 +58,7 @@ export default function SimplePagination({
     if (currentPage < totalPages) {
       prefetchPage(currentPage + 1);
     }
-  }, [currentPage, perPage, totalPages, queryClient, roleFilter]);
+  }, [currentPage, perPage, totalPages, queryClient, roleFilter, searchTerm]);
 
   const updateUrl = useCallback(
     (newPage: number) => {
