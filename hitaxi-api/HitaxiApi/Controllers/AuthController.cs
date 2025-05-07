@@ -414,6 +414,36 @@ namespace HitaxiApi.Controllers
             return Ok(new { user = userResponse });
         }
 
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
+        [HttpGet("user-info/{userId}")]
+        public async Task<IActionResult> GetUserByIdAsync(string userId)
+        {
+            // Log available claims
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return Unauthorized(new { message = "User is not authenticated" });
+            }
+
+            // Perform business logic, such as fetching user data from the database
+            var user = await _userService.GetUserById(userId);
+
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            var roles = await _userManager.GetRolesAsync(user);
+            // Determine if the user is a driver (you can implement your logic for this)
+            var isDriver = roles.Contains("Driver"); // Example: checking if the user has the "Driver" role
+            var IsCustomerService = roles.Contains("CustomerService");
+            // Map user details to DTO, passing roles and IsDriver flag separately
+            var userResponse = UserResponse.MapToDto(user);
+            userResponse.IsDriver = isDriver;
+            userResponse.IsCustomerService = IsCustomerService;
+            // Return the token and user details
+            return Ok(new { user = userResponse });
+        }
+
         [HttpPost("verify-password-reset-code")]
         public async Task<IActionResult> VerifyPasswordResetCode(
             [FromBody] VerifyPasswordResetCodeRequest request
