@@ -46,6 +46,11 @@ export function SearchInput({
     updateSearchTerm(searchTerm);
   };
 
+  const handleClear = () => {
+    setSearchTerm("");
+    updateSearchTerm("");
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -68,7 +73,7 @@ export function SearchInput({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                onClick={() => setSearchTerm("")}
+                onClick={handleClear}
                 className="size-9 bg-red-500 hover:bg-red-400"
               >
                 <CircleX className="h-4 w-4" />
