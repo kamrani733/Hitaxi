@@ -3,4 +3,5 @@ export const ApiRoutes = {
   users: "/user/users",
   user: "/user",
   trips: "/trip/trips",
+  trip: "/trip",
 };

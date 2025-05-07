@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DialogHeader,
   DialogFooter,
@@ -15,22 +14,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useDeleteUser } from "@/core/services/hook/user/useDeleteUser";
+import { useDeleteTrip } from "@/core/services/hook/trips/useDeleteTrip";
 import { Trip } from "@/core/types/trip";
-import { CheckedState } from "@radix-ui/react-checkbox";
 import { Row } from "@tanstack/react-table";
-import { MoreHorizontal, TriangleAlert } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import React, { useState } from "react";
 
 const ColumnAction = ({ row }: { row: Row<Trip> }) => {
   const data = row.original;
   const [open, setOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(false);
-  const [checked, setChecked] = useState(false);
-  const { isPending } = useDeleteUser();
+  const { isPending, mutate: DeleteTrip } = useDeleteTrip();
 
   const deleteHandler = () => {
-    // DeleteUser({ email: data.email });
+    DeleteTrip({ id: data.id });
     setOpen(false);
     setOpenDrop(false);
   };
@@ -38,10 +35,6 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
   const handleDeleteClick = () => {
     setOpen(true);
     setOpenDrop(false);
-  };
-
-  const handleCheckedChange = (checked: CheckedState) => {
-    if (typeof checked == "boolean") setChecked(checked);
   };
 
   return (
@@ -74,38 +67,15 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle className="text-red-500 text-[22px]">
-              Delete User
+              Delete Trip
             </DialogTitle>
             <DialogDescription className="text-[16px]">
               Are you sure you want to
               <span className="text-red-500 font-extrabold"> delete </span>
-              <span className="font-bold">{/* enter some uniqe thing */}</span>?
+              The the trip that has
+              <span className="font-bold"> {data.id} </span> id ?
             </DialogDescription>
           </DialogHeader>
-
-          <DialogDescription>
-            <div>
-              <div className="text-[14px] mb-3 flex gap-2">
-                <TriangleAlert className="text-red-500 size-5" /> By this
-                process , all the trips , conversations , Cars and address of
-                this user will be deleted
-              </div>
-
-              <div className="flex items-center space-x-2 ">
-                <Checkbox
-                  id="terms"
-                  checked={checked}
-                  onCheckedChange={handleCheckedChange}
-                />
-                <label
-                  htmlFor="terms"
-                  className=" cursor-pointer text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Accept terms and conditions
-                </label>
-              </div>
-            </div>
-          </DialogDescription>
 
           <DialogFooter>
             <Button onClick={() => setOpen(false)} disabled={isPending}>
@@ -116,7 +86,7 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
               className={`bg-red-600 hover:bg-red-700 ${
                 isPending && "opacity-15 cursor-wait"
               }`}
-              disabled={isPending || !checked}
+              disabled={isPending}
             >
               Yes
             </Button>
