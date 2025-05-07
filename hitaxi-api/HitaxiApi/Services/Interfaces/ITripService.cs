@@ -15,7 +15,8 @@ public interface ITripService
         DateTime? endDate,
         int? status,
         int? rate,
-        int? TripType
+        int? TripType,
+        string? userId
     );
     Task<TripHistoryPagedResponse> GetUserTripHistory(
         string userId,

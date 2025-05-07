@@ -121,7 +121,8 @@ namespace HitaxiApi.Services
             DateTime? endDate,
             int? status,
             int? rate,
-            int? TripType
+            int? TripType,
+            string? userId
         )
         {
             return _tripRepository.GetAllTripsWithCount(
@@ -131,7 +132,8 @@ namespace HitaxiApi.Services
                 endDate,
                 status,
                 rate,
-                TripType
+                TripType,
+                userId
             );
         }
     }
