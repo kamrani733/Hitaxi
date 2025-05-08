@@ -59,14 +59,11 @@ namespace HitaxiApi.Controllers
                 TripType
             ); // Call repository
 
-            if (trips == null || !trips.Any())
-                return NotFound("No Trips found.");
             var result = new
             {
-                totaltrips, // Return total number of users
-                trips, // Paginated user list
+                totaltrips,
+                trips = trips ?? new List<TripResponse>(), // Ensure it's never null
             };
-
             return Ok(result);
         }
 
