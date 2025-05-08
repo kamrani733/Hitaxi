@@ -26,7 +26,7 @@ export default function UserTable() {
             </div>
           ))}
         </div>
-      ) : users && users.length > 1 ? (
+      ) : users && users.length >= 1 ? (
         <DataTable columns={UsersColumns} data={users} />
       ) : (
         <h1 className="text-center mt-20">There is not Match User</h1>

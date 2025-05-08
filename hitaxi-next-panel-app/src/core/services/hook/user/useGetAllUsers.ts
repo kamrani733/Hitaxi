@@ -12,8 +12,8 @@ export default function useGetAllUsers() {
   const searchParams = useSearchParams();
   const page = Number(searchParams.get("page")) || 1;
   const perPage = Number(searchParams.get("perPage")) || 8;
-  const roleFilter = searchParams.get("roleFilter") || "User";
-  const searchTerm = searchParams.get("searchTerm") || "";
+  const roleFilter = searchParams.get("roleFilter");
+  const searchTerm = searchParams.get("searchTerm");
 
   const { data, isLoading, isError, error } = useQuery<ResponseType>({
     queryKey: ["users", page, perPage, roleFilter, searchTerm],

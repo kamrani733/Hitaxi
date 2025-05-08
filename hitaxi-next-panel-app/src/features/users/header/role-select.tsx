@@ -18,7 +18,7 @@ interface RoleFilterSelectProps {
 }
 
 export function RoleFilterSelect({
-  roleFilterOptions = ["User", "Driver", "CustomerService"],
+  roleFilterOptions = ["All", "User", "Driver", "CustomerService"],
   roleFilterSearchParam = "roleFilter",
   pageSearchParam = "page",
 }: RoleFilterSelectProps) {
@@ -30,8 +30,14 @@ export function RoleFilterSelect({
 
   const updateRoleFilter = (newRoleFilter: string) => {
     const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set(roleFilterSearchParam, newRoleFilter);
-    newSearchParams.set(pageSearchParam, "1"); // Reset to page 1
+
+    if (newRoleFilter === "All") {
+      newSearchParams.delete(roleFilterSearchParam);
+    } else newSearchParams.set(roleFilterSearchParam, newRoleFilter);
+
+    // reset page:
+    newSearchParams.set(pageSearchParam, "1");
+
     router.replace(`${pathname}?${newSearchParams.toString()}`, {
       scroll: false,
     });
