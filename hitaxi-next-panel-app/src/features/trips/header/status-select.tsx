@@ -20,7 +20,6 @@ interface FilterSelectProps {
 export function StatusFilterSelect({
   FilterOptions = [
     "All",
-    "Pending",
     "Searching For Driver",
     "Not Found Driver",
     "In Progress",

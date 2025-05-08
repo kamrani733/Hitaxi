@@ -1,42 +1,51 @@
-'use client';
+"use client";
 
-import { ColumnDef } from '@tanstack/react-table';
-import { Trip } from '@/core/types/trip';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { parseISO, format } from 'date-fns';
-import { StatusObj } from './status-obj';
-import ColumnAction from './column-action';
+import { ColumnDef } from "@tanstack/react-table";
+import { Trip } from "@/core/types/trip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { parseISO, format } from "date-fns";
+import { StatusObj } from "./header/status-obj";
+import ColumnAction from "./column-action";
 
 function formatDate(dateString: string): string {
   try {
     const date = parseISO(dateString);
-    return format(date, 'MMMM d, yyyy, h:mm a');
+    return format(date, "MMMM d, yyyy, h:mm a");
   } catch (error) {
     console.log(error);
-    return 'Invalid Date';
+    return "Invalid Date";
   }
 }
 
 export const TripsColumns: ColumnDef<Trip>[] = [
   {
-    accessorKey: 'driverName',
-    header: 'Driver',
+    accessorKey: "driverName",
+    header: "Driver",
     cell: ({ row }) => {
       const data = row.original;
-      return <h1>{data.driverName === ' ' ? '---------------' : data.driverName}</h1>;
+      return (
+        <h1>{data.driverName === " " ? "---------------" : data.driverName}</h1>
+      );
     },
   },
   {
-    accessorKey: 'userName',
-    header: 'Client',
+    accessorKey: "userName",
+    header: "Client",
     cell: ({ row }) => {
       const data = row.original;
-      return <h1>{data.userName === ' ' ? '---------------' : data.userName}</h1>;
+      return (
+        <h1>{data.userName === " " ? "---------------" : data.userName}</h1>
+      );
     },
   },
 
   {
-    accessorKey: 'dropoffLocation',
+    accessorKey: "dropoffLocation",
     header: () => {
       return <h1 className="">Destination</h1>;
     },
@@ -61,7 +70,7 @@ export const TripsColumns: ColumnDef<Trip>[] = [
     },
   },
   {
-    accessorKey: 'distance',
+    accessorKey: "distance",
     header: () => {
       return <h1 className="text-center">Distance (km)</h1>;
     },
@@ -71,27 +80,33 @@ export const TripsColumns: ColumnDef<Trip>[] = [
     },
   },
   {
-    accessorKey: 'status',
+    accessorKey: "status",
     header: () => {
       return <h1 className="flex justify-center">Status</h1>;
     },
     cell: ({ row }) => {
       const data = row.original;
-      return <div className="flex justify-center">{StatusObj[data.status]}</div>;
+      return (
+        <div className="flex justify-center">{StatusObj[data.status]}</div>
+      );
     },
   },
   {
-    accessorKey: 'createdAt',
+    accessorKey: "createdAt",
     header: () => {
       return <h1 className="text-center">Creation Date</h1>;
     },
     cell: ({ row }) => {
       const data = row.original;
-      return <h1 className="text-gray-500 text-center">{formatDate(data.createdAt)}</h1>;
+      return (
+        <h1 className="text-gray-500 text-center">
+          {formatDate(data.createdAt)}
+        </h1>
+      );
     },
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => <ColumnAction row={row} />,
   },
 ];
