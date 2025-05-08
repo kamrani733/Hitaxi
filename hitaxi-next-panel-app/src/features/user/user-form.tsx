@@ -10,6 +10,7 @@ import { SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ImageUpload } from "./image-upload";
+import LoadingSkeleton from "./loading-skeleton";
 
 export default function UserForm() {
   const { id } = useParams();
@@ -17,13 +18,14 @@ export default function UserForm() {
   const { user: fetchedUser, isLoading } = useGetUser({ userId: id as string });
   const user = Array.isArray(fetchedUser) ? fetchedUser[0] : fetchedUser;
   const [isEditImageModalOpen, setIsEditImageModalOpen] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
 
-  if (isLoading)
-    return <div className="text-center mt-10 text-lg">Loading...</div>;
+  if (isLoading) return <LoadingSkeleton />;
+
   if (!user)
     return (
-      <div className="text-center mt-10 text-lg text-red-600">
-        User not found
+      <div className="text-center mt-40 m-auto text-[30px] text-red-600">
+        User Not Found ) :
       </div>
     );
 
@@ -40,7 +42,11 @@ export default function UserForm() {
           {/* Left - Avatar & Summary */}
           <div className="md:w-1/3 flex relative flex-col items-center text-center">
             <AvatarImg
-              src={user.profileImageUrl || "/svg/users/avatar.svg"}
+              src={
+                preview
+                  ? preview
+                  : user.profileImageUrl || "/svg/users/avatar.svg"
+              }
               width={160}
               height={160}
               extraClasses="mb-4 shadow-lg"
@@ -58,6 +64,7 @@ export default function UserForm() {
             <ImageUpload
               open={isEditImageModalOpen}
               setOpen={setIsEditImageModalOpen}
+              setPreview={setPreview}
             />
 
             {/* <SquarePen className="absolute top-[150px] right-[80px]" /> */}
