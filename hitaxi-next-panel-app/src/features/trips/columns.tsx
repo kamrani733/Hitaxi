@@ -43,7 +43,31 @@ export const TripsColumns: ColumnDef<Trip>[] = [
       );
     },
   },
-
+  {
+    accessorKey: "pickupLocation",
+    header: () => {
+      return <h1 className="">Origin</h1>;
+    },
+    cell: ({ row }) => {
+      const data = row.original;
+      return (
+        <div>
+          <TooltipProvider>
+            <Tooltip delayDuration={300}>
+              <TooltipTrigger asChild>
+                <p className="truncate text-sm font-medium w-[200px] text-gray-500 cursor-pointer hover:text-black transition-all">
+                  {data.pickupLocation}
+                </p>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p className="max-w-[300px]">{data.pickupLocation}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+      );
+    },
+  },
   {
     accessorKey: "dropoffLocation",
     header: () => {
@@ -56,7 +80,7 @@ export const TripsColumns: ColumnDef<Trip>[] = [
           <TooltipProvider>
             <Tooltip delayDuration={300}>
               <TooltipTrigger asChild>
-                <p className="truncate text-sm font-medium w-[300px] text-gray-500 cursor-pointer hover:text-black transition-all">
+                <p className="truncate text-sm font-medium w-[200px] text-gray-500 cursor-pointer hover:text-black transition-all">
                   {data.dropoffLocation}
                 </p>
               </TooltipTrigger>
