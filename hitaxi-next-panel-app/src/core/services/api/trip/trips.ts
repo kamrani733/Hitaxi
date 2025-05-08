@@ -1,11 +1,11 @@
-import http from '@/core/services/interceptor/index.interceptor';
-import { ApiRoutes } from '@/core/services/api-routs';
+import http from "@/core/services/interceptor/index.interceptor";
+import { ApiRoutes } from "@/core/services/api-routs";
 
 const statusCodes: { [key: string]: number } = {
   Pending: 0,
-  'Searching For Driver': 1,
-  'Not Found Driver': 2,
-  'In Progress': 3,
+  "Searching For Driver": 1,
+  "Not Found Driver": 2,
+  "In Progress": 3,
   Started: 4,
   Completed: 5,
   Canceled: 6,
@@ -38,7 +38,7 @@ async function getTrips({
     startDate: startDate,
     endDate: endDate,
     status: StatusFilter && statusCodes[StatusFilter],
-    triptype: TypeFilter && typeCodes[TypeFilter],
+    tripType: TypeFilter && typeCodes[TypeFilter],
   };
 
   const response = await http.get(ApiRoutes.trips, { params });
