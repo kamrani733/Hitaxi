@@ -16,15 +16,7 @@ interface FilterSelectProps {
 }
 
 export function StatusFilterSelect({
-  FilterOptions = [
-    "All",
-    "Searching For Driver",
-    "Not Found Driver",
-    "In Progress",
-    "Started",
-    "Completed",
-    "Canceled",
-  ],
+  FilterOptions = ["All", "Completed", "Canceled"],
   FilterSearchParam = "status",
   pageSearchParam = "page",
 }: FilterSelectProps) {
