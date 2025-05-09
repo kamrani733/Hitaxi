@@ -1,41 +1,37 @@
 "use client";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const { id } = useParams();
 
+  const baseUrl = `/users/${id}`;
   const menuOptions = [
-    { label: "Home", path: "/" },
-    { label: "About", path: "/users" },
-    { label: "Services", path: "/services" },
-    { label: "Contact", path: "/contact" },
+    { label: "Profile", path: baseUrl },
+    { label: "Trips", path: baseUrl + "/trips" },
+    { label: "Addresses", path: baseUrl + "/addresses" },
+    { label: "Vehicles", path: baseUrl + "/vehicles" },
+    { label: "Chats", path: baseUrl + "/chats" },
   ];
-
-  const Button = ({ children, isSelected, onClick }: any) => (
-    <button
-      className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-        isSelected
-          ? "bg-blue-600 text-white"
-          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-      }`}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div className="container mx-auto p-6">
-      <div className="max-w-5xl mx-auto shadow-xl h-16 rounded-2xl bg-white mb-7 flex items-center px-3 space-x-2">
+      <div className="max-w-5xl mx-auto shadow-xl h-14 rounded-2xl bg-white mb-7 flex items-center px-3 space-x-2 ">
         {menuOptions.map((option) => (
-          <Button key={option.path} isSelected={pathname === option.path}>
+          <Link
+            className={`border-b-0 font-bold transition-all border-NavItem px-3 leading-14 h-full ${
+              pathname === option.path && "border-b-5 text-NavItem"
+            }`}
+            key={option.path}
+            href={option.path}
+          >
             {option.label}
-          </Button>
+          </Link>
         ))}
       </div>
-      {children}
+      <div className="max-w-5xl mx-auto rounded-2xl">{children}</div>
     </div>
   );
 };

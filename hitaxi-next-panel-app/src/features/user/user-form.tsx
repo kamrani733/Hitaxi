@@ -36,7 +36,7 @@ export default function UserForm() {
     : "Client";
 
   return (
-    <Card className="max-w-5xl mx-auto shadow-xl rounded-2xl">
+    <Card className="shadow-xl rounded-2xl">
       <div className="flex flex-col md:flex-row gap-8 p-8">
         {/* Left - Avatar & Summary */}
         <div className="md:w-1/3 flex relative flex-col items-center text-center">
