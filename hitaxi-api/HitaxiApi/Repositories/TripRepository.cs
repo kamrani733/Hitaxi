@@ -513,7 +513,7 @@ namespace HitaxiApi.Repositories
             string userId,
             int pageNumber,
             int pageSize,
-            int status
+            int? status
         )
         {
             {
@@ -532,10 +532,14 @@ namespace HitaxiApi.Repositories
 
                 // Step 1: Build the base query with your filtering criteria.
                 var baseQuery = _context.Trips.Where(t =>
-                    (t.UserId == userId || t.DriverId == userId)
-                    && !t.IsDeleted
-                    && (t.Status == (TripStatus)status)
+                    (t.UserId == userId || t.DriverId == userId) && !t.IsDeleted
                 );
+
+                if (status != null)
+                {
+                    baseQuery = baseQuery.Where(t => t.Status == (TripStatus)status);
+                }
+
                 // Get the total count of trips that match the criteria.
                 var totalCount = await baseQuery.CountAsync();
                 // Step 1: Retrieve only the paged Trip IDs.
