@@ -2,6 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 import { UploadProfileImage } from "../../api/user/upload-profile";
 import { toast } from "sonner";
 
+type propType = {
+  formData: FormData;
+  userId: string;
+};
+
 export function useUploadProfile() {
   const {
     mutate: UploadProfile,
@@ -9,24 +14,28 @@ export function useUploadProfile() {
     isError,
     isPending,
   } = useMutation({
-    mutationFn: (formData: FormData) => UploadProfileImage(formData),
+    mutationFn: ({ formData, userId }: propType) =>
+      UploadProfileImage({ formData, userId }),
     onError: (error) => {
       throw error;
     },
   });
 
-  const mutate = (formData: FormData) => {
+  const mutate = ({ formData, userId }: propType) => {
     const UserDeletePromise = new Promise((resolve, reject) => {
-      UploadProfile(formData, {
-        onSuccess: (result) => resolve(result),
-        onError: (error) => reject(error),
-      });
+      UploadProfile(
+        { formData, userId },
+        {
+          onSuccess: (result) => resolve(result),
+          onError: (error) => reject(error),
+        }
+      );
     });
 
     toast.promise(UserDeletePromise, {
-      loading: "Deleting User",
-      success: () => "User Deleted Successfully ",
-      error: (err) => `Delete failed: ${err.message || "Unknown error"}`,
+      loading: "Uploading Image",
+      success: () => "Image Uploaded Successfully ",
+      error: (err) => `Upload failed: ${err.message || "Unknown error"}`,
     });
   };
 

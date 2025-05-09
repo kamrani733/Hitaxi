@@ -13,10 +13,12 @@ import { FormEvent, useEffect, useState } from "react";
 
 export function ImageUpload({
   open,
+  userId,
   setOpen,
   setPreview,
 }: {
   open: boolean;
+  userId: string;
   setOpen: (e: boolean) => void;
   setPreview: (e: string) => void;
 }) {
@@ -41,7 +43,7 @@ export function ImageUpload({
       const formData = new FormData();
       formData.append("file", file);
 
-      UploadProfile(formData);
+      UploadProfile({ formData: formData, userId: userId });
 
       setOpen(false);
     }
