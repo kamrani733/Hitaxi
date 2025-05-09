@@ -537,8 +537,10 @@ namespace HitaxiApi.Repositories
                     && (
                         status != null
                             ? t.Status == (TripStatus)status
-                            : t.Status != TripStatus.Pending
+                            : (
+                                t.Status != TripStatus.Pending
                                 && t.Status != TripStatus.NotFoundDriver
+                            )
                     )
                 );
 
@@ -552,8 +554,10 @@ namespace HitaxiApi.Repositories
                         && (
                             status != null
                                 ? t.Status == (TripStatus)status
-                                : t.Status != TripStatus.Pending
+                                : (
+                                    t.Status != TripStatus.Pending
                                     && t.Status != TripStatus.NotFoundDriver
+                                )
                         )
                     )
                     .OrderByDescending(t => t.CreatedAt) // Ensure CreatedAt exists and is properly indexed.
