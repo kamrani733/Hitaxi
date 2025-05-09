@@ -27,7 +27,8 @@ public interface ITripRepository
         DateTime? endDate,
         int? status,
         int? rate,
-        int? tripType
+        int? tripType,
+        string? userId
     );
     Task<Trip?> CreateAsync(Trip trip, string userId);
     Task<Trip?> UpdateAsync(Trip trip);

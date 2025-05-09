@@ -648,7 +648,8 @@ namespace HitaxiApi.Repositories
             DateTime? endDate,
             int? status,
             int? rate,
-            int? tripType
+            int? tripType,
+            string? userId
         )
         {
             if (
@@ -678,6 +679,8 @@ namespace HitaxiApi.Repositories
             // // Apply status filter
             if (status.HasValue)
                 baseQuery = baseQuery.Where(t => t.Status == (TripStatus)status.Value);
+            if (!string.IsNullOrEmpty(userId))
+                baseQuery = baseQuery.Where(t => t.UserId == userId || t.DriverId == userId);
 
             // // Apply rating filter through UserReview
             if (rate.HasValue)

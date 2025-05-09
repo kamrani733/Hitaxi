@@ -44,7 +44,8 @@ namespace HitaxiApi.Controllers
             [FromQuery] DateTime? endDate = null,
             [FromQuery] int? status = null,
             [FromQuery] int? rate = null,
-            [FromQuery] int? TripType = null
+            [FromQuery] int? TripType = null,
+            [FromQuery] string? userId = null
         )
         {
             var (trips, totaltrips) = await _tripService.GetAllTripsWithCount(
@@ -54,7 +55,8 @@ namespace HitaxiApi.Controllers
                 endDate,
                 status,
                 rate,
-                TripType
+                TripType,
+                userId
             ); // Call repository
 
             var result = new

@@ -4,6 +4,7 @@ import AvatarImg from "@/components/ui/avatar-img";
 import { isValidUrl } from "@/config/validation";
 import { User } from "@/core/types/user";
 import { ColumnDef } from "@tanstack/react-table";
+import Link from "next/link";
 import ColumnAction from "./column-action";
 
 export const UsersColumns: ColumnDef<User>[] = [
@@ -14,18 +15,25 @@ export const UsersColumns: ColumnDef<User>[] = [
       const data = row.original;
 
       return (
-        <div className="flex gap-3 items-center">
-          {data.profileImageUrl && isValidUrl(data.profileImageUrl) ? (
-            <AvatarImg width={40} height={40} src={data.profileImageUrl} />
-          ) : (
-            <span className="bg-gray-300 size-10 block rounded-full" />
-          )}
-          {data.fullName !== " " ? (
-            <h2 className="text-[16px]">{data.fullName}</h2>
-          ) : (
-            <>----------------</>
-          )}
-        </div>
+        <Link href={`/users/${data.id}`} className="flex gap-3 items-center">
+          <div className="flex gap-3 items-center">
+            <AvatarImg
+              width={40}
+              height={40}
+              src={
+                data.profileImageUrl && isValidUrl(data.profileImageUrl)
+                  ? data.profileImageUrl
+                  : "/svg/users/avatar.svg"
+              }
+            />
+
+            {data.fullName !== " " ? (
+              <h2 className="text-[16px]">{data.fullName}</h2>
+            ) : (
+              <>----------------</>
+            )}
+          </div>
+        </Link>
       );
     },
   },
@@ -51,8 +59,8 @@ export const UsersColumns: ColumnDef<User>[] = [
     },
   },
   {
-    accessorKey: "userName",
-    header: "User Name",
+    accessorKey: "id",
+    header: "User Id",
   },
   {
     header: "Role",

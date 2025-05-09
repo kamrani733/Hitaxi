@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { DataTable } from "@/components/ui/data-table";
-import React from "react";
-import { UsersColumns } from "./columns";
-import useGetAllUsers from "@/core/services/hook/user/useGetAllUsers";
-import SimplePagination from "./pagination";
-import { Header } from "./header";
-import { useSearchParams } from "next/navigation";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DataTable } from '@/components/ui/data-table';
+import React from 'react';
+import { UsersColumns } from './columns';
+import useGetAllUsers from '@/core/services/hook/user/useGetAllUsers';
+import SimplePagination from './pagination';
+import { Header } from './header';
+import { useSearchParams } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function UserTable() {
   const { users, totalUsers, isLoading } = useGetAllUsers();
   const searchParams = useSearchParams();
-  const perPage = Number(searchParams.get("perPage")) || 8;
+  const perPage = Number(searchParams.get('perPage')) || 8;
 
   return (
     <div>
@@ -33,9 +33,7 @@ export default function UserTable() {
       )}
 
       <div className="mt-10">
-        {totalUsers != 0 && totalUsers && (
-          <SimplePagination totalItems={totalUsers} perPage={perPage} />
-        )}
+        {totalUsers != 0 && totalUsers && <SimplePagination totalItems={totalUsers} perPage={perPage} />}
       </div>
     </div>
   );

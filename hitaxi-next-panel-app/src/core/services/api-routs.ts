@@ -1,7 +1,8 @@
 export const ApiRoutes = {
   login: "/auth/login",
   users: "/user/users",
-  user: "/user",
+  user: "auth/user",
+  uploadProfileImage: "/user/upload-profile-image",
   trips: "/trip/trips",
   trip: "/trip",
 };
