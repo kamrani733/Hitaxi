@@ -24,7 +24,9 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
   const data = row.original;
   const [open, setOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(false);
-  const { isPending, mutate: DeleteTrip } = useDeleteTrip();
+  const { isPending, mutate: DeleteTrip } = useDeleteTrip({
+    queryKey: "trips",
+  });
 
   const deleteHandler = () => {
     DeleteTrip({ id: data.id });

@@ -4,13 +4,13 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { DeleteTrip } from "../../api/trip/delete-trip";
 
-export function useDeleteTrip() {
+export function useDeleteTrip({ queryKey }: { queryKey: string }) {
   const queryClient = useQueryClient();
 
   const { mutate: DeleteTripMutation, isPending } = useMutation({
     mutationFn: ({ id }: { id: string }) => DeleteTrip({ id }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["trips"] });
+      queryClient.invalidateQueries({ queryKey: [queryKey] });
     },
     onError: (err) => {
       console.log(err);
