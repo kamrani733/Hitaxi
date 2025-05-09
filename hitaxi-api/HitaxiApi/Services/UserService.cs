@@ -40,12 +40,13 @@ public class UserService : IUserService
 
     public async Task<string> UploadDriverLicenseImageAsync(
         IFormFile file,
-        ClaimsPrincipal userPrincipal
+        ClaimsPrincipal userPrincipal,
+        string? userId = null
     )
     {
         ValidateFile(file, new[] { ".jpg", ".jpeg", ".png", ".gif" }, MaxImageSize);
-
-        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        if (userId == null)
+            userId = await GetUserIdFromTokenAsync(userPrincipal);
         var existingProfile = await _userRepository.GetDriverProfileByUserId(userId);
         if (existingProfile == null)
         {
@@ -76,11 +77,15 @@ public class UserService : IUserService
         return newFileName;
     }
 
-    public async Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal userPrincipal)
+    public async Task<string> UploadDriverDocAsync(
+        IFormFile file,
+        ClaimsPrincipal userPrincipal,
+        string? userId
+    )
     {
         ValidateFile(file, new[] { ".pdf" }, MaxDocSize);
-
-        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        if (userId == null)
+            userId = await GetUserIdFromTokenAsync(userPrincipal);
         var existingProfile =
             await _userRepository.GetDriverProfileByUserId(userId)
             ?? throw new Exception("User not found.");
@@ -97,11 +102,15 @@ public class UserService : IUserService
         return newFileName;
     }
 
-    public async Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal userPrincipal)
+    public async Task<string> UploadProfileImageAsync(
+        IFormFile file,
+        ClaimsPrincipal userPrincipal,
+        string? userId
+    )
     {
         ValidateFile(file, new[] { ".jpg", ".jpeg", ".png", ".gif" }, MaxImageSize);
-
-        var userId = await GetUserIdFromTokenAsync(userPrincipal);
+        if (userId == null)
+            userId = await GetUserIdFromTokenAsync(userPrincipal);
         var existingUser =
             await _userManager.FindByIdAsync(userId) ?? throw new Exception("User not found.");
 

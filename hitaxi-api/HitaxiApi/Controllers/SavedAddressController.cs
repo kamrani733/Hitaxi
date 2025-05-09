@@ -1,7 +1,9 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
@@ -11,19 +13,28 @@ public class SavedAddressController : ControllerBase
 {
     private readonly IAddressService _addressService;
     private readonly IUserService _userService;
+    private readonly UserManager<User> _userManager;
 
-    public SavedAddressController(IAddressService addressService, IUserService userService)
+    public SavedAddressController(
+        UserManager<User> userManager,
+        IAddressService addressService,
+        IUserService userService
+    )
     {
+        _userManager = userManager;
         _addressService = addressService;
         _userService = userService;
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetAllAddresses()
+    public async Task<IActionResult> GetAllAddresses([FromQuery] string? userId = null)
     {
-        var userId = await _userService.GetUserIdFromTokenAsync(User);
         if (string.IsNullOrEmpty(userId))
-            return Unauthorized(new { Message = "User not authenticated." });
+        {
+            userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized(new { Message = "User not authenticated." });
+        }
 
         var savedAddresses = await _addressService.GetAllSavedAddresses(userId);
         if (!savedAddresses.Any())
@@ -97,7 +108,7 @@ public class SavedAddressController : ControllerBase
         if (address == null)
             return NotFound(new { Message = "Address not found." });
         var response = AddressResponse.MapToDto(address);
-    
+
         return Ok(response);
     }
 

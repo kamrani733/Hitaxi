@@ -3,4 +3,6 @@ export const ApiRoutes = {
   users: "/user/users",
   user: "auth/user",
   uploadProfileImage: "/user/upload-profile-image",
+  trips: "/trip/trips",
+  trip: "/trip",
 };

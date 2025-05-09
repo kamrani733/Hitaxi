@@ -6,6 +6,7 @@ import { User } from "@/core/types/user";
 import { ColumnDef } from "@tanstack/react-table";
 import DeleteUserCell from "./delete-user-cell";
 import Link from "next/link";
+import ColumnAction from "./column-action";
 
 export const UsersColumns: ColumnDef<User>[] = [
   {
@@ -80,6 +81,6 @@ export const UsersColumns: ColumnDef<User>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => <DeleteUserCell row={row} />,
+    cell: ({ row }) => <ColumnAction row={row} />,
   },
 ];
