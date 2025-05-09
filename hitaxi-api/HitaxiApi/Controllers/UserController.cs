@@ -70,11 +70,24 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("upload-driver-profile")]
-        public async Task<IActionResult> UploadDriverProfileData(List<IFormFile> files)
+        public async Task<IActionResult> UploadDriverProfileData(
+            List<IFormFile> files,
+            [FromQuery] string? userId = null
+        )
         {
             if (files == null || files.Count == 0)
                 return BadRequest("Please upload at least one file (Image or PDF).");
-
+            string? actualUserId = userId;
+            var claimsIdentity = User.Identity as ClaimsIdentity;
+            if (claimsIdentity == null)
+            {
+                return Unauthorized(new { message = "No claims found" });
+            }
+            if (!string.IsNullOrEmpty(actualUserId))
+            {
+                if (!await IsUserAdmin(claimsIdentity))
+                    return Forbid("You do not have access to this data.");
+            }
             string? imageUrl = null;
             string? pdfUrl = null;
 
@@ -86,11 +99,15 @@ namespace HitaxiApi.Controllers
 
                     if (contentType.StartsWith("image/"))
                     {
-                        imageUrl = await _userService.UploadDriverLicenseImageAsync(file, User);
+                        imageUrl = await _userService.UploadDriverLicenseImageAsync(
+                            file,
+                            User,
+                            actualUserId
+                        );
                     }
                     else if (contentType == "application/pdf")
                     {
-                        pdfUrl = await _userService.UploadDriverDocAsync(file, User);
+                        pdfUrl = await _userService.UploadDriverDocAsync(file, User, actualUserId);
                     }
                     else
                     {
@@ -108,14 +125,27 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpPost("upload-profile-image")]
-        public async Task<IActionResult> UploadProfileImage(IFormFile file)
+        public async Task<IActionResult> UploadProfileImage(
+            IFormFile file,
+            [FromQuery] string? userId = null
+        )
         {
             if (file == null || file.Length == 0)
                 return BadRequest("No file uploaded.");
-
+            string? actualUserId = userId;
+            var claimsIdentity = User.Identity as ClaimsIdentity;
+            if (claimsIdentity == null)
+            {
+                return Unauthorized(new { message = "No claims found" });
+            }
+            if (!string.IsNullOrEmpty(userId))
+            {
+                if (!await IsUserAdmin(claimsIdentity))
+                    return Forbid("You do not have access to this data.");
+            }
             try
             {
-                var imageUrl = await _userService.UploadProfileImageAsync(file, User);
+                var imageUrl = await _userService.UploadProfileImageAsync(file, User, actualUserId);
                 return Ok(new { ImageUrl = imageUrl });
             }
             catch (ArgumentException argEx)
@@ -384,6 +414,27 @@ namespace HitaxiApi.Controllers
             };
 
             return Ok(response);
+        }
+
+        public async Task<bool> IsUserAdmin(ClaimsIdentity claimsIdentity)
+        {
+            // Admin passed userId explicitly
+
+            var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null)
+            {
+                return false;
+            }
+            var adminUser = await _userManager.FindByIdAsync(userIdClaim);
+            if (adminUser == null)
+            {
+                return false;
+            }
+
+            var adminRole = await _userManager.GetRolesAsync(adminUser);
+            if (adminRole.Contains("Admin") == false)
+                return false;
+            return true;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Responses;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -51,15 +52,20 @@ namespace HitaxiApi.Controllers
 
         // Get all trips for a user
         [HttpGet]
-        public async Task<IActionResult> GetUserVehicle()
+        public async Task<IActionResult> GetUserVehicle([FromQuery] string? userId = null)
         {
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            string? actualUserId = userId;
+            if (string.IsNullOrEmpty(actualUserId))
+            {
+                // If no userId is provided, get it from the token
+                actualUserId = await _userService.GetUserIdFromTokenAsync(User);
+            }
 
-            if (string.IsNullOrEmpty(userId))
+            if (string.IsNullOrEmpty(actualUserId))
                 return Unauthorized(new { Message = "User not authenticated." });
 
             // Get all trip responses (including promos) for the user
-            var vehicles = await _vehicleService.GetUserVehicles(userId);
+            var vehicles = await _vehicleService.GetUserVehicles(actualUserId);
 
             // If no trips are found, return an empty list
             if (vehicles == null || !vehicles.Any())
@@ -156,6 +162,27 @@ namespace HitaxiApi.Controllers
 
             var response = VehicleResponse.MapToDto(updatedVehicle);
             return Ok(response);
+        }
+
+        public async Task<bool> IsUserAdmin(ClaimsIdentity claimsIdentity)
+        {
+            // Admin passed userId explicitly
+
+            var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null)
+            {
+                return false;
+            }
+            var adminUser = await _userManager.FindByIdAsync(userIdClaim);
+            if (adminUser == null)
+            {
+                return false;
+            }
+
+            var adminRole = await _userManager.GetRolesAsync(adminUser);
+            if (adminRole.Contains("Admin") == false)
+                return false;
+            return true;
         }
     }
 }

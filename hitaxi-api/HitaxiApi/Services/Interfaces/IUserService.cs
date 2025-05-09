@@ -16,16 +16,20 @@ public interface IUserService
     Task<User?> GetUserById(string userId);
     Task<DriverProfile?> GetProfileByUserId(string userId);
     Task<DriverProfile?> ActiveTheDriver(string userId);
-    Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user);
+    Task<string> UploadProfileImageAsync(IFormFile file, ClaimsPrincipal user, string? userId);
 
-    Task<string> UploadDriverLicenseImageAsync(IFormFile file, ClaimsPrincipal user);
+    Task<string> UploadDriverLicenseImageAsync(
+        IFormFile file,
+        ClaimsPrincipal user,
+        string? userId
+    );
     Task<object> GetAllUserDtosWithRoles(
         int pageNumber,
         int pageSize,
         string? roleFilter,
         string? searchTerm
     );
-    Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user);
+    Task<string> UploadDriverDocAsync(IFormFile file, ClaimsPrincipal user, string? userId);
     Task DeleteUser(string email);
     Task<DriverProfile?> CreateDriverProfile(
         CreateDirverProfileRequest request,
