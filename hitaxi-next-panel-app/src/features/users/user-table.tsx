@@ -1,18 +1,39 @@
-'use client';
+"use client";
 
-import { DataTable } from '@/components/ui/data-table';
-import React from 'react';
-import { UsersColumns } from './columns';
-import useGetAllUsers from '@/core/services/hook/user/useGetAllUsers';
-import SimplePagination from './pagination';
-import { Header } from './header';
-import { useSearchParams } from 'next/navigation';
-import { Skeleton } from '@/components/ui/skeleton';
+import { DataTable } from "@/components/ui/data-table";
+import React from "react";
+import { UsersColumns } from "./columns";
+import useGetAllUsers from "@/core/services/hook/user/useGetAllUsers";
+import { Header } from "./header";
+import { useSearchParams } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
+import CustomPagination from "@/components/partials/components/custom-pagination";
+import { useQueryClient } from "@tanstack/react-query";
+import { getUsers } from "@/core/services/api/user/users";
 
 export default function UserTable() {
   const { users, totalUsers, isLoading } = useGetAllUsers();
   const searchParams = useSearchParams();
-  const perPage = Number(searchParams.get('perPage')) || 8;
+  const perPage = Number(searchParams.get("perPage")) || 8;
+
+  // Prefech For Pagination
+  const queryClient = useQueryClient();
+  const roleFilter = searchParams.get("roleFilter");
+  const searchTerm = searchParams.get("searchTerm");
+  const prefetchPage = async (page: number) => {
+    if (totalUsers && page >= 1 && page <= Math.ceil(totalUsers / perPage)) {
+      await queryClient.prefetchQuery({
+        queryKey: ["users", page, perPage, roleFilter, searchTerm],
+        queryFn: () =>
+          getUsers({
+            page: Number(page),
+            perPage: Number(perPage),
+            roleFilter,
+            searchTerm,
+          }),
+      });
+    }
+  };
 
   return (
     <div>
@@ -33,7 +54,13 @@ export default function UserTable() {
       )}
 
       <div className="mt-10">
-        {totalUsers != 0 && totalUsers && <SimplePagination totalItems={totalUsers} perPage={perPage} />}
+        {totalUsers != 0 && totalUsers && (
+          <CustomPagination
+            prefetchPage={prefetchPage}
+            totalItems={totalUsers}
+            perPage={perPage}
+          />
+        )}
       </div>
     </div>
   );

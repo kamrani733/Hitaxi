@@ -1,12 +1,8 @@
-"use client";
-
 import React from "react";
-import { useParams } from "next/navigation";
+import TripTable from "./trip-table";
 
 const UserTrips = () => {
-  const { id } = useParams();
-
-  return <div>this is [ {id} ]&rsquo;s Trips</div>;
+  return <TripTable />;
 };
 
 export default UserTrips;
