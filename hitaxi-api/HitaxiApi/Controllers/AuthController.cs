@@ -72,13 +72,13 @@ namespace HitaxiApi.Controllers
                 var roleResult = await _userManager.AddToRoleAsync(user, "Admin");
                 // Force re-fetch the user to get updated claims/roles
                 user = await _userManager.FindByIdAsync(user.Id);
-                var roles = await _userManager.GetRolesAsync(user);
 
-                if (!roleResult.Succeeded)
+                if (!roleResult.Succeeded || user == null)
                 {
                     _logger.LogError("Failed to add user to Admin role");
                     return StatusCode(500, "Could not assign admin role");
                 }
+
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                     user,
                     _configuration
@@ -372,42 +372,26 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetUserAsync([FromQuery] string? userId = null)
         {
             string actualUserId;
+            var claimsIdentity = User.Identity as ClaimsIdentity;
+            if (claimsIdentity == null)
+            {
+                return Unauthorized(new { message = "No claims found" });
+            }
+            // Use token claims
+            if (User.Identity?.IsAuthenticated != true)
+            {
+                return Unauthorized(new { message = "User is not authenticated" });
+            }
 
             if (!string.IsNullOrEmpty(userId))
             {
-                // Admin passed userId explicitly
-                var claimsIdentity = User.Identity as ClaimsIdentity;
-
-                var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (string.IsNullOrEmpty(userIdClaim))
-                {
-                    return Unauthorized(new { message = "User ID claim is missing or invalid" });
-                }
-                var adminUser = await _userManager.FindByIdAsync(userIdClaim);
-                if (adminUser == null)
-                {
-                    return NotFound(new { message = "Admin user not found" });
-                }
-
-                var adminRole = await _userManager.GetRolesAsync(adminUser);
-                if (adminRole.Contains("Admin") == false)
+                if (!await IsUserAdmin(claimsIdentity))
                     return Forbid("You do not have access to this data.");
+
                 actualUserId = userId;
             }
             else
             {
-                // Use token claims
-                if (User.Identity?.IsAuthenticated != true)
-                {
-                    return Unauthorized(new { message = "User is not authenticated" });
-                }
-
-                var claimsIdentity = User.Identity as ClaimsIdentity;
-                if (claimsIdentity == null)
-                {
-                    return Unauthorized(new { message = "No claims found" });
-                }
-
                 var userIdClaim = claimsIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (userIdClaim == null)
                 {
@@ -745,6 +729,27 @@ namespace HitaxiApi.Controllers
                 _logger.LogError(ex, "Google authentication failed");
                 return Unauthorized(new { message = ex.Message });
             }
+        }
+
+        private async Task<bool> IsUserAdmin(ClaimsIdentity claimsIdentity)
+        {
+            // Admin passed userId explicitly
+
+            var userIdClaim = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (userIdClaim == null)
+            {
+                return false;
+            }
+            var adminUser = await _userManager.FindByIdAsync(userIdClaim);
+            if (adminUser == null)
+            {
+                return false;
+            }
+
+            var adminRole = await _userManager.GetRolesAsync(adminUser);
+            if (adminRole.Contains("Admin") == false)
+                return false;
+            return true;
         }
 
         private async Task<string> ExchangeCodeForIdTokenAsync(string authorizationCode)

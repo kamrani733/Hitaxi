@@ -13,7 +13,6 @@ namespace HitaxiApi.Controllers
     {
         private readonly ITripService _tripService;
         private readonly IPromoService _promoService;
-        private readonly ICarService _carService;
         private readonly IUserService _userService;
 
         public TripController(
@@ -24,7 +23,6 @@ namespace HitaxiApi.Controllers
         )
         {
             _userService = userService;
-            _carService = carService;
             _tripService = tripService;
             _promoService = promoService;
         }
@@ -59,14 +57,11 @@ namespace HitaxiApi.Controllers
                 TripType
             ); // Call repository
 
-            if (trips == null || !trips.Any())
-                return NotFound("No Trips found.");
             var result = new
             {
-                totaltrips, // Return total number of users
-                trips, // Paginated user list
+                totaltrips,
+                trips = trips ?? new List<TripResponse>(), // Ensure it's never null
             };
-
             return Ok(result);
         }
 
