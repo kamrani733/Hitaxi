@@ -8,7 +8,6 @@ async function UploadProfileImage({
   formData: FormData;
   userId: string;
 }) {
-  const params = { userId: userId };
   try {
     const response = await http.post(
       ApiRoutes.uploadProfileImage + `?userId=${userId}`,

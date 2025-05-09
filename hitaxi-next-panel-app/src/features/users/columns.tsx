@@ -4,7 +4,6 @@ import AvatarImg from "@/components/ui/avatar-img";
 import { isValidUrl } from "@/config/validation";
 import { User } from "@/core/types/user";
 import { ColumnDef } from "@tanstack/react-table";
-import DeleteUserCell from "./delete-user-cell";
 import Link from "next/link";
 import ColumnAction from "./column-action";
 
