@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using HitaxiApi.DTOs.Auth;
 using HitaxiApi.DTOs.Responses;
+using HitaxiApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HitaxiApi.Controllers
@@ -12,11 +14,19 @@ namespace HitaxiApi.Controllers
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     public class VehicleController : ControllerBase
     {
+        private readonly UserManager<User> _userManager;
+
         private readonly IVehicleService _vehicleService;
         private readonly IUserService _userService;
 
-        public VehicleController(IUserService userService, IVehicleService vehicleService)
+        public VehicleController(
+            IUserService userService,
+            IVehicleService vehicleService,
+            UserManager<User> userManager
+        )
         {
+            _userManager = userManager;
+
             _userService = userService;
             _vehicleService = vehicleService;
         }

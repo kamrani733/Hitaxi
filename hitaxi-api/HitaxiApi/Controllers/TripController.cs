@@ -13,7 +13,6 @@ namespace HitaxiApi.Controllers
     {
         private readonly ITripService _tripService;
         private readonly IPromoService _promoService;
-        private readonly ICarService _carService;
         private readonly IUserService _userService;
 
         public TripController(
@@ -24,7 +23,6 @@ namespace HitaxiApi.Controllers
         )
         {
             _userService = userService;
-            _carService = carService;
             _tripService = tripService;
             _promoService = promoService;
         }
