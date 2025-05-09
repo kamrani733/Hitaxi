@@ -22,7 +22,7 @@ public interface ITripService
         string userId,
         int pageNumber,
         int pageSize,
-        int status
+        int? status
     );
     Task<IEnumerable<TripResponse>> GetUserTrips(string userId, int pageNumber, int pageSize);
     Task<Trip?> CreateTripAsync(CreateTripRequest request, string userId);

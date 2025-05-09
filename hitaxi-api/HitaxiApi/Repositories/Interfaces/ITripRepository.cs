@@ -18,7 +18,7 @@ public interface ITripRepository
         string userId,
         int pageNumber,
         int pageSize,
-        int status
+        int? status
     );
     Task<(List<TripResponse> Trips, int TotalCount)> GetAllTripsWithCount(
         int pageNumber,
