@@ -72,13 +72,13 @@ namespace HitaxiApi.Controllers
                 var roleResult = await _userManager.AddToRoleAsync(user, "Admin");
                 // Force re-fetch the user to get updated claims/roles
                 user = await _userManager.FindByIdAsync(user.Id);
-                var roles = await _userManager.GetRolesAsync(user);
 
-                if (!roleResult.Succeeded)
+                if (!roleResult.Succeeded || user == null)
                 {
                     _logger.LogError("Failed to add user to Admin role");
                     return StatusCode(500, "Could not assign admin role");
                 }
+
                 var (accessToken, refreshToken) = await _jwtTokenService.GenerateJwtTokenAsync(
                     user,
                     _configuration
