@@ -532,13 +532,15 @@ namespace HitaxiApi.Repositories
 
                 // Step 1: Build the base query with your filtering criteria.
                 var baseQuery = _context.Trips.Where(t =>
-                    (t.UserId == userId || t.DriverId == userId) && !t.IsDeleted
+                    (t.UserId == userId || t.DriverId == userId)
+                    && !t.IsDeleted
+                    && (
+                        status != null
+                            ? t.Status == (TripStatus)status
+                            : t.Status != TripStatus.Pending
+                                && t.Status != TripStatus.NotFoundDriver
+                    )
                 );
-
-                if (status != null)
-                {
-                    baseQuery = baseQuery.Where(t => t.Status == (TripStatus)status);
-                }
 
                 // Get the total count of trips that match the criteria.
                 var totalCount = await baseQuery.CountAsync();
@@ -547,7 +549,12 @@ namespace HitaxiApi.Repositories
                     .Trips.Where(t =>
                         (t.UserId == userId || t.DriverId == userId)
                         && !t.IsDeleted
-                        && t.Status == (TripStatus)status
+                        && (
+                            status != null
+                                ? t.Status == (TripStatus)status
+                                : t.Status != TripStatus.Pending
+                                    && t.Status != TripStatus.NotFoundDriver
+                        )
                     )
                     .OrderByDescending(t => t.CreatedAt) // Ensure CreatedAt exists and is properly indexed.
                     .Select(t => t.Id)
