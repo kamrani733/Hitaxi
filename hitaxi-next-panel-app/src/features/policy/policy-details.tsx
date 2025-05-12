@@ -89,7 +89,7 @@ export default function PolicyDetails({ policyId }: PolicyDetailsProps) {
 
       <div className="bg-white rounded-lg border p-6 shadow-sm">
         <div className="text-sm text-gray-500 mb-6">
-          <div>ID: {policy.id}</div>
+          {/* <div>ID: {policy.id}</div> */}
           {policy.createdAt && <div>Created: {new Date(policy.createdAt).toLocaleString()}</div>}
           {policy.updatedAt && <div>Last updated: {new Date(policy.updatedAt).toLocaleString()}</div>}
         </div>
