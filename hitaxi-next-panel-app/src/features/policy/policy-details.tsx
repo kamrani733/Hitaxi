@@ -68,17 +68,14 @@ export default function PolicyDetails({ policyId }: PolicyDetailsProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex justify-between items-center">
         <div className="flex items-center">
           <Link href="/policy" className="mr-2">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <div>
-            <h1 className="font-medium text-lg md:text-xl">{policy.title}</h1>
-            <p className="text-sm text-muted-foreground">Policy ID: {policy.id.substring(0, 8)}...</p>
-          </div>
+          <h1 className="text-3xl font-medium">{policy.title}</h1>
         </div>
         <Button 
           variant="outline" 
@@ -91,8 +88,8 @@ export default function PolicyDetails({ policyId }: PolicyDetailsProps) {
       </div>
 
       <div className="bg-white rounded-lg border p-6 shadow-sm">
-        <h2 className="text-2xl font-semibold mb-4">{policy.title}</h2>
         <div className="text-sm text-gray-500 mb-6">
+          <div>ID: {policy.id}</div>
           {policy.createdAt && <div>Created: {new Date(policy.createdAt).toLocaleString()}</div>}
           {policy.updatedAt && <div>Last updated: {new Date(policy.updatedAt).toLocaleString()}</div>}
         </div>

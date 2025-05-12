@@ -1,8 +1,7 @@
 "use client";
 
 import PolicyDetails from "@/features/policy/policy-details";
-import { Metadata } from "next";
-
+import React from "react";
 
 interface PolicyDetailsPageProps {
   params: {
@@ -15,7 +14,7 @@ export default function PolicyDetailsPage({ params }: PolicyDetailsPageProps) {
   const { policyId } = params;
 
   return (
-    <div className="container p-8">
+    <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
       <PolicyDetails policyId={policyId} />
     </div>
   );

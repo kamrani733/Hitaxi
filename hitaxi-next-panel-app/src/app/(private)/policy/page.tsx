@@ -1,10 +1,8 @@
-import PolicyTable from "@/features/policy/policy-table";
-import { Metadata } from "next";
+import PolicyPage from "@/features/policy/policy-page";
+import React from "react";
 
-export default function PolicyPage() {
-  return (
-    <div className="container p-8">
-      <PolicyTable />
-    </div>
-  );
-} 
+const page = () => {
+  return <PolicyPage />;
+};
+
+export default page; 

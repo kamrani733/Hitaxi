@@ -16,18 +16,20 @@ export default function EditPolicyPage({ params }: EditPolicyPageProps) {
 
   if (isLoading) {
     return (
-      <div className="container p-8 space-y-6">
-        <Skeleton className="h-8 w-[200px]" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-40 w-full" />
-        <Skeleton className="h-10 w-[100px]" />
+      <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
+        <div className="space-y-6">
+          <Skeleton className="h-8 w-[200px]" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-10 w-[100px]" />
+        </div>
       </div>
     );
   }
 
   if (!policy) {
     return (
-      <div className="container p-8">
+      <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
         <div className="p-4 border rounded-md bg-red-50 text-red-600">
           Policy not found. It may have been deleted or is unavailable.
         </div>
@@ -36,7 +38,7 @@ export default function EditPolicyPage({ params }: EditPolicyPageProps) {
   }
 
   return (
-    <div className="container p-8">
+    <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
       <PolicyForm
         isEditing
         initialData={{
