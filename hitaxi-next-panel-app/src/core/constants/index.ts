@@ -16,4 +16,9 @@ export const NavItems = [
     title: "Trips",
     children: [{ title: "Trips List", href: "/trips" }],
   },
+  {
+    icon: FileText,
+    title: "Policy",
+    children: [{ title: "Policy List", href: "/policy" }],
+  },
 ];
