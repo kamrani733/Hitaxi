@@ -87,11 +87,11 @@ export default function PolicyTable() {
         </div>
       )}
 
-      <div className="mt-10">
+      {/* <div className="mt-10">
         {displayCount > 0 && (
           <SimplePagination totalItems={displayCount} perPage={8} />
         )}
-      </div>
+      </div> */}
     </div>
   );
 }

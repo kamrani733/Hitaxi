@@ -108,9 +108,9 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
-        <h1 className="font-medium text-lg md:text-xl">
+        {/* <h1 className="font-medium text-lg md:text-xl">
           {initialData ? "Edit FAQ" : "Create FAQ"}
-        </h1>
+        </h1> */}
       </div>
 
       <Form {...form}>
