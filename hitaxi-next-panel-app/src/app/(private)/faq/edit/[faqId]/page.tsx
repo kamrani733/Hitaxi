@@ -6,14 +6,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
 
 interface EditFAQPageProps {
-  params: {
+  params: Promise<{
     faqId: string;
-  };
+  }>;
 }
 
 export default function EditFAQPage({ params }: EditFAQPageProps) {
-  // Access params directly instead of using React.use() in client component
-  const faqId = params.faqId;
+  const unwrappedParams = React.use(params);
+  const { faqId } = unwrappedParams;
   
   const { faq, isLoading } = useGetFAQ({ faqId });
 
