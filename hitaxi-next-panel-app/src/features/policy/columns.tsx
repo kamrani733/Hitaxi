@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Policy } from "@/core/types/policy";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash, ExternalLink } from "lucide-react";
 import { useDeletePolicy } from "@/core/services/hook/policy/useDeletePolicy";
 import {
   DropdownMenu,
@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export const PolicyColumns: ColumnDef<Policy>[] = [
   {
@@ -27,6 +28,20 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
   {
     accessorKey: "title",
     header: "Title",
+    cell: ({ row }) => {
+      const title = row.getValue("title") as string;
+      const id = row.original.id;
+      
+      return (
+        <Link 
+          href={`/policy/${id}`} 
+          className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-1"
+        >
+          {title}
+          <ExternalLink className="h-3 w-3" />
+        </Link>
+      );
+    }
   },
   {
     accessorKey: "text",
@@ -56,6 +71,12 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => router.push(`/policy/${policy.id}`)}
+              className="flex gap-2 cursor-pointer"
+            >
+              <ExternalLink className="w-4 h-4" /> View
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => router.push(`/policy/edit/${policy.id}`)}
               className="flex gap-2 cursor-pointer"

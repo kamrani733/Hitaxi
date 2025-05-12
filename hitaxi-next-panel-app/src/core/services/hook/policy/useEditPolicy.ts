@@ -19,24 +19,33 @@ export function useEditPolicy() {
   });
 
   const mutate = (params: EditPolicyParams, callbacks?: MutationCallbacks) => {
-    const PolicyEditPromise = new Promise((resolve, reject) => {
-      EditPolicyMutation(params, {
-        onSuccess: (result) => {
-          if (callbacks?.onSuccess) callbacks.onSuccess(result);
-          resolve(result);
-        },
-        onError: (error: Error) => {
-          if (callbacks?.onError) callbacks.onError(error);
-          reject(error);
-        },
-      });
+    const policyEditPromise = new Promise((resolve, reject) => {
+      try {
+        EditPolicyMutation(params, {
+          onSuccess: (result) => {
+            console.log("Edit successful:", result);
+            if (callbacks?.onSuccess) callbacks.onSuccess(result);
+            resolve(result);
+          },
+          onError: (error: Error) => {
+            console.error("Edit error in promise:", error);
+            if (callbacks?.onError) callbacks.onError(error);
+            reject(error);
+          },
+        });
+      } catch (error) {
+        console.error("Unexpected error in edit mutation:", error);
+        reject(error);
+      }
     });
 
-    toast.promise(PolicyEditPromise, {
-      loading: "Updating Policy",
-      success: () => "Policy Updated Successfully",
-      error: (err) => `Update failed: ${err.message || "Unknown error"}`,
+    toast.promise(policyEditPromise, {
+      loading: "Updating Policy...",
+      success: "Policy Updated Successfully!",
+      error: (err) => `Update failed: ${err?.message || "Unknown error"}`,
     });
+
+    return policyEditPromise;
   };
 
   return { mutate, isPending };

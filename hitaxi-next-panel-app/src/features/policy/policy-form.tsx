@@ -55,43 +55,25 @@ export default function PolicyForm({ isEditing, initialData }: PolicyFormProps) 
     
     try {
       if (initialData) {
-        await new Promise<void>((resolve, reject) => {
-          editPolicy(
-            {
-              id: initialData.id,
-              data: values,
-            },
-            {
-              onSuccess: () => {
-                resolve();
-              },
-              onError: (error: Error) => {
-                reject(error);
-              },
-            }
-          );
-        });
+        console.log("Editing policy:", initialData.id, values);
+        await editPolicy(
+          {
+            id: initialData.id,
+            data: values,
+          }
+        );
       } else {
-        await new Promise<void>((resolve, reject) => {
-          createPolicy(
-            values,
-            {
-              onSuccess: () => {
-                resolve();
-              },
-              onError: (error: Error) => {
-                reject(error);
-              },
-            }
-          );
-        });
+        console.log("Creating policy:", values);
+        await createPolicy(values);
       }
       
-      // Only redirect on success
-      router.push("/policy");
+      // Wait a short time for toast notifications to be seen
+      setTimeout(() => {
+        // Only redirect on success
+        router.push("/policy");
+      }, 1000);
     } catch (error) {
       console.error("Error submitting form:", error);
-    } finally {
       setIsSubmitting(false);
     }
   };

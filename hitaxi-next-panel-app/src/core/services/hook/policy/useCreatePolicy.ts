@@ -19,24 +19,33 @@ export function useCreatePolicy() {
   });
 
   const mutate = (data: CreatePolicyData, callbacks?: MutationCallbacks) => {
-    const PolicyCreatePromise = new Promise((resolve, reject) => {
-      CreatePolicyMutation(data, {
-        onSuccess: (result) => {
-          if (callbacks?.onSuccess) callbacks.onSuccess(result);
-          resolve(result);
-        },
-        onError: (error: Error) => {
-          if (callbacks?.onError) callbacks.onError(error);
-          reject(error);
-        },
-      });
+    const policyCreatePromise = new Promise((resolve, reject) => {
+      try {
+        CreatePolicyMutation(data, {
+          onSuccess: (result) => {
+            console.log("Create successful:", result);
+            if (callbacks?.onSuccess) callbacks.onSuccess(result);
+            resolve(result);
+          },
+          onError: (error: Error) => {
+            console.error("Create error in promise:", error);
+            if (callbacks?.onError) callbacks.onError(error);
+            reject(error);
+          },
+        });
+      } catch (error) {
+        console.error("Unexpected error in create mutation:", error);
+        reject(error);
+      }
     });
 
-    toast.promise(PolicyCreatePromise, {
-      loading: "Creating Policy",
-      success: () => "Policy Created Successfully",
-      error: (err) => `Creation failed: ${err.message || "Unknown error"}`,
+    toast.promise(policyCreatePromise, {
+      loading: "Creating Policy...",
+      success: "Policy Created Successfully!",
+      error: (err) => `Creation failed: ${err?.message || "Unknown error"}`,
     });
+
+    return policyCreatePromise;
   };
 
   return { mutate, isPending };
