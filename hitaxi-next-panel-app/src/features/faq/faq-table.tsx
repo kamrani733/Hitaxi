@@ -2,17 +2,18 @@
 
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
-import { FAQColumns } from "./columns";
+import { FAQColumns, handleFAQRowClick } from "./columns";
 import SimplePagination from "../trips/pagination";
 import { Header } from "./header";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllFAQs from "@/core/services/hook/faq/useGetAllFAQs";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { FAQ } from "@/core/types/faq";
 
 export default function FAQTable() {
   const { faqs, totalFAQs, isLoading, isError, error } = useGetAllFAQs();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const searchTerm = searchParams.get("search") || "";
 
   // Filter FAQs based on search term
@@ -66,7 +67,11 @@ export default function FAQTable() {
               Showing {displayCount} of {totalCount} FAQs matching "{searchTerm}"
             </div>
           )}
-          <DataTable columns={FAQColumns} data={filteredFAQs} />
+          <DataTable 
+            columns={FAQColumns} 
+            data={filteredFAQs} 
+            onRowClick={(row) => handleFAQRowClick(row.original, router)}
+          />
         </>
       ) : (
         <div className="text-center mt-20">

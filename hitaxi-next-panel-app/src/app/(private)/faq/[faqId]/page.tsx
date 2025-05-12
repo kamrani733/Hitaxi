@@ -10,9 +10,8 @@ interface FAQDetailsPageProps {
 }
 
 export default function FAQDetailsPage({ params }: FAQDetailsPageProps) {
-  // Properly unwrap params using React.use()
-  const unwrappedParams = React.use(Promise.resolve(params));
-  const { faqId } = unwrappedParams;
+  // Access params directly instead of using React.use() in client component
+  const faqId = params.faqId;
 
   return (
     <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">

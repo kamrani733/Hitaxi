@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Policy } from "@/core/types/policy";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash, ExternalLink } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash, ExternalLink, Copy, Check } from "lucide-react";
 import { useDeletePolicy } from "@/core/services/hook/policy/useDeletePolicy";
 import {
   DropdownMenu,
@@ -15,32 +15,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export const PolicyColumns: ColumnDef<Policy>[] = [
-  {
-    accessorKey: "id",
-    header: "ID",
-    cell: ({ row }) => {
-      const id = row.getValue("id") as string;
-      return <div className="text-xs text-gray-500">{id.substring(0, 8)}...</div>;
-    },
-  },
   {
     accessorKey: "title",
     header: "Title",
     cell: ({ row }) => {
       const title = row.getValue("title") as string;
-      const id = row.original.id;
-      
-      return (
-        <Link 
-          href={`/policy/${id}`} 
-          className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-1"
-        >
-          {title}
-          <ExternalLink className="h-3 w-3" />
-        </Link>
-      );
+      return <div className="font-medium">{title}</div>;
     }
   },
   {
@@ -56,9 +40,23 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
     id: "actions",
     cell: ({ row }) => {
       const policy = row.original;
-      console.log("Policy row data:", policy);
+      const [copied, setCopied] = useState(false);
       const router = useRouter();
       const { mutate: deletePolicy } = useDeletePolicy();
+
+      const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text).then(
+          () => {
+            setCopied(true);
+            toast.success("ID copied to clipboard");
+            setTimeout(() => setCopied(false), 2000);
+          },
+          (err) => {
+            console.error('Could not copy text: ', err);
+            toast.error("Failed to copy ID");
+          }
+        );
+      };
 
       return (
         <DropdownMenu>
@@ -69,29 +67,39 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => router.push(`/policy/${policy.id}`)}
               className="flex gap-2 cursor-pointer"
             >
-              <ExternalLink className="w-4 h-4" /> View
+                View
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => router.push(`/policy/edit/${policy.id}`)}
               className="flex gap-2 cursor-pointer"
             >
-              <Pencil className="w-4 h-4" /> Edit
+                Edit
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => copyToClipboard(policy.id)}
+              className="flex gap-2 cursor-pointer"
+            >
+                Copy ID
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => deletePolicy(policy.id)}
               className="flex gap-2 cursor-pointer text-red-600"
             >
-              <Trash className="w-4 h-4" /> Delete
+                Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
     },
   },
-]; 
+];
+
+// Add a row click handler that can be used in the data table
+export const handlePolicyRowClick = (policy: Policy, router: any) => {
+  router.push(`/policy/${policy.id}`);
+}; 

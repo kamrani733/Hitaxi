@@ -2,17 +2,18 @@
 
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
-import { PolicyColumns } from "./columns";
+import { PolicyColumns, handlePolicyRowClick } from "./columns";
 import SimplePagination from "../trips/pagination";
 import { Header } from "./header";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllPolicies from "@/core/services/hook/policy/useGetAllPolicies";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Policy } from "@/core/types/policy";
 
 export default function PolicyTable() {
   const { policies, totalPolicies, isLoading, isError, error } = useGetAllPolicies();
   const searchParams = useSearchParams();
+  const router = useRouter();
   const searchTerm = searchParams.get("search") || "";
 
   // Filter policies based on search term
@@ -65,7 +66,11 @@ export default function PolicyTable() {
               Showing {displayCount} of {totalCount} policies matching "{searchTerm}"
             </div>
           )}
-          <DataTable columns={PolicyColumns} data={filteredPolicies} />
+          <DataTable 
+            columns={PolicyColumns} 
+            data={filteredPolicies} 
+            onRowClick={(row) => handlePolicyRowClick(row.original, router)}
+          />
         </>
       ) : (
         <div className="text-center mt-20">

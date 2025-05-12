@@ -12,9 +12,8 @@ interface EditFAQPageProps {
 }
 
 export default function EditFAQPage({ params }: EditFAQPageProps) {
-  // Properly unwrap params using React.use()
-  const unwrappedParams = React.use(Promise.resolve(params));
-  const { faqId } = unwrappedParams;
+  // Access params directly instead of using React.use() in client component
+  const faqId = params.faqId;
   
   const { faq, isLoading } = useGetFAQ({ faqId });
 

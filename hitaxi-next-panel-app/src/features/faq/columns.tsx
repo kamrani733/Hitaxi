@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { FAQ } from "@/core/types/faq";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash, ExternalLink } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash, ExternalLink, Copy, Check } from "lucide-react";
 import { useDeleteFAQ } from "@/core/services/hook/faq/useDeleteFAQ";
 import {
   DropdownMenu,
@@ -15,32 +15,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export const FAQColumns: ColumnDef<FAQ>[] = [
-  {
-    accessorKey: "id",
-    header: "ID",
-    cell: ({ row }) => {
-      const id = row.getValue("id") as string;
-      return <div className="text-xs text-gray-500">{id.substring(0, 8)}...</div>;
-    },
-  },
   {
     accessorKey: "question",
     header: "Question",
     cell: ({ row }) => {
       const question = row.getValue("question") as string;
-      const id = row.original.id;
-      
-      return (
-        <Link 
-          href={`/faq/${id}`} 
-          className="text-blue-600 hover:text-blue-800 hover:underline font-medium flex items-center gap-1"
-        >
-          {question}
-          <ExternalLink className="h-3 w-3" />
-        </Link>
-      );
+      return <div className="font-medium">{question}</div>;
     }
   },
   {
@@ -68,9 +52,23 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
     id: "actions",
     cell: ({ row }) => {
       const faq = row.original;
-      console.log("FAQ row data:", faq);
+      const [copied, setCopied] = useState(false);
       const router = useRouter();
       const { mutate: deleteFAQ } = useDeleteFAQ();
+
+      const copyToClipboard = (text: string) => {
+        navigator.clipboard.writeText(text).then(
+          () => {
+            setCopied(true);
+            toast.success("ID copied to clipboard");
+            setTimeout(() => setCopied(false), 2000);
+          },
+          (err) => {
+            console.error('Could not copy text: ', err);
+            toast.error("Failed to copy ID");
+          }
+        );
+      };
 
       return (
         <DropdownMenu>
@@ -81,29 +79,39 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => router.push(`/faq/${faq.id}`)}
               className="flex gap-2 cursor-pointer"
             >
-              <ExternalLink className="w-4 h-4" /> View
+                View
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => router.push(`/faq/edit/${faq.id}`)}
               className="flex gap-2 cursor-pointer"
             >
-              <Pencil className="w-4 h-4" /> Edit
+                Edit
             </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => copyToClipboard(faq.id)}
+              className="flex gap-2 cursor-pointer"
+            >
+               Copy ID
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => deleteFAQ(faq.id)}
               className="flex gap-2 cursor-pointer text-red-600"
             >
-              <Trash className="w-4 h-4" /> Delete
+               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
     },
   },
-]; 
+];
+
+// Add a row click handler that can be used in the data table
+export const handleFAQRowClick = (faq: FAQ, router: any) => {
+  router.push(`/faq/${faq.id}`);
+}; 
