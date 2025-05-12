@@ -2,81 +2,51 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Search, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
-import React from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useDebounce } from "@/hooks/use-debounce";
 
 interface HeaderProps {
-  searchTerm?: string;
+  searchTerm: string;
 }
 
-export function Header({ searchTerm = "" }: HeaderProps) {
+export const Header = ({ searchTerm }: HeaderProps) => {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [search, setSearch] = React.useState(searchTerm);
+  const [value, setValue] = useState(searchTerm);
+  const debouncedValue = useDebounce(value, 500);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const params = new URLSearchParams(searchParams);
-    if (search) {
-      params.set("search", search);
-    } else {
-      params.delete("search");
-    }
-    router.push(`${pathname}?${params.toString()}`);
-  };
+  const createQueryString = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set(name, value);
+      return params.toString();
+    },
+    [searchParams]
+  );
 
-  const clearSearch = () => {
-    setSearch("");
-    const params = new URLSearchParams(searchParams);
-    params.delete("search");
-    router.push(`${pathname}?${params.toString()}`);
-  };
+  useEffect(() => {
+    const query = createQueryString("search", debouncedValue);
+    router.push(`?${query}`);
+  }, [debouncedValue, createQueryString, router]);
 
   return (
-    <div className="flex flex-wrap md:flex-nowrap gap-3 items-center justify-between py-4">
-      <div>
-        <h1 className="font-medium text-lg md:text-xl">FAQs</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage frequently asked questions
-        </p>
+    <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-1 items-center space-x-2">
+        <Input
+          placeholder="Search FAQs..."
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className="h-8 w-[150px] lg:w-[250px]"
+        />
       </div>
-      
-      <div className="flex gap-3 items-center w-full md:w-auto">
-        <form onSubmit={handleSearch} className="flex items-center relative w-full md:w-auto">
-          <Input
-            placeholder="Search FAQs..."
-            className="h-9 md:w-[200px] lg:w-[250px] pr-8"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          {search && (
-            <button 
-              type="button" 
-              onClick={clearSearch}
-              className="absolute right-10 cursor-pointer"
-            >
-              <X className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-            </button>
-          )}
-          <button 
-            type="submit" 
-            className="absolute right-2 cursor-pointer"
-          >
-            <Search className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-          </button>
-        </form>
-        
+      <Button asChild>
         <Link href="/faq/create">
-          <Button size="sm" className="h-9">
-            <Plus className="h-4 w-4 mr-1" />
-            Add New
-          </Button>
+          <Plus className="mr-2 h-4 w-4" /> Add New
         </Link>
-      </div>
+      </Button>
     </div>
   );
-} 
+}; 
