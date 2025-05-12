@@ -18,7 +18,7 @@ export default function TripTable() {
 
   const { id } = useParams();
   const { user, isLoading: loadingUser } = useGetUser({ userId: id as string });
-  const { trips, totalTrips, isLoading } = useGetAllUserTrips();
+  const { trips, totalTrips, isLoading, isFetching } = useGetAllUserTrips();
 
   // Prefetch For Pagination :
   const queryClient = useQueryClient();
@@ -41,7 +41,7 @@ export default function TripTable() {
   return (
     <div>
       <Header />
-      {isLoading || loadingUser ? (
+      {isLoading || isFetching || loadingUser ? (
         <div className="flex flex-col gap-5 items-center">
           {[1, 1, 1, 1, 1, 1, 1, 1, 1].map((item, index) => (
             <div className="flex gap-4 w-full items-center" key={index}>

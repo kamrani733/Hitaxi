@@ -16,13 +16,14 @@ export default function useGetAllUserTrips() {
   const perPage = Number(searchParams.get("perPage")) || 8;
   const status = searchParams.get("status");
 
-  const { data, isLoading, isError, error } = useQuery<ResponseType>({
-    queryKey: ["userTrips", page, perPage, status],
-    queryFn: () => getUserTrips({ page, perPage, status, userId }),
-  });
+  const { data, isLoading, isError, error, isFetching } =
+    useQuery<ResponseType>({
+      queryKey: ["userTrips", page, perPage, status],
+      queryFn: () => getUserTrips({ page, perPage, status, userId }),
+    });
 
   const totalTrips = data?.totalCount;
   const trips = data?.trips;
 
-  return { trips, totalTrips, isLoading, isError, error };
+  return { trips, totalTrips, isLoading, isError, error, isFetching };
 }
