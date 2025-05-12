@@ -30,18 +30,18 @@ import {
 } from "@/components/ui/select";
 
 const formSchema = z.object({
-  Question: z.string().min(1, { message: "Question is required" }),
-  Answer: z.string().min(1, { message: "Answer is required" }),
-  Keyword: z.string().min(1, { message: "Category is required" }),
+  question: z.string().min(1, { message: "Question is required" }),
+  answer: z.string().min(1, { message: "Answer is required" }),
+  keyword: z.string().min(1, { message: "Category is required" }),
 });
 
 type FAQFormProps = {
   isEditing?: boolean;
   initialData?: {
     id: string;
-    Question: string;
-    Answer: string;
-    Keyword: string;
+    question: string;
+    answer: string;
+    keyword: string;
   };
 };
 
@@ -53,6 +53,7 @@ const categories = [
   "Driver",
   "Trip",
   "Safety",
+  "Service",
   "Other"
 ];
 
@@ -65,9 +66,9 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
   const form = useForm<FAQFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      Question: initialData?.Question || "",
-      Answer: initialData?.Answer || "",
-      Keyword: initialData?.Keyword || "",
+      question: initialData?.question || "",
+      answer: initialData?.answer || "",
+      keyword: initialData?.keyword || "",
     },
   });
 
@@ -116,7 +117,7 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
             control={form.control}
-            name="Question"
+            name="question"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Question</FormLabel>
@@ -130,7 +131,7 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
 
           <FormField
             control={form.control}
-            name="Answer"
+            name="answer"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Answer</FormLabel>
@@ -148,7 +149,7 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
 
           <FormField
             control={form.control}
-            name="Keyword"
+            name="keyword"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Category</FormLabel>

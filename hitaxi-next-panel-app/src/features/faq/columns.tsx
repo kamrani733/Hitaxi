@@ -26,10 +26,10 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
     },
   },
   {
-    accessorKey: "Question",
+    accessorKey: "question",
     header: "Question",
     cell: ({ row }) => {
-      const question = row.getValue("Question") as string;
+      const question = row.getValue("question") as string;
       const id = row.original.id;
       
       return (
@@ -44,19 +44,19 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
     }
   },
   {
-    accessorKey: "Answer",
+    accessorKey: "answer",
     header: "Answer",
     cell: ({ row }) => {
-      const answer = row.getValue("Answer") as string;
+      const answer = row.getValue("answer") as string;
       // Show truncated content if it's too long
       return <div>{answer && answer.length > 50 ? answer.substring(0, 50) + "..." : answer || "—"}</div>;
     },
   },
   {
-    accessorKey: "Keyword",
+    accessorKey: "keyword",
     header: "Category",
     cell: ({ row }) => {
-      const keyword = row.getValue("Keyword") as string;
+      const keyword = row.getValue("keyword") as string;
       return (
         <div className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-medium inline-flex items-center">
           {keyword}

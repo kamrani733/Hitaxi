@@ -3,9 +3,9 @@ import { ApiRoutes } from "@/core/services/api-routs";
 
 interface FAQ {
   id: string;
-  Question: string;
-  Answer: string;
-  Keyword: string;
+  question: string;
+  answer: string;
+  keyword: string;
 }
 
 async function getFAQs({

@@ -1,20 +1,20 @@
 export interface FAQ {
   id: string;
-  Question: string;
-  Answer: string;
-  Keyword: string;
+  question: string;
+  answer: string;
+  keyword: string;
 }
 
 export type CreateFAQData = {
-  Question: string;
-  Answer: string;
-  Keyword: string;
+  question: string;
+  answer: string;
+  keyword: string;
 };
 
 export type UpdateFAQData = {
-  Question?: string;
-  Answer?: string;
-  Keyword?: string;
+  question?: string;
+  answer?: string;
+  keyword?: string;
 };
 
 export type FAQFormData = CreateFAQData;

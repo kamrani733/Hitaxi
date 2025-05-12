@@ -90,14 +90,14 @@ export default function FAQDetails({ faqId }: FAQDetailsProps) {
       <div className="bg-white rounded-lg border p-6 shadow-sm">
         <div className="mb-4">
           <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-medium">
-            {faq.Keyword}
+            {faq.keyword}
           </span>
         </div>
         
-        <h2 className="text-2xl font-semibold mb-4">{faq.Question}</h2>
+        <h2 className="text-2xl font-semibold mb-4">{faq.question}</h2>
         
         <div className="prose max-w-none">
-          <p className="whitespace-pre-wrap text-gray-700">{faq.Answer}</p>
+          <p className="whitespace-pre-wrap text-gray-700">{faq.answer}</p>
         </div>
         
         <div className="mt-6 text-sm text-gray-500">

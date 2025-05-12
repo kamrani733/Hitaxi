@@ -21,9 +21,9 @@ export default function FAQTable() {
     
     const term = searchTerm.toLowerCase();
     return faqs.filter((faq: FAQ) => 
-      faq.Question.toLowerCase().includes(term) || 
-      faq.Answer.toLowerCase().includes(term) ||
-      faq.Keyword.toLowerCase().includes(term)
+      faq.question.toLowerCase().includes(term) || 
+      faq.answer.toLowerCase().includes(term) ||
+      faq.keyword.toLowerCase().includes(term)
     );
   }, [faqs, searchTerm]);
 

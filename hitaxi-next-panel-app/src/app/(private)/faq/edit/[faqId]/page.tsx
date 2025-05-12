@@ -44,9 +44,9 @@ export default function EditFAQPage({ params }: EditFAQPageProps) {
         isEditing
         initialData={{
           id: faqId,
-          Question: faq.Question,
-          Answer: faq.Answer,
-          Keyword: faq.Keyword,
+          question: faq.question,
+          answer: faq.answer,
+          keyword: faq.keyword
         }}
       />
     </div>
