@@ -19,9 +19,9 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllFAQs()
+        public async Task<IActionResult> GetAllFAQs([FromQuery] string? searchTerm = null)
         {
-            var faqs = await _faqService.GetAllFAQs();
+            var faqs = await _faqService.GetAllFAQs(searchTerm);
             if (!faqs.Any())
                 return Ok(new { Message = "No FAQs found." });
 
