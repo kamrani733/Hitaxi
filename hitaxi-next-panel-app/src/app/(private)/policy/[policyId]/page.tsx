@@ -3,10 +3,6 @@
 import PolicyDetails from "@/features/policy/policy-details";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Policy | HiTaxi Admin",
-  description: "View policy details",
-};
 
 interface PolicyDetailsPageProps {
   params: {
@@ -19,7 +15,7 @@ export default function PolicyDetailsPage({ params }: PolicyDetailsPageProps) {
   const { policyId } = params;
 
   return (
-    <div className="container py-8">
+    <div className="container p-8">
       <PolicyDetails policyId={policyId} />
     </div>
   );
