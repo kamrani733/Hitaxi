@@ -1,38 +1,40 @@
-"use client";
+'use client';
 
-import { DataTable } from "@/components/ui/data-table";
-import React from "react";
-import { ClientColumns, DriverColumns } from "./columns";
-import { Header } from "./header";
-import { useParams, useSearchParams } from "next/navigation";
-import { Skeleton } from "@/components/ui/skeleton";
-import useGetUser from "@/core/services/hook/user/useGetUser";
-import useGetAllUserTrips from "@/core/services/hook/user/useGetAllUserTrips";
-import CustomPagination from "@/components/partials/components/custom-pagination";
-import { useQueryClient } from "@tanstack/react-query";
-import { getUserTrips } from "@/core/services/api/user/user-trips";
+import { DataTable } from '@/components/ui/data-table';
+import React from 'react';
+import { ClientColumns, DriverColumns } from './columns';
+import { Header } from './header';
+import { useParams, useSearchParams } from 'next/navigation';
+import { Skeleton } from '@/components/ui/skeleton';
+import useGetUser from '@/core/services/hook/user/useGetUser';
+import CustomPagination from '@/components/partials/components/custom-pagination';
+import { useQueryClient } from '@tanstack/react-query';
+import useGetAllTrips from '@/core/services/hook/trips/useGetAllTrips';
+import { getTrips } from '@/core/services/api/trip/trips';
 
 export default function TripTable() {
   const searchParams = useSearchParams();
-  const perPage = Number(searchParams.get("perPage")) || 8;
+  const perPage = Number(searchParams.get('perPage')) || 8;
 
   const { id } = useParams();
   const { user, isLoading: loadingUser } = useGetUser({ userId: id as string });
-  const { trips, totalTrips, isLoading, isFetching } = useGetAllUserTrips();
+  const { trips, totalTrips, isLoading, isFetching } = useGetAllTrips();
 
   // Prefetch For Pagination :
   const queryClient = useQueryClient();
-  const statusFilter = searchParams.get("status");
+  const statusFilter = searchParams.get('status');
   const prefetchPage = async (page: number) => {
     if (totalTrips && page >= 1 && page <= Math.ceil(totalTrips / perPage)) {
       await queryClient.prefetchQuery({
-        queryKey: ["userTrips", page, perPage, statusFilter],
+        queryKey: ['trips', page, perPage, statusFilter, null, null, null],
         queryFn: () =>
-          getUserTrips({
+          getTrips({
             page: Number(page),
             perPage: Number(perPage),
-            status: statusFilter,
-            userId: id ? id.toString() : "",
+            StatusFilter: statusFilter,
+            TypeFilter: null,
+            startDate: null,
+            endDate: null,
           }),
       });
     }
@@ -51,21 +53,14 @@ export default function TripTable() {
           ))}
         </div>
       ) : trips && trips.length >= 1 ? (
-        <DataTable
-          columns={user?.isDriver ? DriverColumns : ClientColumns}
-          data={trips}
-        />
+        <DataTable columns={user?.isDriver ? DriverColumns : ClientColumns} data={trips} />
       ) : (
         <h1 className="text-center mt-20">There is not Match Trip</h1>
       )}
 
       <div className="mt-10">
         {totalTrips != 0 && totalTrips && (
-          <CustomPagination
-            totalItems={totalTrips}
-            perPage={perPage}
-            prefetchPage={prefetchPage}
-          />
+          <CustomPagination totalItems={totalTrips} perPage={perPage} prefetchPage={prefetchPage} />
         )}
       </div>
     </div>
