@@ -1,0 +1,93 @@
+"use client";
+
+import { DataTable } from "@/components/ui/data-table";
+import React, { useEffect, useMemo } from "react";
+import { FAQColumns } from "./columns";
+import SimplePagination from "../trips/pagination";
+import { Header } from "./header";
+import { Skeleton } from "@/components/ui/skeleton";
+import useGetAllFAQs from "@/core/services/hook/faq/useGetAllFAQs";
+import { useSearchParams } from "next/navigation";
+import { FAQ } from "@/core/types/faq";
+
+export default function FAQTable() {
+  const { faqs, totalFAQs, isLoading, isError, error } = useGetAllFAQs();
+  const searchParams = useSearchParams();
+  const searchTerm = searchParams.get("search") || "";
+
+  // Filter FAQs based on search term
+  const filteredFAQs = useMemo(() => {
+    if (!searchTerm || !faqs) return faqs;
+    
+    const term = searchTerm.toLowerCase();
+    return faqs.filter((faq: FAQ) => 
+      faq.Question.toLowerCase().includes(term) || 
+      faq.Answer.toLowerCase().includes(term) ||
+      faq.Keyword.toLowerCase().includes(term)
+    );
+  }, [faqs, searchTerm]);
+
+  const displayCount = filteredFAQs?.length || 0;
+  const totalCount = faqs?.length || 0;
+
+  useEffect(() => {
+    if (faqs) {
+      console.log("FAQs data:", faqs);
+    }
+  }, [faqs]);
+
+  if (isError) {
+    return (
+      <div>
+        <Header searchTerm={searchTerm} />
+        <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
+          Error loading FAQs: {error?.message || "Unknown error"}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <Header searchTerm={searchTerm} />
+      {isLoading ? (
+        <div className="flex flex-col gap-5 items-center">
+          {[1, 1, 1, 1, 1, 1, 1, 1, 1].map((item, index) => (
+            <div className="flex gap-4 w-full items-center" key={index}>
+              <Skeleton className="h-12 w-12 rounded-full bg-gray-200" />
+              <Skeleton className="h-10 w-full rounded-md bg-gray-200" />
+            </div>
+          ))}
+        </div>
+      ) : Array.isArray(filteredFAQs) && filteredFAQs.length > 0 ? (
+        <>
+          {searchTerm && (
+            <div className="mb-4 text-sm text-muted-foreground">
+              Showing {displayCount} of {totalCount} FAQs matching "{searchTerm}"
+            </div>
+          )}
+          <DataTable columns={FAQColumns} data={filteredFAQs} />
+        </>
+      ) : (
+        <div className="text-center mt-20">
+          {searchTerm ? (
+            <div>
+              <h1 className="text-xl font-medium">No matching FAQs found</h1>
+              <p className="text-muted-foreground mt-2">
+                No FAQs match your search for "{searchTerm}"
+              </p>
+            </div>
+          ) : (
+            <h1 className="text-xl font-medium">No FAQs Found</h1>
+          )}
+        </div>
+      )}
+
+      <div className="mt-10">
+        {displayCount > 0 && (
+          <SimplePagination totalItems={displayCount} perPage={8} />
+        )}
+      </div>
+    </div>
+  );
+}
