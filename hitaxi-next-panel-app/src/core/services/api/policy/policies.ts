@@ -4,7 +4,7 @@ import { ApiRoutes } from "@/core/services/api-routs";
 interface Policy {
   id: string;
   title: string;
-  content: string;
+  text: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -13,9 +13,9 @@ async function getPolicies({
   page,
   perPage,
 }: {
-  page: number;
-  perPage: number;
-}) {
+  page?: number;
+  perPage?: number;
+} = {}) {
   const params = {
     pageNumber: page,
     pageSize: perPage,
