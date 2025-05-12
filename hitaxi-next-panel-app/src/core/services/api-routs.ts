@@ -5,4 +5,5 @@ export const ApiRoutes = {
   uploadProfileImage: "/user/upload-profile-image",
   trips: "/trip/trips",
   trip: "/trip",
+  policy: "/policy",
 };
