@@ -3,6 +3,7 @@
 import FAQForm from "@/features/faq/faq-form";
 import useGetFAQ from "@/core/services/hook/faq/useGetFAQ";
 import { Skeleton } from "@/components/ui/skeleton";
+import React from "react";
 
 interface EditFAQPageProps {
   params: {
@@ -11,7 +12,10 @@ interface EditFAQPageProps {
 }
 
 export default function EditFAQPage({ params }: EditFAQPageProps) {
-  const { faqId } = params;
+  // Properly unwrap params using React.use()
+  const unwrappedParams = React.use(Promise.resolve(params));
+  const { faqId } = unwrappedParams;
+  
   const { faq, isLoading } = useGetFAQ({ faqId });
 
   if (isLoading) {
