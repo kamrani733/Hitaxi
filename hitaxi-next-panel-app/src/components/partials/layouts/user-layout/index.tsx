@@ -31,6 +31,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
           </Link>
         ))}
       </div>
+
       <div className="max-w-5xl mx-auto rounded-2xl">{children}</div>
     </div>
   );
