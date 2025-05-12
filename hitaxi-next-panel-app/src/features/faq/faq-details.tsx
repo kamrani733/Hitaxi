@@ -100,9 +100,9 @@ export default function FAQDetails({ faqId }: FAQDetailsProps) {
           <p className="whitespace-pre-wrap text-gray-700">{faq.answer}</p>
         </div>
         
-        <div className="mt-6 text-sm text-gray-500">
+        {/* <div className="mt-6 text-sm text-gray-500">
           <div>ID: {faq.id}</div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
