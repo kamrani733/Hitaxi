@@ -13,9 +13,9 @@ public class FAQService : IFAQService
         _faqValidator = faqValidator ?? throw new ArgumentNullException(nameof(faqValidator));
     }
 
-    public async Task<List<FAQ>> GetAllFAQs()
+    public async Task<List<FAQ>> GetAllFAQs(string? searchTerm)
     {
-        return await _faqRepository.GetAllFAQs();
+        return await _faqRepository.GetAllFAQs(searchTerm);
     }
 
     public async Task<FAQ?> EditFAQ(string faqId, EditFAQRequest request)

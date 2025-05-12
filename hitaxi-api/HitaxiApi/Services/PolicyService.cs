@@ -14,9 +14,9 @@ public class PolicyService : IPolicyService
             policyValidator ?? throw new ArgumentNullException(nameof(policyValidator));
     }
 
-    public async Task<List<PrivacyPolicy>> GetAllPolicies()
+    public async Task<List<PrivacyPolicy>> GetAllPolicies(string? searchTerm)
     {
-        return await _policyRepository.GetAllPolicies();
+        return await _policyRepository.GetAllPolicies(searchTerm);
     }
 
     public async Task<PrivacyPolicy?> EditPolicy(string policyId, EditPolicyRequest request)
