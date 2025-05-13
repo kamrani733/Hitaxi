@@ -4,36 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 
 interface HeaderProps {
   searchTerm: string;
+  onSearch: (value: string) => void;
 }
 
-export const Header = ({ searchTerm }: HeaderProps) => {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export const Header = ({ searchTerm, onSearch }: HeaderProps) => {
   const [value, setValue] = useState(searchTerm);
   const debouncedValue = useDebounce(value, 500);
 
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-      return params.toString();
-    },
-    [searchParams]
-  );
-
   useEffect(() => {
-    const query = createQueryString("search", debouncedValue);
-    router.push(`?${query}`);
-  }, [debouncedValue, createQueryString, router]);
+    onSearch(debouncedValue);
+  }, [debouncedValue, onSearch]);
 
   return (
-    <div className="flex items-center justify-between mb-5">
+    <div className="flex items-center justify-between">
       <div className="flex flex-1 items-center space-x-2">
         <Input
           placeholder="Search policies..."
