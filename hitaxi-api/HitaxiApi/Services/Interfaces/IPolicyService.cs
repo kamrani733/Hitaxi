@@ -5,7 +5,7 @@ using HitaxiApi.Models;
 
 public interface IPolicyService
 {
-    Task<List<PrivacyPolicy>> GetAllPolicies();
+    Task<List<PrivacyPolicy>> GetAllPolicies(string? searchTerm);
     Task<PrivacyPolicy?> CreatePolicy(CreatePolicyRequest request);
     Task<PrivacyPolicy?> EditPolicy(string policyId, EditPolicyRequest request);
     Task<PrivacyPolicy?> GetPolicyById(string policyId);

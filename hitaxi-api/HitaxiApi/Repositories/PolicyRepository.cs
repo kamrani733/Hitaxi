@@ -13,9 +13,24 @@ public class PolicyRepository : IPolicyRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public async Task<List<PrivacyPolicy>> GetAllPolicies()
+    public async Task<List<PrivacyPolicy>> GetAllPolicies(string? searchTerm)
     {
-        return await _context.PrivacyPolicies!.ToListAsync();
+        if (_context.PrivacyPolicies == null)
+            throw new InvalidOperationException("Users DbSet is not initialized.");
+
+        var query = _context.PrivacyPolicies.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.ToLower().Trim();
+            query = query.Where(u =>
+                EF.Functions.Like((u.Title ?? "").ToLower(), $"%{term}%")
+                || EF.Functions.Like((u.Text ?? "").ToLower(), $"%{term}%")
+            );
+        }
+        // Materialize paged user list
+        var privacies = await query.ToListAsync();
+        return privacies;
     }
 
     public async Task<PrivacyPolicy?> GetPolicyById(string policyId)

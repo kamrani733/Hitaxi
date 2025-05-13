@@ -19,9 +19,9 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllPolicies()
+        public async Task<IActionResult> GetAllPolicies([FromQuery] string? searchTerm = null)
         {
-            var policies = await _policyService.GetAllPolicies();
+            var policies = await _policyService.GetAllPolicies(searchTerm);
             if (!policies.Any())
                 return Ok(new { Message = "No policies found." });
 
