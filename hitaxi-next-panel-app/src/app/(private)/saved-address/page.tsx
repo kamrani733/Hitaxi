@@ -23,16 +23,16 @@ export default function SavedAddressPage() {
   return (
     <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
       <Header searchTerm={searchTerm} onSearch={setSearchTerm} />
-      
-      <div className="flex justify-between items-center">
-        <div className="text-sm text-muted-foreground">
-          {searchTerm && <span>Searching for: "{searchTerm}"</span>}
-        </div>
         <Filter 
           onFilterChange={handleFilterChange} 
           isFilterApplied={isFilterApplied}
           onClearFilter={handleClearFilter}
         />
+      
+      <div className="flex justify-between items-center">
+        <div className="text-sm text-muted-foreground">
+          {searchTerm && <span>Searching for: "{searchTerm}"</span>}
+        </div>
       </div>
       
       <SavedAddressTable searchTerm={searchTerm} userId={userId} />
