@@ -144,7 +144,7 @@ export default function FAQForm({ isEditing: isEditMode, initialData }: FAQFormP
             name="keyword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category</FormLabel>
+                <FormLabel>Keyword </FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}

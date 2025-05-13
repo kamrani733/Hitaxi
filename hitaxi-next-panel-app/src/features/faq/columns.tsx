@@ -38,7 +38,7 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
   },
   {
     accessorKey: "keyword",
-    header: "Category",
+    header: "keyword",
     cell: ({ row }) => {
       const keyword = row.getValue("keyword") as string;
       const { bg, text } = getCategoryColor(keyword);
