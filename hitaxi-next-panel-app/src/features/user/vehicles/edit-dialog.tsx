@@ -24,6 +24,9 @@ import {
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useEditVehicle } from "@/core/services/hook/user/useEditVehicle";
+import AvatarImg from "@/components/ui/avatar-img";
+import { ImageUpload } from "../image-upload";
+import { SquarePen } from "lucide-react";
 
 const Select = dynamic(
   () => import("@/components/ui/select").then((mod) => mod.Select),
@@ -48,6 +51,7 @@ const SelectValue = dynamic(
 
 const vehicleSchema = z.object({
   id: z.string().optional(),
+  vehicleImgUrl: z.string().optional(),
   plateNum: z.string().min(1, "Plate number is required"),
   vehicleType: z.number().min(0).max(4),
   status: z.number().min(0).max(2),
@@ -78,6 +82,8 @@ export function VehicleEditDialog({
   });
 
   const [isFormDirty, setIsFormDirty] = useState(false);
+  const [preview, setPreview] = useState("");
+  const [openUpload, setOpenUpload] = useState(false);
   const formValues = form.watch();
 
   const { mutate: EditVehicle } = useEditVehicle();
@@ -107,11 +113,55 @@ export function VehicleEditDialog({
             done.
           </DialogDescription>
         </DialogHeader>
+
+        <AvatarImg
+          src={
+            preview ? preview : data.vehicleImgUrl || "/svg/users/avatar.svg"
+          }
+          width={160}
+          height={160}
+          extraClasses="mb-4 shadow-lg mx-auto"
+        />
+
+        <Button
+          onClick={() => {
+            setOpenUpload(true);
+          }}
+          className="mt-2 mb-3"
+        >
+          Edit Image <SquarePen />
+        </Button>
+
+        <ImageUpload
+          open={openUpload}
+          setOpen={setOpenUpload}
+          setPreview={setPreview}
+          id={data.id ? data.id : ""}
+          type="vehicle"
+        />
+
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4 py-4"
           >
+            <FormField
+              control={form.control}
+              name="model"
+              render={({ field }) => (
+                <FormItem className="grid grid-cols-4 items-center gap-4">
+                  <FormLabel className="text-right">Model</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Mercedes78"
+                      className="col-span-3"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage className="col-span-3 col-start-2" />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="plateNum"
@@ -178,23 +228,6 @@ export function VehicleEditDialog({
                         <SelectItem value="2">Inactive</SelectItem>
                       </SelectContent>
                     </Select>
-                  </FormControl>
-                  <FormMessage className="col-span-3 col-start-2" />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="model"
-              render={({ field }) => (
-                <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Model</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Mercedes78"
-                      className="col-span-3"
-                      {...field}
-                    />
                   </FormControl>
                   <FormMessage className="col-span-3 col-start-2" />
                 </FormItem>

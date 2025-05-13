@@ -7,11 +7,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllUserVehicle from "@/core/services/hook/user/useGetAllUserVehicle";
 
 export default function VehicleTable() {
-  const { vehicles, isLoading, isFetching } = useGetAllUserVehicle();
+  const { vehicles, isLoading } = useGetAllUserVehicle();
 
   return (
     <div>
-      {isLoading || isFetching ? (
+      {isLoading ? (
         <div className="flex flex-col gap-5 items-center">
           {[1, 1, 1, 1, 1, 1, 1, 1, 1].map((item, index) => (
             <div className="flex gap-4 w-full items-center" key={index}>

@@ -64,7 +64,7 @@ export default function UserForm() {
             open={isEditImageModalOpen}
             setOpen={setIsEditImageModalOpen}
             setPreview={setPreview}
-            userId={user.id}
+            id={user.id}
           />
 
           {/* <SquarePen className="absolute top-[150px] right-[80px]" /> */}

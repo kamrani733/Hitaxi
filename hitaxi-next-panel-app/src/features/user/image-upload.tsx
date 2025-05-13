@@ -8,23 +8,27 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useUploadProfile } from "@/core/services/hook/user/useUploadProfile";
+import { useUploadVehicle } from "@/core/services/hook/user/useUploadVehicle";
 import Image from "next/image";
 import { FormEvent, useEffect, useState } from "react";
 
 export function ImageUpload({
   open,
-  userId,
+  id,
   setOpen,
   setPreview,
+  type,
 }: {
   open: boolean;
-  userId: string;
+  id: string;
+  type?: "vehicle";
   setOpen: (e: boolean) => void;
   setPreview: (e: string) => void;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [FirstPreview, setFirstPreview] = useState<string | null>(null);
   const { mutate: UploadProfile } = useUploadProfile();
+  const { mutate: UploadVehicle } = useUploadVehicle();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -43,7 +47,9 @@ export function ImageUpload({
       const formData = new FormData();
       formData.append("file", file);
 
-      UploadProfile({ formData: formData, userId: userId });
+      if (type === "vehicle") {
+        UploadVehicle({ formData, id });
+      } else UploadProfile({ formData, userId: id });
 
       setOpen(false);
     }

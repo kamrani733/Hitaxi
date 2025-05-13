@@ -6,6 +6,7 @@ export const ApiRoutes = {
   userAddresses: "/saved-address",
   userVehicle: "/vehicle",
   uploadProfileImage: "/user/upload-profile-image",
+  uploadVehicleImage: "vehicle/upload-vehicle-image",
   trips: "/trip/trips",
   trip: "/trip",
 };
