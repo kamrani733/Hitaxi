@@ -24,7 +24,3 @@ export const categoryColors: Record<string, { bg: string; text: string }> = {
     text: "text-gray-800"
   }
 };
-
-export const getCategoryColor = (category: string) => {
-  return categoryColors[category] || categoryColors.Other;
-}; 
