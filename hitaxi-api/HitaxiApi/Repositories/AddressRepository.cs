@@ -29,12 +29,39 @@ public class AddressRepository : IAddressRepository
         return await _context.Addresses.AnyAsync(a => a.AddressName == AddressName);
     }
 
-    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
+    public async Task<List<UserSavedAddress>> GetUserAllSavedAddresses(string userId)
     {
         return await _context
             .UserSavedAddresses!.Where(x => x.UserId == userId && !x.Address.IsDeleted)
             .Include(x => x.Address)
             .ToListAsync();
+    }
+
+    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(
+        string? userId,
+        string? searchTerm
+    )
+    {
+        var query = _context
+            .UserSavedAddresses!.Where(x => !x.Address.IsDeleted)
+            .Include(x => x.Address)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(userId))
+        {
+            query = query.Where(x => x.UserId == userId);
+        }
+
+        if (!string.IsNullOrEmpty(searchTerm))
+        {
+            string lowerSearch = searchTerm.ToLower();
+            query = query.Where(x =>
+                x.Address.AddressName.ToLower().Contains(lowerSearch)
+                || x.Address.AddressDetail.ToLower().Contains(lowerSearch)
+            );
+        }
+
+        return await query.ToListAsync();
     }
 
     public async Task<Address?> CreateAddress(Address address)
