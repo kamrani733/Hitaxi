@@ -11,8 +11,9 @@ public interface IAddressService
     Task<Address?> CreateAddress(string userId, CreateAddressRequest request);
     Task<bool> DeleteCity(string cityId);
     Task<List<City>> GetAllCity();
+    Task<List<UserSavedAddress>> GetUserAllSavedAddresses(string userId);
 
-    Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId);
+    Task<List<UserSavedAddress>> GetAllSavedAddresses(string? userId, string? searchTerm);
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);
     Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request);
