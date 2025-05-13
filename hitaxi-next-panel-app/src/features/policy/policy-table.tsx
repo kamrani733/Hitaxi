@@ -3,7 +3,6 @@
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
 import { PolicyColumns, handlePolicyRowClick } from "./columns";
-import SimplePagination from "../trips/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllPolicies from "@/core/services/hook/policy/useGetAllPolicies";
 import { useRouter } from "next/navigation";
@@ -45,6 +44,20 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
     );
   }
 
+  const handleRowClick = (row: any) => {
+    // Check if the click target is part of the dropdown menu
+    const isDropdownClick = (event: any) => {
+      const target = event.target as HTMLElement;
+      return target.closest('[role="menuitem"]') || target.closest('button');
+    };
+
+    return (event: React.MouseEvent) => {
+      if (!isDropdownClick(event)) {
+        handlePolicyRowClick(row.original, router);
+      }
+    };
+  };
+
   return (
     <div>
       {isLoading ? (
@@ -66,7 +79,7 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
           <DataTable 
             columns={PolicyColumns} 
             data={filteredPolicies} 
-            onRowClick={(row) => handlePolicyRowClick(row.original, router)}
+            onRowClick={handleRowClick}
           />
         </>
       ) : (
