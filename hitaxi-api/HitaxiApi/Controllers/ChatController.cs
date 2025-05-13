@@ -118,7 +118,7 @@ namespace HitaxiApi.Controllers
         }
 
         [HttpGet("inbox")]
-        public async Task<IActionResult> GetAllTripConversations(
+        public async Task<IActionResult> GetAllConversations(
             int pageNumber,
             int pageSize,
             ConversationCategory category,
@@ -358,7 +358,7 @@ namespace HitaxiApi.Controllers
             }
         }
 
-        [HttpDelete("delete-conversation/{conversationId}")]
+        [HttpDelete("{conversationId}")]
         public async Task<IActionResult> DeleteConversation(string conversationId)
         {
             try
