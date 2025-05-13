@@ -16,27 +16,27 @@ export default function SavedAddressPage() {
 
   // Debug log when search params change
   useEffect(() => {
-    console.log("URL search parameters:", { 
+    console.log("URL search parameters:", {
       searchTerm: searchParams.get("searchTerm"),
-      userId: searchParams.get("userId")
+      userId: searchParams.get("userId"),
     });
   }, [searchParams]);
 
   const handleSearch = (value: string) => {
     console.log("Handling search:", value);
-    
+
     // Create a new URLSearchParams object to avoid mutating the original
     const params = new URLSearchParams(searchParams.toString());
-    
+
     if (value) {
       params.set("searchTerm", value);
     } else {
       params.delete("searchTerm");
     }
-    
+
     const newUrl = `${pathname}?${params.toString()}`;
     console.log("Navigating to:", newUrl);
-    
+
     // Use replace to avoid adding to history stack
     router.replace(newUrl);
   };
@@ -70,24 +70,20 @@ export default function SavedAddressPage() {
 
   return (
     <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
-      <Header 
-        searchTerm={searchTerm} 
+      <Header
+        searchTerm={searchTerm}
         onSearch={handleSearch}
         onFilterChange={handleFilterChange}
         isFilterApplied={isFilterApplied}
         onClearFilter={handleClearFilter}
       />
-      <div className="flex justify-between items-center">
-        <div className="text-sm text-muted-foreground">
-          {searchTerm && <span>Searching for: "{searchTerm}"</span>}
-        </div>
-      </div>
-      
-      <SavedAddressTable 
-        key={`${searchTerm}-${userId}`} 
-        searchTerm={searchTerm} 
-        userId={userId} 
+      {searchTerm && <span>Searching for: "{searchTerm}"</span>}
+
+      <SavedAddressTable
+        key={`${searchTerm}-${userId}`}
+        searchTerm={searchTerm}
+        userId={userId}
       />
     </div>
   );
-} 
+}

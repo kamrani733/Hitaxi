@@ -1,27 +1,57 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { getUsers } from "../../api/user/users";
 import { User } from "@/core/types/user";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 
 type ResponseType = {
   users: User[];
   totalUsers: number;
 };
 
-export default function useGetAllUsers() {
-  const searchParams = useSearchParams();
-  const page = Number(searchParams.get("page")) || 1;
-  const perPage = Number(searchParams.get("perPage")) || 8;
-  const roleFilter = searchParams.get("roleFilter");
-  const searchTerm = searchParams.get("searchTerm");
+interface UseGetAllUsersOptions {
+  initialPerPage?: number;
+}
 
-  const { data, isLoading, isError, error } = useQuery<ResponseType>({
-    queryKey: ["users", page, perPage, roleFilter, searchTerm],
-    queryFn: () => getUsers({ page, perPage, roleFilter, searchTerm }),
+export default function useGetAllUsers(options: UseGetAllUsersOptions = {}) {
+  const perPage = options.initialPerPage || 10;
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  } = useInfiniteQuery<ResponseType>({
+    queryKey: ["users", perPage],
+    queryFn: ({ pageParam = 1 }) => {
+      return getUsers({
+        page: pageParam as number,
+        perPage,
+        searchTerm: undefined,
+        roleFilter: undefined
+      });
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.users.length < perPage) return undefined;
+      return allPages.length + 1;
+    },
+    initialPageParam: 1
   });
 
-  const totalUsers = data?.totalUsers;
-  const users = data?.users;
+  // Flatten all pages into a single users array
+  const users = data?.pages.flatMap(page => page.users) || [];
+  const totalUsers = data?.pages[0]?.totalUsers || 0;
 
-  return { users, totalUsers, isLoading, isError, error };
+  return {
+    users,
+    totalUsers,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  };
 }

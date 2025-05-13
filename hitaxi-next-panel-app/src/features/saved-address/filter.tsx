@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import useGetAllUsers from "@/core/services/hook/user/useGetAllUsers";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,7 +41,50 @@ export default function Filter({
   isFilterApplied,
   onClearFilter,
 }: FilterProps) {
-  const { users, isLoading } = useGetAllUsers();
+  const { 
+    users, 
+    isLoading, 
+    fetchNextPage, 
+    hasNextPage, 
+    isFetchingNextPage 
+  } = useGetAllUsers({
+    initialPerPage: 20
+  });
+
+  const selectContentRef = useRef<HTMLDivElement>(null);
+
+  // Setup intersection observer for infinite scrolling
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const [entry] = entries;
+        if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    const currentSelectContent = selectContentRef.current;
+    if (currentSelectContent) {
+      // Create a sentinel element at the bottom of the list
+      const sentinel = document.createElement('div');
+      sentinel.className = 'h-4';
+      sentinel.id = 'scroll-sentinel';
+      currentSelectContent.appendChild(sentinel);
+      observer.observe(sentinel);
+    }
+
+    return () => {
+      if (currentSelectContent) {
+        const sentinel = currentSelectContent.querySelector('#scroll-sentinel');
+        if (sentinel) {
+          observer.unobserve(sentinel);
+          sentinel.remove();
+        }
+      }
+    };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, users]);
 
   const form = useForm<FilterValues>({
     resolver: zodResolver(formSchema),
@@ -78,9 +121,9 @@ export default function Filter({
                     <SelectTrigger>
                       <SelectValue placeholder="Select a user" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent ref={selectContentRef} className="max-h-[300px]">
                       <SelectItem value="all">All Users</SelectItem>
-                      {isLoading ? (
+                      {isLoading && !users?.length ? (
                         <div className="p-2">
                           <Skeleton className="h-4 w-full" />
                           <Skeleton className="h-4 w-full mt-2" />
@@ -95,6 +138,12 @@ export default function Filter({
                       ) : (
                         <div className="p-2 text-sm text-gray-500">
                           No users found
+                        </div>
+                      )}
+                      {isFetchingNextPage && (
+                        <div className="p-2">
+                          <Skeleton className="h-4 w-full" />
+                          <Skeleton className="h-4 w-full mt-2" />
                         </div>
                       )}
                     </SelectContent>
