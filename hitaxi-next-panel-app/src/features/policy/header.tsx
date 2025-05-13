@@ -21,20 +21,25 @@ export const Header = ({ searchTerm, onSearch }: HeaderProps) => {
   }, [debouncedValue, onSearch]);
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex flex-1 items-center space-x-2">
-        <Input
-          placeholder="Search policies..."
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          className="h-8 w-[150px] lg:w-[250px]"
-        />
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="text-3xl">Policy List</h1>
       </div>
-      <Button asChild>
-        <Link href="/policy/create">
-          <Plus className="mr-2 h-4 w-4" /> Add New
-        </Link>
-      </Button>
-    </div>
+      <div className="flex items-center justify-between">
+        <div className="flex flex-1 items-center space-x-2">
+          <Input
+            placeholder="Search policies..."
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            className="h-8 w-[150px] lg:w-[250px]"
+          />
+        </div>
+        <Button asChild>
+          <Link href="/policy/create">
+            <Plus className="mr-2 h-4 w-4" /> Add New
+          </Link>
+        </Button>
+      </div>
+    </>
   );
-}; 
+};

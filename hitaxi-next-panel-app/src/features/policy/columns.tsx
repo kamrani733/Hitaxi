@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AxiosError } from "axios";
 
 export const PolicyColumns: ColumnDef<Policy>[] = [
   {
@@ -60,6 +61,10 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
         e.stopPropagation(); // Prevent row click when clicking on dropdown
       };
 
+      const handleDelete = () => {
+        deletePolicy(policy.id);
+      };
+
       return (
         <div onClick={handleClick}>
           <DropdownMenu>
@@ -90,7 +95,7 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => deletePolicy(policy.id)}
+                onClick={handleDelete}
                 className="flex gap-2 cursor-pointer text-red-600"
               >
                 Delete

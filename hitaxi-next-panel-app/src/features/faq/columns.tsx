@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getCategoryColor } from "@/core/utils/category-colors";
+import { AxiosError } from "axios";
 
 export const FAQColumns: ColumnDef<FAQ>[] = [
   {
@@ -74,6 +75,10 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
         e.stopPropagation(); // Prevent row click when clicking on dropdown
       };
 
+      const handleDelete = () => {
+        deleteFAQ(faq.id);
+      };
+
       return (
         <div onClick={handleClick}>
           <DropdownMenu>
@@ -104,7 +109,7 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => deleteFAQ(faq.id)}
+                onClick={handleDelete}
                 className="flex gap-2 cursor-pointer text-red-600"
               >
                 Delete
