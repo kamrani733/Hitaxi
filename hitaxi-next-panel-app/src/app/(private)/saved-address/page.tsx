@@ -61,6 +61,7 @@ export default function SavedAddressPage() {
     setIsFilterApplied(false);
   };
 
+  
   // Update the state when URL parameters change
   useEffect(() => {
     const currentUserId = searchParams.get("userId") || undefined;
