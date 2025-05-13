@@ -19,7 +19,8 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
     totalSavedAddresses, 
     isLoading, 
     isError, 
-    error 
+    error,
+    refetch 
   } = useGetAllSavedAddresses({ 
     searchTerm, 
     userId 
@@ -27,25 +28,13 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
   
   const router = useRouter();
 
-  // Filter addresses based on search term client-side (additional to server filtering)
-  const filteredAddresses = useMemo(() => {
-    if (!searchTerm || !savedAddresses) return savedAddresses;
-    
-    const term = searchTerm.toLowerCase();
-    return savedAddresses.filter((address: SavedAddress) => 
-      address.addressName.toLowerCase().includes(term) || 
-      address.addressDetail.toLowerCase().includes(term)
-    );
-  }, [savedAddresses, searchTerm]);
-
-  const displayCount = filteredAddresses?.length || 0;
-  const totalCount = savedAddresses?.length || 0;
-
+  // Refetch when search term or userId changes
   useEffect(() => {
-    if (savedAddresses) {
-      console.log("Saved addresses data:", savedAddresses);
-    }
-  }, [savedAddresses]);
+    console.log("Fetching with:", { searchTerm, userId });
+    refetch();
+  }, [searchTerm, userId, refetch]);
+
+  const displayCount = savedAddresses?.length || 0;
 
   if (isError) {
     return (
@@ -66,16 +55,16 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
             </div>
           ))}
         </div>
-      ) : Array.isArray(filteredAddresses) && filteredAddresses.length > 0 ? (
+      ) : Array.isArray(savedAddresses) && savedAddresses.length > 0 ? (
         <>
           {searchTerm && (
             <div className="mb-4 text-sm text-muted-foreground">
-              Showing {displayCount} of {totalCount} addresses matching "{searchTerm}"
+              Showing {displayCount} addresses matching "{searchTerm}"
             </div>
           )}
           <DataTable 
             columns={SavedAddressColumns} 
-            data={filteredAddresses} 
+            data={savedAddresses} 
             onRowClick={(row) => handleSavedAddressRowClick(row.original, router)}
           />
         </>

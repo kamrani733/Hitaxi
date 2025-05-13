@@ -10,24 +10,16 @@ export default function useGetAllSavedAddresses({
   userId?: string;
   searchTerm?: string;
 } = {}) {
-  // Use state to track the current search parameters
-  const [queryParams, setQueryParams] = useState({
-    userId,
-    searchTerm
-  });
-
-  // Update query params when props change
-  useEffect(() => {
-    setQueryParams({
-      userId,
-      searchTerm
-    });
-  }, [userId, searchTerm]);
-
   const { data, isLoading, isError, error, refetch } = useQuery<SavedAddress[]>({
-    queryKey: ["savedAddresses", queryParams],
-    queryFn: () => getSavedAddresses(queryParams),
+    queryKey: ["savedAddresses", { userId, searchTerm }],
+    queryFn: () => getSavedAddresses({ userId, searchTerm }),
+    enabled: true,
   });
+
+  // Log for debugging
+  useEffect(() => {
+    console.log("Search parameters changed:", { userId, searchTerm });
+  }, [userId, searchTerm]);
 
   const savedAddresses = data || [];
   const totalSavedAddresses = savedAddresses.length;

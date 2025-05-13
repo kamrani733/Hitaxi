@@ -58,15 +58,15 @@ export default function Filter({
   };
 
   return (
-    <div className="relative">
+    <div>
       <Form {...form}>
-        <form className="space-y-4">
+        <form>
           <FormField
             control={form.control}
             name="userId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>User</FormLabel>
+                {/* <FormLabel>Filter by user</FormLabel> */}
                 <FormControl>
                   <Select
                     onValueChange={(value) => {
