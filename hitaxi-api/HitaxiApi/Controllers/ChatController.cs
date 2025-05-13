@@ -121,12 +121,15 @@ namespace HitaxiApi.Controllers
         public async Task<IActionResult> GetAllTripConversations(
             int pageNumber,
             int pageSize,
-            ConversationCategory category
+            ConversationCategory category,
+            [FromQuery] string? userId = null
         )
         {
             try
             {
-                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                if (userId == null)
+                    userId = await _userService.GetUserIdFromTokenAsync(User);
+
                 var conversations = await _chatService.GetAllConversations(
                     userId,
                     pageSize,
