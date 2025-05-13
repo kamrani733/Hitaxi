@@ -43,7 +43,7 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
       const keyword = row.getValue("keyword") as string;
       const { bg, text } = getCategoryColor(keyword);
       return (
-        <div className={`px-2 py-1 rounded-full ${bg} ${text} text-xs font-medium inline-flex items-center`}>
+        <div className={`px-2 py-1 rounded-full  text-xs font-medium inline-flex items-center`}>
           {keyword}
         </div>
       );
