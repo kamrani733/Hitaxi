@@ -18,122 +18,108 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
+import useGetAllUsers from "@/core/services/hook/user/useGetAllUsers";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const formSchema = z.object({
   userId: z.string().optional(),
+  searchTerm: z.string(),
 });
 
 type FilterValues = z.infer<typeof formSchema>;
 
 interface FilterProps {
-  onFilterChange: (values: FilterValues) => void;
+  onFilterChange: (values: { userId?: string; searchTerm?: string }) => void;
   isFilterApplied: boolean;
   onClearFilter: () => void;
 }
 
-// Sample user data - in a real app, this would be fetched from an API
-const SAMPLE_USERS = [
-  { id: "user1", name: "User 1" },
-  { id: "user2", name: "User 2" },
-  { id: "user3", name: "User 3" },
-];
-
-export default function Filter({ onFilterChange, isFilterApplied, onClearFilter }: FilterProps) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function Filter({
+  onFilterChange,
+  isFilterApplied,
+  onClearFilter,
+}: FilterProps) {
+  const { users, isLoading } = useGetAllUsers();
 
   const form = useForm<FilterValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       userId: undefined,
+      searchTerm: "",
     },
   });
 
-  const handleSubmit = (values: FilterValues) => {
+  const handleSelectionChange = (value: string) => {
     // If the value is "all", convert it to undefined to reset the filter
-    if (values.userId === "all") {
-      values.userId = undefined;
-    }
-    onFilterChange(values);
-    setIsOpen(false);
+    const userId = value === "all" ? undefined : value;
+    onFilterChange({ userId, searchTerm: undefined });
   };
 
   return (
     <div className="relative">
-      <div className="flex items-center gap-2">
-        <Button 
-          type="button" 
-          variant={isFilterApplied ? "default" : "outline"} 
+      <Form {...form}>
+        <form className="space-y-4">
+          <FormField
+            control={form.control}
+            name="userId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>User</FormLabel>
+                <FormControl>
+                  <Select
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      handleSelectionChange(value);
+                    }}
+                    defaultValue={field.value || "all"}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a user" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Users</SelectItem>
+                      {isLoading ? (
+                        <div className="p-2">
+                          <Skeleton className="h-4 w-full" />
+                          <Skeleton className="h-4 w-full mt-2" />
+                          <Skeleton className="h-4 w-full mt-2" />
+                        </div>
+                      ) : users && users.length > 0 ? (
+                        users.map((user) => (
+                          <SelectItem key={user.id} value={user.id}>
+                            {user.fullName || user.email}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <div className="p-2 text-sm text-gray-500">
+                          No users found
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </form>
+      </Form>
+
+      {isFilterApplied && (
+        <Button
+          type="button"
+          variant="ghost"
           size="sm"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => {
+            form.reset({ userId: undefined, searchTerm: "" });
+            onClearFilter();
+          }}
         >
-          Filter
-          {isFilterApplied && (
-            <span className="ml-1 rounded-full bg-primary-foreground text-primary w-5 h-5 flex items-center justify-center text-xs">
-              1
-            </span>
-          )}
+          <X className="h-4 w-4 mr-1" />
+          Clear
         </Button>
-        
-        {isFilterApplied && (
-          <Button 
-            type="button" 
-            variant="ghost" 
-            size="sm"
-            onClick={onClearFilter}
-          >
-            <X className="h-4 w-4 mr-1" />
-            Clear
-          </Button>
-        )}
-      </div>
-
-      {isOpen && (
-        <div className="absolute top-full mt-2 left-0 z-50 w-[260px] p-4 rounded-md shadow-md border border-gray-200 bg-white">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="userId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>User</FormLabel>
-                    <FormControl>
-                      <Select 
-                        onValueChange={field.onChange} 
-                        defaultValue={field.value || "all"}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select a user" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All Users</SelectItem>
-                          {SAMPLE_USERS.map(user => (
-                            <SelectItem key={user.id} value={user.id}>{user.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-
-              <div className="flex justify-end gap-2">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Cancel
-                </Button>
-                <Button type="submit" size="sm">Apply</Button>
-              </div>
-            </form>
-          </Form>
-        </div>
       )}
     </div>
   );
-} 
+}
