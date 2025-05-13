@@ -3,7 +3,6 @@
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
 import { FAQColumns, handleFAQRowClick } from "./columns";
-import SimplePagination from "../trips/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllFAQs from "@/core/services/hook/faq/useGetAllFAQs";
 import { useRouter } from "next/navigation";
@@ -46,6 +45,20 @@ export default function FAQTable({ searchTerm }: FAQTableProps) {
     );
   }
 
+  const handleRowClick = (row: any) => {
+    // Check if the click target is part of the dropdown menu
+    const isDropdownClick = (event: any) => {
+      const target = event.target as HTMLElement;
+      return target.closest('[role="menuitem"]') || target.closest('button');
+    };
+
+    return (event: React.MouseEvent) => {
+      if (!isDropdownClick(event)) {
+        handleFAQRowClick(row.original, router);
+      }
+    };
+  };
+
   return (
     <div>
       {isLoading ? (
@@ -67,7 +80,7 @@ export default function FAQTable({ searchTerm }: FAQTableProps) {
           <DataTable 
             columns={FAQColumns} 
             data={filteredFAQs} 
-            onRowClick={(row) => handleFAQRowClick(row.original, router)}
+            onRowClick={handleRowClick}
           />
         </>
       ) : (
