@@ -22,78 +22,78 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useEffect, useState } from "react";
-import { useEditAddress } from "@/core/services/hook/user/useEditAddress";
+import dynamic from "next/dynamic";
+import { useEditVehicle } from "@/core/services/hook/user/useEditVehicle";
 
-const addressSchema = z.object({
-  id: z.string().min(1, "ID is required"),
-  addressName: z.string().min(1, "Address name is required"),
-  addressDetail: z.string().min(1, "Address detail is required"),
-  lat: z
-    .string()
-    .regex(/^-?\d*\.?\d+$/, "Latitude must be a valid number")
-    .transform((val) => val),
-  lng: z
-    .string()
-    .regex(/^-?\d*\.?\d+$/, "Longitude must be a valid number")
-    .transform((val) => val),
-  placeId: z.string().min(1, "Place ID is required"),
+const Select = dynamic(
+  () => import("@/components/ui/select").then((mod) => mod.Select),
+  { ssr: false }
+);
+const SelectContent = dynamic(
+  () => import("@/components/ui/select").then((mod) => mod.SelectContent),
+  { ssr: false }
+);
+const SelectItem = dynamic(
+  () => import("@/components/ui/select").then((mod) => mod.SelectItem),
+  { ssr: false }
+);
+const SelectTrigger = dynamic(
+  () => import("@/components/ui/select").then((mod) => mod.SelectTrigger),
+  { ssr: false }
+);
+const SelectValue = dynamic(
+  () => import("@/components/ui/select").then((mod) => mod.SelectValue),
+  { ssr: false }
+);
+
+const vehicleSchema = z.object({
+  id: z.string().optional(),
+  plateNum: z.string().min(1, "Plate number is required"),
+  vehicleType: z.number().min(0).max(4),
+  status: z.number().min(0).max(2),
+  model: z.string().min(1, "Model is required"),
 });
 
-type AddressFormData = z.infer<typeof addressSchema>;
+type VehicleFormData = z.infer<typeof vehicleSchema>;
 
-type AddressDialogProps = {
-  data: AddressFormData;
+type VehicleEditDialogProps = {
+  data: VehicleFormData;
   open: boolean;
   setOpen: (e: boolean) => void;
 };
 
-export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
-  const { mutate: UpdateAddress } = useEditAddress();
-  const form = useForm<AddressFormData>({
-    resolver: zodResolver(addressSchema),
+export function VehicleEditDialog({
+  data,
+  open,
+  setOpen,
+}: VehicleEditDialogProps) {
+  const form = useForm<VehicleFormData>({
+    resolver: zodResolver(vehicleSchema),
     defaultValues: {
-      id: data.id,
-      addressName: data.addressName,
-      addressDetail: data.addressDetail,
-      lat: data.lat,
-      lng: data.lng,
-      placeId: data.placeId,
+      plateNum: data.plateNum,
+      vehicleType: data.vehicleType,
+      status: data.status,
+      model: data.model,
     },
   });
 
   const [isFormDirty, setIsFormDirty] = useState(false);
   const formValues = form.watch();
 
+  const { mutate: EditVehicle } = useEditVehicle();
+
   useEffect(() => {
-    const initialValues = {
-      id: data.id,
-      addressName: data.addressName,
-      addressDetail: data.addressDetail,
-      lat: data.lat,
-      lng: data.lng,
-      placeId: data.placeId,
-    };
-
-    const hasChanges = Object.keys(formValues).some(
-      (key) =>
-        formValues[key as keyof AddressFormData] !==
-        initialValues[key as keyof AddressFormData]
+    setIsFormDirty(
+      Object.keys(formValues).some(
+        (key) =>
+          formValues[key as keyof VehicleFormData] !==
+          data[key as keyof VehicleFormData]
+      )
     );
-
-    setIsFormDirty(hasChanges);
   }, [formValues, data]);
 
-  const onSubmit = (formData: AddressFormData) => {
-    const output = {
-      AddressName: formData.addressName,
-      AddressDetail: formData.addressDetail,
-      Lat: formData.lat,
-      Lng: formData.lng,
-      PlaceId: formData.placeId,
-    };
-    console.log(output);
-    UpdateAddress({ id: formData.id, newData: output });
-
+  const onSubmit = (formData: VehicleFormData) => {
+    if (data.id) EditVehicle({ id: data.id, newData: formData });
     setOpen(false);
   };
 
@@ -101,9 +101,10 @@ export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit address</DialogTitle>
+          <DialogTitle>Edit vehicle</DialogTitle>
           <DialogDescription>
-            Make changes to the address here. Click save when you are done.
+            Make changes to the vehicle details here. Click save when you are
+            done.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -113,13 +114,15 @@ export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
           >
             <FormField
               control={form.control}
-              name="addressName"
+              name="plateNum"
               render={({ field }) => (
                 <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Name</FormLabel>
+                  <FormLabel className="text-right text-[13px]">
+                    Plate Number
+                  </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Home"
+                      placeholder="АС9213ОЕ"
                       className="col-span-3"
                       {...field}
                     />
@@ -130,16 +133,26 @@ export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
             />
             <FormField
               control={form.control}
-              name="addressDetail"
+              name="vehicleType"
               render={({ field }) => (
                 <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Detail</FormLabel>
+                  <FormLabel className="text-right">Vehicle Type</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="123 Main St"
-                      className="col-span-3"
-                      {...field}
-                    />
+                    <Select
+                      onValueChange={(value) => field.onChange(Number(value))}
+                      value={field.value.toString()}
+                    >
+                      <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">Sedan</SelectItem>
+                        <SelectItem value="1">SUV</SelectItem>
+                        <SelectItem value="2">Truck</SelectItem>
+                        <SelectItem value="3">Van</SelectItem>
+                        <SelectItem value="4">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </FormControl>
                   <FormMessage className="col-span-3 col-start-2" />
                 </FormItem>
@@ -147,16 +160,24 @@ export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
             />
             <FormField
               control={form.control}
-              name="lat"
+              name="status"
               render={({ field }) => (
                 <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Latitude</FormLabel>
+                  <FormLabel className="text-right">Status</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="89.0"
-                      className="col-span-3"
-                      {...field}
-                    />
+                    <Select
+                      onValueChange={(value) => field.onChange(Number(value))}
+                      value={field.value.toString()}
+                    >
+                      <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">Active</SelectItem>
+                        <SelectItem value="1">InRepair</SelectItem>
+                        <SelectItem value="2">Inactive</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </FormControl>
                   <FormMessage className="col-span-3 col-start-2" />
                 </FormItem>
@@ -164,30 +185,13 @@ export function EditDialog({ data, open, setOpen }: AddressDialogProps) {
             />
             <FormField
               control={form.control}
-              name="lng"
+              name="model"
               render={({ field }) => (
                 <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Longitude</FormLabel>
+                  <FormLabel className="text-right">Model</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="90.01"
-                      className="col-span-3"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage className="col-span-3 col-start-2" />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="placeId"
-              render={({ field }) => (
-                <FormItem className="grid grid-cols-4 items-center gap-4">
-                  <FormLabel className="text-right">Place ID</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="dsihfk99hfhd@u##4355211"
+                      placeholder="Mercedes78"
                       className="col-span-3"
                       {...field}
                     />

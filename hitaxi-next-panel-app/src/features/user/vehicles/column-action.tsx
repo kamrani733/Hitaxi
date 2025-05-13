@@ -14,23 +14,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useDeleteAddress } from "@/core/services/hook/user/useDeleteAddress";
 import { Row } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { EditDialog } from "./edit-dialog";
 import { Vehicle } from "@/core/types/vehicle";
+import { useDeleteVehicle } from "@/core/services/hook/user/useDeleteVehicle";
+import { VehicleEditDialog } from "./edit-dialog";
 
 const ColumnAction = ({ row }: { row: Row<Vehicle> }) => {
   const data = row.original;
   const [open, setOpen] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [openDrop, setOpenDrop] = useState(false);
-  const { mutate: DeleteAddress, isPending } = useDeleteAddress();
+  const { mutate: DeleteVehicle, isPending } = useDeleteVehicle();
 
   const deleteHandler = () => {
-    DeleteAddress({ id: data.id });
+    DeleteVehicle({ id: data.id });
     setOpen(false);
     setOpenDrop(false);
   };
@@ -57,11 +57,11 @@ const ColumnAction = ({ row }: { row: Row<Vehicle> }) => {
           <DropdownMenuItem
             onClick={() => {
               navigator.clipboard.writeText(data.id).then(() => {
-                toast.success("Address ID copied to clipboard");
+                toast.success("Vehicle ID copied to clipboard");
               });
             }}
           >
-            Copy Address ID
+            Copy Vehicle ID
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
@@ -69,13 +69,13 @@ const ColumnAction = ({ row }: { row: Row<Vehicle> }) => {
             className=" hover:text-white transition-all cursor-pointer"
             onClick={handleEditClick}
           >
-            Edit Address
+            Edit Vehicle
           </DropdownMenuItem>
           <DropdownMenuItem
             className="text-red-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
             onClick={handleDeleteClick}
           >
-            Delete Address
+            Delete Vehicle
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -84,13 +84,13 @@ const ColumnAction = ({ row }: { row: Row<Vehicle> }) => {
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle className="text-red-500 text-[22px]">
-              Delete Address
+              Delete Vehicle
             </DialogTitle>
             <DialogDescription className="text-[16px]">
               Are you sure you want to
               <span className="text-red-500 font-extrabold"> delete </span>
-              The the Address that has
-              <span className="font-bold"> {data.id} </span> id ?
+              The the Vehicle that has
+              <span className="font-bold"> {data.model} </span> Model ?
             </DialogDescription>
           </DialogHeader>
 
@@ -111,7 +111,7 @@ const ColumnAction = ({ row }: { row: Row<Vehicle> }) => {
         </DialogContent>
       </Dialog>
 
-      <EditDialog open={openEdit} setOpen={setOpenEdit} data={data} />
+      <VehicleEditDialog open={openEdit} setOpen={setOpenEdit} data={data} />
     </div>
   );
 };

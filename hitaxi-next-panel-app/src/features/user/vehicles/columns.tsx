@@ -3,6 +3,8 @@
 import { ColumnDef } from "@tanstack/react-table";
 import ColumnAction from "./column-action";
 import { Vehicle } from "@/core/types/vehicle";
+import AvatarImg from "@/components/ui/avatar-img";
+import { isValidUrl } from "@/config/validation";
 
 export const VehcileTypeObj: { [key: number]: string } = {
   0: "Sedan",
@@ -24,6 +26,24 @@ export const columns: ColumnDef<Vehicle>[] = [
   {
     accessorKey: "model",
     header: "Car Model",
+    cell: ({ row }) => {
+      const data = row.original;
+      return (
+        <div className="flex gap-3 items-center">
+          <AvatarImg
+            width={40}
+            height={40}
+            src={
+              data.vehicleImgUrl && isValidUrl(data.vehicleImgUrl)
+                ? data.vehicleImgUrl
+                : "/svg/users/avatar.svg"
+            }
+          />
+
+          <h2 className="text-[16px]">{data.model}</h2>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "plateNum",
