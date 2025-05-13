@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { categoryColors } from "@/core/utils/category-colors";
 
 const formSchema = z.object({
   question: z.string().min(1, { message: "Question is required" }),
@@ -45,23 +46,13 @@ type FAQFormProps = {
   };
 };
 
-const categories = [
-  "General",
-  "Payment",
-  "Registration",
-  "Account",
-  "Driver",
-  "Trip",
-  "Safety",
-  "Service",
-  "Other"
-];
+const categories = Object.keys(categoryColors);
 
-export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
+export default function FAQForm({ isEditing: isEditMode, initialData }: FAQFormProps) {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const { mutate: createFAQ, isPending: isCreating } = useCreateFAQ();
   const { mutate: editFAQ, isPending: isUpdating } = useEditFAQ();
+  const isPending = isCreating || isUpdating;
 
   const form = useForm<FAQFormData>({
     resolver: zodResolver(formSchema),
@@ -72,49 +63,50 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
     },
   });
 
-  const onSubmit = async (values: FAQFormData) => {
-    setIsSubmitting(true);
-    
-    try {
-      if (initialData) {
-        console.log("Editing FAQ:", initialData.id, values);
-        await editFAQ({
+  const onSubmit = (data: FAQFormData) => {
+    if (isEditMode && initialData) {
+      editFAQ(
+        { 
           id: initialData.id,
-          data: values,
-        });
-      } else {
-        console.log("Creating FAQ:", values);
-        await createFAQ(values);
-      }
-      
-      // Wait a short time for toast notifications to be seen
-      setTimeout(() => {
-        // Only redirect on success
-        router.push("/faq");
-      }, 1000);
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      setIsSubmitting(false);
+          data: {
+            question: data.question,
+            answer: data.answer,
+            keyword: data.keyword
+          }
+        },
+        {
+          onSuccess: () => {
+            router.push("/faq");
+          },
+        }
+      );
+    } else {
+      createFAQ(data, {
+        onSuccess: () => {
+          router.push("/faq");
+        },
+      });
     }
   };
 
-  const isPending = isCreating || isUpdating || isSubmitting;
-
   return (
     <div className="space-y-6">
-      <div className="flex items-center">
-        <Link href="/faq" className="mr-2">
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-        </Link>
-        {/* <h1 className="font-medium text-lg md:text-xl">
-          {initialData ? "Edit FAQ" : "Create FAQ"}
-        </h1> */}
+      <div className="flex items-center gap-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => router.back()}
+          className="h-8 w-8"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <h1 className="text-3xl">
+          {isEditMode ? "Edit FAQ" : "Create New FAQ"}
+        </h1>
       </div>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <FormField
             control={form.control}
             name="question"
@@ -122,7 +114,7 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
               <FormItem>
                 <FormLabel>Question</FormLabel>
                 <FormControl>
-                  <Input placeholder="What is the question?" {...field} />
+                  <Input placeholder="Enter your question" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -137,8 +129,8 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
                 <FormLabel>Answer</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Provide a detailed answer"
-                    className="min-h-[150px]"
+                    placeholder="Enter your answer"
+                    className="min-h-[200px]"
                     {...field}
                   />
                 </FormControl>
@@ -177,7 +169,7 @@ export default function FAQForm({ isEditing, initialData }: FAQFormProps) {
 
           <Button type="submit" disabled={isPending}>
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {initialData ? "Update FAQ" : "Create FAQ"}
+            {isEditMode ? "Update FAQ" : "Create FAQ"}
           </Button>
         </form>
       </Form>

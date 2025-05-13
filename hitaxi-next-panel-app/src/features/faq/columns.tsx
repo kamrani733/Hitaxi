@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { getCategoryColor } from "@/core/utils/category-colors";
 
 export const FAQColumns: ColumnDef<FAQ>[] = [
   {
@@ -41,8 +42,9 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
     header: "Category",
     cell: ({ row }) => {
       const keyword = row.getValue("keyword") as string;
+      const { bg, text } = getCategoryColor(keyword);
       return (
-        <div className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-medium inline-flex items-center">
+        <div className={`px-2 py-1 rounded-full ${bg} ${text} text-xs font-medium inline-flex items-center`}>
           {keyword}
         </div>
       );
