@@ -1,0 +1,39 @@
+export interface ChatParticipant {
+  userName: string;
+  fullName: string;
+  profileImageUrl: string;
+}
+
+export interface ChatConversation {
+  id: string;
+  participant1: ChatParticipant;
+  participant2: ChatParticipant;
+  lastMessage: string;
+  updatedAt: string;
+  status: number;
+  category: number;
+}
+
+export interface ChatConversationsResponse {
+  conversations: ChatConversation[];
+  totalCount: number;
+}
+
+export enum ChatCategory {
+  CustomerService = 0,
+  Trip = 5
+}
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  content: string;
+  createdAt: string;
+  status: number;
+}
+
+export interface ChatMessagesResponse {
+  messages: ChatMessage[];
+  totalCount: number;
+} 
