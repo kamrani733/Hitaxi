@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import useGetConversationDetails from "@/core/services/hook/chat/useGetConversationDetails";
+import { Message } from "./message";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { ChatCategory, ChatParticipant } from "@/core/types/chat";
+import { ArrowLeft, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+interface ConversationDetailsProps {
+  conversationId: string;
+}
+
+export default function ConversationDetails({ conversationId }: ConversationDetailsProps) {
+  const { 
+    conversation, 
+    messages, 
+    isLoading, 
+    isError, 
+    error 
+  } = useGetConversationDetails(conversationId);
+  
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // Scroll to bottom of messages on load and when messages change
+  useEffect(() => {
+    if (messagesEndRef.current && !isLoading) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isLoading]);
+
+  if (isError) {
+    return (
+      <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
+        Error loading conversation: {error?.message || "Unknown error"}
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-4 p-4">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-12 w-12 rounded-full" />
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-[200px]" />
+            <Skeleton className="h-4 w-[150px]" />
+          </div>
+        </div>
+        
+        <div className="space-y-4">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <div key={i} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
+              <Skeleton className={`h-20 w-[70%] rounded-lg`} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (!conversation) {
+    return <div>Conversation not found</div>;
+  }
+
+  const formatParticipantInfo = (participant: ChatParticipant) => {
+    return {
+      id: participant.userName,
+      name: participant.fullName || participant.userName,
+      image: participant.profileImageUrl
+    };
+  };
+
+  const participant1 = formatParticipantInfo(conversation.participant1);
+  const participant2 = formatParticipantInfo(conversation.participant2);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="border-b p-4 flex items-center gap-4">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => router.push('/chat')}
+          className="mr-2"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        
+        <div className="flex items-center gap-3">
+          <div className="relative h-10 w-10 rounded-full overflow-hidden">
+            {participant1.image ? (
+              <Image
+                src={participant1.image}
+                alt={participant1.name}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="h-full w-full bg-gray-200 flex items-center justify-center">
+                {participant1.name.charAt(0)}
+              </div>
+            )}
+          </div>
+          <div>
+            <h2 className="font-medium text-sm">{participant1.name}</h2>
+            <h2 className="font-medium text-sm">{participant2.name}</h2>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant={conversation.category === ChatCategory.CustomerService ? "outline" : "default"}>
+                {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
+              </Badge>
+              <span className="text-xs text-muted-foreground">
+                Updated {format(new Date(conversation.updatedAt), "MMM dd, yyyy")}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.length === 0 ? (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center text-muted-foreground">
+              <MessageCircle className="mx-auto h-12 w-12 mb-4" />
+              <p>No messages yet</p>
+            </div>
+          </div>
+        ) : (
+          messages.map((message) => {
+            const isFromParticipant1 = message.senderId === participant1.id;
+            return (
+              <Message
+                key={message.id}
+                message={message}
+                isCurrentUser={isFromParticipant1}
+                senderName={isFromParticipant1 ? participant1.name : participant2.name}
+                senderImage={isFromParticipant1 ? participant1.image : participant2.image}
+              />
+            );
+          })
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+    </div>
+  );
+} 

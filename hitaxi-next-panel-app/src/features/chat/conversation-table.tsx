@@ -1,0 +1,103 @@
+"use client";
+
+import { DataTable } from "@/components/ui/data-table";
+import React, { useEffect } from "react";
+import { ConversationColumns, handleChatRowClick } from "./columns";
+import { Skeleton } from "@/components/ui/skeleton";
+import useGetAllConversations from "@/core/services/hook/chat/useGetAllConversations";
+import { useRouter, useSearchParams } from "next/navigation";
+import ChatPagination from "./pagination";
+
+interface ConversationTableProps {
+  searchTerm: string;
+  userId?: string;
+  category?: number;
+}
+
+export default function ConversationTable({ 
+  searchTerm, 
+  userId, 
+  category 
+}: ConversationTableProps) {
+  const { 
+    conversations, 
+    totalCount, 
+    isLoading, 
+    isError, 
+    error,
+    refetch,
+    pageSize 
+  } = useGetAllConversations({ 
+    searchTerm, 
+    userId,
+    category
+  });
+  
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Refetch when search term, userId, or category changes
+  useEffect(() => {
+    refetch();
+  }, [searchTerm, userId, category, refetch]);
+
+  const displayCount = conversations?.length || 0;
+
+  if (isError) {
+    return (
+      <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
+        Error loading conversations: {error?.message || "Unknown error"}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {isLoading ? (
+        <div className="flex flex-col gap-5 items-center">
+          {[1, 1, 1, 1, 1, 1, 1, 1].map((item, index) => (
+            <div className="flex gap-4 w-full items-center" key={index}>
+              <Skeleton className="h-12 w-12 rounded-full bg-gray-200" />
+              <Skeleton className="h-10 w-full rounded-md bg-gray-200" />
+            </div>
+          ))}
+        </div>
+      ) : Array.isArray(conversations) && conversations.length > 0 ? (
+        <>
+          {searchTerm && (
+            <div className="mb-4 text-sm text-muted-foreground">
+              Showing {displayCount} conversations matching "{searchTerm}"
+            </div>
+          )}
+          <DataTable 
+            columns={ConversationColumns} 
+            data={conversations} 
+            onRowClick={(row) => handleChatRowClick(row.original, router)}
+          />
+          
+          {totalCount > pageSize && (
+            <div className="mt-10">
+              <ChatPagination 
+                totalItems={totalCount} 
+                pageSize={pageSize} 
+              />
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="text-center mt-20">
+          {searchTerm ? (
+            <div>
+              <h1 className="text-xl font-medium">No matching conversations found</h1>
+              <p className="text-muted-foreground mt-2">
+                No conversations match your search for "{searchTerm}"
+              </p>
+            </div>
+          ) : (
+            <h1 className="text-xl font-medium">No Conversations Found</h1>
+          )}
+        </div>
+      )}
+    </div>
+  );
+} 
