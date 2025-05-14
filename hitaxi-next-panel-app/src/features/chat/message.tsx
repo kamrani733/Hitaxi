@@ -37,37 +37,54 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
   return (
     <div
       className={cn(
-        "flex w-max max-w-[75%] flex-col gap-2 rounded-lg px-3 py-2 text-sm",
-        isCurrentUser
-          ? "ml-auto bg-primary text-primary-foreground"
-          : "bg-muted"
+        "flex items-start gap-3 max-w-3xl",
+        isCurrentUser ? "ml-auto flex-row-reverse" : ""
       )}
     >
-      <div className="flex items-center gap-2">
-        {!isCurrentUser && (
-          <div className="relative h-6 w-6 rounded-full overflow-hidden">
-            {senderImage ? (
-              <Image
-                src={senderImage}
-                alt={safeSenderName}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <div className="h-full w-full bg-gray-200 flex items-center justify-center text-xs">
-                {safeSenderName.charAt(0)}
-              </div>
-            )}
+      {/* Avatar */}
+      <div className="flex-shrink-0">
+        <div className="relative h-8 w-8 rounded-full overflow-hidden border">
+          {senderImage ? (
+            <Image
+              src={senderImage}
+              alt={safeSenderName}
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <div className="h-full w-full bg-slate-200 flex items-center justify-center text-xs">
+              {safeSenderName.charAt(0)}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Message content and metadata */}
+      <div className={cn(
+        "flex flex-col gap-1",
+        isCurrentUser ? "items-end" : "items-start"
+      )}>
+        {/* Sender name */}
+        <div className="text-xs font-medium text-slate-500">{safeSenderName}</div>
+        
+        {/* Message bubble */}
+        <div 
+          className={cn(
+            "rounded-lg px-4 py-3 text-sm shadow-sm",
+            isCurrentUser
+              ? "bg-primary text-primary-foreground rounded-tr-none"
+              : "bg-slate-100 text-slate-800 rounded-tl-none"
+          )}
+        >
+          <p className="whitespace-pre-wrap">{content}</p>
+        </div>
+        
+        {/* Timestamp */}
+        {formattedDate && (
+          <div className="text-xs text-slate-400 px-1 mt-1">
+            {formattedDate}
           </div>
         )}
-        <span className="text-xs font-medium">{safeSenderName}</span>
-      </div>
-      <p>{content}</p>
-      <div className={cn(
-        "flex items-center gap-1 text-xs",
-        isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"
-      )}>
-        {formattedDate && <time dateTime={createdAt}>{formattedDate}</time>}
       </div>
     </div>
   );

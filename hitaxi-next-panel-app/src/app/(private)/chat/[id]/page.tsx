@@ -16,7 +16,7 @@ export default function ChatDetailPage() {
 
   return (
     <div className="mx-auto w-[80%] h-screen flex flex-col">
-      <div className="flex-1 rounded-lg border shadow-sm flex flex-col overflow-hidden">
+      <div className="flex-1 rounded-lg flex flex-col overflow-hidden">
         <ConversationDetails conversationId={conversationId} />
       </div>
     </div>
