@@ -182,5 +182,20 @@ namespace HitaxiApi.Services
             int pageNumber,
             ConversationCategory category
         ) => await _repository.GetAllConversationsAsync(userId, pageSize, pageNumber, category);
+
+        public async Task<ConversationHistoryPagedResponse> GetAllUsersConversations(
+            string? userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory? category,
+            string? searchTerm
+        ) =>
+            await _repository.GetAllUsersConversations(
+                userId,
+                pageSize,
+                pageNumber,
+                category,
+                searchTerm
+            );
     }
 }

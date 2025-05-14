@@ -299,5 +299,60 @@ namespace HitaxiApi.Repositories
                 TotalCount = totalCount,
             };
         }
+
+        public async Task<ConversationHistoryPagedResponse> GetAllUsersConversations(
+            string? userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory? category,
+            string? searchTerm
+        )
+        {
+            if (_context.Conversations == null)
+                throw new InvalidOperationException("Conversations set cannot be null.");
+            var query = _context.Conversations.AsQueryable();
+            if (category != null)
+            {
+                query = query.Where(c => c.Category == category);
+            }
+            // Build the base query with the desired filtering
+            if (userId != null)
+            {
+                query = query.Where(c => c.Participant1Id == userId || c.Participant2Id == userId);
+            }
+
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                string lowerSearch = searchTerm.ToLower();
+                query = query.Where(c =>
+                    c.Messages != null
+                    && c.Messages.Any(m => m.MessageContent.ToLower().Contains(lowerSearch))
+                );
+            }
+
+            // Retrieve the paged conversations
+            var conversations = await query
+                .Include(c => c.Participant1)
+                .Include(c => c.Messages)
+                .Include(c => c.Participant2)
+                .OrderByDescending(c => c.CreatedAt) // Ensure CreatedAt is properly indexed
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            // Map the conversation entities to the DTOs
+            var mappedConversations = conversations
+                .Select(AllConversationsResponse.MapToDto)
+                .ToList();
+            // Get the total count of matching conversations
+            var totalCount = await query.CountAsync();
+
+            // Return the paged response with the total count
+            return new ConversationHistoryPagedResponse
+            {
+                Conversations = mappedConversations,
+                TotalCount = totalCount,
+            };
+        }
     }
 }

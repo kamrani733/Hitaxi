@@ -147,6 +147,38 @@ namespace HitaxiApi.Controllers
             }
         }
 
+        [HttpGet("inbox/all")]
+        public async Task<IActionResult> GetAllUsersConversations(
+            [FromQuery] int pageNumber,
+            [FromQuery] int pageSize,
+            [FromQuery] ConversationCategory? category,
+            [FromQuery] string? userId = null,
+            [FromQuery] string? searchTerm = null
+        )
+        {
+            try
+            {
+                var conversations = await _chatService.GetAllUsersConversations(
+                    userId,
+                    pageSize,
+                    pageNumber,
+                    category,
+                    searchTerm
+                );
+
+                if (conversations == null)
+                {
+                    return Ok(new List<ConversationHistoryPagedResponse>());
+                }
+
+                return Ok(conversations);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
         [HttpGet("conversations")]
         public async Task<IActionResult> GetConversations()
         {

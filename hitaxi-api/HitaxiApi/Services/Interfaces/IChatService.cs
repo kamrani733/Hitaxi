@@ -24,6 +24,13 @@ namespace HitaxiApi.Services
             int pageNumber,
             ConversationCategory category
         );
+        Task<ConversationHistoryPagedResponse> GetAllUsersConversations(
+            string? userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory? category,
+            string? searchTerm
+        );
 
         Task<Conversation?> GetConversationByIdAsync(string id);
         Task<Conversation?> GetConversationByUsersAsync(string conversationId);
