@@ -36,7 +36,6 @@ export const Header = ({
   // Update URL when debounced value changes
   useEffect(() => {
     if (debouncedValue !== searchTerm) {
-      console.log("Search value changed:", debouncedValue);
       onSearch(debouncedValue);
     }
   }, [debouncedValue, onSearch, searchTerm]);
@@ -44,7 +43,6 @@ export const Header = ({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setValue(newValue);
-    console.log("Setting input value:", newValue);
   };
 
   return (
@@ -66,11 +64,6 @@ export const Header = ({
             className="h-9 w-[150px] lg:w-[250px]"
           />
         </div>
-        <Button asChild>
-          <Link href="/saved-address/create">
-            <Plus className="mr-2 h-4 w-4" /> Add New
-          </Link>
-        </Button>
       </div>
     </>
   );

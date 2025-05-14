@@ -97,12 +97,6 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
                   View
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => router.push(`/saved-address/edit/${address.id}`)}
-                className="flex gap-2 cursor-pointer"
-              >
-                  Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
                 onClick={() => copyToClipboard(address.id)}
                 className="flex gap-2 cursor-pointer"
               >

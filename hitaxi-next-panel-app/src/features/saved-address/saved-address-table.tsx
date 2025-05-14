@@ -30,7 +30,6 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
 
   // Refetch when search term or userId changes
   useEffect(() => {
-    console.log("Fetching with:", { searchTerm, userId });
     refetch();
   }, [searchTerm, userId, refetch]);
 

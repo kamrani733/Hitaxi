@@ -95,14 +95,6 @@ export function SavedAddressDetails({ addressId }: SavedAddressDetailsProps) {
           <h1 className="text-2xl font-medium">{savedAddress.addressName}</h1>
         </div>
         <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push(`/saved-address/edit/${addressId}`)}
-          >
-            <Edit className="h-4 w-4 mr-2" />
-            Edit
-          </Button>
           <Button variant="destructive" size="sm" onClick={handleDelete}>
             <Trash className="h-4 w-4 mr-2" />
             Delete
