@@ -1,6 +1,7 @@
 using HitaxiApi.DTOs.Requests;
 using HitaxiApi.Models;
 using HitaxiApi.Models.Dtos;
+using MailKit.Search;
 using Newtonsoft.Json;
 
 public class AddressService : IAddressService
@@ -16,13 +17,22 @@ public class AddressService : IAddressService
 
     public async Task<Address?> GetAddressById(string addressId)
     {
-
         return await _addressRepository.GetAddressById(addressId);
     }
 
-    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
+    public async Task<(List<UserSavedAddress> Addresses, int TotalCount)> GetAllSavedAddresses(
+        string? userId,
+        string? searchTerm,
+        int pageNumber,
+        int pageSize
+    )
     {
-        return await _addressRepository.GetAllSavedAddresses(userId);
+        return await _addressRepository.GetAllSavedAddresses(
+            userId,
+            searchTerm,
+            pageNumber,
+            pageSize
+        );
     }
 
     public async Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request)
@@ -38,17 +48,15 @@ public class AddressService : IAddressService
         var errors = validationResults.Select(result => result.ErrorMessage).ToList();
         return errors;
     }
-    public async Task<Address?> CreateAddress(
-        string userId,
-        CreateAddressRequest request
-    )
+
+    public async Task<Address?> CreateAddress(string userId, CreateAddressRequest request)
     {
         var validationResults = await _addressValidator.ValidateCreateAddressRequest(request);
         if (validationResults.Any()) // Check for validation failures
         {
             return null;
         }
-            var address = new Address
+        var address = new Address
         {
             AddressName = request.AddressName,
             PlaceId = request.PlaceId,
@@ -61,7 +69,7 @@ public class AddressService : IAddressService
         };
         return await _addressRepository.CreateAddress(address);
     }
-        
+
     public async Task<UserSavedAddress?> CreateSavedAddress(
         string userId,
         CreateAddressRequest request
@@ -75,10 +83,7 @@ public class AddressService : IAddressService
         return await _addressRepository.CreateSavedAddress(userId, request);
     }
 
-    public async Task<Address?> EditAddress(
-        string savedaddressId,
-        EditAddressRequest request
-    )
+    public async Task<Address?> EditAddress(string savedaddressId, EditAddressRequest request)
     {
         var validationResults = await _addressValidator.ValidateEditAddressRequest(request);
         if (validationResults.Any())
@@ -102,19 +107,23 @@ public class AddressService : IAddressService
             Lat = request.Lat,
             Lon = request.Lon,
             BoundingBox = request.BoundingBox,
-            GeoJson = JsonConvert.SerializeObject(request.GeoJson) // Store GeoJSON as a JSON string
+            GeoJson = JsonConvert.SerializeObject(request.GeoJson), // Store GeoJSON as a JSON string
         };
         return _addressRepository.AddCityAsync(city);
     }
 
-     public async Task<List<City>> GetAllCity()
+    public async Task<List<City>> GetAllCity()
     {
         return await _addressRepository.GetAllCity();
-
     }
 
     public async Task<bool> DeleteCity(string cityId)
     {
         return await _addressRepository.DeleteCity(cityId);
+    }
+
+    public async Task<List<UserSavedAddress>> GetUserAllSavedAddresses(string userId)
+    {
+        return await _addressRepository.GetUserAllSavedAddresses(userId);
     }
 }

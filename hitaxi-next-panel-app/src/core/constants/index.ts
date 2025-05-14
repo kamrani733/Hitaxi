@@ -1,4 +1,4 @@
-import { FileText, House, User, BookOpen, Shield, HelpCircle } from "lucide-react";
+import { FileText, House, User, BookOpen, Shield, HelpCircle, MapPin } from "lucide-react";
 
 export const NavItems = [
   {
@@ -15,6 +15,11 @@ export const NavItems = [
     icon: FileText,
     title: "Trips",
     children: [{ title: "Trips List", href: "/trips" }],
+  },
+  {
+    icon: MapPin,
+    title: "Addresses",
+    children: [{ title: "Saved Addresses", href: "/saved-address" }],
   },
   {
     icon: Shield,

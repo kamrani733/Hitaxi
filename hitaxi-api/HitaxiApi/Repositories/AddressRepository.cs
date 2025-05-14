@@ -29,12 +29,48 @@ public class AddressRepository : IAddressRepository
         return await _context.Addresses.AnyAsync(a => a.AddressName == AddressName);
     }
 
-    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(string userId)
+    public async Task<List<UserSavedAddress>> GetUserAllSavedAddresses(string userId)
     {
         return await _context
             .UserSavedAddresses!.Where(x => x.UserId == userId && !x.Address.IsDeleted)
             .Include(x => x.Address)
             .ToListAsync();
+    }
+
+    public async Task<(List<UserSavedAddress> Addresses, int TotalCount)> GetAllSavedAddresses(
+        string? userId,
+        string? searchTerm,
+        int pageNumber,
+        int pageSize
+    )
+    {
+        var query = _context
+            .UserSavedAddresses!.Include(x => x.Address)
+            .Where(x => !x.Address.IsDeleted)
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(userId))
+        {
+            query = query.Where(x => x.UserId == userId);
+        }
+
+        if (!string.IsNullOrEmpty(searchTerm))
+        {
+            string lowerSearch = searchTerm.ToLower();
+            query = query.Where(x =>
+                x.Address.AddressName.ToLower().Contains(lowerSearch)
+                || x.Address.AddressDetail.ToLower().Contains(lowerSearch)
+            );
+        }
+        int totalCount = await query.CountAsync();
+
+        var addresses = await query
+            .OrderByDescending(x => x.Address.CreatedAt) // Optional sorting
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (addresses, totalCount);
     }
 
     public async Task<Address?> CreateAddress(Address address)
