@@ -1,7 +1,7 @@
 "use client";
 
 import { ChatMessage } from "@/core/types/chat";
-import { formatDate } from "./columns";
+import { format } from "date-fns";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,28 @@ interface MessageProps {
   senderImage?: string;
 }
 
+// Safe date formatter that won't crash on invalid dates
+const safeFormatDate = (dateString: string | undefined): string => {
+  if (!dateString) return "";
+  
+  try {
+    const date = new Date(dateString);
+    // Check if date is valid
+    if (isNaN(date.getTime())) return "";
+    return format(date, "MMM dd, yyyy HH:mm");
+  } catch (error) {
+    console.error("Error formatting date:", error);
+    return "";
+  }
+};
+
 export function Message({ message, isCurrentUser, senderName, senderImage }: MessageProps) {
+  // Ensure we have valid data
+  const content = message?.content || ""; 
+  const createdAt = message?.createdAt || new Date().toISOString();
+  const safeSenderName = senderName || "Unknown";
+  const formattedDate = safeFormatDate(createdAt);
+
   return (
     <div
       className={cn(
@@ -28,26 +49,26 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
             {senderImage ? (
               <Image
                 src={senderImage}
-                alt={senderName}
+                alt={safeSenderName}
                 fill
                 className="object-cover"
               />
             ) : (
               <div className="h-full w-full bg-gray-200 flex items-center justify-center text-xs">
-                {senderName.charAt(0)}
+                {safeSenderName.charAt(0)}
               </div>
             )}
           </div>
         )}
-        <span className="text-xs font-medium">{senderName}</span>
+        <span className="text-xs font-medium">{safeSenderName}</span>
       </div>
-      <p>{message.content}</p>
+      <p>{content}</p>
       <div className={cn(
         "flex items-center gap-1 text-xs",
         isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"
       )}>
-        <time dateTime={message.createdAt}>{formatDate(message.createdAt)}</time>
+        {formattedDate && <time dateTime={createdAt}>{formattedDate}</time>}
       </div>
     </div>
   );
-} 
+}

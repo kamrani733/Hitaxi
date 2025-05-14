@@ -1,6 +1,6 @@
 import http from "@/core/services/interceptor/index.interceptor";
 import { ApiRoutes } from "@/core/services/api-routs";
-import { ChatCategory, ChatConversation, ChatConversationsResponse, ChatMessagesResponse } from "@/core/types/chat";
+import { ChatCategory, ChatConversation, ChatConversationsResponse } from "@/core/types/chat";
 
 async function getConversations({
   userId,
@@ -39,27 +39,8 @@ async function getConversations({
 }
 
 async function getConversationById(id: string): Promise<ChatConversation> {
-  const response = await http.get(`${ApiRoutes.chat}/conversation/${id}`);
-  return response.data;
-}
-
-async function getConversationMessages({
-  conversationId,
-  pageNumber = 1,
-  pageSize = 50,
-}: {
-  conversationId: string;
-  pageNumber?: number;
-  pageSize?: number;
-}): Promise<ChatMessagesResponse> {
-  const url = `${ApiRoutes.chat}/messages/${conversationId}`;
-  
-  const params = {
-    pageNumber,
-    pageSize,
-  };
-
-  const response = await http.get(url, { params });
+  const url = `${ApiRoutes.chat}/conversations/${id}`;
+  const response = await http.get(url);
   return response.data;
 }
 
@@ -71,6 +52,5 @@ async function deleteConversation(conversationId: string) {
 export {
   getConversations,
   getConversationById,
-  getConversationMessages,
   deleteConversation
 }; 

@@ -7,10 +7,25 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { ChatCategory, ChatParticipant } from "@/core/types/chat";
+import { ChatCategory, ChatParticipant, ChatMessage } from "@/core/types/chat";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+
+// Safe date formatter that won't crash on invalid dates
+const safeFormatDate = (dateString: string | undefined): string => {
+  if (!dateString) return "";
+  
+  try {
+    const date = new Date(dateString);
+    // Check if date is valid
+    if (isNaN(date.getTime())) return "";
+    return format(date, "MMM dd, yyyy");
+  } catch (error) {
+    console.error("Error formatting date:", error);
+    return "";
+  }
+};
 
 interface ConversationDetailsProps {
   conversationId: string;
@@ -56,7 +71,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
         
         <div className="space-y-4">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
+            <div key={`skeleton-${i}`} className={`flex ${i % 2 === 0 ? 'justify-end' : 'justify-start'}`}>
               <Skeleton className={`h-20 w-[70%] rounded-lg`} />
             </div>
           ))}
@@ -79,6 +94,17 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
 
   const participant1 = formatParticipantInfo(conversation.participant1);
   const participant2 = formatParticipantInfo(conversation.participant2);
+  
+  // Generate a unique key for messages without an ID
+  const getMessageKey = (message: ChatMessage, index: number): string => {
+    return message.id || `message-${index}-${message.senderId}-${message.createdAt}`;
+  };
+
+  // Filter out any invalid messages
+  const validMessages = messages.filter(Boolean);
+  
+  // Format the updatedAt date safely
+  const formattedUpdatedAt = conversation.updatedAt ? safeFormatDate(conversation.updatedAt) : null;
 
   return (
     <div className="flex flex-col h-full">
@@ -97,13 +123,14 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
           <div className="relative h-10 w-10 rounded-full overflow-hidden">
             {participant1.image ? (
               <Image
+                key="participant1-image"
                 src={participant1.image}
                 alt={participant1.name}
                 fill
                 className="object-cover"
               />
             ) : (
-              <div className="h-full w-full bg-gray-200 flex items-center justify-center">
+              <div key="participant1-placeholder" className="h-full w-full bg-gray-200 flex items-center justify-center">
                 {participant1.name.charAt(0)}
               </div>
             )}
@@ -112,12 +139,14 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
             <h2 className="font-medium text-sm">{participant1.name}</h2>
             <h2 className="font-medium text-sm">{participant2.name}</h2>
             <div className="flex items-center gap-2 mt-1">
-              <Badge variant={conversation.category === ChatCategory.CustomerService ? "outline" : "default"}>
+              <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "outline" : "default"}>
                 {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
               </Badge>
-              <span className="text-xs text-muted-foreground">
-                Updated {format(new Date(conversation.updatedAt), "MMM dd, yyyy")}
-              </span>
+              {formattedUpdatedAt && (
+                <span key="update-date" className="text-xs text-muted-foreground">
+                  Updated {formattedUpdatedAt}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -125,19 +154,20 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {messages.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
+        {validMessages.length === 0 ? (
+          <div key="empty-messages" className="flex items-center justify-center h-full">
             <div className="text-center text-muted-foreground">
               <MessageCircle className="mx-auto h-12 w-12 mb-4" />
               <p>No messages yet</p>
             </div>
           </div>
         ) : (
-          messages.map((message) => {
+          validMessages.map((message, index) => {
+            if (!message) return null;
             const isFromParticipant1 = message.senderId === participant1.id;
             return (
               <Message
-                key={message.id}
+                key={getMessageKey(message, index)}
                 message={message}
                 isCurrentUser={isFromParticipant1}
                 senderName={isFromParticipant1 ? participant1.name : participant2.name}
@@ -146,7 +176,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
             );
           })
         )}
-        <div ref={messagesEndRef} />
+        <div ref={messagesEndRef} key="messages-end" />
       </div>
     </div>
   );
