@@ -1,6 +1,6 @@
 import http from "@/core/services/interceptor/index.interceptor";
 import { ApiRoutes } from "@/core/services/api-routs";
-import { ChatConversation, ChatConversationsResponse, ChatMessagesResponse } from "@/core/types/chat";
+import { ChatCategory, ChatConversation, ChatConversationsResponse, ChatMessagesResponse } from "@/core/types/chat";
 
 async function getConversations({
   userId,
@@ -26,7 +26,7 @@ async function getConversations({
     params.userId = userId;
   }
   
-  if (category !== undefined) {
+  if (category !== undefined && category !== ChatCategory.All) {
     params.category = category;
   }
   
