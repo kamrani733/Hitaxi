@@ -4,6 +4,7 @@ import ConversationTable from "@/features/chat/conversation-table";
 import { Header } from "@/features/chat/header";
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { ChatCategory } from "@/core/types/chat";
 
 export default function ChatPage() {
   const searchParams = useSearchParams();
@@ -61,6 +62,9 @@ export default function ChatPage() {
     if (values.category !== undefined) {
       params.set("category", values.category.toString());
       setCategory(values.category);
+    } else {
+      params.delete("category");
+      setCategory(undefined);
     }
     
     // Reset page to 1 when filtering
@@ -101,6 +105,7 @@ export default function ChatPage() {
     <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
       <Header
         searchTerm={searchTerm}
+        category={category}
         onSearch={handleSearch}
         onFilterChange={handleFilterChange}
         isFilterApplied={isFilterApplied}
