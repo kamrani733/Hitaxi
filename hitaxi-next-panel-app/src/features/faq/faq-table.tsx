@@ -3,18 +3,18 @@
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
 import { FAQColumns, handleFAQRowClick } from "./columns";
-import SimplePagination from "../trips/pagination";
-import { Header } from "./header";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllFAQs from "@/core/services/hook/faq/useGetAllFAQs";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { FAQ } from "@/core/types/faq";
 
-export default function FAQTable() {
+interface FAQTableProps {
+  searchTerm: string;
+}
+
+export default function FAQTable({ searchTerm }: FAQTableProps) {
   const { faqs, totalFAQs, isLoading, isError, error } = useGetAllFAQs();
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const searchTerm = searchParams.get("search") || "";
 
   // Filter FAQs based on search term
   const filteredFAQs = useMemo(() => {
@@ -39,18 +39,28 @@ export default function FAQTable() {
 
   if (isError) {
     return (
-      <div>
-        <Header searchTerm={searchTerm} />
-        <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
-          Error loading FAQs: {error?.message || "Unknown error"}
-        </div>
+      <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
+        Error loading FAQs: {error?.message || "Unknown error"}
       </div>
     );
   }
 
+  const handleRowClick = (row: any) => {
+    // Check if the click target is part of the dropdown menu
+    const isDropdownClick = (event: any) => {
+      const target = event.target as HTMLElement;
+      return target.closest('[role="menuitem"]') || target.closest('button');
+    };
+
+    return (event: React.MouseEvent) => {
+      if (!isDropdownClick(event)) {
+        handleFAQRowClick(row.original, router);
+      }
+    };
+  };
+
   return (
     <div>
-      <Header searchTerm={searchTerm} />
       {isLoading ? (
         <div className="flex flex-col gap-5 items-center">
           {[1, 1, 1, 1, 1, 1, 1, 1, 1].map((item, index) => (
@@ -70,7 +80,7 @@ export default function FAQTable() {
           <DataTable 
             columns={FAQColumns} 
             data={filteredFAQs} 
-            onRowClick={(row) => handleFAQRowClick(row.original, router)}
+            onRowClick={handleRowClick}
           />
         </>
       ) : (
@@ -87,12 +97,6 @@ export default function FAQTable() {
           )}
         </div>
       )}
-
-      {/* <div className="mt-10">
-        {displayCount > 0 && (
-          <SimplePagination totalItems={displayCount} perPage={8} />
-        )}
-      </div> */}
     </div>
   );
 }

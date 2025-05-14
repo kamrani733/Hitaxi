@@ -26,8 +26,29 @@ public class SavedAddressController : ControllerBase
         _userService = userService;
     }
 
+    [HttpGet("all")]
+    public async Task<IActionResult> GetAllAddresses(
+        [FromQuery] string? userId = null,
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10
+    )
+    {
+        var (savedAddresses, totalCount) = await _addressService.GetAllSavedAddresses(
+            userId,
+            searchTerm,
+            pageNumber,
+            pageSize
+        );
+        if (!savedAddresses.Any())
+            return Ok(new { Message = "No saved addresses found." });
+
+        var addresses = savedAddresses.Select(SavedAddressResponse.MapToDto).ToList();
+        return Ok(new { totalCount, addresses });
+    }
+
     [HttpGet]
-    public async Task<IActionResult> GetAllAddresses([FromQuery] string? userId = null)
+    public async Task<IActionResult> GetUserAddresses([FromQuery] string? userId = null)
     {
         if (string.IsNullOrEmpty(userId))
         {
@@ -36,7 +57,7 @@ public class SavedAddressController : ControllerBase
                 return Unauthorized(new { Message = "User not authenticated." });
         }
 
-        var savedAddresses = await _addressService.GetAllSavedAddresses(userId);
+        var savedAddresses = await _addressService.GetUserAllSavedAddresses(userId);
         if (!savedAddresses.Any())
             return Ok(new { Message = "No saved addresses found." });
 

@@ -3,20 +3,19 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { FAQ } from "@/core/types/faq";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Pencil, Trash, ExternalLink, Copy, Check } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useDeleteFAQ } from "@/core/services/hook/faq/useDeleteFAQ";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AxiosError } from "axios";
 
 export const FAQColumns: ColumnDef<FAQ>[] = [
   {
@@ -38,11 +37,11 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
   },
   {
     accessorKey: "keyword",
-    header: "Category",
+    header: "keyword",
     cell: ({ row }) => {
       const keyword = row.getValue("keyword") as string;
       return (
-        <div className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs font-medium inline-flex items-center">
+        <div className={`px-2 py-1 rounded-full  text-xs font-medium inline-flex items-center`}>
           {keyword}
         </div>
       );
@@ -70,42 +69,52 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
         );
       };
 
+      const handleClick = (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent row click when clicking on dropdown
+      };
+
+      const handleDelete = () => {
+        deleteFAQ(faq.id);
+      };
+
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={() => router.push(`/faq/${faq.id}`)}
-              className="flex gap-2 cursor-pointer"
-            >
-                View
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => router.push(`/faq/edit/${faq.id}`)}
-              className="flex gap-2 cursor-pointer"
-            >
-                Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => copyToClipboard(faq.id)}
-              className="flex gap-2 cursor-pointer"
-            >
-               Copy ID
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => deleteFAQ(faq.id)}
-              className="flex gap-2 cursor-pointer text-red-600"
-            >
-               Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div onClick={handleClick}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="h-8 w-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => router.push(`/faq/${faq.id}`)}
+                className="flex gap-2 cursor-pointer"
+              >
+                  View
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => router.push(`/faq/edit/${faq.id}`)}
+                className="flex gap-2 cursor-pointer"
+              >
+                  Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => copyToClipboard(faq.id)}
+                className="flex gap-2 cursor-pointer"
+              >
+                Copy ID
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleDelete}
+                className="flex gap-2 cursor-pointer text-red-600"
+              >
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       );
     },
   },

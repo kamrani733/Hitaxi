@@ -1,8 +1,16 @@
-import FAQPage from "@/features/faq/faq-page";
-import React from "react";
+"use client";
 
-const page = () => {
-  return <FAQPage />;
-};
+import FAQTable from "@/features/faq/faq-table";
+import { Header } from "@/features/faq/header";
+import { useState } from "react";
 
-export default page; 
+export default function FAQPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  return (
+    <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
+      <Header searchTerm={searchTerm} onSearch={setSearchTerm} />
+      <FAQTable searchTerm={searchTerm} />
+    </div>
+  );
+} 
