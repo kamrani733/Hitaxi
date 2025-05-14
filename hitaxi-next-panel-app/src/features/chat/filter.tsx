@@ -54,7 +54,7 @@ export default function ChatFilter({
   };
 
   return (
-    <div>
+    <div className="flex items-center gap-2">
       <Form {...form}>
         <form>
           <FormField
@@ -93,6 +93,21 @@ export default function ChatFilter({
           />
         </form>
       </Form>
+
+      {isFilterApplied && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            form.reset({ category: undefined });
+            onClearFilter();
+          }}
+        >
+          <X className="h-4 w-4 mr-1" />
+          Clear
+        </Button>
+      )}
     </div>
   );
 } 

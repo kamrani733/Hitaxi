@@ -14,13 +14,17 @@ export const handleChatRowClick = (row: ChatConversation, router: ReturnType<typ
   router.push(`/chat/${row.id}`);
 };
 
-export const formatDate = (dateStr: string) => {
+export const formatDate = (dateStr: string | undefined) => {
+  if (!dateStr) return "";
+  
   try {
     const date = new Date(dateStr);
+    // Check if date is valid
+    if (isNaN(date.getTime())) return "";
     return format(date, "MMM dd, yyyy HH:mm");
   } catch (error) {
     console.error("Error formatting date:", error);
-    return dateStr;
+    return "";
   }
 };
 
