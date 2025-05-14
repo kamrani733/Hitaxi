@@ -5,8 +5,9 @@ import React, { useEffect, useMemo } from "react";
 import { SavedAddressColumns, handleSavedAddressRowClick } from "./columns";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllSavedAddresses from "@/core/services/hook/saved-address/useGetAllSavedAddresses";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { SavedAddress } from "@/core/types/savedAddress";
+import SavedAddressPagination from "./pagination";
 
 interface SavedAddressTableProps {
   searchTerm: string;
@@ -20,13 +21,15 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
     isLoading, 
     isError, 
     error,
-    refetch 
+    refetch,
+    perPage 
   } = useGetAllSavedAddresses({ 
     searchTerm, 
     userId 
   });
   
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Refetch when search term or userId changes
   useEffect(() => {
@@ -66,6 +69,15 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
             data={savedAddresses} 
             onRowClick={(row) => handleSavedAddressRowClick(row.original, router)}
           />
+          
+          {totalSavedAddresses > perPage && (
+            <div className="mt-10">
+              <SavedAddressPagination 
+                totalItems={totalSavedAddresses} 
+                perPage={perPage} 
+              />
+            </div>
+          )}
         </>
       ) : (
         <div className="text-center mt-20">

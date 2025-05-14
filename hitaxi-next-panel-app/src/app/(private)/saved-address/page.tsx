@@ -13,12 +13,16 @@ export default function SavedAddressPage() {
   const [isFilterApplied, setIsFilterApplied] = useState(false);
 
   const searchTerm = searchParams.get("searchTerm") || "";
+  const page = Number(searchParams.get("page")) || 1;
+  const perPage = Number(searchParams.get("perPage")) || 10;
 
   // Debug log when search params change
   useEffect(() => {
     console.log("URL search parameters:", {
       searchTerm: searchParams.get("searchTerm"),
       userId: searchParams.get("userId"),
+      page: searchParams.get("page"),
+      perPage: searchParams.get("perPage"),
     });
   }, [searchParams]);
 
@@ -34,6 +38,9 @@ export default function SavedAddressPage() {
       params.delete("searchTerm");
     }
 
+    // Reset page to 1 when searching
+    params.set("page", "1");
+
     const newUrl = `${pathname}?${params.toString()}`;
     console.log("Navigating to:", newUrl);
 
@@ -48,6 +55,10 @@ export default function SavedAddressPage() {
     } else {
       params.delete("userId");
     }
+    
+    // Reset page to 1 when filtering
+    params.set("page", "1");
+    
     router.replace(`${pathname}?${params.toString()}`);
     setUserId(values.userId);
     setIsFilterApplied(!!values.userId);
@@ -56,6 +67,10 @@ export default function SavedAddressPage() {
   const handleClearFilter = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("userId");
+    
+    // Reset page to 1 when clearing filters
+    params.set("page", "1");
+    
     router.replace(`${pathname}?${params.toString()}`);
     setUserId(undefined);
     setIsFilterApplied(false);
@@ -81,7 +96,7 @@ export default function SavedAddressPage() {
       {searchTerm && <span>Searching for: "{searchTerm}"</span>}
 
       <SavedAddressTable
-        key={`${searchTerm}-${userId}`}
+        key={`${searchTerm}-${userId}-${page}-${perPage}`}
         searchTerm={searchTerm}
         userId={userId}
       />
