@@ -20,12 +20,19 @@ public class AddressService : IAddressService
         return await _addressRepository.GetAddressById(addressId);
     }
 
-    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(
+    public async Task<(List<UserSavedAddress> Addresses, int TotalCount)> GetAllSavedAddresses(
         string? userId,
-        string? searchTerm
+        string? searchTerm,
+        int pageNumber,
+        int pageSize
     )
     {
-        return await _addressRepository.GetAllSavedAddresses(userId, searchTerm);
+        return await _addressRepository.GetAllSavedAddresses(
+            userId,
+            searchTerm,
+            pageNumber,
+            pageSize
+        );
     }
 
     public async Task<List<string?>> ValidateCreateAddressRequest(CreateAddressRequest request)

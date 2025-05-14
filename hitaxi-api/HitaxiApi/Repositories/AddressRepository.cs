@@ -37,14 +37,16 @@ public class AddressRepository : IAddressRepository
             .ToListAsync();
     }
 
-    public async Task<List<UserSavedAddress>> GetAllSavedAddresses(
+    public async Task<(List<UserSavedAddress> Addresses, int TotalCount)> GetAllSavedAddresses(
         string? userId,
-        string? searchTerm
+        string? searchTerm,
+        int pageNumber,
+        int pageSize
     )
     {
         var query = _context
-            .UserSavedAddresses!.Where(x => !x.Address.IsDeleted)
-            .Include(x => x.Address)
+            .UserSavedAddresses!.Include(x => x.Address)
+            .Where(x => !x.Address.IsDeleted)
             .AsQueryable();
 
         if (!string.IsNullOrEmpty(userId))
@@ -60,8 +62,15 @@ public class AddressRepository : IAddressRepository
                 || x.Address.AddressDetail.ToLower().Contains(lowerSearch)
             );
         }
+        int totalCount = await query.CountAsync();
 
-        return await query.ToListAsync();
+        var addresses = await query
+            .OrderByDescending(x => x.Address.CreatedAt) // Optional sorting
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (addresses, totalCount);
     }
 
     public async Task<Address?> CreateAddress(Address address)
