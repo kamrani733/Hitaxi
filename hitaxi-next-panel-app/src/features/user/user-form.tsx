@@ -1,24 +1,84 @@
 "use client";
+
 import { Card } from "@/components/ui/card";
-import { Form, FormItem, FormLabel } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { CalendarIcon, Pencil } from "lucide-react";
 import AvatarImg from "@/components/ui/avatar-img";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import useGetUser from "@/core/services/hook/user/useGetUser";
 import { useParams } from "next/navigation";
 import { SquarePen } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ImageUpload } from "./image-upload";
 import LoadingSkeleton from "./loading-skeleton";
 
+// Define form schema with Zod
+const formSchema = z.object({
+  userName: z.string().min(2, "Username must be at least 2 characters"),
+  fullName: z.string().min(2, "Full name must be at least 2 characters"),
+  dateOfBirth: z.date().optional(),
+  gender: z.string().optional(),
+  email: z.string().email("Invalid email address").optional(),
+  phoneNumber: z.string().optional(),
+  country: z.string().optional(),
+  language: z.string().optional(),
+  isDarkModeOn: z.boolean().optional(),
+  rememberMe: z.boolean().optional(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
 export default function UserForm() {
   const { id } = useParams();
-  const form = useForm();
   const { user: fetchedUser, isLoading } = useGetUser({ userId: id as string });
   const user = Array.isArray(fetchedUser) ? fetchedUser[0] : fetchedUser;
   const [isEditImageModalOpen, setIsEditImageModalOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [isEmailEditable, setIsEmailEditable] = useState(false);
+  const [isPhoneEditable, setIsPhoneEditable] = useState(false);
+
+  // Initialize form with Zod resolver
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      userName: user?.userName || "",
+      fullName: user?.fullName || "",
+      dateOfBirth: user?.dateOfBirth ? new Date(user.dateOfBirth) : undefined,
+      gender: user?.gender || "",
+      email: user?.email || "",
+      phoneNumber: user?.phoneNumber || "",
+      country: user?.country || "",
+      language: user?.language || "",
+      isDarkModeOn: user?.isDarkModeOn || false,
+      rememberMe: user?.rememberMe || false,
+    },
+  });
+
+  const onSubmit = (data: FormValues) => {
+    console.log("Form submitted with data:", data);
+    setIsEmailEditable(false);
+    setIsPhoneEditable(false);
+  };
 
   if (isLoading) return <LoadingSkeleton />;
 
@@ -50,24 +110,18 @@ export default function UserForm() {
             height={160}
             extraClasses="mb-4 shadow-lg"
           />
-
           <Button
-            onClick={() => {
-              setIsEditImageModalOpen(true);
-            }}
+            onClick={() => setIsEditImageModalOpen(true)}
             className="mt-2 mb-5"
           >
             Edit Image <SquarePen />
           </Button>
-
           <ImageUpload
             open={isEditImageModalOpen}
             setOpen={setIsEditImageModalOpen}
             setPreview={setPreview}
             id={user.id}
           />
-
-          {/* <SquarePen className="absolute top-[150px] right-[80px]" /> */}
           <h2 className="text-2xl font-semibold">{user.fullName}</h2>
           <span className="mt-1 px-3 py-1 text-xs bg-gray-100 rounded-full text-muted-foreground">
             {role}
@@ -77,36 +131,94 @@ export default function UserForm() {
         {/* Right - Form */}
         <div className="md:w-2/3">
           <Form {...form}>
-            <div className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {/* Section: Basic Info */}
               <Card className="p-4 shadow-sm">
                 <h3 className="text-lg font-semibold mb-4">
                   Basic Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormItem>
-                    <FormLabel>Username</FormLabel>
-                    <Input value={user.userName} readOnly />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Full Name</FormLabel>
-                    <Input value={user.fullName} readOnly />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Date of Birth</FormLabel>
-                    <Input
-                      value={
-                        user.dateOfBirth
-                          ? new Date(user.dateOfBirth).toLocaleDateString()
-                          : "N/A"
-                      }
-                      readOnly
-                    />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Gender</FormLabel>
-                    <Input value={user.gender} readOnly />
-                  </FormItem>
+                  <FormField
+                    control={form.control}
+                    name="userName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Username</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full Name</FormLabel>
+                        <FormControl>
+                          <Input {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="dateOfBirth"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Date of Birth</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full pl-3 text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP")
+                                ) : (
+                                  <span>Pick a date</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) =>
+                                date > new Date() ||
+                                date < new Date("1900-01-01")
+                              }
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Gender</FormLabel>
+                        <FormControl>
+                          <Input {...field} readOnly />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </Card>
 
@@ -114,22 +226,94 @@ export default function UserForm() {
               <Card className="p-4 shadow-sm">
                 <h3 className="text-lg font-semibold mb-4">Contact Details</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <Input value={user.email} readOnly />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Phone Number</FormLabel>
-                    <Input value={user.phoneNumber} readOnly />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Country</FormLabel>
-                    <Input value={user.country} readOnly />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Language</FormLabel>
-                    <Input value={user.language} readOnly />
-                  </FormItem>
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              {...field}
+                              readOnly={!isEmailEditable}
+                              className={cn(
+                                isEmailEditable ? "border-blue-500" : ""
+                              )}
+                            />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setIsEmailEditable(!isEmailEditable)
+                              }
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              {...field}
+                              readOnly={!isPhoneEditable}
+                              className={cn(
+                                isPhoneEditable ? "border-blue-500" : ""
+                              )}
+                            />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setIsPhoneEditable(!isPhoneEditable)
+                              }
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="country"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Country</FormLabel>
+                        <FormControl>
+                          <Input {...field} readOnly />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="language"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Language</FormLabel>
+                        <FormControl>
+                          <Input {...field} readOnly />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </Card>
 
@@ -138,28 +322,46 @@ export default function UserForm() {
                 <h3 className="text-lg font-semibold mb-4">
                   System Preferences
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
                   <FormItem>
                     <FormLabel>User ID</FormLabel>
                     <Input value={user.id} readOnly />
                   </FormItem>
-                  <FormItem>
-                    <FormLabel>Dark Mode</FormLabel>
-                    <Input
-                      value={user.isDarkModeOn ? "Enabled" : "Disabled"}
-                      readOnly
+                  <div className="flex justify-center items-center">
+                    <FormField
+                      control={form.control}
+                      name="isDarkModeOn"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                          <FormLabel>Dark Mode</FormLabel>
+                          <FormControl>
+                            <Checkbox checked={field.value} disabled />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>Remember Me</FormLabel>
-                    <Input
-                      value={user.rememberMe ? "Enabled" : "Disabled"}
-                      readOnly
+                    <FormField
+                      control={form.control}
+                      name="rememberMe"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center space-x-3 space-y-0">
+                          <FormLabel>Remember Me</FormLabel>
+                          <FormControl>
+                            <Checkbox checked={field.value} disabled />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                  </FormItem>
+                  </div>
                 </div>
               </Card>
-            </div>
+
+              <Button type="submit" className="w-full">
+                Submit
+              </Button>
+            </form>
           </Form>
         </div>
       </div>
