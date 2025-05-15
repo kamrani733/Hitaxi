@@ -11,6 +11,7 @@ import {
 import { parseISO, format } from "date-fns";
 import { StatusObj } from "./header/status-obj";
 import ColumnAction from "./column-action";
+import Link from "next/link";
 
 function formatDate(dateString: string): string {
   try {
@@ -28,9 +29,18 @@ export const TripsColumns: ColumnDef<Trip>[] = [
     header: "Driver",
     cell: ({ row }) => {
       const data = row.original;
-      return (
-        <h1>{data.driverName === " " ? "---------------" : data.driverName}</h1>
-      );
+
+      if (data.driverName === "") {
+        return <h1 className="text-gray-500">---------------</h1>;
+      } else
+        return (
+          <Link
+            href={`/users/${data.driverId}`}
+            className="cursor-pointer hover:scale-105 transition-all"
+          >
+            {data.driverName === " " ? "---------------" : data.driverName}
+          </Link>
+        );
     },
   },
   {
@@ -38,9 +48,17 @@ export const TripsColumns: ColumnDef<Trip>[] = [
     header: "Client",
     cell: ({ row }) => {
       const data = row.original;
-      return (
-        <h1>{data.userName === " " ? "---------------" : data.userName}</h1>
-      );
+      if (data.userName === "") {
+        return <h1 className="text-gray-500">---------------</h1>;
+      } else
+        return (
+          <Link
+            href={`/users/${data.userId}`}
+            className="cursor-pointer hover:scale-105 transition-all"
+          >
+            {data.userName === " " ? "---------------" : data.userName}
+          </Link>
+        );
     },
   },
   {
