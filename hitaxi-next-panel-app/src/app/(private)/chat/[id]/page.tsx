@@ -15,8 +15,8 @@ export default function ChatDetailPage() {
   }, [conversationId]);
 
   return (
-    <div className="mx-auto w-[80%] h-screen flex flex-col">
-      <div className="flex-1 rounded-lg border shadow-sm flex flex-col overflow-hidden">
+    <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
+      <div className="flex-1 overflow-hidden">
         <ConversationDetails conversationId={conversationId} />
       </div>
     </div>

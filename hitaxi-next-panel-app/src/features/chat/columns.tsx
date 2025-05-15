@@ -37,12 +37,12 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
       const router = useRouter();
       
       return (
-        <div className="flex flex-col space-y-2">
+        <div className="flex gap-2 space-y-2">
           <div 
             className="flex items-center space-x-2 cursor-pointer"
             onClick={() => router.push(`/users/${conversation.participant1.userName}`)}
           >
-            <div className="relative h-8 w-8 rounded-full overflow-hidden">
+            <div className="relative flex h-8 w-8 rounded-full overflow-hidden">
               {conversation.participant1.profileImageUrl ? (
                 <Image
                   src={conversation.participant1.profileImageUrl}
@@ -101,8 +101,8 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
     cell: ({ row }) => {
       const category = row.original.category;
       return (
-        <Badge variant={category === ChatCategory.CustomerService ? "outline" : "default"}>
-          {category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
+        <Badge variant={category === ChatCategory.CustomerService ? "success" : "info"}>
+          {category === ChatCategory.CustomerService ? "Customer Service" : "Trip Related"}
         </Badge>
       );
     },
