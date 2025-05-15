@@ -11,75 +11,38 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { useQueryClient } from "@tanstack/react-query";
-import { getTrips } from "@/core/services/api/trip/trips";
+// import { useQueryClient } from "@tanstack/react-query";
+// import { getTrips } from "@/core/services/api/trip/trips";
 
 interface SimplePaginationProps {
   totalItems: number;
   perPage: number;
   pageSearchParam?: string;
   perPageSearchParam?: string;
+  prefetchPage: (e: number) => void;
 }
 
-export default function SimplePagination({
+export default function CustomPagination({
   totalItems,
   perPage,
   pageSearchParam = "page",
   perPageSearchParam = "perPage",
+  prefetchPage,
 }: SimplePaginationProps) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get(pageSearchParam)) || 1;
   const totalPages = Math.ceil(totalItems / perPage);
-  const statusFilter = searchParams.get("status");
-  const typeFilter = searchParams.get("type");
-  const startDate = searchParams.get("startDate");
-  const endDate = searchParams.get("endDate");
 
   useEffect(() => {
-    const prefetchPage = async (page: number) => {
-      if (page >= 1 && page <= totalPages) {
-        await queryClient.prefetchQuery({
-          queryKey: [
-            "trips",
-            page,
-            perPage,
-            statusFilter,
-            typeFilter,
-            startDate,
-            endDate,
-          ],
-          queryFn: () =>
-            getTrips({
-              page: Number(page),
-              perPage: Number(perPage),
-              StatusFilter: statusFilter,
-              TypeFilter: typeFilter,
-              startDate: startDate,
-              endDate: endDate,
-            }),
-        });
-      }
-    };
-
     if (currentPage > 1) {
       prefetchPage(currentPage - 1);
     }
     if (currentPage < totalPages) {
       prefetchPage(currentPage + 1);
     }
-  }, [
-    currentPage,
-    perPage,
-    totalPages,
-    queryClient,
-    statusFilter,
-    typeFilter,
-    startDate,
-    endDate,
-  ]);
+  }, [prefetchPage, currentPage, totalPages]);
 
   const updateUrl = useCallback(
     (newPage: number) => {

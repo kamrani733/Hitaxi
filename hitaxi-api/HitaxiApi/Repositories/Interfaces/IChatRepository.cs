@@ -18,7 +18,7 @@ namespace HitaxiApi.Repositories
         Task<User> GetUserAsync(string userId);
         Task UpdateConversationAsync(Conversation conversation);
         Task<List<Conversation>> GetPendingConversationsForUserAsync(string userId);
-        Task DeleteConversationAsync(string conversationId);
+        Task<bool> DeleteConversationAsync(string conversationId);
         Task<List<Message>> GetMessagesByConversationId(string conversationId);
         Task<ConversationHistoryPagedResponse> GetAllConversationsAsync(
             string userId,

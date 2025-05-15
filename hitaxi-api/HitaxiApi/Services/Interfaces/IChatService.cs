@@ -32,7 +32,7 @@ namespace HitaxiApi.Services
         Task<string> StartConversation(SendMessageRequest request);
 
         Task CloseConversationAsync(string conversationId);
-        Task DeleteConversationAsync(string conversationId);
+        Task<bool> DeleteConversationAsync(string conversationId);
         Task NotifyUsersChatStarted(SendMessageRequest request);
 
         Task<List<Message>> GetMessagesByConversationId(string conversationId);

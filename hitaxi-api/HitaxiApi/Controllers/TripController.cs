@@ -97,7 +97,7 @@ namespace HitaxiApi.Controllers
             string userId,
             int pageNumber = 1,
             int pageSize = 10,
-            int status = 5
+            int? status = null
         )
         {
             if (string.IsNullOrEmpty(userId))

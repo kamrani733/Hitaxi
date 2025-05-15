@@ -1,7 +1,7 @@
-import UserAddresses from "@/features/user/addresses";
+import AddressTable from "@/features/user/addresses/address-table";
 
 const page = () => {
-  return <UserAddresses />;
+  return <AddressTable />;
 };
 
 export default page;

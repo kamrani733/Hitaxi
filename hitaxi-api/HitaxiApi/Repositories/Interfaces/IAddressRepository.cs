@@ -13,7 +13,6 @@ public interface IAddressRepository
         int pageSize
     );
     Task<List<UserSavedAddress>> GetUserAllSavedAddresses(string userId);
-
     Task<UserSavedAddress?> CreateSavedAddress(string userId, CreateAddressRequest request);
     Task<Address?> EditAddress(string addressId, EditAddressRequest request);
     Task<bool> DeleteAddress(string addressId);

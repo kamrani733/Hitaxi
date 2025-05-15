@@ -1,7 +1,7 @@
-import UserVehicles from "@/features/user/vehicles";
+import VehicleTable from "@/features/user/vehicles/vehicle-table";
 
 const page = () => {
-  return <UserVehicles />;
+  return <VehicleTable />;
 };
 
 export default page;
