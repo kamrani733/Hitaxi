@@ -184,14 +184,20 @@ namespace HitaxiApi.Controllers
 
         // Endpoint to edit user profile
         [HttpPut("edit-profile")]
-        public async Task<IActionResult> EditUser([FromBody] EditUserProfile request)
+        public async Task<IActionResult> EditUser(
+            [FromBody] EditUserProfile request,
+            [FromQuery] string? userId = null
+        )
         {
             if (!ModelState.IsValid)
             {
                 _logger.LogWarning("Invalid request: {Request}", request);
                 return BadRequest("Invalid request.");
             }
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (userId != null)
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+            }
 
             var result = await _userService.EditUserProfile(request, userId);
             if (!result.Succeeded)
@@ -240,13 +246,16 @@ namespace HitaxiApi.Controllers
             return Ok(response);
         }
 
-        [Authorize(Roles = "Driver")]
         [HttpPut("driver/profile")]
         public async Task<IActionResult> EditDriverProfile(
-            [FromBody] CreateDirverProfileRequest request
+            [FromBody] CreateDirverProfileRequest request,
+            [FromQuery] string? userId = null
         )
         {
-            var userId = await _userService.GetUserIdFromTokenAsync(User);
+            if (userId != null)
+            {
+                var userId = await _userService.GetUserIdFromTokenAsync(User);
+            }
             if (userId == null)
                 return NotFound("User not found.");
 
