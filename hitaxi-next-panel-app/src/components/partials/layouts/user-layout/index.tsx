@@ -1,18 +1,30 @@
 "use client";
 
+import useGetUser from "@/core/services/hook/user/useGetUser";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { id } = useParams();
+  const userId = id ? (id as string) : "";
+
+  const { user } = useGetUser({ userId });
 
   const baseUrl = `/users/${id}`;
-  const menuOptions = [
-    { label: "Profile", path: baseUrl },
+
+  const driverOptions = [
+    { label: "Trips", path: baseUrl + "/trips" },
+    { label: "Vehicles", path: baseUrl + "/vehicles" },
+  ];
+  const customerOptions = [
     { label: "Trips", path: baseUrl + "/trips" },
     { label: "Addresses", path: baseUrl + "/addresses" },
-    { label: "Vehicles", path: baseUrl + "/vehicles" },
+  ];
+
+  const menuOptions = [
+    { label: "Profile", path: baseUrl },
+    ...(user?.isDriver ? driverOptions : customerOptions),
     { label: "Chats", path: baseUrl + "/chats" },
   ];
 
