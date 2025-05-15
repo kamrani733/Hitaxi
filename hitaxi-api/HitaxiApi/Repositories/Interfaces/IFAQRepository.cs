@@ -5,7 +5,7 @@ using HitaxiApi.Models;
 
 public interface IFAQRepository
 {
-    Task<List<FAQ>> GetAllFAQs();
+    Task<List<FAQ>> GetAllFAQs(string? searchTerm);
     Task<FAQ?> CreateFAQ(CreateFAQRequest request);
     Task<FAQ?> EditFAQ(string faqId, EditFAQRequest request);
     Task<FAQ?> GetFAQById(string faqId);

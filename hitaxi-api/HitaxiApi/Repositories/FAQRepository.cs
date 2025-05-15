@@ -13,9 +13,25 @@ public class FAQRepository : IFAQRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
-    public async Task<List<FAQ>> GetAllFAQs()
+    public async Task<List<FAQ>> GetAllFAQs(string? searchTerm)
     {
-        return await _context.FAQs!.ToListAsync();
+        if (_context.FAQs == null)
+            throw new InvalidOperationException("Users DbSet is not initialized.");
+
+        var query = _context.FAQs.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.ToLower().Trim();
+            query = query.Where(u =>
+                EF.Functions.Like((u.Answer ?? "").ToLower(), $"%{term}%")
+                || EF.Functions.Like((u.Question ?? "").ToLower(), $"%{term}%")
+                || EF.Functions.Like((u.Keyword ?? "").ToLower(), $"%{term}%")
+            );
+        }
+        // Materialize paged user list
+        var faqs = await query.ToListAsync();
+        return faqs;
     }
 
     public async Task<FAQ?> GetFAQById(string faqId)

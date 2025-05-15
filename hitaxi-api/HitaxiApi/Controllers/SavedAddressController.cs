@@ -29,15 +29,22 @@ public class SavedAddressController : ControllerBase
     [HttpGet("all")]
     public async Task<IActionResult> GetAllAddresses(
         [FromQuery] string? userId = null,
-        [FromQuery] string? searchTerm = null
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] int pageNumber = 1,
+        [FromQuery] int pageSize = 10
     )
     {
-        var savedAddresses = await _addressService.GetAllSavedAddresses(userId, searchTerm);
+        var (savedAddresses, totalCount) = await _addressService.GetAllSavedAddresses(
+            userId,
+            searchTerm,
+            pageNumber,
+            pageSize
+        );
         if (!savedAddresses.Any())
             return Ok(new { Message = "No saved addresses found." });
 
-        var response = savedAddresses.Select(sa => SavedAddressResponse.MapToDto(sa)).ToList();
-        return Ok(response);
+        var addresses = savedAddresses.Select(SavedAddressResponse.MapToDto).ToList();
+        return Ok(new { totalCount, addresses });
     }
 
     [HttpGet]

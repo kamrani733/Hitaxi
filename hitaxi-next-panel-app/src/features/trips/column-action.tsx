@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   DialogHeader,
   DialogFooter,
@@ -6,27 +6,35 @@ import {
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useDeleteTrip } from "@/core/services/hook/trips/useDeleteTrip";
-import { Trip } from "@/core/types/trip";
-import { Row } from "@tanstack/react-table";
-import { MoreHorizontal } from "lucide-react";
-import React, { useState } from "react";
+} from '@/components/ui/dropdown-menu';
+import { useDeleteTrip } from '@/core/services/hook/trips/useDeleteTrip';
+import { Trip } from '@/core/types/trip';
+import { Row } from '@tanstack/react-table';
+import { MoreHorizontal } from 'lucide-react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation'; // ✅ Import router
 
 const ColumnAction = ({ row }: { row: Row<Trip> }) => {
+  const router = useRouter(); // ✅ Initialize router
+
   const data = row.original;
   const [open, setOpen] = useState(false);
   const [openDrop, setOpenDrop] = useState(false);
   const { isPending, mutate: DeleteTrip } = useDeleteTrip({
     queryKey: "trips",
   });
+
+  const handleViewDetail = () => {
+    router.push(`trips/${data.id}`); // ✅ Navigate to /{tripID}
+    setOpenDrop(false);
+  };
 
   const deleteHandler = () => {
     DeleteTrip({ id: data.id });
@@ -49,13 +57,9 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            onClick={() => navigator.clipboard.writeText(data.id)}
-          >
-            Copy Trip ID
-          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => navigator.clipboard.writeText(data.id)}>Copy Trip ID</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>View Detail</DropdownMenuItem>
+          <DropdownMenuItem onClick={handleViewDetail}>View Detail</DropdownMenuItem>{' '}
           <DropdownMenuItem
             className="text-red-500 hover:bg-red-500 hover:text-white transition-all cursor-pointer"
             onClick={handleDeleteClick}
@@ -68,9 +72,7 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-red-500 text-[22px]">
-              Delete Trip
-            </DialogTitle>
+            <DialogTitle className="text-red-500 text-[22px]">Delete Trip</DialogTitle>
             <DialogDescription className="text-[16px]">
               Are you sure you want to
               <span className="text-red-500 font-extrabold"> delete </span>
@@ -85,9 +87,7 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
             </Button>
             <Button
               onClick={deleteHandler}
-              className={`bg-red-600 hover:bg-red-700 ${
-                isPending && "opacity-15 cursor-wait"
-              }`}
+              className={`bg-red-600 hover:bg-red-700 ${isPending && 'opacity-15 cursor-wait'}`}
               disabled={isPending}
             >
               Yes
