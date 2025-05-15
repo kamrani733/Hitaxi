@@ -7,6 +7,7 @@ export const ApiRoutes = {
   trip: "/trip",
   policy: "/policy",
   faq: "/faq",
-  savedAddress: "/saved-address",
-  chat: "/chat"
+  chat: "/chat",
+  fullTrip: '/trip/detail',
+  savedAddress: "/saved-address"
 };
