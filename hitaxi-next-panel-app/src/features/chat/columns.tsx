@@ -34,7 +34,6 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
     header: "Participants",
     cell: ({ row }) => {
       const conversation = row.original;
-      const router = useRouter();
       
       return (
         <div className="flex items-center">
@@ -53,23 +52,11 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
             )}
           </div>
           <div className="ml-2 flex items-center gap-1">
-            <span 
-              className="font-medium cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                router.push(`/users/${conversation.participant1.userName}`);
-              }}
-            >
+            <span className="font-medium">
               {conversation.participant1.fullName}
             </span>
             <span className="text-muted-foreground mx-1">|</span>
-            <span 
-              className="font-medium text-muted-foreground cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                router.push(`/users/${conversation.participant2.userName}`);
-              }}
-            >
+            <span className="font-medium text-muted-foreground">
               {conversation.participant2.fullName}
             </span>
           </div>

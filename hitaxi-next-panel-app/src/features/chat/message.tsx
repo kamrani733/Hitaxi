@@ -49,6 +49,7 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
                 alt={safeSenderName}
                 fill
                 className="object-cover"
+                style={{ pointerEvents: 'none' }}
               />
             ) : (
               <div className="h-full w-full bg-secondary flex items-center justify-center text-xs font-medium">
@@ -56,7 +57,7 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
               </div>
             )}
           </div>
-          <span className="text-xs font-medium text-muted-foreground">{safeSenderName}</span>
+          <span className="text-xs font-medium text-muted-foreground" style={{ pointerEvents: 'none' }}>{safeSenderName}</span>
         </div>
       )}
 

@@ -138,6 +138,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
                 alt={participant2.name}
                 fill
                 className="object-cover"
+                style={{ pointerEvents: 'none' }}
               />
             ) : (
               <div key="participant2-placeholder" className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
@@ -145,7 +146,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
               </div>
             )}
           </div>
-          <div>
+          <div style={{ pointerEvents: 'none' }}>
             <div className="font-medium text-sm">{participant2.name}</div>
             <div className="flex items-center gap-2 mt-1">
               <Badge key="category-badge" 
