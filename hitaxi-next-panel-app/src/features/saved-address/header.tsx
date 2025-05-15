@@ -48,11 +48,12 @@ export const Header = ({
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between  ">
         <h1 className="text-3xl">Saved Addresses</h1>
       </div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between  ">
         <div className="flex items-start gap-4">
+          <PerPageSelect perPageOptions={[8, 10, 20, 30]} />
           <Filter
             onFilterChange={onFilterChange}
             isFilterApplied={isFilterApplied}
