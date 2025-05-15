@@ -53,24 +53,31 @@ namespace HitaxiApi.Repositories
 
         public async Task DeleteTripAsync(string tripId)
         {
-            // First, delete the related TripPromos for this trip.
-            if (_context.TripPromos == null || _context.Trips == null)
-                throw new InvalidOperationException("TripPromos set cannot be null.");
+            if (_context.TripPromos == null || _context.Trips == null || _context.Locations == null)
+                throw new InvalidOperationException("DbSet cannot be null.");
 
+            // Delete related TripPromos
             var tripPromos = _context.TripPromos.Where(tp => tp.TripId == tripId).ToList();
-
             if (tripPromos.Any())
             {
-                _context.TripPromos.RemoveRange(tripPromos); // Remove related TripPromos records
-                await _context.SaveChangesAsync(); // Save the changes
+                _context.TripPromos.RemoveRange(tripPromos);
+                await _context.SaveChangesAsync();
             }
 
-            // Now, delete the Trip itself.
+            // Delete related Locations
+            var locations = _context.Locations.Where(l => l.TripId == tripId).ToList();
+            if (locations.Any())
+            {
+                _context.Locations.RemoveRange(locations);
+                await _context.SaveChangesAsync();
+            }
+
+            // Delete the Trip
             var trip = await _context.Trips.FindAsync(tripId);
             if (trip != null)
             {
                 _context.Trips.Remove(trip);
-                await _context.SaveChangesAsync(); // Save the changes to remove the trip
+                await _context.SaveChangesAsync();
             }
         }
 
