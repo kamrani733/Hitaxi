@@ -160,9 +160,9 @@ namespace HitaxiApi.Services
             return await _repository.GetMessagesByConversationId(conversationId);
         }
 
-        public async Task DeleteConversationAsync(string conversationId)
+        public async Task<bool> DeleteConversationAsync(string conversationId)
         {
-            await _repository.DeleteConversationAsync(conversationId);
+            return await _repository.DeleteConversationAsync(conversationId);
         }
 
         // Moved to the service

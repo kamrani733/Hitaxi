@@ -8,6 +8,10 @@ export const ApiRoutes = {
   policy: "/policy",
   faq: "/faq",
   chat: "/chat",
+  userAddresses: "/saved-address",
+  userVehicle: "/vehicle",
+  editProfile: "/user/edit-profile",
+  uploadVehicleImage: "vehicle/upload-vehicle-image",
   fullTrip: '/trip/detail',
   savedAddress: "/saved-address"
 };

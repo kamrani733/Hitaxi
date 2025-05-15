@@ -37,6 +37,7 @@ public class AddressRepository : IAddressRepository
             .ToListAsync();
     }
 
+
     public async Task<(List<UserSavedAddress> Addresses, int TotalCount)> GetAllSavedAddresses(
         string? userId,
         string? searchTerm,
@@ -62,6 +63,7 @@ public class AddressRepository : IAddressRepository
                 || x.Address.AddressDetail.ToLower().Contains(lowerSearch)
             );
         }
+
         int totalCount = await query.CountAsync();
 
         var addresses = await query

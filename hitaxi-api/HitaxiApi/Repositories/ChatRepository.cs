@@ -133,7 +133,7 @@ namespace HitaxiApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteConversationAsync(string conversationId)
+        public async Task<bool> DeleteConversationAsync(string conversationId)
         {
             var conversation = await GetConversationOrThrowAsync(conversationId);
 
@@ -150,6 +150,7 @@ namespace HitaxiApi.Repositories
             _context.Conversations.Remove(conversation);
 
             await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<List<Conversation>> GetConversationsByUserIdAsync(string userId)

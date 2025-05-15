@@ -3,16 +3,49 @@
 import { DataTable } from "@/components/ui/data-table";
 import React from "react";
 import { TripsColumns } from "./columns";
-import SimplePagination from "./pagination";
 import { Header } from "./header";
 import { useSearchParams } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllTrips from "@/core/services/hook/trips/useGetAllTrips";
+import CustomPagination from "@/components/partials/components/custom-pagination";
+import { useQueryClient } from "@tanstack/react-query";
+import { getTrips } from "@/core/services/api/trip/trips";
 
 export default function TripTable() {
   const { trips, totalTrips, isLoading } = useGetAllTrips();
   const searchParams = useSearchParams();
   const perPage = Number(searchParams.get("perPage")) || 8;
+
+  //prefetch for Pagination
+  const queryClient = useQueryClient();
+  const statusFilter = searchParams.get("status");
+  const typeFilter = searchParams.get("type");
+  const startDate = searchParams.get("startDate");
+  const endDate = searchParams.get("endDate");
+  const prefetchPage = async (page: number) => {
+    if (totalTrips && page >= 1 && page <= Math.ceil(totalTrips / perPage)) {
+      await queryClient.prefetchQuery({
+        queryKey: [
+          "trips",
+          page,
+          perPage,
+          statusFilter,
+          typeFilter,
+          startDate,
+          endDate,
+        ],
+        queryFn: () =>
+          getTrips({
+            page: Number(page),
+            perPage: Number(perPage),
+            StatusFilter: statusFilter,
+            TypeFilter: typeFilter,
+            startDate: startDate,
+            endDate: endDate,
+          }),
+      });
+    }
+  };
 
   return (
     <div>
@@ -34,7 +67,11 @@ export default function TripTable() {
 
       <div className="mt-10">
         {totalTrips != 0 && totalTrips && (
-          <SimplePagination totalItems={totalTrips} perPage={perPage} />
+          <CustomPagination
+            prefetchPage={prefetchPage}
+            totalItems={totalTrips}
+            perPage={perPage}
+          />
         )}
       </div>
     </div>
