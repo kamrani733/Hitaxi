@@ -46,12 +46,24 @@ namespace HitaxiApi.Repositories
 
         public async Task<List<UserPromo>?> GetAllByUserIdAsync(string userId)
         {
-            if (_context.UserPromos == null)
+            if (_context.UserPromos == null || _context.TripPromos == null)
                 throw new InvalidOperationException("UserPromos set cannot be null.");
+            // First: Check if the user has used ANY promo today
+            var hasUsedPromoToday = await _context
+                .TripPromos.Where(tp => tp.Trip.UserId == userId && tp.AppliedAt.HasValue)
+                .AnyAsync(tp =>
+                    tp.AppliedAt.HasValue && tp.AppliedAt.Value.Date == DateTime.UtcNow.Date
+                );
+
+            if (hasUsedPromoToday)
+            {
+                // If used today, return an empty list
+                return new List<UserPromo>();
+            }
 
             var promos = await _context
-                .UserPromos.Include(up => up.Promo) // Ensure the Promo navigation property is loaded
-                .Where(t => t.UserId == userId)
+                .UserPromos.Include(up => up.Promo) // load related Promo
+                .Where(t => t.UserId == userId && t.Promo.Status == PromoStatus.Active)
                 .ToListAsync();
 
             if (promos == null || !promos.Any())
@@ -74,6 +86,19 @@ namespace HitaxiApi.Repositories
         {
             if (_context.Promos == null)
                 throw new InvalidOperationException("Promos set cannot be null.");
+            // 1. Find all expired but still active promos
+            var expiredPromos = await _context
+                .Promos.Where(p =>
+                    p.Status == PromoStatus.Active && p.ExpireAt < DateTime.UtcNow.Date
+                )
+                .ToListAsync();
+
+            // 2. Set status to Inactive
+            foreach (var expiredPromo in expiredPromos)
+            {
+                expiredPromo.Status = PromoStatus.Inactive;
+                expiredPromo.UpdatedAt = DateTime.UtcNow;
+            }
 
             _context.Promos.Add(Promo);
             await _context.SaveChangesAsync();

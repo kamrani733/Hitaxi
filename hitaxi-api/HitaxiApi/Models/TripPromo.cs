@@ -3,23 +3,23 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace HitaxiApi.Models
 {
-  public class TripPromo
-  {
-    [Key]
-    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public class TripPromo
+    {
+        [Key]
+        public string Id { get; set; } = Guid.NewGuid().ToString();
 
-    public required string TripId { get; set; }
+        public required string TripId { get; set; }
 
-    [ForeignKey("TripId")]
-    public Trip Trip { get; set; } = null!;
+        [ForeignKey("TripId")]
+        public Trip Trip { get; set; } = null!;
 
-    public required string PromoId { get; set; }
-    [ForeignKey("PromoId")]
-    public Promo Promo { get; set; } = null!;
+        public required string PromoId { get; set; }
 
-    public decimal AppliedAmount { get; set; }
+        [ForeignKey("PromoId")]
+        public Promo Promo { get; set; } = null!;
 
-    public DateTime? AppliedAt { get; set; }
+        public decimal AppliedAmount { get; set; }
 
-  }
+        public DateTime? AppliedAt { get; set; }
+    }
 }

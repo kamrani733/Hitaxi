@@ -5,7 +5,7 @@
 /.pnp
 .pnp.js
 .yarn/install-state.gz
-
+k6_test_script.js
 # testing
 /coverage
 
