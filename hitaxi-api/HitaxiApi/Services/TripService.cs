@@ -107,6 +107,9 @@ namespace HitaxiApi.Services
             return await _tripRepository.AcceptTripQuest(tripId, userId);
         }
 
+        public async Task<TripResponse?> GetTripDetailsByIdAsync(string tripId) =>
+            await _tripRepository.GetTripDetailsByIdAsync(tripId);
+
         public async Task<TripHistoryPagedResponse> GetUserTripHistory(
             string userId,
             int pageNumber,
