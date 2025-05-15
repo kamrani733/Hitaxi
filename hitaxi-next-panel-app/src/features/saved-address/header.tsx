@@ -53,7 +53,6 @@ export const Header = ({
       </div>
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-start gap-4">
-          <PerPageSelect perPageOptions={[8, 10, 20, 30]} />
           <Filter
             onFilterChange={onFilterChange}
             isFilterApplied={isFilterApplied}
@@ -65,6 +64,8 @@ export const Header = ({
             onChange={handleInputChange}
             className="h-9 w-[150px] lg:w-[250px]"
           />
+        </div>
+        <div>
         </div>
       </div>
     </>
