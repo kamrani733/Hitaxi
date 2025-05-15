@@ -194,9 +194,9 @@ namespace HitaxiApi.Controllers
                 _logger.LogWarning("Invalid request: {Request}", request);
                 return BadRequest("Invalid request.");
             }
-            if (userId != null)
+            if (userId == null)
             {
-                var userId = await _userService.GetUserIdFromTokenAsync(User);
+                userId = await _userService.GetUserIdFromTokenAsync(User);
             }
 
             var result = await _userService.EditUserProfile(request, userId);
@@ -252,12 +252,10 @@ namespace HitaxiApi.Controllers
             [FromQuery] string? userId = null
         )
         {
-            if (userId != null)
-            {
-                var userId = await _userService.GetUserIdFromTokenAsync(User);
-            }
             if (userId == null)
-                return NotFound("User not found.");
+            {
+                userId = await _userService.GetUserIdFromTokenAsync(User);
+            }
 
             var updatedProf = await _userService.EditDriverProfile(request, userId);
             if (updatedProf == null)
