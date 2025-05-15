@@ -1,7 +1,7 @@
 'use client';
 
 import { DataTable } from '@/components/ui/data-table';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { ConversationColumns, handleChatRowClick } from './columns';
 import { Skeleton } from '@/components/ui/skeleton';
 import useGetAllConversations from '@/core/services/hook/chat/useGetAllConversations';
@@ -71,7 +71,7 @@ export default function ConversationTable({ searchTerm, userId, category }: Conv
         <>
           {searchTerm && (
             <div className="mb-4 text-sm text-muted-foreground">
-              Showing {displayCount} conversations matching "{searchTerm}"
+              Showing {displayCount} conversations matching &quot;{searchTerm}&quot;
             </div>
           )}
           <DataTable
@@ -91,7 +91,9 @@ export default function ConversationTable({ searchTerm, userId, category }: Conv
           {searchTerm ? (
             <div>
               <h1 className="text-xl font-medium">No matching conversations found</h1>
-              <p className="text-muted-foreground mt-2">No conversations match your search for "{searchTerm}"</p>
+              <p className="text-muted-foreground mt-2">
+                No conversations match your search for &quot;{searchTerm}&quot;
+              </p>
             </div>
           ) : (
             <h1 className="text-xl font-medium">No Conversations Found</h1>

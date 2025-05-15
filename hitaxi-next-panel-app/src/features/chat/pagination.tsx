@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { JSX, useCallback, useEffect } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { JSX, useCallback, useEffect } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import {
   Pagination,
   PaginationContent,
@@ -10,9 +10,9 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination";
-import { useQueryClient } from "@tanstack/react-query";
-import { getConversations } from "@/core/services/api/chat/conversations";
+} from '@/components/ui/pagination';
+import { useQueryClient } from '@tanstack/react-query';
+import { getConversations } from '@/core/services/api/chat/conversations';
 
 interface ChatPaginationProps {
   totalItems: number;
@@ -24,8 +24,8 @@ interface ChatPaginationProps {
 export default function ChatPagination({
   totalItems,
   pageSize,
-  pageSearchParam = "page",
-  perPageSearchParam = "perPage",
+  pageSearchParam = 'page',
+  perPageSearchParam = 'perPage',
 }: ChatPaginationProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -33,15 +33,15 @@ export default function ChatPagination({
   const searchParams = useSearchParams();
   const currentPage = Number(searchParams.get(pageSearchParam)) || 1;
   const totalPages = Math.ceil(totalItems / pageSize);
-  const userId = searchParams.get("userId");
-  const category = searchParams.get("category") ? Number(searchParams.get("category")) : undefined;
-  const searchTerm = searchParams.get("searchTerm");
+  const userId = searchParams.get('userId');
+  const category = searchParams.get('category') ? Number(searchParams.get('category')) : undefined;
+  const searchTerm = searchParams.get('searchTerm');
 
   useEffect(() => {
     const prefetchPage = async (page: number) => {
       if (page >= 1 && page <= totalPages) {
         await queryClient.prefetchQuery({
-          queryKey: ["conversations", { userId, category, searchTerm, pageNumber: page, perPage: pageSize }],
+          queryKey: ['conversations', { userId, category, searchTerm, pageNumber: page, perPage: pageSize }],
           queryFn: () =>
             getConversations({
               userId: userId || undefined,
@@ -60,15 +60,7 @@ export default function ChatPagination({
     if (currentPage < totalPages) {
       prefetchPage(currentPage + 1);
     }
-  }, [
-    currentPage,
-    pageSize,
-    totalPages,
-    queryClient,
-    userId,
-    category,
-    searchTerm,
-  ]);
+  }, [currentPage, pageSize, totalPages, queryClient, userId, category, searchTerm]);
 
   const updateUrl = useCallback(
     (newPage: number) => {
@@ -79,14 +71,7 @@ export default function ChatPagination({
         scroll: false,
       });
     },
-    [
-      searchParams,
-      pathname,
-      router,
-      pageSearchParam,
-      perPageSearchParam,
-      pageSize,
-    ]
+    [searchParams, pathname, router, pageSearchParam, perPageSearchParam, pageSize]
   );
 
   const renderPageNumbers = () => {
@@ -169,9 +154,7 @@ export default function ChatPagination({
               e.preventDefault();
               if (currentPage > 1) updateUrl(currentPage - 1);
             }}
-            className={
-              currentPage === 1 ? "pointer-events-none opacity-50" : ""
-            }
+            className={currentPage === 1 ? 'pointer-events-none opacity-50' : ''}
           />
         </PaginationItem>
         {renderPageNumbers()}
@@ -182,12 +165,10 @@ export default function ChatPagination({
               e.preventDefault();
               if (currentPage < totalPages) updateUrl(currentPage + 1);
             }}
-            className={
-              currentPage === totalPages ? "pointer-events-none opacity-50" : ""
-            }
+            className={currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}
           />
         </PaginationItem>
       </PaginationContent>
     </Pagination>
   );
-} 
+}

@@ -1,27 +1,14 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
-import { ChatCategory } from "@/core/types/chat";
-import { useEffect, useRef } from "react";
-import useGetAllUsers from "@/core/services/hook/user/useGetAllUsers";
-import { Skeleton } from "@/components/ui/skeleton";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem } from '@/components/ui/form';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChatCategory } from '@/core/types/chat';
+import { useEffect, useRef } from 'react';
+import useGetAllUsers from '@/core/services/hook/user/useGetAllUsers';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const formSchema = z.object({
   category: z.number().optional(),
@@ -38,21 +25,9 @@ interface ChatFilterProps {
   onClearFilter: () => void;
 }
 
-export default function ChatFilter({
-  category,
-  userId,
-  onFilterChange,
-  isFilterApplied,
-  onClearFilter,
-}: ChatFilterProps) {
-  const { 
-    users, 
-    isLoading, 
-    fetchNextPage, 
-    hasNextPage, 
-    isFetchingNextPage 
-  } = useGetAllUsers({
-    initialPerPage: 20
+export default function ChatFilter({ category, userId, onFilterChange }: ChatFilterProps) {
+  const { users, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useGetAllUsers({
+    initialPerPage: 20,
   });
 
   const selectContentRef = useRef<HTMLDivElement>(null);
@@ -100,18 +75,18 @@ export default function ChatFilter({
 
   const handleCategoryChange = (value: string) => {
     const categoryValue = Number(value);
-    onFilterChange({ 
+    onFilterChange({
       category: categoryValue === ChatCategory.All ? undefined : categoryValue,
-      userId
+      userId,
     });
   };
 
   const handleUserChange = (value: string) => {
     // If the value is "all", convert it to undefined to reset the filter
-    const userIdValue = value === "all" ? undefined : value;
-    onFilterChange({ 
+    const userIdValue = value === 'all' ? undefined : value;
+    onFilterChange({
       category,
-      userId: userIdValue
+      userId: userIdValue,
     });
   };
 
@@ -130,23 +105,15 @@ export default function ChatFilter({
                       field.onChange(Number(value));
                       handleCategoryChange(value);
                     }}
-                    value={field.value !== undefined 
-                      ? field.value.toString() 
-                      : ChatCategory.All.toString()}
+                    value={field.value !== undefined ? field.value.toString() : ChatCategory.All.toString()}
                   >
                     <SelectTrigger className="h-9">
                       <SelectValue placeholder="Filter by category" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={ChatCategory.All.toString()}>
-                        All Messages
-                      </SelectItem>
-                      <SelectItem value={ChatCategory.CustomerService.toString()}>
-                        Customer Service
-                      </SelectItem>
-                      <SelectItem value={ChatCategory.Trip.toString()}>
-                        Trip Related
-                      </SelectItem>
+                      <SelectItem value={ChatCategory.All.toString()}>All Messages</SelectItem>
+                      <SelectItem value={ChatCategory.CustomerService.toString()}>Customer Service</SelectItem>
+                      <SelectItem value={ChatCategory.Trip.toString()}>Trip Related</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormControl>
@@ -165,7 +132,7 @@ export default function ChatFilter({
                       field.onChange(value);
                       handleUserChange(value);
                     }}
-                    value={field.value || "all"}
+                    value={field.value || 'all'}
                   >
                     <SelectTrigger className="h-9">
                       <SelectValue placeholder="Filter by user" />
@@ -185,9 +152,7 @@ export default function ChatFilter({
                           </SelectItem>
                         ))
                       ) : (
-                        <div className="p-2 text-sm text-gray-500">
-                          No users found
-                        </div>
+                        <div className="p-2 text-sm text-gray-500">No users found</div>
                       )}
                       {isFetchingNextPage && (
                         <div className="p-2">
@@ -205,4 +170,4 @@ export default function ChatFilter({
       </Form>
     </div>
   );
-} 
+}

@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { useEffect, useState } from "react";
-import { useDebounce } from "@/hooks/use-debounce";
-import ChatFilter from "./filter";
-import { PerPageSelect } from "@/features/users/header/page-size-selector";
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useEffect, useState } from 'react';
+import { useDebounce } from '@/hooks/use-debounce';
+import ChatFilter from './filter';
+import { PerPageSelect } from '@/features/users/header/page-size-selector';
 
 interface HeaderProps {
   searchTerm: string;
@@ -70,9 +70,8 @@ export function Header({
             className="h-9 w-[150px] lg:w-[250px]"
           />
         </div>
-        <div>
-        </div>
+        <div></div>
       </div>
     </>
   );
-} 
+}
