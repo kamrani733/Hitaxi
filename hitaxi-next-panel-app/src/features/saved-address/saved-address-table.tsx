@@ -15,6 +15,10 @@ interface SavedAddressTableProps {
 }
 
 export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTableProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const perPageParam = Number(searchParams.get("perPage")) || 10;
+  
   const { 
     savedAddresses, 
     totalSavedAddresses, 
@@ -25,16 +29,14 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
     perPage 
   } = useGetAllSavedAddresses({ 
     searchTerm, 
-    userId 
+    userId,
+    perPage: perPageParam
   });
   
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  // Refetch when search term or userId changes
+  // Refetch when search term, userId, or perPage changes
   useEffect(() => {
     refetch();
-  }, [searchTerm, userId, refetch]);
+  }, [searchTerm, userId, perPageParam, refetch]);
 
   const displayCount = savedAddresses?.length || 0;
 
