@@ -1,11 +1,11 @@
 "use client";
 
 import { DataTable } from "@/components/ui/data-table";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { ConversationColumns, handleChatRowClick } from "./columns";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllConversations from "@/core/services/hook/chat/useGetAllConversations";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import ChatPagination from "./pagination";
 
 interface ConversationTableProps {
@@ -20,6 +20,7 @@ export default function ConversationTable({
   category 
 }: ConversationTableProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const perPageParam = Number(searchParams.get("perPage")) || 10;
   
@@ -44,6 +45,20 @@ export default function ConversationTable({
   }, [searchTerm, userId, category, perPageParam, refetch]);
 
   const displayCount = conversations?.length || 0;
+  
+  // Determine if we're in the user context
+  const isUserContext = pathname.includes('/users/');
+  
+  // Custom row click handler based on context
+  const handleRowClick = (row: any) => {
+    if (isUserContext) {
+      // In user context, update the URL with the conversation ID
+      router.push(`${pathname}?conversationId=${row.id}`);
+    } else {
+      // In chat context, navigate to the conversation page
+      handleChatRowClick(row, router);
+    }
+  };
 
   if (isError) {
     return (
@@ -74,7 +89,7 @@ export default function ConversationTable({
           <DataTable 
             columns={ConversationColumns} 
             data={conversations} 
-            onRowClick={(row) => handleChatRowClick(row.original, router)}
+            onRowClick={(row) => handleRowClick(row.original)}
           />
           
           {totalCount > pageSize && (

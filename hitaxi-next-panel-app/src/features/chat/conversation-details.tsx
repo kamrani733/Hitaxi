@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ChatCategory, ChatParticipant, ChatMessage } from "@/core/types/chat";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 // Safe date formatter that won't crash on invalid dates
 const safeFormatDate = (dateString: string | undefined): string => {
@@ -29,9 +29,10 @@ const safeFormatDate = (dateString: string | undefined): string => {
 
 interface ConversationDetailsProps {
   conversationId: string;
+  backUrl?: string;
 }
 
-export default function ConversationDetails({ conversationId }: ConversationDetailsProps) {
+export default function ConversationDetails({ conversationId, backUrl }: ConversationDetailsProps) {
   const { 
     conversation, 
     messages, 
@@ -42,6 +43,20 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
+  const isUserContext = pathname.includes('/users/');
+
+  const handleBackClick = () => {
+    if (backUrl) {
+      router.push(backUrl);
+    } else if (isUserContext) {
+      // If we're in the user context, just remove the conversationId parameter
+      router.push(pathname);
+    } else {
+      // Default: go back to the chat list
+      router.push('/chat');
+    }
+  };
 
   // Scroll to bottom of messages on load and when messages change
   useEffect(() => {
@@ -123,7 +138,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
         <Button 
           variant="ghost" 
           size="icon" 
-          onClick={() => router.push('/chat')}
+          onClick={handleBackClick}
           className="mr-1"
         >
           <ArrowLeft className="h-5 w-5" />
