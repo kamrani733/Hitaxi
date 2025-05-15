@@ -18,6 +18,7 @@ public interface ITripService
         int? TripType,
         string? userId
     );
+    Task<TripResponse?> GetTripDetailsByIdAsync(string tripId);
     Task<TripHistoryPagedResponse> GetUserTripHistory(
         string userId,
         int pageNumber,

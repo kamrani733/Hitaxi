@@ -35,6 +35,13 @@ namespace HitaxiApi.Controllers
             return Ok(trip);
         }
 
+        [HttpGet("detail/{tripId}")]
+        public async Task<IActionResult> GetTripDetail(string tripId)
+        {
+            var trip = await _tripService.GetTripDetailsByIdAsync(tripId); // Call repository
+            return Ok(trip);
+        }
+
         [Authorize(Roles = "Admin")]
         [HttpGet("trips")]
         public async Task<IActionResult> GetAllTrips(
