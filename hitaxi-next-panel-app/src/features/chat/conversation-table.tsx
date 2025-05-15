@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { DataTable } from "@/components/ui/data-table";
-import React, { useEffect } from "react";
-import { ConversationColumns, handleChatRowClick } from "./columns";
-import { Skeleton } from "@/components/ui/skeleton";
-import useGetAllConversations from "@/core/services/hook/chat/useGetAllConversations";
-import { useRouter, useSearchParams } from "next/navigation";
-import ChatPagination from "./pagination";
+import { DataTable } from '@/components/ui/data-table';
+import React, { useEffect, useMemo } from 'react';
+import { ConversationColumns, handleChatRowClick } from './columns';
+import { Skeleton } from '@/components/ui/skeleton';
+import useGetAllConversations from '@/core/services/hook/chat/useGetAllConversations';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import ChatPagination from './pagination';
 
 interface ConversationTableProps {
   searchTerm: string;
@@ -14,39 +14,44 @@ interface ConversationTableProps {
   category?: number;
 }
 
-export default function ConversationTable({ 
-  searchTerm, 
-  userId, 
-  category 
-}: ConversationTableProps) {
-  const { 
-    conversations, 
-    totalCount, 
-    isLoading, 
-    isError, 
-    error,
-    refetch,
-    pageSize 
-  } = useGetAllConversations({ 
-    searchTerm, 
-    userId,
-    category
-  });
-  
+export default function ConversationTable({ searchTerm, userId, category }: ConversationTableProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const perPageParam = Number(searchParams.get('perPage')) || 10;
 
-  // Refetch when search term, userId, or category changes
+  const { conversations, totalCount, isLoading, isError, error, refetch, pageSize } = useGetAllConversations({
+    searchTerm,
+    userId,
+    category,
+    perPage: perPageParam,
+  });
+
+  // Refetch when search term, userId, category, or perPage changes
   useEffect(() => {
     refetch();
-  }, [searchTerm, userId, category, refetch]);
+  }, [searchTerm, userId, category, perPageParam, refetch]);
 
   const displayCount = conversations?.length || 0;
+
+  // Determine if we're in the user context
+  const isUserContext = pathname.includes('/users/');
+
+  // Custom row click handler based on context
+  const handleRowClick = (row: any) => {
+    if (isUserContext) {
+      // In user context, update the URL with the conversation ID
+      router.push(`${pathname}?conversationId=${row.id}`);
+    } else {
+      // In chat context, navigate to the conversation page
+      handleChatRowClick(row, router);
+    }
+  };
 
   if (isError) {
     return (
       <div className="p-4 text-red-600 bg-red-50 rounded-md mt-4">
-        Error loading conversations: {error?.message || "Unknown error"}
+        Error loading conversations: {error?.message || 'Unknown error'}
       </div>
     );
   }
@@ -69,18 +74,15 @@ export default function ConversationTable({
               Showing {displayCount} conversations matching "{searchTerm}"
             </div>
           )}
-          <DataTable 
-            columns={ConversationColumns} 
-            data={conversations} 
-            onRowClick={(row) => handleChatRowClick(row.original, router)}
+          <DataTable
+            columns={ConversationColumns}
+            data={conversations}
+            onRowClick={(row) => handleRowClick(row.original)}
           />
-          
+
           {totalCount > pageSize && (
             <div className="mt-10">
-              <ChatPagination 
-                totalItems={totalCount} 
-                pageSize={pageSize} 
-              />
+              <ChatPagination totalItems={totalCount} pageSize={pageSize} />
             </div>
           )}
         </>
@@ -89,9 +91,7 @@ export default function ConversationTable({
           {searchTerm ? (
             <div>
               <h1 className="text-xl font-medium">No matching conversations found</h1>
-              <p className="text-muted-foreground mt-2">
-                No conversations match your search for "{searchTerm}"
-              </p>
+              <p className="text-muted-foreground mt-2">No conversations match your search for "{searchTerm}"</p>
             </div>
           ) : (
             <h1 className="text-xl font-medium">No Conversations Found</h1>
@@ -100,4 +100,4 @@ export default function ConversationTable({
       )}
     </div>
   );
-} 
+}

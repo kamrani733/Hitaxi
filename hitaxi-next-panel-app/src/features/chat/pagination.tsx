@@ -18,14 +18,14 @@ interface ChatPaginationProps {
   totalItems: number;
   pageSize: number;
   pageSearchParam?: string;
-  pageSizeSearchParam?: string;
+  perPageSearchParam?: string;
 }
 
 export default function ChatPagination({
   totalItems,
   pageSize,
   pageSearchParam = "page",
-  pageSizeSearchParam = "pageSize",
+  perPageSearchParam = "perPage",
 }: ChatPaginationProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -41,7 +41,7 @@ export default function ChatPagination({
     const prefetchPage = async (page: number) => {
       if (page >= 1 && page <= totalPages) {
         await queryClient.prefetchQuery({
-          queryKey: ["conversations", { userId, category, searchTerm, pageNumber: page, pageSize }],
+          queryKey: ["conversations", { userId, category, searchTerm, pageNumber: page, perPage: pageSize }],
           queryFn: () =>
             getConversations({
               userId: userId || undefined,
@@ -74,7 +74,7 @@ export default function ChatPagination({
     (newPage: number) => {
       const newSearchParams = new URLSearchParams(searchParams);
       newSearchParams.set(pageSearchParam, String(newPage));
-      newSearchParams.set(pageSizeSearchParam, String(pageSize));
+      newSearchParams.set(perPageSearchParam, String(pageSize));
       router.replace(`${pathname}?${newSearchParams.toString()}`, {
         scroll: false,
       });
@@ -84,7 +84,7 @@ export default function ChatPagination({
       pathname,
       router,
       pageSearchParam,
-      pageSizeSearchParam,
+      perPageSearchParam,
       pageSize,
     ]
   );
