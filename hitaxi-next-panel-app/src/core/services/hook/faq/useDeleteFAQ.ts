@@ -22,7 +22,6 @@ export function useDeleteFAQ() {
       try {
         DeleteFAQMutation(id, {
           onSuccess: (result) => {
-            console.log("Delete successful:", result);
             resolve(result);
           },
           onError: (error: Error) => {

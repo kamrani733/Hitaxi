@@ -24,7 +24,6 @@ export function useCreateFAQ() {
       try {
         CreateFAQMutation(data, {
           onSuccess: (result) => {
-            console.log("Create successful:", result);
             if (callbacks?.onSuccess) callbacks.onSuccess(result);
             resolve(result);
           },

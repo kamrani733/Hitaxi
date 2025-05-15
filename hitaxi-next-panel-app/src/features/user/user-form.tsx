@@ -91,7 +91,6 @@ export default function UserForm() {
   }, [user, form]);
 
   const onSubmit = (data: FormValues) => {
-    console.log("Form submitted with data:", data);
     setIsEmailEditable(false);
     setIsPhoneEditable(false);
   };

@@ -31,11 +31,7 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
   const displayCount = filteredPolicies?.length || 0;
   const totalCount = policies?.length || 0;
 
-  useEffect(() => {
-    if (policies) {
-      console.log("Policies data:", policies);
-    }
-  }, [policies]);
+ 
 
   if (isError) {
     return (

@@ -31,10 +31,6 @@ export default function useGetAllConversations({
     enabled: true,
   });
 
-  // Log for debugging
-  useEffect(() => {
-    console.log("Chat search parameters changed:", { userId, category, searchTerm, pageNumber, perPage });
-  }, [userId, category, searchTerm, pageNumber, perPage]);
 
   const conversations = data?.conversations || [];
   const totalCount = data?.totalCount || 0;

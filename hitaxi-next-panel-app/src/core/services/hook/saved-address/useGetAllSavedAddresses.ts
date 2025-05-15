@@ -28,11 +28,6 @@ export default function useGetAllSavedAddresses({
     enabled: true,
   });
 
-  // Log for debugging
-  useEffect(() => {
-    console.log("Search parameters changed:", { userId, searchTerm, page, perPage });
-  }, [userId, searchTerm, page, perPage]);
-
   const savedAddresses = data?.addresses || [];
   const totalSavedAddresses = data?.totalCount || 0;
 

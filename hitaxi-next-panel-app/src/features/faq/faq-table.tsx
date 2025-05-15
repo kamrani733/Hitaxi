@@ -30,12 +30,7 @@ export default function FAQTable({ searchTerm }: FAQTableProps) {
 
   const displayCount = filteredFAQs?.length || 0;
   const totalCount = faqs?.length || 0;
-
-  useEffect(() => {
-    if (faqs) {
-      console.log("FAQs data:", faqs);
-    }
-  }, [faqs]);
+ 
 
   if (isError) {
     return (

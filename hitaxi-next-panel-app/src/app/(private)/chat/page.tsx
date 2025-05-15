@@ -18,19 +18,9 @@ export default function ChatPage() {
   const page = Number(searchParams.get("page")) || 1;
   const pageSize = Number(searchParams.get("pageSize")) || 10;
 
-  // Debug log when search params change
-  useEffect(() => {
-    console.log("URL search parameters:", {
-      searchTerm: searchParams.get("searchTerm"),
-      userId: searchParams.get("userId"),
-      category: searchParams.get("category"),
-      page: searchParams.get("page"),
-      pageSize: searchParams.get("pageSize"),
-    });
-  }, [searchParams]);
+   
 
   const handleSearch = (value: string) => {
-    console.log("Handling search:", value);
 
     // Create a new URLSearchParams object to avoid mutating the original
     const params = new URLSearchParams(searchParams.toString());
@@ -45,7 +35,6 @@ export default function ChatPage() {
     params.set("page", "1");
 
     const newUrl = `${pathname}?${params.toString()}`;
-    console.log("Navigating to:", newUrl);
 
     // Use replace to avoid adding to history stack
     router.replace(newUrl);

@@ -10,6 +10,24 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useDeleteConversation } from '@/core/services/hook/chat/useDeleteConversation';
 
+// Action cell component
+const DeleteAction = ({ conversation }: { conversation: ChatConversation }) => {
+  const { mutate: deleteConversation, isPending } = useDeleteConversation();
+
+  return (
+    <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
+      <Button 
+        variant="ghost" 
+        size="sm" 
+        onClick={() => deleteConversation(conversation.id)} 
+        disabled={isPending}
+      >
+        <Trash2 className="h-4 w-4 text-red-500" />
+      </Button>
+    </div>
+  );
+};
+
 export const handleChatRowClick = (row: ChatConversation, router: ReturnType<typeof useRouter>) => {
   router.push(`/chat/${row.id}`);
 };
@@ -89,17 +107,6 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
   },
   {
     id: 'actions',
-    cell: ({ row }) => {
-      const conversation = row.original;
-      const { mutate: deleteConversation, isPending } = useDeleteConversation();
-
-      return (
-        <div className="flex items-center space-x-2" onClick={(e) => e.stopPropagation()}>
-          <Button variant="ghost" size="sm" onClick={() => deleteConversation(conversation.id)} disabled={isPending}>
-            <Trash2 className="h-4 w-4 text-red-500" />
-          </Button>
-        </div>
-      );
-    },
+    cell: ({ row }) => <DeleteAction conversation={row.original} />,
   },
 ];

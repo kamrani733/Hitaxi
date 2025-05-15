@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import useGetAllConversations from '@/core/services/hook/chat/useGetAllConversations';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import ChatPagination from './pagination';
+import { ChatConversation } from '@/core/types/chat';
 
 interface ConversationTableProps {
   searchTerm: string;
@@ -38,7 +39,7 @@ export default function ConversationTable({ searchTerm, userId, category }: Conv
   const isUserContext = pathname.includes('/users/');
 
   // Custom row click handler based on context
-  const handleRowClick = (row: any) => {
+  const handleRowClick = (row: ChatConversation) => {
     if (isUserContext) {
       // In user context, update the URL with the conversation ID
       router.push(`${pathname}?conversationId=${row.id}`);

@@ -12,36 +12,27 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 const UserChats = () => {
-  const { id } = useParams();
+  const { id: username } = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
   const conversationId = searchParams.get("conversationId");
   const [searchTerm, setSearchTerm] = useState("");
-  const userId = typeof id === "string" ? id : "";
+  const userId = typeof username === "string" ? username : "";
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
   };
 
-  // If a specific conversation is selected, show its details
   if (conversationId) {
     return (
       <div className="container mx-auto py-6">
         <Card className="border shadow-sm">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2 mb-2">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={() => router.push(`/users/${userId}/chats`)}
-                className="mr-1"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
                   Conversation Details
-                  <Badge variant="outline" className="ml-2">User: {userId}</Badge>
+                  <Badge variant="outline" className="ml-2">{username}</Badge>
                 </CardTitle>
                 <CardDescription>
                   View conversation details
@@ -52,7 +43,7 @@ const UserChats = () => {
           <CardContent>
             <ConversationDetails 
               conversationId={conversationId} 
-              backUrl={`/users/${userId}/chats`}
+              backUrl={`/users/${username}/chats`}
             />
           </CardContent>
         </Card>
@@ -65,14 +56,6 @@ const UserChats = () => {
       <Card className="border shadow-sm">
         <CardHeader className="pb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => router.back()}
-              className="mr-1"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
             <div>
               <CardTitle className="text-xl flex items-center gap-2">
                 <MessageSquare className="h-5 w-5" />

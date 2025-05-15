@@ -42,7 +42,6 @@ async function EditProfile({
       Language: language,
       IsDarkModeOn: IsDarkModeOn,
     });
-    console.log(response);
     return response.data;
   } catch (error) {
     console.log(error);

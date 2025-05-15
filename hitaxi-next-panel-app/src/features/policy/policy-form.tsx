@@ -55,7 +55,6 @@ export default function PolicyForm({ isEditing, initialData }: PolicyFormProps) 
     
     try {
       if (initialData) {
-        console.log("Editing policy:", initialData.id, values);
         await editPolicy(
           {
             id: initialData.id,
@@ -63,7 +62,6 @@ export default function PolicyForm({ isEditing, initialData }: PolicyFormProps) 
           }
         );
       } else {
-        console.log("Creating policy:", values);
         await createPolicy(values);
       }
       
