@@ -107,9 +107,9 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
   const formattedUpdatedAt = conversation.updatedAt ? safeFormatDate(conversation.updatedAt) : null;
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-[calc(100vh-10rem)] border rounded-lg shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b p-4 flex items-center gap-4">
+      <div className="border-b p-4 flex items-center gap-4 bg-background">
         <Button 
           variant="ghost" 
           size="icon" 
@@ -120,7 +120,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
         </Button>
         
         <div className="flex items-center gap-3">
-          <div className="relative h-10 w-10 rounded-full overflow-hidden">
+          <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/10">
             {participant1.image ? (
               <Image
                 key="participant1-image"
@@ -130,16 +130,16 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
                 className="object-cover"
               />
             ) : (
-              <div key="participant1-placeholder" className="h-full w-full bg-gray-200 flex items-center justify-center">
+              <div key="participant1-placeholder" className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
                 {participant1.name.charAt(0)}
               </div>
             )}
           </div>
           <div>
-            <h2 className="font-medium text-sm">{participant1.name}</h2>
-            <h2 className="font-medium text-sm">{participant2.name}</h2>
+            <h2 className="font-medium">{participant1.name}</h2>
+            <h2 className="font-medium text-sm text-muted-foreground">{participant2.name}</h2>
             <div className="flex items-center gap-2 mt-1">
-              <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "outline" : "default"}>
+              <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "success" : "info"}>
                 {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
               </Badge>
               {formattedUpdatedAt && (
@@ -153,11 +153,17 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div 
+        className="flex-1 overflow-y-auto p-6 space-y-5 bg-secondary/10"
+        style={{
+          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.02) 1px, transparent 1px)",
+          backgroundSize: "20px 20px"
+        }}
+      >
         {validMessages.length === 0 ? (
           <div key="empty-messages" className="flex items-center justify-center h-full">
-            <div className="text-center text-muted-foreground">
-              <MessageCircle className="mx-auto h-12 w-12 mb-4" />
+            <div className="text-center text-muted-foreground bg-background/80 p-8 rounded-lg shadow-sm">
+              <MessageCircle className="mx-auto h-12 w-12 mb-4 opacity-50" />
               <p>No messages yet</p>
             </div>
           </div>
@@ -176,7 +182,7 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
             );
           })
         )}
-        <div ref={messagesEndRef} key="messages-end" />
+        <div ref={messagesEndRef} key="messages-end" className="h-4" />
       </div>
     </div>
   );

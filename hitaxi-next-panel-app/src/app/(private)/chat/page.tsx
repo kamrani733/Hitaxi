@@ -106,6 +106,7 @@ export default function ChatPage() {
       <Header
         searchTerm={searchTerm}
         category={category}
+        userId={userId}
         onSearch={handleSearch}
         onFilterChange={handleFilterChange}
         isFilterApplied={isFilterApplied}

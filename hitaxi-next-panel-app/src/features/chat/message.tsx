@@ -37,15 +37,15 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
   return (
     <div
       className={cn(
-        "flex w-max max-w-[75%] flex-col gap-2 rounded-lg px-3 py-2 text-sm",
+        "flex w-max max-w-[75%] flex-col gap-2 rounded-lg px-4 py-3 text-sm shadow-sm",
         isCurrentUser
           ? "ml-auto bg-primary text-primary-foreground"
-          : "bg-muted"
+          : "bg-background border border-border/50"
       )}
     >
       <div className="flex items-center gap-2">
         {!isCurrentUser && (
-          <div className="relative h-6 w-6 rounded-full overflow-hidden">
+          <div className="relative h-6 w-6 rounded-full overflow-hidden border border-border/30">
             {senderImage ? (
               <Image
                 src={senderImage}
@@ -54,7 +54,7 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
                 className="object-cover"
               />
             ) : (
-              <div className="h-full w-full bg-gray-200 flex items-center justify-center text-xs">
+              <div className="h-full w-full bg-secondary flex items-center justify-center text-xs font-medium">
                 {safeSenderName.charAt(0)}
               </div>
             )}
@@ -62,7 +62,7 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
         )}
         <span className="text-xs font-medium">{safeSenderName}</span>
       </div>
-      <p>{content}</p>
+      <p className="leading-relaxed whitespace-pre-wrap break-words">{content}</p>
       <div className={cn(
         "flex items-center gap-1 text-xs",
         isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"

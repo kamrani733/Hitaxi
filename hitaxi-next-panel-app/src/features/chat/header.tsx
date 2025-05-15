@@ -9,6 +9,7 @@ import ChatFilter from "./filter";
 interface HeaderProps {
   searchTerm: string;
   category?: number;
+  userId?: string;
   onSearch: (value: string) => void;
   onFilterChange: (values: { userId?: string; category?: number }) => void;
   isFilterApplied: boolean;
@@ -18,6 +19,7 @@ interface HeaderProps {
 export function Header({
   searchTerm,
   category,
+  userId,
   onSearch,
   onFilterChange,
   isFilterApplied,
@@ -54,6 +56,7 @@ export function Header({
         <div className="flex items-start gap-4">
           <ChatFilter
             category={category}
+            userId={userId}
             onFilterChange={onFilterChange}
             isFilterApplied={isFilterApplied}
             onClearFilter={onClearFilter}
