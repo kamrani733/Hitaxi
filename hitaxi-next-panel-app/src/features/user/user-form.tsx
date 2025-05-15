@@ -28,11 +28,10 @@ import * as z from "zod";
 import useGetUser from "@/core/services/hook/user/useGetUser";
 import { useParams } from "next/navigation";
 import { SquarePen } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ImageUpload } from "./image-upload";
 import LoadingSkeleton from "./loading-skeleton";
 
-// Define form schema with Zod
 const formSchema = z.object({
   userName: z.string().min(2, "Username must be at least 2 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
@@ -57,22 +56,39 @@ export default function UserForm() {
   const [isEmailEditable, setIsEmailEditable] = useState(false);
   const [isPhoneEditable, setIsPhoneEditable] = useState(false);
 
-  // Initialize form with Zod resolver
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userName: user?.userName || "",
-      fullName: user?.fullName || "",
-      dateOfBirth: user?.dateOfBirth ? new Date(user.dateOfBirth) : undefined,
-      gender: user?.gender || "",
-      email: user?.email || "",
-      phoneNumber: user?.phoneNumber || "",
-      country: user?.country || "",
-      language: user?.language || "",
-      isDarkModeOn: user?.isDarkModeOn || false,
-      rememberMe: user?.rememberMe || false,
+      userName: "",
+      fullName: "",
+      dateOfBirth: undefined,
+      gender: "",
+      email: "",
+      phoneNumber: "",
+      country: "",
+      language: "",
+      isDarkModeOn: false,
+      rememberMe: false,
     },
   });
+
+  // Reset form with user data when fetched
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        userName: user.userName || "",
+        fullName: user.fullName || "",
+        dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth) : undefined,
+        gender: user.gender || "",
+        email: user.email || "",
+        phoneNumber: user.phoneNumber || "",
+        country: user.country || "",
+        language: user.language || "",
+        isDarkModeOn: user.isDarkModeOn || false,
+        rememberMe: user.rememberMe || false,
+      });
+    }
+  }, [user, form]);
 
   const onSubmit = (data: FormValues) => {
     console.log("Form submitted with data:", data);
@@ -322,12 +338,12 @@ export default function UserForm() {
                 <h3 className="text-lg font-semibold mb-4">
                   System Preferences
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormItem>
                     <FormLabel>User ID</FormLabel>
                     <Input value={user.id} readOnly />
                   </FormItem>
-                  <div className="flex justify-center items-center">
+                  <div className="flex justify-center items-center space-x-4">
                     <FormField
                       control={form.control}
                       name="isDarkModeOn"
