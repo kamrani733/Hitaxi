@@ -3,7 +3,6 @@
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
 import { PolicyColumns, handlePolicyRowClick } from "./columns";
-import SimplePagination from "../trips/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllPolicies from "@/core/services/hook/policy/useGetAllPolicies";
 import { useRouter } from "next/navigation";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import ConversationTable from "@/features/chat/conversation-table";
 import ConversationDetails from "@/features/chat/conversation-details";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import useGetUser from "@/core/services/hook/user/useGetUser";
 
 const UserChats = () => {
   const { id: username } = useParams();
@@ -18,6 +19,14 @@ const UserChats = () => {
   const conversationId = searchParams.get("conversationId");
   const [searchTerm, setSearchTerm] = useState("");
   const userId = typeof username === "string" ? username : "";
+  const { user, isLoading } = useGetUser({ userId });
+  const [userName, setUserName] = useState(userId);
+
+  useEffect(() => {
+    if (user?.fullName) {
+      setUserName(user.fullName);
+    }
+  }, [user]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -32,7 +41,7 @@ const UserChats = () => {
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
                   Conversation Details
-                  <Badge variant="outline" className="ml-2">{username}</Badge>
+                  <Badge variant="outline" className="ml-2">{userName}</Badge>
                 </CardTitle>
                 <CardDescription>
                   View conversation details
@@ -60,6 +69,7 @@ const UserChats = () => {
               <CardTitle className="text-xl flex items-center gap-2">
                 <MessageSquare className="h-5 w-5" />
                 User Conversations
+                {user && <Badge variant="outline" className="ml-2">{userName}</Badge>}
               </CardTitle>
               <CardDescription>
                 View all chat conversations for this user
