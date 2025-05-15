@@ -37,47 +37,41 @@ export const ConversationColumns: ColumnDef<ChatConversation>[] = [
       const router = useRouter();
       
       return (
-        <div className="flex gap-2 space-y-2">
-          <div 
-            className="flex items-center space-x-2 cursor-pointer"
-            onClick={() => router.push(`/users/${conversation.participant1.userName}`)}
-          >
-            <div className="relative flex h-8 w-8 rounded-full overflow-hidden">
-              {conversation.participant1.profileImageUrl ? (
-                <Image
-                  src={conversation.participant1.profileImageUrl}
-                  alt={conversation.participant1.fullName}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <div className="h-full w-full bg-gray-200 flex items-center justify-center">
-                  {conversation.participant1.fullName?.charAt(0) || "U"}
-                </div>
-              )}
-            </div>
-            <span className="font-medium">{conversation.participant1.fullName}</span>
+        <div className="flex items-center">
+          <div className="relative flex h-8 w-8 rounded-full overflow-hidden border border-primary/10">
+            {conversation.participant1.profileImageUrl ? (
+              <Image
+                src={conversation.participant1.profileImageUrl}
+                alt={conversation.participant1.fullName}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
+                {conversation.participant1.fullName?.charAt(0) || "U"}
+              </div>
+            )}
           </div>
-          
-          <div 
-            className="flex items-center space-x-2 cursor-pointer"
-            onClick={() => router.push(`/users/${conversation.participant2.userName}`)}
-          >
-            <div className="relative h-8 w-8 rounded-full overflow-hidden">
-              {conversation.participant2.profileImageUrl ? (
-                <Image
-                  src={conversation.participant2.profileImageUrl}
-                  alt={conversation.participant2.fullName}
-                  fill
-                  className="object-cover"
-                />
-              ) : (
-                <div className="h-full w-full bg-gray-200 flex items-center justify-center">
-                  {conversation.participant2.fullName?.charAt(0) || "U"}
-                </div>
-              )}
-            </div>
-            <span className="font-medium">{conversation.participant2.fullName}</span>
+          <div className="ml-2 flex items-center gap-1">
+            <span 
+              className="font-medium cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/users/${conversation.participant1.userName}`);
+              }}
+            >
+              {conversation.participant1.fullName}
+            </span>
+            <span className="text-muted-foreground mx-1">|</span>
+            <span 
+              className="font-medium text-muted-foreground cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                router.push(`/users/${conversation.participant2.userName}`);
+              }}
+            >
+              {conversation.participant2.fullName}
+            </span>
           </div>
         </div>
       );

@@ -7,26 +7,34 @@ import { useSearchParams } from "next/navigation";
 export default function useGetAllConversations({ 
   userId,
   category,
-  searchTerm
+  searchTerm,
+  perPage: perPageOption
 }: { 
   userId?: string;
   category?: number;
   searchTerm?: string;
+  perPage?: number;
 } = {}) {
   const searchParams = useSearchParams();
   const pageNumber = Number(searchParams.get("page")) || 1;
-  const pageSize = Number(searchParams.get("pageSize")) || 10;
+  const perPage = perPageOption || Number(searchParams.get("perPage")) || 10;
 
   const { data, isLoading, isError, error, refetch } = useQuery<ChatConversationsResponse>({
-    queryKey: ["conversations", { userId, category, searchTerm, pageNumber, pageSize }],
-    queryFn: () => getConversations({ userId, category, searchTerm, pageNumber, pageSize }),
+    queryKey: ["conversations", { userId, category, searchTerm, pageNumber, perPage }],
+    queryFn: () => getConversations({ 
+      userId, 
+      category, 
+      searchTerm, 
+      pageNumber, 
+      pageSize: perPage 
+    }),
     enabled: true,
   });
 
   // Log for debugging
   useEffect(() => {
-    console.log("Chat search parameters changed:", { userId, category, searchTerm, pageNumber, pageSize });
-  }, [userId, category, searchTerm, pageNumber, pageSize]);
+    console.log("Chat search parameters changed:", { userId, category, searchTerm, pageNumber, perPage });
+  }, [userId, category, searchTerm, pageNumber, perPage]);
 
   const conversations = data?.conversations || [];
   const totalCount = data?.totalCount || 0;
@@ -39,6 +47,6 @@ export default function useGetAllConversations({
     error,
     refetch,
     currentPage: pageNumber,
-    pageSize
+    pageSize: perPage
   };
 } 

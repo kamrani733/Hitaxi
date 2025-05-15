@@ -19,6 +19,10 @@ export default function ConversationTable({
   userId, 
   category 
 }: ConversationTableProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const perPageParam = Number(searchParams.get("perPage")) || 10;
+  
   const { 
     conversations, 
     totalCount, 
@@ -30,16 +34,14 @@ export default function ConversationTable({
   } = useGetAllConversations({ 
     searchTerm, 
     userId,
-    category
+    category,
+    perPage: perPageParam
   });
   
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  // Refetch when search term, userId, or category changes
+  // Refetch when search term, userId, category, or perPage changes
   useEffect(() => {
     refetch();
-  }, [searchTerm, userId, category, refetch]);
+  }, [searchTerm, userId, category, perPageParam, refetch]);
 
   const displayCount = conversations?.length || 0;
 

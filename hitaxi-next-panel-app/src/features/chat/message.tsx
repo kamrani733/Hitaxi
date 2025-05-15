@@ -20,7 +20,7 @@ const safeFormatDate = (dateString: string | undefined): string => {
     const date = new Date(dateString);
     // Check if date is valid
     if (isNaN(date.getTime())) return "";
-    return format(date, "MMM dd, yyyy HH:mm");
+    return format(date, "h:mm a");
   } catch (error) {
     console.error("Error formatting date:", error);
     return "";
@@ -35,16 +35,13 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
   const formattedDate = safeFormatDate(createdAt);
 
   return (
-    <div
-      className={cn(
-        "flex w-max max-w-[75%] flex-col gap-2 rounded-lg px-4 py-3 text-sm shadow-sm",
-        isCurrentUser
-          ? "ml-auto bg-primary text-primary-foreground"
-          : "bg-background border border-border/50"
-      )}
-    >
-      <div className="flex items-center gap-2">
-        {!isCurrentUser && (
+    <div className={cn(
+      "flex flex-col gap-1",
+      isCurrentUser ? "items-end" : "items-start"
+    )}>
+      {/* Sender info - only show for non-current user */}
+      {!isCurrentUser && (
+        <div className="flex items-center gap-2 mb-1 pl-2">
           <div className="relative h-6 w-6 rounded-full overflow-hidden border border-border/30">
             {senderImage ? (
               <Image
@@ -59,13 +56,24 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
               </div>
             )}
           </div>
-        )}
-        <span className="text-xs font-medium">{safeSenderName}</span>
-      </div>
-      <p className="leading-relaxed whitespace-pre-wrap break-words">{content}</p>
+          <span className="text-xs font-medium text-muted-foreground">{safeSenderName}</span>
+        </div>
+      )}
+
+      {/* Message bubble */}
       <div className={cn(
-        "flex items-center gap-1 text-xs",
-        isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"
+        "max-w-[85%] px-4 py-2 text-sm",
+        isCurrentUser
+          ? "bg-primary text-primary-foreground rounded-t-2xl rounded-bl-2xl"
+          : "bg-background border border-border/50 rounded-t-2xl rounded-br-2xl"
+      )}>
+        <p className="leading-relaxed whitespace-pre-wrap break-words">{content}</p>
+      </div>
+      
+      {/* Timestamp */}
+      <div className={cn(
+        "text-xs px-2",
+        isCurrentUser ? "text-muted-foreground" : "text-muted-foreground"
       )}>
         {formattedDate && <time dateTime={createdAt}>{formattedDate}</time>}
       </div>

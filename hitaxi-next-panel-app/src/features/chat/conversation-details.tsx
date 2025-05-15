@@ -106,45 +106,57 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
   // Format the updatedAt date safely
   const formattedUpdatedAt = conversation.updatedAt ? safeFormatDate(conversation.updatedAt) : null;
 
+  // Function to group consecutive messages from the same sender
+  const shouldShowSenderInfo = (currentIndex: number): boolean => {
+    if (currentIndex === 0) return true;
+    
+    const currentMessage = validMessages[currentIndex];
+    const previousMessage = validMessages[currentIndex - 1];
+    
+    return currentMessage.senderId !== previousMessage.senderId;
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-10rem)] border rounded-lg shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b p-4 flex items-center gap-4 bg-background">
+      <div className="border-b py-3 px-4 flex items-center gap-4 bg-background shadow-sm">
         <Button 
           variant="ghost" 
           size="icon" 
           onClick={() => router.push('/chat')}
-          className="mr-2"
+          className="mr-1"
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
         
         <div className="flex items-center gap-3">
-          <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/10">
-            {participant1.image ? (
+          <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-primary/10">
+            {participant2.image ? (
               <Image
-                key="participant1-image"
-                src={participant1.image}
-                alt={participant1.name}
+                key="participant2-image"
+                src={participant2.image}
+                alt={participant2.name}
                 fill
                 className="object-cover"
               />
             ) : (
-              <div key="participant1-placeholder" className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
-                {participant1.name.charAt(0)}
+              <div key="participant2-placeholder" className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
+                {participant2.name.charAt(0)}
               </div>
             )}
           </div>
           <div>
-            <h2 className="font-medium">{participant1.name}</h2>
-            <h2 className="font-medium text-sm text-muted-foreground">{participant2.name}</h2>
+            <div className="font-medium text-sm">{participant2.name}</div>
             <div className="flex items-center gap-2 mt-1">
-              <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "success" : "info"}>
-                {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
+              <Badge key="category-badge" 
+                variant={conversation.category === ChatCategory.CustomerService ? "success" : "info"}
+                className="text-xs py-0 px-1.5"
+              >
+                {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip Related"}
               </Badge>
               {formattedUpdatedAt && (
-                <span key="update-date" className="text-xs text-muted-foreground">
-                  Updated {formattedUpdatedAt}
+                <span key="update-date" className="text-[10px] text-muted-foreground">
+                  {formattedUpdatedAt}
                 </span>
               )}
             </div>
@@ -154,9 +166,9 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
 
       {/* Messages */}
       <div 
-        className="flex-1 overflow-y-auto p-6 space-y-5 bg-secondary/10"
+        className="flex-1 overflow-y-auto p-4 space-y-4 bg-secondary/5"
         style={{
-          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.02) 1px, transparent 1px)",
+          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.01) 1px, transparent 1px)",
           backgroundSize: "20px 20px"
         }}
       >
@@ -171,18 +183,22 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
           validMessages.map((message, index) => {
             if (!message) return null;
             const isFromParticipant1 = message.senderId === participant1.id;
+            
+            // Check if we should display sender info (first message or different sender than previous)
+            const showSenderInfo = !isFromParticipant1 && shouldShowSenderInfo(index);
+            
             return (
               <Message
                 key={getMessageKey(message, index)}
                 message={message}
                 isCurrentUser={isFromParticipant1}
                 senderName={isFromParticipant1 ? participant1.name : participant2.name}
-                senderImage={isFromParticipant1 ? participant1.image : participant2.image}
+                senderImage={showSenderInfo ? (isFromParticipant1 ? participant1.image : participant2.image) : undefined}
               />
             );
           })
         )}
-        <div ref={messagesEndRef} key="messages-end" className="h-4" />
+        <div ref={messagesEndRef} key="messages-end" className="h-1" />
       </div>
     </div>
   );
