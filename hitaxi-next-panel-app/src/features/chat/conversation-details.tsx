@@ -119,56 +119,46 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
   const formattedUpdatedAt = conversation.updatedAt ? safeFormatDate(conversation.updatedAt) : null;
 
   return (
-    <div className="max-w-6xl mx-auto mt-6 bg-background shadow-sm rounded-lg border overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-10rem)] border rounded-lg shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="border-b p-4 flex items-center justify-between bg-slate-50">
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            onClick={() => router.push('/chat')}
-            className="mr-2"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-xl font-semibold">Conversation Details</h1>
-        </div>
+      <div className="border-b p-4 flex items-center gap-4 bg-background">
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={() => router.push('/chat')}
+          className="mr-2"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
         
-        <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "outline" : "default"} className="px-3 py-1">
-          {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
-        </Badge>
-      </div>
-
-      {/* Main content - sidebar and messages */}
-      <div className="grid grid-cols-4 h-[calc(100vh-12rem)]">
-        {/* Sidebar with conversation information */}
-        <div className="border-r h-full overflow-y-auto p-4 bg-slate-50/50">
-          <div className="space-y-6">
-            {/* Participant 1 */}
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium text-slate-500 flex items-center gap-1">
-                <User className="h-4 w-4" /> Participant 1
-              </h3>
-              <div className="flex items-center gap-2">
-                <div className="relative h-10 w-10 rounded-full overflow-hidden border bg-white">
-                  {participant1.image ? (
-                    <Image
-                      src={participant1.image}
-                      alt={participant1.name}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="h-full w-full bg-slate-200 flex items-center justify-center">
-                      {participant1.name.charAt(0)}
-                    </div>
-                  )}
-                </div>
-                <div>
-                  <h4 className="font-medium">{participant1.name}</h4>
-                  <p className="text-xs text-slate-500">{participant1.id}</p>
-                </div>
+        <div className="flex items-center gap-3">
+          <div className="relative h-12 w-12 rounded-full overflow-hidden border-2 border-primary/10">
+            {participant1.image ? (
+              <Image
+                key="participant1-image"
+                src={participant1.image}
+                alt={participant1.name}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div key="participant1-placeholder" className="h-full w-full bg-primary/20 flex items-center justify-center text-primary font-medium">
+                {participant1.name.charAt(0)}
               </div>
+            )}
+          </div>
+          <div>
+            <h2 className="font-medium">{participant1.name}</h2>
+            <h2 className="font-medium text-sm text-muted-foreground">{participant2.name}</h2>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge key="category-badge" variant={conversation.category === ChatCategory.CustomerService ? "success" : "info"}>
+                {conversation.category === ChatCategory.CustomerService ? "Customer Service" : "Trip"}
+              </Badge>
+              {formattedUpdatedAt && (
+                <span key="update-date" className="text-xs text-muted-foreground">
+                  Updated {formattedUpdatedAt}
+                </span>
+              )}
             </div>
             
             {/* Participant 2 */}
@@ -210,32 +200,37 @@ export default function ConversationDetails({ conversationId }: ConversationDeta
           </div>
         </div>
 
-        {/* Messages */}
-        <div className="col-span-3 overflow-y-auto p-6 space-y-4">
-          {validMessages.length === 0 ? (
-            <div key="empty-messages" className="flex items-center justify-center h-full">
-              <div className="text-center text-muted-foreground">
-                <MessageCircle className="mx-auto h-12 w-12 mb-4" />
-                <p>No messages yet</p>
-              </div>
+      {/* Messages */}
+      <div 
+        className="flex-1 overflow-y-auto p-6 space-y-5 bg-secondary/10"
+        style={{
+          backgroundImage: "radial-gradient(circle at 50% 50%, rgba(0,0,0,0.02) 1px, transparent 1px)",
+          backgroundSize: "20px 20px"
+        }}
+      >
+        {validMessages.length === 0 ? (
+          <div key="empty-messages" className="flex items-center justify-center h-full">
+            <div className="text-center text-muted-foreground bg-background/80 p-8 rounded-lg shadow-sm">
+              <MessageCircle className="mx-auto h-12 w-12 mb-4 opacity-50" />
+              <p>No messages yet</p>
             </div>
-          ) : (
-            validMessages.map((message, index) => {
-              if (!message) return null;
-              const isFromParticipant1 = message.senderId === participant1.id;
-              return (
-                <Message
-                  key={getMessageKey(message, index)}
-                  message={message}
-                  isCurrentUser={isFromParticipant1}
-                  senderName={isFromParticipant1 ? participant1.name : participant2.name}
-                  senderImage={isFromParticipant1 ? participant1.image : participant2.image}
-                />
-              );
-            })
-          )}
-          <div ref={messagesEndRef} key="messages-end" />
-        </div>
+          </div>
+        ) : (
+          validMessages.map((message, index) => {
+            if (!message) return null;
+            const isFromParticipant1 = message.senderId === participant1.id;
+            return (
+              <Message
+                key={getMessageKey(message, index)}
+                message={message}
+                isCurrentUser={isFromParticipant1}
+                senderName={isFromParticipant1 ? participant1.name : participant2.name}
+                senderImage={isFromParticipant1 ? participant1.image : participant2.image}
+              />
+            );
+          })
+        )}
+        <div ref={messagesEndRef} key="messages-end" className="h-4" />
       </div>
     </div>
   );

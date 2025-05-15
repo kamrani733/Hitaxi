@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useDebounce } from "@/hooks/use-debounce";
 import Filter from "@/features/saved-address/filter";
+import { PerPageSelect } from "@/features/users/header/page-size-selector";
 
 interface HeaderProps {
   searchTerm: string;
@@ -47,11 +48,12 @@ export const Header = ({
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between  ">
         <h1 className="text-3xl">Saved Addresses</h1>
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between  ">
         <div className="flex items-start gap-4">
+          <PerPageSelect perPageOptions={[8, 10, 20, 30]} />
           <Filter
             onFilterChange={onFilterChange}
             isFilterApplied={isFilterApplied}
@@ -63,6 +65,8 @@ export const Header = ({
             onChange={handleInputChange}
             className="h-9 w-[150px] lg:w-[250px]"
           />
+        </div>
+        <div>
         </div>
       </div>
     </>
