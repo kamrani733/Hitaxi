@@ -3,10 +3,10 @@ import SideBar from "./sidebar";
 
 const PrivateLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <div className="flex bg-pimaryBg border-3 border-Dark1">
+    <>
       <SideBar />
-      {children}
-    </div>
+      <div className="flex bg-pimaryBg min-h-screen pl-[218px]">{children}</div>
+    </>
   );
 };
 
