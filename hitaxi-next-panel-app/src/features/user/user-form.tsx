@@ -32,6 +32,7 @@ import { useState, useEffect } from "react";
 import { ImageUpload } from "./image-upload";
 import LoadingSkeleton from "./loading-skeleton";
 import { useEditProfile } from "@/core/services/hook/user/useEditProfile";
+import DriverCard from "./driver-card";
 
 const formSchema = z.object({
   userName: z.string().min(2, "Username must be at least 2 characters"),
@@ -122,7 +123,6 @@ export default function UserForm() {
   return (
     <Card className="shadow-xl rounded-2xl">
       <div className="flex flex-col md:flex-row gap-8 p-8">
-        {/* Left - Avatar & Summary */}
         <div className="md:w-1/3 flex relative flex-col items-center text-center">
           <AvatarImg
             src={
@@ -150,6 +150,8 @@ export default function UserForm() {
           <span className="mt-1 px-3 py-1 text-xs bg-gray-100 rounded-full text-muted-foreground">
             {role}
           </span>
+
+          {user.isDriver && <DriverCard />}
         </div>
 
         {/* Right - Form */}
