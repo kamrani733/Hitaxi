@@ -32,7 +32,6 @@ export function TypeFilterSelect({
       newSearchParams.delete(FilterSearchParam);
     } else newSearchParams.set(FilterSearchParam, newFilter);
 
-    // reset page:
     newSearchParams.set(pageSearchParam, "1");
 
     router.replace(`${pathname}?${newSearchParams.toString()}`, {

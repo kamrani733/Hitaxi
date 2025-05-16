@@ -72,7 +72,6 @@ export default function UserForm() {
     },
   });
 
-  // Reset form with user data when fetched
   useEffect(() => {
     if (user) {
       form.reset({

@@ -12,13 +12,11 @@ interface MessageProps {
   senderImage?: string;
 }
 
-// Safe date formatter that won't crash on invalid dates
 const safeFormatDate = (dateString: string | undefined): string => {
   if (!dateString) return '';
 
   try {
     const date = new Date(dateString);
-    // Check if date is valid
     if (isNaN(date.getTime())) return '';
     return format(date, 'h:mm a');
   } catch (error) {
@@ -28,7 +26,6 @@ const safeFormatDate = (dateString: string | undefined): string => {
 };
 
 export function Message({ message, isCurrentUser, senderName, senderImage }: MessageProps) {
-  // Ensure we have valid data
   const content = message?.content || '';
   const createdAt = message?.createdAt || new Date().toISOString();
   const safeSenderName = senderName || 'Unknown';
@@ -36,7 +33,6 @@ export function Message({ message, isCurrentUser, senderName, senderImage }: Mes
 
   return (
     <div className={cn('flex flex-col gap-1', isCurrentUser ? 'items-end' : 'items-start')}>
-      {/* Sender info - only show for non-current user */}
       {!isCurrentUser && (
         <div className="flex items-center gap-2 mb-1 pl-2">
           <div className="relative h-6 w-6 rounded-full overflow-hidden border border-border/30">

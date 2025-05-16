@@ -22,7 +22,7 @@ export default function ChatPage() {
 
   const handleSearch = (value: string) => {
 
-    // Create a new URLSearchParams object to avoid mutating the original
+    
     const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
@@ -31,12 +31,12 @@ export default function ChatPage() {
       params.delete("searchTerm");
     }
 
-    // Reset page to 1 when searching
+    
     params.set("page", "1");
 
     const newUrl = `${pathname}?${params.toString()}`;
 
-    // Use replace to avoid adding to history stack
+    
     router.replace(newUrl);
   };
 
@@ -56,7 +56,7 @@ export default function ChatPage() {
       setCategory(undefined);
     }
     
-    // Reset page to 1 when filtering
+    
     params.set("page", "1");
     
     router.replace(`${pathname}?${params.toString()}`);
@@ -68,7 +68,7 @@ export default function ChatPage() {
     params.delete("userId");
     params.delete("category");
     
-    // Reset page to 1 when clearing filters
+    
     params.set("page", "1");
     
     router.replace(`${pathname}?${params.toString()}`);
@@ -78,7 +78,7 @@ export default function ChatPage() {
   };
 
   
-  // Update the state when URL parameters change
+  
   useEffect(() => {
     const currentUserId = searchParams.get("userId") || undefined;
     const currentCategory = searchParams.get("category") 

@@ -29,14 +29,12 @@ export function Header({
   const [value, setValue] = useState(searchTerm);
   const debouncedValue = useDebounce(value, 500);
 
-  // Update local state when URL search term changes
   useEffect(() => {
     if (searchTerm !== value) {
       setValue(searchTerm);
     }
   }, [searchTerm]);
 
-  // Update URL when debounced value changes
   useEffect(() => {
     if (debouncedValue !== searchTerm) {
       onSearch(debouncedValue);

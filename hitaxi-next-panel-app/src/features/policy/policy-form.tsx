@@ -65,9 +65,7 @@ export default function PolicyForm({ isEditing, initialData }: PolicyFormProps) 
         await createPolicy(values);
       }
       
-      // Wait a short time for toast notifications to be seen
       setTimeout(() => {
-        // Only redirect on success
         router.push("/policy");
       }, 1000);
     } catch (error) {

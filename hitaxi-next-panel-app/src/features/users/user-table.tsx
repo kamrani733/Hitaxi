@@ -16,7 +16,6 @@ export default function UserTable() {
   const searchParams = useSearchParams();
   const perPage = Number(searchParams.get("perPage")) || 8;
 
-  // Prefech For Pagination
   const queryClient = useQueryClient();
   const roleFilter = searchParams.get("roleFilter");
   const searchTerm = searchParams.get("searchTerm");

@@ -35,7 +35,6 @@ export function RoleFilterSelect({
       newSearchParams.delete(roleFilterSearchParam);
     } else newSearchParams.set(roleFilterSearchParam, newRoleFilter);
 
-    // reset page:
     newSearchParams.set(pageSearchParam, "1");
 
     router.replace(`${pathname}?${newSearchParams.toString()}`, {

@@ -17,7 +17,7 @@ const setItemGeneric = (key: string, value: any): void => {
 };
 
 const removeItem = (key: string): void => {
-  localStorage.removeItem(key); // Always remove the item, no check needed.
+  localStorage.removeItem(key);
 };
 
 const clearStorage = (): void => {

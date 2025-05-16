@@ -19,7 +19,6 @@ export function useEditFAQ() {
   });
 
   const mutate = (params: EditFAQParams, callbacks?: MutationCallbacks) => {
-    // Create a promise that will be resolved or rejected based on the mutation result
     const faqEditPromise = new Promise((resolve, reject) => {
       try {
         EditFAQMutation(params, {
@@ -39,7 +38,6 @@ export function useEditFAQ() {
       }
     });
 
-    // Use the promise with toast
     toast.promise(faqEditPromise, {
       loading: "Updating FAQ...",
       success: "FAQ Updated Successfully!",

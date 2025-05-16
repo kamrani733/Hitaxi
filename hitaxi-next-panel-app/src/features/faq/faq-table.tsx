@@ -16,7 +16,6 @@ export default function FAQTable({ searchTerm }: FAQTableProps) {
   const { faqs, totalFAQs, isLoading, isError, error } = useGetAllFAQs();
   const router = useRouter();
 
-  // Filter FAQs based on search term
   const filteredFAQs = useMemo(() => {
     if (!searchTerm || !faqs) return faqs;
     
@@ -41,7 +40,6 @@ export default function FAQTable({ searchTerm }: FAQTableProps) {
   }
 
   const handleRowClick = (row: any) => {
-    // Check if the click target is part of the dropdown menu
     const isDropdownClick = (event: any) => {
       const target = event.target as HTMLElement;
       return target.closest('[role="menuitem"]') || target.closest('button');

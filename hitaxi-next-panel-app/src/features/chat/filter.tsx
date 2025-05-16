@@ -32,7 +32,6 @@ export default function ChatFilter({ category, userId, onFilterChange }: ChatFil
 
   const selectContentRef = useRef<HTMLDivElement>(null);
 
-  // Setup intersection observer for infinite scrolling
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -46,7 +45,6 @@ export default function ChatFilter({ category, userId, onFilterChange }: ChatFil
 
     const currentSelectContent = selectContentRef.current;
     if (currentSelectContent) {
-      // Create a sentinel element at the bottom of the list
       const sentinel = document.createElement('div');
       sentinel.className = 'h-4';
       sentinel.id = 'scroll-sentinel';
@@ -82,7 +80,6 @@ export default function ChatFilter({ category, userId, onFilterChange }: ChatFil
   };
 
   const handleUserChange = (value: string) => {
-    // If the value is "all", convert it to undefined to reset the filter
     const userIdValue = value === 'all' ? undefined : value;
     onFilterChange({
       category,

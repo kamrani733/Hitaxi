@@ -28,23 +28,23 @@ export default function ConversationTable({ searchTerm, userId, category }: Conv
     perPage: perPageParam,
   });
 
-  // Refetch when search term, userId, category, or perPage changes
+ 
   useEffect(() => {
     refetch();
   }, [searchTerm, userId, category, perPageParam, refetch]);
 
   const displayCount = conversations?.length || 0;
 
-  // Determine if we're in the user context
+  
   const isUserContext = pathname.includes('/users/');
 
-  // Custom row click handler based on context
+  
   const handleRowClick = (row: ChatConversation) => {
     if (isUserContext) {
-      // In user context, update the URL with the conversation ID
+      
       router.push(`${pathname}?conversationId=${row.id}`);
     } else {
-      // In chat context, navigate to the conversation page
+      
       handleChatRowClick(row, router);
     }
   };

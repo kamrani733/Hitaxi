@@ -19,10 +19,10 @@ import { Trip } from '@/core/types/trip';
 import { Row } from '@tanstack/react-table';
 import { MoreHorizontal } from 'lucide-react';
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation'; // ✅ Import router
+import { useRouter } from 'next/navigation'; 
 
 const ColumnAction = ({ row }: { row: Row<Trip> }) => {
-  const router = useRouter(); // ✅ Initialize router
+  const router = useRouter();  
 
   const data = row.original;
   const [open, setOpen] = useState(false);
@@ -32,7 +32,7 @@ const ColumnAction = ({ row }: { row: Row<Trip> }) => {
   });
 
   const handleViewDetail = () => {
-    router.push(`trips/${data.id}`); // ✅ Navigate to /{tripID}
+    router.push(`trips/${data.id}`); 
     setOpenDrop(false);
   };
 

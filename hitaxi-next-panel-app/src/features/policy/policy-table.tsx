@@ -16,7 +16,6 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
   const { policies, totalPolicies, isLoading, isError, error } = useGetAllPolicies();
   const router = useRouter();
 
-  // Filter policies based on search term
   const filteredPolicies = useMemo(() => {
     if (!searchTerm || !policies) return policies;
     

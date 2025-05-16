@@ -22,7 +22,6 @@ export function SavedAddressDetails({ addressId }: SavedAddressDetailsProps) {
   const handleDelete = () => {
     if (confirm("Are you sure you want to delete this address?")) {
       deleteSavedAddress(addressId);
-      // Navigate back to the list after deletion
       setTimeout(() => {
         router.push("/saved-address");
       }, 1000);

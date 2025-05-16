@@ -8,9 +8,7 @@ export default function ChatDetailPage() {
   const params = useParams();
   const conversationId = params.id as string;
 
-  // Make sure we're not using the RSC cache
   useEffect(() => {
-    // This forces the page to be client-side rendered
     document.title = `Chat - ${conversationId}`;
   }, [conversationId]);
 

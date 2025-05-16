@@ -10,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useDeleteConversation } from '@/core/services/hook/chat/useDeleteConversation';
 
-// Action cell component
 const DeleteAction = ({ conversation }: { conversation: ChatConversation }) => {
   const { mutate: deleteConversation, isPending } = useDeleteConversation();
 
@@ -37,7 +36,6 @@ export const formatDate = (dateStr: string | undefined) => {
 
   try {
     const date = new Date(dateStr);
-    // Check if date is valid
     if (isNaN(date.getTime())) return '';
     return format(date, 'MMM dd, yyyy HH:mm');
   } catch (error) {

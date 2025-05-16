@@ -30,7 +30,7 @@ export interface ChatConversationsResponse {
 }
 
 export enum ChatCategory {
-  All = -1, // Special value for filtering all categories
+  All = -1, 
   CustomerService = 0,
   Trip = 5
 }

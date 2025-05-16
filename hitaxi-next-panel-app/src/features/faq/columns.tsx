@@ -31,7 +31,6 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
     header: "Answer",
     cell: ({ row }) => {
       const answer = row.getValue("answer") as string;
-      // Show truncated content if it's too long
       return <div>{answer && answer.length > 50 ? answer.substring(0, 50) + "..." : answer || "—"}</div>;
     },
   },
@@ -70,7 +69,7 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
       };
 
       const handleClick = (e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent row click when clicking on dropdown
+        e.stopPropagation(); 
       };
 
       const handleDelete = () => {
@@ -120,7 +119,6 @@ export const FAQColumns: ColumnDef<FAQ>[] = [
   },
 ];
 
-// Add a row click handler that can be used in the data table
 export const handleFAQRowClick = (faq: FAQ, router: any) => {
   router.push(`/faq/${faq.id}`);
 }; 

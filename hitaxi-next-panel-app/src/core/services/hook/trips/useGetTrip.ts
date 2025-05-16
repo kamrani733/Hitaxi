@@ -9,7 +9,7 @@ export function useGetTrip() {
   const { mutate, isPending } = useMutation<Trip, Error, { id: string }>({
     mutationFn: async ({ id }) => {
       const res = await GetTrip({ id });
-      return res; // ✅ Return only the Trip object
+      return res;
     },
     onSuccess: () => {
       console.log('Trip fetched successfully');

@@ -33,7 +33,6 @@ export default function SavedAddressTable({ searchTerm, userId }: SavedAddressTa
     perPage: perPageParam
   });
   
-  // Refetch when search term, userId, or perPage changes
   useEffect(() => {
     refetch();
   }, [searchTerm, userId, perPageParam, refetch]);

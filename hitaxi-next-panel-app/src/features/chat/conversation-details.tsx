@@ -12,13 +12,13 @@ import { ArrowLeft, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 
-// Safe date formatter that won't crash on invalid dates
+
 const safeFormatDate = (dateString: string | undefined): string => {
   if (!dateString) return '';
 
   try {
     const date = new Date(dateString);
-    // Check if date is valid
+    
     if (isNaN(date.getTime())) return '';
     return format(date, 'MMM dd, yyyy');
   } catch (error) {
@@ -44,15 +44,15 @@ export default function ConversationDetails({ conversationId, backUrl }: Convers
     if (backUrl) {
       router.push(backUrl);
     } else if (isUserContext) {
-      // If we're in the user context, just remove the conversationId parameter
+      
       router.push(pathname);
     } else {
-      // Default: go back to the chat list
+      
       router.push('/chat');
     }
   };
 
-  // Scroll to bottom of messages on load and when messages change
+  
   useEffect(() => {
     if (messagesEndRef.current && !isLoading) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -104,18 +104,18 @@ export default function ConversationDetails({ conversationId, backUrl }: Convers
   const participant1 = formatParticipantInfo(conversation.participant1);
   const participant2 = formatParticipantInfo(conversation.participant2);
 
-  // Generate a unique key for messages without an ID
+  
   const getMessageKey = (message: ChatMessage, index: number): string => {
     return message.id || `message-${index}-${message.senderId}-${message.createdAt}`;
   };
 
-  // Filter out any invalid messages
+  
   const validMessages = messages.filter(Boolean);
 
-  // Format the updatedAt date safely
+  
   const formattedUpdatedAt = conversation.updatedAt ? safeFormatDate(conversation.updatedAt) : null;
 
-  // Function to group consecutive messages from the same sender
+  
   const shouldShowSenderInfo = (currentIndex: number): boolean => {
     if (currentIndex === 0) return true;
 
@@ -193,7 +193,7 @@ export default function ConversationDetails({ conversationId, backUrl }: Convers
             if (!message) return null;
             const isFromParticipant1 = message.senderId === participant1.id;
 
-            // Check if we should display sender info (first message or different sender than previous)
+            
             const showSenderInfo = !isFromParticipant1 && shouldShowSenderInfo(index);
 
             return (
