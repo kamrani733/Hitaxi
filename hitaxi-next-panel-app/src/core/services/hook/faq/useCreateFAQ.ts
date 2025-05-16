@@ -19,12 +19,10 @@ export function useCreateFAQ() {
   });
 
   const mutate = (data: CreateFAQData, callbacks?: MutationCallbacks) => {
-    // Create a promise that will be resolved or rejected based on the mutation result
     const faqCreatePromise = new Promise((resolve, reject) => {
       try {
         CreateFAQMutation(data, {
           onSuccess: (result) => {
-            console.log("Create successful:", result);
             if (callbacks?.onSuccess) callbacks.onSuccess(result);
             resolve(result);
           },
@@ -40,7 +38,6 @@ export function useCreateFAQ() {
       }
     });
 
-    // Use the promise with toast
     toast.promise(faqCreatePromise, {
       loading: "Creating FAQ...",
       success: "FAQ Created Successfully!",

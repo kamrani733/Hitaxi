@@ -3,7 +3,6 @@
 import { DataTable } from "@/components/ui/data-table";
 import React, { useEffect, useMemo } from "react";
 import { PolicyColumns, handlePolicyRowClick } from "./columns";
-import SimplePagination from "../trips/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import useGetAllPolicies from "@/core/services/hook/policy/useGetAllPolicies";
 import { useRouter } from "next/navigation";
@@ -17,7 +16,6 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
   const { policies, totalPolicies, isLoading, isError, error } = useGetAllPolicies();
   const router = useRouter();
 
-  // Filter policies based on search term
   const filteredPolicies = useMemo(() => {
     if (!searchTerm || !policies) return policies;
     
@@ -31,11 +29,7 @@ export default function PolicyTable({ searchTerm }: PolicyTableProps) {
   const displayCount = filteredPolicies?.length || 0;
   const totalCount = policies?.length || 0;
 
-  useEffect(() => {
-    if (policies) {
-      console.log("Policies data:", policies);
-    }
-  }, [policies]);
+ 
 
   if (isError) {
     return (

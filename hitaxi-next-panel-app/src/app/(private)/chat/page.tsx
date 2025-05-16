@@ -1,0 +1,114 @@
+"use client";
+
+import ConversationTable from "@/features/chat/conversation-table";
+import { Header } from "@/features/chat/header";
+import { useState, useEffect } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { ChatCategory } from "@/core/types/chat";
+
+export default function ChatPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [userId, setUserId] = useState<string | undefined>(undefined);
+  const [category, setCategory] = useState<number | undefined>(undefined);
+  const [isFilterApplied, setIsFilterApplied] = useState(false);
+
+  const searchTerm = searchParams.get("searchTerm") || "";
+  const page = Number(searchParams.get("page")) || 1;
+  const pageSize = Number(searchParams.get("pageSize")) || 10;
+
+   
+
+  const handleSearch = (value: string) => {
+
+    
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (value) {
+      params.set("searchTerm", value);
+    } else {
+      params.delete("searchTerm");
+    }
+
+    
+    params.set("page", "1");
+
+    const newUrl = `${pathname}?${params.toString()}`;
+
+    
+    router.replace(newUrl);
+  };
+
+  const handleFilterChange = (values: { userId?: string; category?: number }) => {
+    const params = new URLSearchParams(searchParams.toString());
+    
+    if (values.userId) {
+      params.set("userId", values.userId);
+      setUserId(values.userId);
+    }
+    
+    if (values.category !== undefined) {
+      params.set("category", values.category.toString());
+      setCategory(values.category);
+    } else {
+      params.delete("category");
+      setCategory(undefined);
+    }
+    
+    
+    params.set("page", "1");
+    
+    router.replace(`${pathname}?${params.toString()}`);
+    setIsFilterApplied(!!values.userId || values.category !== undefined);
+  };
+
+  const handleClearFilter = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("userId");
+    params.delete("category");
+    
+    
+    params.set("page", "1");
+    
+    router.replace(`${pathname}?${params.toString()}`);
+    setUserId(undefined);
+    setCategory(undefined);
+    setIsFilterApplied(false);
+  };
+
+  
+  
+  useEffect(() => {
+    const currentUserId = searchParams.get("userId") || undefined;
+    const currentCategory = searchParams.get("category") 
+      ? Number(searchParams.get("category")) 
+      : undefined;
+    
+    setUserId(currentUserId);
+    setCategory(currentCategory);
+    setIsFilterApplied(!!currentUserId || currentCategory !== undefined);
+  }, [searchParams]);
+
+  return (
+    <div className="mx-auto w-[80%] py-10 px-6 flex flex-col gap-10 h-screen overflow-scroll no-scrollbar">
+      <Header
+        searchTerm={searchTerm}
+        category={category}
+        userId={userId}
+        onSearch={handleSearch}
+        onFilterChange={handleFilterChange}
+        isFilterApplied={isFilterApplied}
+        onClearFilter={handleClearFilter}
+      />
+      {searchTerm && <span>Searching for: "{searchTerm}"</span>}
+
+      <ConversationTable
+        key={`${searchTerm}-${userId}-${category}-${page}-${pageSize}`}
+        searchTerm={searchTerm}
+        userId={userId}
+        category={category}
+      />
+    </div>
+  );
+} 

@@ -23,7 +23,6 @@ export function useEditPolicy() {
       try {
         EditPolicyMutation(params, {
           onSuccess: (result) => {
-            console.log("Edit successful:", result);
             if (callbacks?.onSuccess) callbacks.onSuccess(result);
             resolve(result);
           },

@@ -20,7 +20,6 @@ export default function TripTable() {
   const { user, isLoading: loadingUser } = useGetUser({ userId: id as string });
   const { trips, totalTrips, isLoading, isFetching } = useGetAllTrips();
 
-  // Prefetch For Pagination :
   const queryClient = useQueryClient();
   const statusFilter = searchParams.get('status');
   const prefetchPage = async (page: number) => {

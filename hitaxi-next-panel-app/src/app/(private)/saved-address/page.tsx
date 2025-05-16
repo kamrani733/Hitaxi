@@ -16,20 +16,11 @@ export default function SavedAddressPage() {
   const page = Number(searchParams.get("page")) || 1;
   const perPage = Number(searchParams.get("perPage")) || 10;
 
-  // Debug log when search params change
-  useEffect(() => {
-    console.log("URL search parameters:", {
-      searchTerm: searchParams.get("searchTerm"),
-      userId: searchParams.get("userId"),
-      page: searchParams.get("page"),
-      perPage: searchParams.get("perPage"),
-    });
-  }, [searchParams]);
+ 
 
   const handleSearch = (value: string) => {
-    console.log("Handling search:", value);
 
-    // Create a new URLSearchParams object to avoid mutating the original
+    
     const params = new URLSearchParams(searchParams.toString());
 
     if (value) {
@@ -38,13 +29,12 @@ export default function SavedAddressPage() {
       params.delete("searchTerm");
     }
 
-    // Reset page to 1 when searching
+    
     params.set("page", "1");
 
     const newUrl = `${pathname}?${params.toString()}`;
-    console.log("Navigating to:", newUrl);
 
-    // Use replace to avoid adding to history stack
+    
     router.replace(newUrl);
   };
 
@@ -56,7 +46,7 @@ export default function SavedAddressPage() {
       params.delete("userId");
     }
     
-    // Reset page to 1 when filtering
+    
     params.set("page", "1");
     
     router.replace(`${pathname}?${params.toString()}`);
@@ -68,7 +58,7 @@ export default function SavedAddressPage() {
     const params = new URLSearchParams(searchParams.toString());
     params.delete("userId");
     
-    // Reset page to 1 when clearing filters
+    
     params.set("page", "1");
     
     router.replace(`${pathname}?${params.toString()}`);
@@ -77,7 +67,7 @@ export default function SavedAddressPage() {
   };
 
   
-  // Update the state when URL parameters change
+  
   useEffect(() => {
     const currentUserId = searchParams.get("userId") || undefined;
     setUserId(currentUserId);

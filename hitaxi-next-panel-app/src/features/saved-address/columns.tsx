@@ -30,7 +30,6 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
     header: "Address",
     cell: ({ row }) => {
       const detail = row.getValue("addressDetail") as string;
-      // Show truncated content if it's too long
       return <div>{detail && detail.length > 50 ? detail.substring(0, 50) + "..." : detail || "—"}</div>;
     },
   },
@@ -39,7 +38,8 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
     header: "Latitude",
     cell: ({ row }) => {
       const lat = row.getValue("lat") as string;
-      return <div>{lat}</div>;
+      const formattedLat = typeof lat === 'string' ? parseFloat(lat).toFixed(4) : lat;
+      return <div>{formattedLat}</div>;
     },
   },
   {
@@ -47,7 +47,8 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
     header: "Longitude",
     cell: ({ row }) => {
       const lng = row.getValue("lng") as string;
-      return <div>{lng}</div>;
+      const formattedLng = typeof lng === 'string' ? parseFloat(lng).toFixed(4) : lng;
+      return <div>{formattedLng}</div>;
     },
   },
   {
@@ -73,7 +74,7 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
       };
 
       const handleClick = (e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent row click when clicking on dropdown
+        e.stopPropagation(); 
       };
 
       const handleDelete = () => {
@@ -117,7 +118,6 @@ export const SavedAddressColumns: ColumnDef<SavedAddress>[] = [
   },
 ];
 
-// Add a row click handler that can be used in the data table
 export const handleSavedAddressRowClick = (address: SavedAddress, router: any) => {
   router.push(`/saved-address/${address.id}`);
 }; 

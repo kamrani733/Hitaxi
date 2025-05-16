@@ -31,7 +31,6 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
     header: "Content",
     cell: ({ row }) => {
       const text = row.getValue("text") as string;
-      // Show truncated content if it's too long
       return <div>{text && text.length > 50 ? text.substring(0, 50) + "..." : text || "—"}</div>;
     },
   },
@@ -58,7 +57,7 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
       };
 
       const handleClick = (e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent row click when clicking on dropdown
+        e.stopPropagation();
       };
 
       const handleDelete = () => {
@@ -108,7 +107,6 @@ export const PolicyColumns: ColumnDef<Policy>[] = [
   },
 ];
 
-// Add a row click handler that can be used in the data table
 export const handlePolicyRowClick = (policy: Policy, router: any) => {
   router.push(`/policy/${policy.id}`);
 }; 

@@ -29,7 +29,7 @@ export function PerPageSelect({
   const updatePerPage = (newPerPage: string) => {
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.set(perPageSearchParam, newPerPage);
-    newSearchParams.set(pageSearchParam, "1"); // Reset to page 1
+    newSearchParams.set(pageSearchParam, "1");
     router.replace(`${pathname}?${newSearchParams.toString()}`, {
       scroll: false,
     });

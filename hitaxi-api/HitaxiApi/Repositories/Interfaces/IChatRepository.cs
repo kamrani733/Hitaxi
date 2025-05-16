@@ -6,6 +6,14 @@ namespace HitaxiApi.Repositories
 {
     public interface IChatRepository
     {
+        Task<ConversationHistoryPagedResponse> GetAllUsersConversations(
+            string? userId,
+            int pageSize,
+            int pageNumber,
+            ConversationCategory? category,
+            string? searchTerm
+        );
+
         Task<List<Conversation>> GetCustomerConversationByUsersAsync(string userId);
         Task<List<Conversation>?> GetActiveTripConversationsByUserIdAsync(string userId);
         Task<Conversation?> GetConversationByIdAsync(string userId);

@@ -72,7 +72,6 @@ export default function UserForm() {
     },
   });
 
-  // Reset form with user data when fetched
   useEffect(() => {
     if (user) {
       form.reset({
@@ -91,7 +90,6 @@ export default function UserForm() {
   }, [user, form]);
 
   const onSubmit = (data: FormValues) => {
-    console.log("Form submitted with data:", data);
     setIsEmailEditable(false);
     setIsPhoneEditable(false);
   };

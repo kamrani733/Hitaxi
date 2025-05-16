@@ -40,7 +40,6 @@ export default function useGetAllUsers(options: UseGetAllUsersOptions = {}) {
     initialPageParam: 1
   });
 
-  // Flatten all pages into a single users array
   const users = data?.pages.flatMap(page => page.users) || [];
   const totalUsers = data?.pages[0]?.totalUsers || 0;
 
