@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { EditProfile } from "../../api/user/edit-profile";
+import { toast } from "sonner";
 
 export function useEditProfile() {
   const queryClient = useQueryClient();
 
-  const { mutate } = useMutation({
+  const { mutate, isPending } = useMutation({
     mutationFn: ({
       id,
       email,
@@ -18,10 +19,12 @@ export function useEditProfile() {
       dateOfBirth,
       IsDarkModeOn,
       chatId,
+      fullName,
     }: {
       id: string;
       email: string;
       firstName?: string;
+      fullName?: string;
       lastName?: string;
       profileImageUrl?: string;
       gender?: string;
@@ -33,8 +36,10 @@ export function useEditProfile() {
       chatId?: string;
     }) =>
       EditProfile({
+        id,
         email,
         firstName,
+        fullName,
         lastName,
         dateOfBirth,
         profileImageUrl,
@@ -46,12 +51,14 @@ export function useEditProfile() {
         chatId,
       }),
     onSuccess: () => {
+      toast.success("Profile updated successfully");
       queryClient.invalidateQueries({ queryKey: ["user"] });
     },
     onError: (error) => {
+      toast.error("Failed to update profile");
       throw error;
     },
   });
 
-  return { mutate };
+  return { mutate, isPending };
 }
