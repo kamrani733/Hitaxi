@@ -20,13 +20,17 @@ export const columns: ColumnDef<Address>[] = [
   {
     accessorKey: "lat",
     header: "Latitude",
+    cell: ({ row }) => {
+      const data = row.original;
+      return <div>{Number(data.lat).toFixed(4)}</div>;
+    },
   },
   {
     accessorKey: "lng",
     header: "Langitude",
     cell: ({ row }) => {
       const data = row.original;
-      return <div className="text-gray-500">{data.lng}</div>;
+      return <div>{Number(data.lng).toFixed(4)}</div>;
     },
   },
 

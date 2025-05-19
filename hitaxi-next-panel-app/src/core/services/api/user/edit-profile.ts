@@ -2,6 +2,7 @@ import http from "@/core/services/interceptor/index.interceptor";
 import { ApiRoutes } from "../../api-routs";
 
 async function EditProfile({
+  id,
   email,
   firstName,
   lastName,
@@ -13,9 +14,12 @@ async function EditProfile({
   language,
   IsDarkModeOn,
   chatId,
+  fullName,
 }: {
   email: string;
+  id: string;
   firstName?: string;
+  fullName?: string;
   lastName?: string;
   profileImageUrl?: string;
   gender?: string;
@@ -29,10 +33,11 @@ async function EditProfile({
   IsDarkModeOn?: boolean;
 }) {
   try {
-    const response = await http.put(ApiRoutes.editProfile, {
+    const response = await http.put(ApiRoutes.editProfile + `?userId=${id}`, {
       Email: email,
       chatId: chatId,
       FirstName: firstName,
+      fullName,
       dateOfBirth: dateOfBirth,
       LastName: lastName,
       ProfileImageUrl: profileImageUrl,

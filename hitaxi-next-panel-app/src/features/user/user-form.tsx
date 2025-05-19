@@ -31,11 +31,13 @@ import { SquarePen } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ImageUpload } from "./image-upload";
 import LoadingSkeleton from "./loading-skeleton";
+import { useEditProfile } from "@/core/services/hook/user/useEditProfile";
+import DriverCard from "./driver-card";
 
 const formSchema = z.object({
   userName: z.string().min(2, "Username must be at least 2 characters"),
   fullName: z.string().min(2, "Full name must be at least 2 characters"),
-  dateOfBirth: z.date().optional(),
+  dateOfBirth: z.string().optional(),
   gender: z.string().optional(),
   email: z.string().email("Invalid email address").optional(),
   phoneNumber: z.string().optional(),
@@ -55,6 +57,7 @@ export default function UserForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const [isEmailEditable, setIsEmailEditable] = useState(false);
   const [isPhoneEditable, setIsPhoneEditable] = useState(false);
+  const { mutate: EditProfile, isPending } = useEditProfile();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -77,7 +80,7 @@ export default function UserForm() {
       form.reset({
         userName: user.userName || "",
         fullName: user.fullName || "",
-        dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth) : undefined,
+        dateOfBirth: user.dateOfBirth || undefined,
         gender: user.gender || "",
         email: user.email || "",
         phoneNumber: user.phoneNumber || "",
@@ -90,6 +93,14 @@ export default function UserForm() {
   }, [user, form]);
 
   const onSubmit = (data: FormValues) => {
+    console.log(data);
+    if (data.email && data.dateOfBirth)
+      EditProfile({
+        email: data.email,
+        id: user.id,
+        dateOfBirth: data.dateOfBirth,
+        phoneNumber: data.phoneNumber,
+      });
     setIsEmailEditable(false);
     setIsPhoneEditable(false);
   };
@@ -112,7 +123,6 @@ export default function UserForm() {
   return (
     <Card className="shadow-xl rounded-2xl">
       <div className="flex flex-col md:flex-row gap-8 p-8">
-        {/* Left - Avatar & Summary */}
         <div className="md:w-1/3 flex relative flex-col items-center text-center">
           <AvatarImg
             src={
@@ -140,6 +150,8 @@ export default function UserForm() {
           <span className="mt-1 px-3 py-1 text-xs bg-gray-100 rounded-full text-muted-foreground">
             {role}
           </span>
+
+          {user.isDriver && <DriverCard />}
         </div>
 
         {/* Right - Form */}
@@ -183,39 +195,60 @@ export default function UserForm() {
                     name="dateOfBirth"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Date of Birth</FormLabel>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <FormControl>
-                              <Button
-                                variant="outline"
-                                className={cn(
-                                  "w-full pl-3 text-left font-normal",
-                                  !field.value && "text-muted-foreground"
-                                )}
+                        <FormLabel>
+                          <div className="flex items-center gap-2">
+                            <h1>Date of Birth</h1>
+                            <Pencil className="h-4 w-4 opacity-50" />
+                          </div>
+                        </FormLabel>
+                        <FormControl>
+                          <div className="flex items-center gap-2">
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  className={cn(
+                                    "w-full pl-3 text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                  )}
+                                >
+                                  {field.value ? (
+                                    format(new Date(field.value), "PPP")
+                                  ) : (
+                                    <span>Pick a date</span>
+                                  )}
+                                  <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent
+                                className="w-auto p-0"
+                                align="start"
                               >
-                                {field.value ? (
-                                  format(field.value, "PPP")
-                                ) : (
-                                  <span>Pick a date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button>
-                            </FormControl>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                              mode="single"
-                              selected={field.value}
-                              onSelect={field.onChange}
-                              disabled={(date) =>
-                                date > new Date() ||
-                                date < new Date("1900-01-01")
-                              }
-                              initialFocus
-                            />
-                          </PopoverContent>
-                        </Popover>
+                                <Calendar
+                                  mode="single"
+                                  selected={
+                                    field.value
+                                      ? new Date(field.value)
+                                      : undefined
+                                  }
+                                  onSelect={(date) =>
+                                    field.onChange(
+                                      date
+                                        ? format(date, "yyyy-MM-dd'T'00:00:00")
+                                        : ""
+                                    )
+                                  }
+                                  disabled={(date) =>
+                                    date > new Date() ||
+                                    date < new Date("1900-01-01")
+                                  }
+                                  initialFocus
+                                />
+                              </PopoverContent>
+                            </Popover>
+                            <Pencil className="h-4 w-4 opacity-50" />
+                          </div>
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -372,7 +405,7 @@ export default function UserForm() {
                 </div>
               </Card>
 
-              <Button type="submit" className="w-full">
+              <Button type="submit" disabled={isPending} className="w-full">
                 Submit
               </Button>
             </form>
