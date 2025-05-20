@@ -54,7 +54,7 @@ export default function Container(): JSX.Element {
             </button>
           </div>
 
-          {/* <GoogleButton /> */}
+          {webApp && <GoogleButton />}
 
           <div className="flex flex-col items-center justify-center">
             <button className="default-btn">

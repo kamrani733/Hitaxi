@@ -30,14 +30,10 @@ export default function Container(): JSX.Element {
     newPin[fieldIntIndex - 1] = value;
     setPin(newPin);
 
-    // Check if no of char in field == maxlength
     if (value.length >= 1) {
-      // It should not be last input field
       if (fieldIntIndex < 4) {
-        // Get the next input field using it's name
         const nextfield = document.querySelector(`input[name=digit-${fieldIntIndex + 1}]`);
 
-        // If found, focus the next field
         if (nextfield !== null && nextfield instanceof HTMLInputElement) {
           nextfield.focus();
         }
@@ -49,10 +45,9 @@ export default function Container(): JSX.Element {
     const emptyIndex = pin.findIndex((val) => val === '');
     if (emptyIndex !== -1) {
       const newPin = [...pin];
-      newPin[emptyIndex] = number.toString(); // Add the clicked number to the first empty input
+      newPin[emptyIndex] = number.toString();
       setPin(newPin);
 
-      // Move to the next input field
       const nextfield = document.querySelector(`input[name=digit-${emptyIndex + 2}]`);
       if (nextfield !== null && nextfield instanceof HTMLInputElement) {
         nextfield.focus();
@@ -64,10 +59,9 @@ export default function Container(): JSX.Element {
     const filledIndex = pin.findLastIndex((val) => val !== '');
     if (filledIndex !== -1) {
       const newPin = [...pin];
-      newPin[filledIndex] = ''; // Remove the last filled number
+      newPin[filledIndex] = '';
       setPin(newPin);
 
-      // Focus on the cleared input
       const previousField = document.querySelector(`input[name=digit-${filledIndex + 1}]`);
       if (previousField !== null && previousField instanceof HTMLInputElement) {
         previousField.focus();
@@ -78,7 +72,7 @@ export default function Container(): JSX.Element {
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const charCode = e.key.charCodeAt(0);
     if (charCode < 48 || charCode > 57) {
-      e.preventDefault(); // Prevent any non-numeric character
+      e.preventDefault();
     }
   };
 
