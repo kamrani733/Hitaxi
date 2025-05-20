@@ -8,6 +8,11 @@
   --color-NavItemBg: #deccfe;
   --color-NavItem: #6e39cb;
   --color-Dark1: #3a3541;
+  --color-DarkBg: #1d1f20;
+  --color-DarkText: #cdccc8;
+  --color-DarkBg1: #17191a;
+  --color-DarkBgNav: #272a2c;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

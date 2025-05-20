@@ -31,7 +31,7 @@ export function PerPageSelect({
   const updatePerPage = (newPerPage: string) => {
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.set(perPageSearchParam, newPerPage);
-    newSearchParams.set(pageSearchParam, "1"); 
+    newSearchParams.set(pageSearchParam, "1");
     router.replace(`${pathname}?${newSearchParams.toString()}`, {
       scroll: false,
     });
@@ -43,7 +43,7 @@ export function PerPageSelect({
         <SelectTrigger className="w-fit">
           <SelectValue placeholder="Per Page" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="dark:bg-DarkBg dark:text-DarkText">
           <SelectGroup>
             {perPageOptions.map((option) => (
               <SelectItem key={option} value={String(option)}>
