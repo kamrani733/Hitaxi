@@ -3,7 +3,6 @@
 import { useContext, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
-import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import Link from 'next/link';
 import PasswordInput from '@/app/components/forms/password-input';
@@ -14,8 +13,8 @@ import { useLogin } from '@/app/core/services/hooks/auth/useLogin';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
-import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 import { useTranslation } from 'react-i18next';
+import GoogleButton from '../../google-button';
 
 export default function Container() {
   const { t } = useTranslation(['auth']);
@@ -25,7 +24,6 @@ export default function Container() {
   const [success, setSuccess] = useState<string | null>(null);
   const { webApp, user } = useContext(TelegramContext);
   const { mutate: telegramMutate } = useTelegramLogin();
-  const { googleLogin } = useLoginGoogle();
   const { mutate } = useLogin();
 
   const formik = useFormik({
@@ -62,10 +60,10 @@ export default function Container() {
           photo_url: user.photo_url,
           allows_write_to_pm: user.allows_write_to_pm,
         },
-        hash: webApp.initDataUnsafe.hash, // Use hash from the Telegram WebApp
+        hash: webApp.initDataUnsafe.hash,
       };
 
-      telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
+      telegramMutate(body);
     } catch (err: any) {
       toast.error(err.message || t('errors.somethingWrong'));
     }
@@ -157,11 +155,7 @@ export default function Container() {
             </button>
           </div>
 
-          <div className="flex flex-col items-center justify-center">
-            <button onClick={() => googleLogin()} className="default-btn">
-              <GoogleIcon />
-            </button>
-          </div>
+          {/* <GoogleButton /> */}
 
           <div className="flex flex-col items-center justify-center">
             <button className="default-btn">
