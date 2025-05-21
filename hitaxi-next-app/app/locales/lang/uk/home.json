@@ -91,5 +91,10 @@
   "Comfort": "Комфорт",
   "Business": "Бізнес",
   "Minibus": "Мінібус",
-  "nearbies": "поблизу"
+  "nearbies": "поблизу",
+  "Your FeedBacks Added successfully": "Ваші відгуки успішно додано",
+  "There was an error while setting your FeedBack": "Сталася помилка під час налаштування вашого відгуку",
+  "Setting Your FeedBack ...": "Налаштування вашого відгуку ...",
+  "Getting Prices ...": "Отримання цін ...",
+  "Promo added successfully": "Промокод успішно додано"
 } 
