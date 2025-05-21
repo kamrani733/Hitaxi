@@ -30,7 +30,6 @@ const config: Config = {
         smx: '0.6rem',
         sml: '0.65rem',
         mds: '0.75rem',
-      'special': '1rem',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
