@@ -26,6 +26,7 @@ const config: Config = {
         500: '500',
       },
       fontSize: {
+        xs: '16px',
         sx: '0.48rem',
         smx: '0.6rem',
         sml: '0.65rem',
