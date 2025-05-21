@@ -53,7 +53,7 @@ export default function AddreessSelectInput({
           <input
             type="text"
             id="From"
-            className="dark:text-light1 bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+            className="dark:text-light1 bg-transparent rounded-l-md w-full text-special focus:outline-none"
             placeholder="From"
             value={inputValueFrom}
             onChange={(e) => handleInputChange(e, setInputValueFrom, 'from')}
@@ -70,7 +70,7 @@ export default function AddreessSelectInput({
           <input
             id="To"
             type="text"
-            className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-xs focus:outline-none"
+            className="dark:text-light1 text-dark bg-transparent rounded-l-md w-full text-special focus:outline-none"
             placeholder="To"
             ref={inputRef}
             value={inputValueTo}
