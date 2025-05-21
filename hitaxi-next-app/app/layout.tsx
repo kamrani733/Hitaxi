@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import StoreProvider from './components/providers/store-provider';
 import './globals.css';
 import TanstackQueryProvider from './components/providers/tanstack-query-provider';
@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   title: 'HiTaxi',
   description: 'Your friendly and reliable daily taxi service for seamless, safe, and affordable rides.',
   icons: { icon: '/img/favicon.png' },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1.0,
+  maximumScale: 1.0,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
