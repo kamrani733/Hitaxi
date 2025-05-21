@@ -38,6 +38,8 @@ export const SelectCarCard = ({
       Minibus: prices?.minibus,
     };
 
+  const { t } = useTranslation();
+
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
       <div className="w-full h-[80px] dark:bg-dark2 bg-[#FAFAFA] rounded-[12px] flex px-[20px] py-[18px] justify-between items-center">
@@ -45,7 +47,7 @@ export const SelectCarCard = ({
           <Image src={img} width={50} height={50} alt="" />
           <div>
             <p className="text-[18px]">{title}</p>
-            <p className="text-[14px]">{nearbies} nearbies</p>
+            <p className="text-[14px]">{nearbies} {t('nearbies')}</p>
           </div>
         </div>
 

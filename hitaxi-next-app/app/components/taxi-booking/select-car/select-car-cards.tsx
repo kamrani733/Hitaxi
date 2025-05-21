@@ -99,7 +99,7 @@ export default function SelectCarCards() {
               setSelectedCost={setSelectedCost}
               prices={PricesData}
               {...car}
-              title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
+              title={t(car.title) as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
             />
           ))}
         </div>
