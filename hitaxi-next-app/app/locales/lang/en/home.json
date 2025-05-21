@@ -53,6 +53,7 @@
   "Add promo": "Add promo",
   "Add Promo": "Add Promo",
   "Discount {{off}}% Off Deleted": "Discount {{off}}% Off Deleted",
+  "Discount Off Format": "Discount {{off}}% Off",
   "Apply Promo": "Apply Promo",
   "Promotion Added successfully": "Promotion Added successfully",
   "You Already Selected this Promotion": "You Already Selected this Promotion",
@@ -86,5 +87,17 @@
   "your cancellation": "your cancellation",
   "We will continue to improve our": "We will continue to improve our",
   "service & satisfy you on the next trip.": "service & satisfy you on the next trip.",
-  "OK": "OK"
+  "OK": "OK",
+  "Standard": "Standard",
+  "Comfort": "Comfort",
+  "Business": "Business",
+  "Minibus": "Minibus",
+  "nearbies": "nearbies",
+  "Your FeedBacks Added successfully": "Your FeedBacks Added successfully",
+  "There was an error while setting your FeedBack": "There was an error while setting your FeedBack",
+  "Setting Your FeedBack ...": "Setting Your FeedBack ...",
+  "Getting Prices ...": "Getting Prices ...",
+  "Promo added successfully": "Promo added successfully",
+  "Add": "Add",
+  "Finish": "Finish"
 } 

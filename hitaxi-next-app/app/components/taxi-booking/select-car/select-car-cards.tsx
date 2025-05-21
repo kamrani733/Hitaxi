@@ -110,7 +110,7 @@ export default function SelectCarCards() {
           <div className="flex flex-wrap gap-2">
             {SavedPromos.map((promo, index) => (
               <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
-                <h3 className="text-dark4">{t('Discount')} {promo.offPercentage}% {t('Off')}</h3>
+                <h3 className="text-dark4">{t('Discount Off Format', { off: promo.offPercentage })}</h3>
                 <button
                   className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
                   onClick={() => {

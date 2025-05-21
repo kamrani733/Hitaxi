@@ -49,10 +49,11 @@
   "Select the vehicle category you want to ride.": "Виберіть категорію автомобіля, на якому ви бажаєте їхати.",
   "Promo Code": "Промокод",
   "Discount": "Знижка",
-  "Off": "Знижка",
+  "Off": "знижки",
   "Add promo": "Додати промокод",
   "Add Promo": "Додати промокод",
   "Discount {{off}}% Off Deleted": "Знижку {{off}}% видалено",
+  "Discount Off Format": "Знижка {{off}}%",
   "Apply Promo": "Застосувати промокод",
   "Promotion Added successfully": "Промокод успішно додано",
   "You Already Selected this Promotion": "Ви вже вибрали цей промокод",
@@ -96,5 +97,7 @@
   "There was an error while setting your FeedBack": "Сталася помилка під час налаштування вашого відгуку",
   "Setting Your FeedBack ...": "Налаштування вашого відгуку ...",
   "Getting Prices ...": "Отримання цін ...",
-  "Promo added successfully": "Промокод успішно додано"
+  "Promo added successfully": "Промокод успішно додано",
+  "Add": "Додати",
+  "Finish": "Завершити"
 } 
