@@ -331,8 +331,8 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
   };
 
   return (
-    <div className="dark:bg-dark1 bg-light fixed w-full bg-opacity-70 h-screen max-w-screen-sm z-100 items-center content-center">
-      <div className="max-w-screen-sm gap-4 w-full bg-light5 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1 z-100">
+    <>
+      <div className="max-w-screen-sm gap-4 w-full overflow-y-scroll max-h-[95%] bg-light5 bottom-[4.5rem] fixed flex flex-col justify-center rounded-md dark:bg-dark2 px-4 py-1">
         <div className="w-10 h-1 bg-gray-700 self-center rounded-full cursor-pointer" onClick={toggleAddressInput} />
         <p className="text-center p-1">{t('Select Address')}</p>
         <hr className="w-full my-3 h-[0.5px] bg-gray-800 " />
@@ -365,6 +365,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           {t('Continue')}
         </button>
       </div>
+
       {showCustomMap && (
         <CustomLocation
           address={
@@ -391,7 +392,7 @@ const SelectAddressInput = ({ toggleAddressInput, onSubmit }: SelectAddressInput
           onComplete={handleCustomLocationComplete}
         />
       )}
-    </div>
+    </>
   );
 };
 
