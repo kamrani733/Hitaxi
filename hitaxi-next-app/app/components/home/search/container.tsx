@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import 'react-simple-keyboard/build/css/index.css';
 import SearchInput from '@/app/components/forms/search-input';
-import AddressPrediction from '@/app/components/maps/address-prediction';
-import NoSearchMatch from '@/app/components/status/no-search-match';
 import SearchResultBar from '@/app/components/layout/search-result-bar';
-import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import AddressPrediction from '@/app/components/maps/address-prediction';
 import { useMap } from '@/app/components/providers/MapProvider.client';
+import NoSearchMatch from '@/app/components/status/no-search-match';
+import GoogleMapsService from '@/app/core/services/GoogleMapsService';
+import { useEffect, useState } from 'react';
+import 'react-simple-keyboard/build/css/index.css';
 
 type location = {
   id: string;

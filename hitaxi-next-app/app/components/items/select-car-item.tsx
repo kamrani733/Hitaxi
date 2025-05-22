@@ -1,9 +1,25 @@
 'use client';
 
-import { Spinner } from "@heroui/react";
+import { RootState } from '@/app/lib/store';
+import { Spinner } from '@heroui/react';
 import Image from 'next/image';
-import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+
+type titleType = 'Standard' | 'Comfort' | 'Business' | 'Minibus';
+
+interface PropsType {
+  setSelectedCost: (e: number) => void;
+  prices?: { standard: number; comfort: number; business: number; minibus: number; tripId?: boolean };
+  title: titleType;
+  nearbies: number;
+  value?: string;
+  status?: boolean;
+  img: string;
+  id: number;
+  code: number;
+  set: (N: number) => void;
+  selectedCarType: number;
+}
 
 export const SelectCarCard = ({
   title,
@@ -17,26 +33,13 @@ export const SelectCarCard = ({
   selectedCarType,
   prices,
   setSelectedCost,
-}: {
-  setSelectedCost: (e: number) => void;
-  prices?: { standard: number; comfort: number; business: number; minibus: number; tripId?: boolean };
-  title: 'Standard' | 'Comfort' | 'Business' | 'Minibus';
-  nearbies: number;
-  value?: string;
-  status?: boolean;
-  img: string;
-  id: number;
-  code: number;
-  set: (N: number) => void;
-  selectedCarType: number;
-}) => {
-  const PricesUpdated: { Standard: number; Comfort: number; Business: number; Minibus: number } | undefined =
-    prices && {
-      Standard: prices?.standard,
-      Comfort: prices?.comfort,
-      Business: prices?.business,
-      Minibus: prices?.minibus,
-    };
+}: PropsType) => {
+  const pricesUpdated = prices && {
+    Standard: prices?.standard,
+    Comfort: prices?.comfort,
+    Business: prices?.business,
+    Minibus: prices?.minibus,
+  };
 
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
@@ -50,11 +53,7 @@ export const SelectCarCard = ({
         </div>
 
         <div className="flex gap-[12px] items-center">
-          {prices?.tripId ? (
-            <span className="text-primary">₴ {PricesUpdated && PricesUpdated[title]}</span>
-          ) : (
-            <Spinner />
-          )}
+          {prices?.tripId ? <Price pricesUpdated={pricesUpdated} title={title} /> : <Spinner />}
 
           <input
             id={`input_${id.toString()}`}
@@ -63,7 +62,7 @@ export const SelectCarCard = ({
             className="accent-primary w-[20px] h-[20px] cursor-pointer"
             onClick={() => {
               set(code);
-              PricesUpdated && setSelectedCost(PricesUpdated[title]);
+              pricesUpdated && setSelectedCost(pricesUpdated[title]);
             }}
             defaultChecked={code === selectedCarType ? true : false}
           />
@@ -71,4 +70,21 @@ export const SelectCarCard = ({
       </div>
     </label>
   );
+};
+
+const Price = ({ pricesUpdated, title }: { title: titleType; pricesUpdated: any }) => {
+  const promos = useSelector((state: RootState) => state.TripInformations.promos);
+
+  const ApplyDiscount = (price: number, discount: number) => {
+    return ((+price * (100 - discount)) / 100).toFixed(2);
+  };
+
+  if (promos.length > 0)
+    return (
+      <>
+        <del className="text-gray-500">₴ {pricesUpdated && pricesUpdated[title]}</del>
+        <span className="text-primary">₴ {ApplyDiscount(pricesUpdated[title], promos[0].offPercentage)}</span>
+      </>
+    );
+  return <span className="text-primary">₴ {pricesUpdated && pricesUpdated[title]}</span>;
 };
