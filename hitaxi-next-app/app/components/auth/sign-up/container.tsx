@@ -194,7 +194,7 @@ export default function Container(): JSX.Element {
               </button>
             </div>
 
-            {!miniApp.isSupported() && <GoogleButton />}
+            {miniApp.isSupported() ? 'supported' : 'not supported'}
 
             <div className="flex flex-col items-center justify-center">
               <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base default-btn">
