@@ -2,22 +2,20 @@
 
 import LoginLogo from '@/public/svg/login-logo.svg';
 import TelegramIcon from '@/public/svg/telegram-icon.svg';
-import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider';
 import { useContext } from 'react';
 import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
-import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 import { useTranslation } from 'react-i18next';
+import GoogleButton from './google-button';
+import { miniApp } from '@telegram-apps/sdk-react';
 
 export default function Container(): JSX.Element {
   const { t } = useTranslation(['auth']);
-  const { webApp, user } = useContext(TelegramContext); // Directly access context
-  const { mutate: telegramMutate } = useTelegramLogin(); // Renamed to avoid conflict
-  const { googleLogin } = useLoginGoogle();
+  const { webApp, user } = useContext(TelegramContext);
+  const { mutate: telegramMutate } = useTelegramLogin();
 
   const handleTelegramLogin = async () => {
     if (!user || !webApp) {
@@ -57,11 +55,7 @@ export default function Container(): JSX.Element {
             </button>
           </div>
 
-          <div className="flex flex-col items-center justify-center ">
-            <button onClick={() => googleLogin()} className="default-btn">
-              <GoogleIcon className="mr-3" /> {t('socialLogin.google')}
-            </button>
-          </div>
+          {!miniApp.isSupported() && <GoogleButton />}
 
           <div className="flex flex-col items-center justify-center">
             <button className="default-btn">
@@ -100,8 +94,7 @@ export default function Container(): JSX.Element {
           <div className="flex flex-row items-center justify-center font-light text-sm">
             {t('general.doNotHaveAccount')}
             <Link className="ml-2 text-yellow-500" href="/signup">
-              {' '}
-              {t('general.signUp')}{' '}
+              {t('general.signUp')}
             </Link>
           </div>
         </div>

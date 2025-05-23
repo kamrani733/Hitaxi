@@ -6,7 +6,6 @@ import GoogleIcon from '@/public/svg/google-icon.svg';
 import AppleIcon from '@/public/svg/apple-icon.svg';
 import CustomerIcon from '@/public/svg/setting/profile-edit.svg';
 import VehicleIcon from '@/public/svg/vehicle/car.svg';
-
 import Link from 'next/link';
 import EmailInput from '@/app/components/forms/email-input';
 import PasswordInput from '@/app/components/forms/password-input';
@@ -17,12 +16,11 @@ import { useRegister } from '@/app/core/services/hooks/auth/useRegister';
 import toast from 'react-hot-toast';
 import { TelegramContext } from '@/app/components/providers/TelegramProvider'; // Import TelegramContext
 import { useTelegramRegister } from '@/app/core/services/hooks/auth/useTelegramRegister';
-import { ModalBody, ModalContent, ModalFooter, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
+import { ModalBody, ModalContent, ModalHeader, useDisclosure, Modal } from '@heroui/modal';
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 import { useTranslation } from 'react-i18next';
-import { initDataUser } from '@telegram-apps/sdk-react';
-import { useEditProfile } from '@/app/core/services/hooks/profile/useEditProfile';
-import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
+import GoogleButton from '../google-button';
+import { miniApp } from '@telegram-apps/sdk-react';
 
 export default function Container(): JSX.Element {
   const { t } = useTranslation(['auth']);
@@ -30,10 +28,10 @@ export default function Container(): JSX.Element {
   const { googleLogin } = useLoginGoogle();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const { mutate: registerMutate } = useRegister(); // Renamed to avoid conflict
-  const { mutate: telegramMutate } = useTelegramRegister(); // Renamed to avoid conflict
+  const { mutate: registerMutate } = useRegister();
+  const { mutate: telegramMutate } = useTelegramRegister();
 
-  const { webApp, user } = useContext(TelegramContext); // Directly access context
+  const { webApp, user } = useContext(TelegramContext);
 
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
@@ -81,10 +79,10 @@ export default function Container(): JSX.Element {
           photo_url: user.photo_url,
           allows_write_to_pm: user.allows_write_to_pm,
         },
-        hash: webApp.initDataUnsafe.hash, // Use hash from the Telegram WebApp
+        hash: webApp.initDataUnsafe.hash,
       };
 
-      telegramMutate(body); // Call the mutate function from the useTelegramRegister hook
+      telegramMutate(body);
     } catch (err: any) {
       toast.error(err.message || t('errors.somethingWrong'));
     }
@@ -190,23 +188,16 @@ export default function Container(): JSX.Element {
             <div className="flex flex-col items-center justify-center">
               <button
                 onClick={() => handleTelegramLogin()}
-                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base "
+                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base default-btn"
               >
                 <TelegramIcon />
               </button>
             </div>
 
-            <div className="flex flex-col items-center justify-center">
-              <button
-                onClick={() => googleLogin()}
-                className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base "
-              >
-                <GoogleIcon />
-              </button>
-            </div>
+            {miniApp.isSupported() ? 'supported' : 'not supported'}
 
             <div className="flex flex-col items-center justify-center">
-              <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base ">
+              <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base default-btn">
                 <AppleIcon />
               </button>
             </div>
