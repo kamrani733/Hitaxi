@@ -32,8 +32,7 @@ namespace HitaxiApi.Controllers
                 return Unauthorized(new { Message = "User not authenticated." });
 
             var result = await _promoService.GetUserPromosAsync(userId);
-            // Filter out null promos before mapping
-            // Return an empty list if no promos are found
+
             if (result == null || !result.Any())
                 return Ok(new List<PromoResponse>());
 

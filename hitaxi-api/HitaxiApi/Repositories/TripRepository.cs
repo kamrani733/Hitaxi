@@ -348,8 +348,15 @@ namespace HitaxiApi.Repositories
             {
                 // Create a new trip promo
 
-                if (_context.TripPromos == null)
+                if (_context.TripPromos == null || _context.Promos == null)
                     throw new InvalidOperationException("TripPromos is not initialized.");
+                var promoExists = await _context.Promos.AnyAsync(p => p.Id == tripPromo.PromoId);
+                if (!promoExists)
+                {
+                    throw new InvalidOperationException(
+                        $"Promo with ID {tripPromo.PromoId} does not exist."
+                    );
+                }
 
                 _context.TripPromos.Add(tripPromo);
                 await _context.SaveChangesAsync();

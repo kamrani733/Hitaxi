@@ -25,10 +25,10 @@ export default function TripConnectionScripts({ setShowNotFound }: PropsType) {
   const queryClient = useQueryClient();
   const TripInformations = useSelector((state: RootState) => state.TripInformations);
   const { mutate: AssignPromo } = useAssignPromo();
-  const { mutate: AssignCar, isPending: isAddingCar, isSuccess: isCarSuccess } = useAssignCar();
-  const { mutate: EditTrip, isPending: isEditingTrip, data: UpdatedTripData } = useEditTrip();
+  const { mutate: AssignCar, isSuccess: isCarSuccess } = useAssignCar();
+  const { mutate: EditTrip } = useEditTrip();
   const [isWaitingForDriver, setIsWaitingForDriver] = useState(false);
-  const { Trip: CurrentTrip, isLoading: FetchingTripInterval } = useGetTripById(
+  const { Trip: CurrentTrip } = useGetTripById(
     TripInformations.PendingTripResponseObj ? TripInformations.PendingTripResponseObj.id : '0'
   );
   const [lastCost, setLastCost] = useState<any>(TripInformations.tripCost);

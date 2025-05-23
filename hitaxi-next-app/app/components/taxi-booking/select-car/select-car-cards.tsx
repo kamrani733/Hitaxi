@@ -1,17 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 'use client';
 
-import React, { useEffect, useState } from 'react';
 import SelectCarOptions from '@/app/config/mock/select-car.json';
-import { SelectCarCard } from '../../items/select-car-item';
-import AddIcon from '@/public/svg/car/add.svg';
-import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
-
-// redux
-import { useSelector } from 'react-redux';
-import { RootState } from '@/app/lib/store';
-import { useDispatch } from 'react-redux';
+import { useGetTripPrices } from '@/app/core/services/hooks/trip/useGetTripPrices';
+import { getItemGeneric, removeItem, setItem } from '@/app/core/utils/storage.service';
 import {
   DeletePromo,
   ResetTripStates,
@@ -19,10 +11,15 @@ import {
   SetCarType,
   SetTripCost,
 } from '@/app/lib/features/TripSlice';
+import { RootState } from '@/app/lib/store';
+import AddIcon from '@/public/svg/car/add.svg';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
 import CustomBT from '../../common/Button/Custom-BT';
-import { useGetTripPrices } from '@/app/core/services/hooks/trip/useGetTripPrices';
-import { getItemGeneric, removeItem, setItem } from '@/app/core/utils/storage.service';
+import { SelectCarCard } from '../../items/select-car-item';
 import Navbar from '../../layout/navbar';
 
 export default function SelectCarCards() {
@@ -110,7 +107,10 @@ export default function SelectCarCards() {
           <div className="flex flex-wrap gap-2">
             {SavedPromos.map((promo, index) => (
               <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
-                <h3 className="text-dark4">{t('Discount Off Format', { off: promo.offPercentage })}</h3>
+
+                <h3 className="text-dark4">
+                  {t('Discount')} {promo.offPercentage}% {t('Off')}
+                </h3>
                 <button
                   className=" font-bold text-[8px] rounded-full border text-dark3 px-1 py-[1px] border-dark2"
                   onClick={() => {
