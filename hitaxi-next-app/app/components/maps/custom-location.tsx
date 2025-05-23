@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useMap } from '@/app/components/providers/MapProvider.client';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import { createUserMarkerContent } from '../common/create-user-marker-content';
+import { useTranslation } from 'react-i18next';
 
 type AddressProp = {
   name: string;
@@ -21,6 +22,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
   const currentMarkerRef = useRef<google.maps.Marker | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const { User, isLoading } = useGetUser();
+  const { t } = useTranslation('home');
   const isNewAddressInPath = window.location.pathname.includes('profile');
   const [selectedAddress, setSelectedAddress] = useState<AddressProp | null>(null);
   const [isButtonDisabled, setIsButtonDisabled] = useState(false); // For disabling the button
@@ -143,7 +145,7 @@ export default function CustomLocation({ address, onComplete }: Props) {
           }`}
           style={{ zIndex: 2 }} // Ensure button is above the map
         >
-          {isNewAddressInPath ? 'Add' : 'Finish'}
+          {isNewAddressInPath ? t('Add') : t('Finish')}
         </button>
       )}
     </div>
