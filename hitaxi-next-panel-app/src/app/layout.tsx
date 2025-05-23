@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { Lato } from "next/font/google";
 import ProtectedRoutes from "@/components/partials/providers/protected-route";
+import { ThemeProvider } from "@/components/partials/providers/theme";
 
 export const metadata: Metadata = {
   title: "Admin Panel",
@@ -22,10 +23,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={lato.className}>
         <TanstackQueryProvider>
-          <ProtectedRoutes>{children}</ProtectedRoutes>
+          <ProtectedRoutes>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              {children}
+            </ThemeProvider>
+          </ProtectedRoutes>
         </TanstackQueryProvider>
         <Toaster />
       </body>

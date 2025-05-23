@@ -35,7 +35,7 @@ const Navigation = () => {
 
               <AccordionTrigger
                 dropDownSvgClassName="-mt-0.5"
-                className=" rounded-[8px] py-3 px-2 transition-all data-[state=open]:bg-NavItemBg data-[state=open]:!text-NavItem text-Dark1"
+                className=" rounded-[8px] py-3 px-2 transition-all data-[state=open]:bg-NavItemBg data-[state=open]:!text-NavItem dark:data-[state=open]:!bg-DarkBgNav text-Dark1 dark:text-DarkText"
                 icon={icon}
               >
                 {title}
@@ -45,9 +45,12 @@ const Navigation = () => {
                   <div
                     onClick={() => router.push(href)}
                     key={title}
-                    className={cn("text-Dark1 cursor-pointer", {
-                      "text-NavItem": pathName == href,
-                    })}
+                    className={cn(
+                      "text-Dark1 dark:text-DarkText cursor-pointer",
+                      {
+                        "text-NavItem": pathName == href,
+                      }
+                    )}
                   >
                     <TypingAnimation
                       duration={60}
