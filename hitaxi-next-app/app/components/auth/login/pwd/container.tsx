@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { useTelegramLogin } from '@/app/core/services/hooks/auth/useTelegramLogin';
 import { useTranslation } from 'react-i18next';
 import GoogleButton from '../../google-button';
+import { miniApp } from '@telegram-apps/sdk-react';
 
 export default function Container() {
   const { t } = useTranslation(['auth']);
@@ -155,7 +156,7 @@ export default function Container() {
             </button>
           </div>
 
-          {webApp && <GoogleButton />}
+          {!miniApp.isSupported() && <GoogleButton />}
 
           <div className="flex flex-col items-center justify-center">
             <button className="default-btn">

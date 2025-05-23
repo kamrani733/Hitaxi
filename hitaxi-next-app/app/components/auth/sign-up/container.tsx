@@ -20,6 +20,7 @@ import { ModalBody, ModalContent, ModalHeader, useDisclosure, Modal } from '@her
 import { useLoginGoogle } from '@/app/core/services/hooks/auth/useGoogleLogin';
 import { useTranslation } from 'react-i18next';
 import GoogleButton from '../google-button';
+import { miniApp } from '@telegram-apps/sdk-react';
 
 export default function Container(): JSX.Element {
   const { t } = useTranslation(['auth']);
@@ -193,7 +194,7 @@ export default function Container(): JSX.Element {
               </button>
             </div>
 
-            {webApp && <GoogleButton />}
+            {!miniApp.isSupported() && <GoogleButton />}
 
             <div className="flex flex-col items-center justify-center">
               <button className="bg-[#1F222A] hover:bg-slate-900 border-[#35383F] border-[1px] rounded-2xl text-white font-semibold py-4 px-8 flex flex-row justify-center font-urbanist text-base default-btn">
