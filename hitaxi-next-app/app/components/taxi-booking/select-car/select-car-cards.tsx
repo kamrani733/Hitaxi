@@ -96,7 +96,7 @@ export default function SelectCarCards() {
               setSelectedCost={setSelectedCost}
               prices={PricesData}
               {...car}
-              title={t(car.title) as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
+              title={car.title as 'Standard' | 'Comfort' | 'Business' | 'Minibus'}
             />
           ))}
         </div>
@@ -107,7 +107,6 @@ export default function SelectCarCards() {
           <div className="flex flex-wrap gap-2">
             {SavedPromos.map((promo, index) => (
               <div key={promo.id} className="flex gap-2 items-center bg-primary py-2 px-4 rounded-full mb-2">
-
                 <h3 className="text-dark4">
                   {t('Discount')} {promo.offPercentage}% {t('Off')}
                 </h3>
