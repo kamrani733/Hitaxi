@@ -8,4 +8,6 @@ export const INTERVALS = {
   TRIP_MAP: 15000,
 };
 
+export const NAVBAR_STYLE: 'blur' | 'default' = 'default';
+
 export const PROMO_SELECTION_TYPE: 'single' | 'multiple' = 'single';

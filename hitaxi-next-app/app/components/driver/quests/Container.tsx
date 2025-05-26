@@ -1,7 +1,7 @@
 'use client';
 
 import ActiveContainer from './active/active-container';
-import { Tab, Tabs } from "@heroui/tabs";
+import { Tab, Tabs } from '@heroui/tabs';
 import { useQueryClient } from '@tanstack/react-query';
 import { GetAllTrips } from '@/app/core/services/api/trip/all-trips';
 import { useCallback, useEffect, useState } from 'react';
@@ -12,6 +12,7 @@ import { INTERVALS } from '@/app/config/config';
 import { useGetUser } from '@/app/core/services/hooks/profile/useUser';
 import LoadingHistory from '../../common/loading/loading-history';
 import { useTranslation } from 'react-i18next';
+import { getItem, removeItem, setItem } from '@/app/core/utils/storage.service';
 
 export default function Container() {
   const { t } = useTranslation('quest');
@@ -34,9 +35,13 @@ export default function Container() {
   // search quest ==>
   //
 
-  const [lat, setLat] = useState<number | undefined>();
+  const [lat, setLat] = useState<number | undefined>(
+    getItem('DriverLocation')?.lat ? parseFloat(getItem('DriverLocation').lat) : undefined
+  );
+  const [lng, setLng] = useState<number | undefined>(
+    getItem('DriverLocation')?.lng ? parseFloat(getItem('DriverLocation').lng) : undefined
+  );
   const [isRefetchEnabled, setIsRefetchEnabled] = useState(false);
-  const [lng, setLng] = useState<number | undefined>();
   const [loading, setLoading] = useState(false);
   const { mutate: SendLocation } = useSendLocation();
 
@@ -57,16 +62,18 @@ export default function Container() {
     setLat(undefined);
     setLng(undefined);
     setIsRefetchEnabled(false);
+    removeItem('DriverLocation');
     toast(t("Now you're Offline"), { duration: 1500 });
   };
 
   useEffect(() => {
     if (lat) {
+      setItem('DriverLocation', { lat: lat.toString(), lng: lng?.toString() });
       toast.success(t("Now you're Online"), { duration: 1500 });
       setLoading(false);
       setIsRefetchEnabled(true);
     }
-  }, [lat, setIsRefetchEnabled, t]);
+  }, [lat, lng, setIsRefetchEnabled, t]);
 
   useEffect(() => {
     let intervalId: number | undefined;

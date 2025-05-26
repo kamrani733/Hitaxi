@@ -42,7 +42,7 @@ export const SelectCarCard = ({
     Minibus: prices?.minibus,
   };
 
-  const { t } = useTranslation();
+  const { t } = useTranslation('home');
 
   return (
     <label htmlFor={`input_${id.toString()}`} className="cursor-pointer">
@@ -50,7 +50,7 @@ export const SelectCarCard = ({
         <div className="flex items-center gap-[12px]">
           <Image src={img} width={50} height={50} alt="" />
           <div>
-            <p className="text-[18px]">{title}</p>
+            <p className="text-[18px]">{t(title)}</p>
             <p className="text-[14px]">
               {nearbies} {t('nearbies')}
             </p>

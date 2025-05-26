@@ -90,8 +90,8 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
-            <AvatarImg alt="driver image" src={ItemObj.userProfileImgUrl} height={40} width={40} />
+          {ItemObj.userImgUrl && isValidUrl(ItemObj.userImgUrl) ? (
+            <AvatarImg alt="driver image" src={ItemObj.userImgUrl} height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>
@@ -108,11 +108,12 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           {type == 'completed' && t('Completed')}
         </div>
       </div>
+
       <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200  rounded-full mt-4"></div>
 
       <div
         ref={contentRef}
-        className={`w-full overflow-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-4'} `}
+        className={`w-full overflow-y-scroll overflow-x-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-4'} `}
         style={{
           maxHeight: isClose ? '0px' : `${maxHeight}px`,
         }}
@@ -120,25 +121,19 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
         <div className="flex gap-5 justify-between text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-            <h3>{ItemObj.distance} {t('Distance')}</h3>
+            <h3>
+              {ItemObj.distance} {t('Distance')}
+            </h3>
           </div>
-
-          {type === 'completed' && Duration !== '' && (
-            <div className="flex items-center gap-[8px]">
-              <TimeIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-              <h3>{Duration} {t('Duration')}</h3>
-            </div>
-          )}
 
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-            <h3>${ItemObj.finalCost} {t('Price')}</h3>
+            <h3>
+              ${ItemObj.finalCost} {t('Price')}
+            </h3>
           </div>
         </div>
-        <div className="flex justify-between mt-4">
-          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">{t('Date & Time')}</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
-        </div>
+
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
         <>
@@ -170,7 +165,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
                     {t('To')}: {toAddress ? toAddress.addressName : t('Not Found')}
                   </h2>
-                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : t('Not Found')} </AddressDetailParagraph>
+                  <AddressDetailParagraph>
+                    {toAddress ? toAddress.addressDetail : t('Not Found')}{' '}
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
