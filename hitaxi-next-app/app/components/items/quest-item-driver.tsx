@@ -120,25 +120,19 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
         <div className="flex gap-5 justify-between text-[16px]  font-[600]">
           <div className="flex items-center gap-[8px]">
             <LocationIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-            <h3>{ItemObj.distance} {t('Distance')}</h3>
+            <h3>
+              {ItemObj.distance} {t('Distance')}
+            </h3>
           </div>
-
-          {type === 'completed' && Duration !== '' && (
-            <div className="flex items-center gap-[8px]">
-              <TimeIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-              <h3>{Duration} {t('Duration')}</h3>
-            </div>
-          )}
 
           <div className="flex items-center gap-[8px]">
             <PriceIcon className="stroke-black dark:stroke-gray-300 hidden sm:block" />
-            <h3>${ItemObj.finalCost} {t('Price')}</h3>
+            <h3>
+              ${ItemObj.finalCost} {t('Price')}
+            </h3>
           </div>
         </div>
-        <div className="flex justify-between mt-4">
-          <h3 className="text-[14px] font-[500] dark:text-gray-300 text-gray-800 ml-1">{t('Date & Time')}</h3>
-          <h3 className="text-[16px] font-[600] dark:text-gray-100 text-gray-600">{stratedTime}</h3>
-        </div>
+
         <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200 rounded-full mt-4"></div>
 
         <>
@@ -170,7 +164,9 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
                   <h2 className="dark:text-white text-black font-bold text-[18px]">
                     {t('To')}: {toAddress ? toAddress.addressName : t('Not Found')}
                   </h2>
-                  <AddressDetailParagraph>{toAddress ? toAddress.addressDetail : t('Not Found')} </AddressDetailParagraph>
+                  <AddressDetailParagraph>
+                    {toAddress ? toAddress.addressDetail : t('Not Found')}{' '}
+                  </AddressDetailParagraph>
                 </>
               )}
             </div>
