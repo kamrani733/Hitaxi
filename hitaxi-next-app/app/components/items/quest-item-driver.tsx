@@ -90,8 +90,8 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
     <div className="dark:bg-dark2 bg-white shadow-customLight rounded-[32px] h-fit mt-[22px] p-5 pb-0">
       <div className="flex justify-between items-center">
         <div className="flex gap-[20px] items-center">
-          {ItemObj.userProfileImgUrl && isValidUrl(ItemObj.userProfileImgUrl) ? (
-            <AvatarImg alt="driver image" src={ItemObj.userProfileImgUrl} height={40} width={40} />
+          {ItemObj.userImgUrl && isValidUrl(ItemObj.userImgUrl) ? (
+            <AvatarImg alt="driver image" src={ItemObj.userImgUrl} height={40} width={40} />
           ) : (
             <div className="rounded-full bg-gray-300 h-10 w-10 flex items-center justify-center">
               <span className="text-sm text-gray-600"></span>
