@@ -108,11 +108,12 @@ export default function DriverQuestItem({ ItemObj, type }: Props) {
           {type == 'completed' && t('Completed')}
         </div>
       </div>
+
       <div className="w-full h-[2px] dark:bg-dark3 bg-gray-200  rounded-full mt-4"></div>
 
       <div
         ref={contentRef}
-        className={`w-full overflow-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-4'} `}
+        className={`w-full overflow-y-scroll overflow-x-hidden transition-all duration-500 ease-in-out ${isClose === false && 'mt-4'} `}
         style={{
           maxHeight: isClose ? '0px' : `${maxHeight}px`,
         }}
